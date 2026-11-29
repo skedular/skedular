@@ -1119,6 +1119,12 @@ type Mutation
     @cost(weight: "10")
     @fusion__cost(schema: ORGANIZATION_API, weight: "10")
     @fusion__field(schema: ORGANIZATION_API)
+  duplicateProduct(
+    input: DuplicateProductInput! @fusion__inputField(schema: MARKETPLACE_API)
+  ): ProductPayload!
+    @cost(weight: "10")
+    @fusion__cost(schema: MARKETPLACE_API, weight: "10")
+    @fusion__field(schema: MARKETPLACE_API)
   inviteCustomersToJoinOrganization(
     input: InviteCustomersToJoinOrganizationInput! @fusion__inputField(schema: ORGANIZATION_API)
   ): InvitationsToJoinOrganizationPayload!
@@ -5219,6 +5225,11 @@ input DisconnectOrganizationXeroConnectionInput
   clientMutationId: String @fusion__inputField(schema: ORGANIZATION_API)
   organizationCustomDomain: String @fusion__inputField(schema: ORGANIZATION_API)
   organizationId: String @fusion__inputField(schema: ORGANIZATION_API)
+}
+
+input DuplicateProductInput @fusion__type(schema: MARKETPLACE_API) {
+  clientMutationId: String @fusion__inputField(schema: MARKETPLACE_API)
+  id: String! @fusion__inputField(schema: MARKETPLACE_API)
 }
 
 input FloorPlanOrderInput @fusion__type(schema: LOCATION_API) {

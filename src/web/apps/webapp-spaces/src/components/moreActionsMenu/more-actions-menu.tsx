@@ -49,6 +49,7 @@ export enum MoreActionsMenuOptionType {
   ViewUserBookings,
   ViewLocationBookings,
   EditProduct,
+  DuplicateProduct,
   DeleteProduct,
   ActivateProduct,
   DeactivateProduct,
@@ -247,6 +248,10 @@ export const moreActionsMenuAllOptions: Record<MoreActionsMenuOptionType, MoreAc
     label: 'Edit Product',
     icon: <EditIcon />,
   },
+  [MoreActionsMenuOptionType.DuplicateProduct]: {
+    id: MoreActionsMenuOptionType.DuplicateProduct,
+    label: 'Duplicate product',
+  },
   [MoreActionsMenuOptionType.DeleteProduct]: {
     id: MoreActionsMenuOptionType.DeleteProduct,
     label: 'Remove Product',
@@ -258,7 +263,7 @@ export const moreActionsMenuAllOptions: Record<MoreActionsMenuOptionType, MoreAc
   },
   [MoreActionsMenuOptionType.DeactivateProduct]: {
     id: MoreActionsMenuOptionType.DeactivateProduct,
-    label: 'Dectivate Product',
+    label: 'Deactivate Product',
   },
   [MoreActionsMenuOptionType.EditOrganizationStripeConnectAccount]: {
     id: MoreActionsMenuOptionType.EditOrganizationStripeConnectAccount,

@@ -37,6 +37,7 @@ public interface IProductService
     Task RemoveHostLocationDraftAsync(string id, string organizationId, CancellationToken cancellationToken);
 
     Task<Product> UpdateAsync(ProductPatchRequest request, CancellationToken cancellationToken);
+    Task<Product> DuplicateAsync(string id, CancellationToken cancellationToken);
     Task<IReadOnlyList<Product>> DeleteAsync(IReadOnlyList<string> productIds, CancellationToken cancellationToken);
     Task<Product?> GetByIdAsync(string id, CancellationToken cancellationToken);
     Task<IReadOnlyList<Product>> ActivateAsync(IReadOnlyList<string> ids, CancellationToken cancellationToken);
@@ -266,6 +267,63 @@ public class ProductService(
         await transaction.CommitAsync(cancellationToken);
 
         await cachedProductService.UpdateByIdAsync(product.Id, cancellationToken);
+
+        return product;
+    }
+
+    public async Task<Product> DuplicateAsync(string id, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        var (customer, _) = await customerService.GetCustomerAsync(cancellationToken);
+        await using var transaction = await transactionBuilder.BeginTransactionAsync(repositoryFactory.UnitOfWork, cancellationToken);
+        var source = await repositoryFactory.ProductRepository.GetByIdAsync(id, cancellationToken);
+        if (source is null || source.DeletedAt.HasValue)
+        {
+            throw new ProductNotFound();
+        }
+
+        if (!await organizationAuthorizationService.CanModifyProductAsync(source.Organization.Id, customer.Id, cancellationToken))
+        {
+            throw new UnauthorizedAccessException();
+        }
+
+        if (source.Organization.Type == OrganizationTypeConstants.Host)
+        {
+            throw new InvalidOperationException("Host products are created automatically for locations.");
+        }
+
+        EnsureSpacesOperationalAccess(source.Organization, false);
+        var sourceVersion = source.ProductVersions.OrderByDescending(item => item.CreatedAt).First();
+        var version = entityMapper.MapTo(sourceVersion, source);
+        version.Id = randomHelper.Generate();
+        version.ListingMetadata = version.ListingMetadata with
+        {
+            Title = $"{version.ListingMetadata.Title} - Copy",
+        };
+        version.PricingOptions = version.PricingOptions.Select(item => item with
+        {
+            Id = randomHelper.Generate(),
+        }).ToList();
+        var productEntity = entityMapper.MapTo(new Product
+        {
+            Id = randomHelper.Generate(),
+            Inactive = true,
+        }, source.Organization);
+        var versionEntity = entityMapper.MapTo(version, productEntity, sourceVersion.OrganizationTags);
+        productEntity.ProductVersions.Add(versionEntity);
+        repositoryFactory.ProductVersionRepository.Add(versionEntity);
+        var product = entityMapper.MapTo(repositoryFactory.ProductRepository.Add(productEntity));
+        marketplaceOutboxPublisher.PublishProducts([product], repositoryFactory.UnitOfWork);
+        await repositoryFactory.UnitOfWork.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        try
+        {
+            await cachedProductService.UpdateByIdAsync(product.Id, cancellationToken);
+        }
+        catch (Exception exception)
+        {
+            logger.LogWarning(exception, "Product copy was created but its cache could not be refreshed. ProductId: {ProductId}", product.Id);
+        }
 
         return product;
     }

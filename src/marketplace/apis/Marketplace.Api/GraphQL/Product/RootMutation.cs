@@ -11,6 +11,18 @@ namespace Marketplace.Api.GraphQL.Product;
 public class RootMutation(IGraphQlMapper graphQlMapper)
 {
     [UseResolverScope]
+    public async Task<ProductPayload> DuplicateProductAsync(
+        DuplicateProductInput input,
+        [Service]
+        IProductService productService,
+        CancellationToken cancellationToken) =>
+        new()
+        {
+            ClientMutationId = input.ClientMutationId,
+            Product = graphQlMapper.MapTo(await productService.DuplicateAsync(input.Id, cancellationToken))!,
+        };
+
+    [UseResolverScope]
     public async Task<ProductPayload> AddProductAsync(
         AddProductInput input,
         [Service]

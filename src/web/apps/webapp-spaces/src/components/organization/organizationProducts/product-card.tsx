@@ -1,15 +1,14 @@
 import { EllipseMenuIcon, ProductIcon } from '@/components/icons';
 import { getOrganizationProductBaseLink } from '@/components/links';
 import { MoreActionsMenu, moreActionsMenuAllOptions, MoreActionsMenuItemType, MoreActionsMenuOptionType } from '@/components/moreActionsMenu';
-import { errorNotificationOptions, NotificationContent } from '@/components/notification';
+import { errorNotificationOptions, NotificationContent, successNotificationOptions } from '@/components/notification';
 import { getRelayErrorMessage, PaletteModeContext, useIntegratedPlatform } from '@skedular/shared';
-import { BodyIconTypography, LeadIconTypography, SmallIconTypography, StackColumn, StackRow, SubtitleIconTypography } from '@skedular/ui';
-
-import { emerald, flame } from '@skedular/ui';
+import { BodyIconTypography, emerald, flame, LeadIconTypography, SmallIconTypography, StackColumn, StackRow, SubtitleIconTypography } from '@skedular/ui';
 
 import type { productCard_activateProductsMutation } from '@/queries/__generated__/productCard_activateProductsMutation.graphql';
 import type { productCard_deactivateProductsMutation } from '@/queries/__generated__/productCard_deactivateProductsMutation.graphql';
 import type { productCard_deleteProductsMutation } from '@/queries/__generated__/productCard_deleteProductsMutation.graphql';
+import type { productCard_duplicateProductMutation } from '@/queries/__generated__/productCard_duplicateProductMutation.graphql';
 import type { productCard_ProductDetails$key } from '@/queries/__generated__/productCard_ProductDetails.graphql';
 import type { productCard_query$key } from '@/queries/__generated__/productCard_query.graphql';
 import Card from '@mui/material/Card';
@@ -22,7 +21,7 @@ import Box from '@mui/system/Box';
 import Image from 'next/image';
 import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
-import { memo, useContext, useState } from 'react';
+import { memo, useContext, useRef, useState } from 'react';
 import { graphql, useFragment, useMutation } from 'react-relay';
 import { toast } from 'react-toastify';
 import { v7 as uuid } from 'uuid';
@@ -32,9 +31,10 @@ type Props = {
   productDetailsRelay: productCard_ProductDetails$key;
   organizationCustomDomain: string;
   connectionIds: string[];
+  onDuplicated: () => void;
 };
 
-const ProductCard = ({ rootDataRelay, productDetailsRelay, organizationCustomDomain, connectionIds }: Props) => {
+const ProductCard = ({ rootDataRelay, productDetailsRelay, organizationCustomDomain, connectionIds, onDuplicated }: Props) => {
   const rootData = useFragment(
     graphql`
       fragment productCard_query on Query {
@@ -89,6 +89,16 @@ const ProductCard = ({ rootDataRelay, productDetailsRelay, organizationCustomDom
     productDetailsRelay,
   );
 
+  const [commitDuplicateProduct, isDuplicating] = useMutation<productCard_duplicateProductMutation>(graphql`
+    mutation productCard_duplicateProductMutation($input: DuplicateProductInput!) {
+      duplicateProduct(input: $input) {
+        product {
+          id
+        }
+      }
+    }
+  `);
+
   const [commitDeleteProduct] = useMutation<productCard_deleteProductsMutation>(graphql`
     mutation productCard_deleteProductsMutation($connectionIds: [ID!]!, $input: DeleteProductsInput!) {
       deleteProducts(input: $input) {
@@ -127,12 +137,14 @@ const ProductCard = ({ rootDataRelay, productDetailsRelay, organizationCustomDom
   const themedToast = paletteMode === 'dark' ? toast.dark : toast;
   let moreActionsOption: MoreActionsMenuItemType[] = [];
   const [moreActionsAnchorEl, setMoreActionsAnchorEl] = useState<null | HTMLElement>(null);
+  const duplicateInFlight = useRef(false);
   const moreActionsMenuOpen = Boolean(moreActionsAnchorEl);
   const editLink = getOrganizationProductBaseLink(integratedPlatform, organizationCustomDomain, productDetails.id);
 
   if (rootData.organization?.canModify) {
     moreActionsOption = moreActionsOption.concat(
       moreActionsMenuAllOptions[MoreActionsMenuOptionType.EditProduct],
+      ...(!isDuplicating ? [moreActionsMenuAllOptions[MoreActionsMenuOptionType.DuplicateProduct]] : []),
       moreActionsMenuAllOptions[MoreActionsMenuOptionType.DeleteProduct],
     );
 
@@ -157,6 +169,29 @@ const ProductCard = ({ rootDataRelay, productDetailsRelay, organizationCustomDom
 
       case MoreActionsMenuOptionType.DeleteProduct:
         handleRemoveProductClick();
+        break;
+
+      case MoreActionsMenuOptionType.DuplicateProduct:
+        if (duplicateInFlight.current) {
+          break;
+        }
+        duplicateInFlight.current = true;
+        commitDuplicateProduct({
+          variables: { input: { id: productDetails.id, clientMutationId: uuid() } },
+          onCompleted: (_, errors) => {
+            duplicateInFlight.current = false;
+            if (errors?.length) {
+              themedToast(<NotificationContent content={`Failed to duplicate product. Error: ${getRelayErrorMessage(errors)}`} />, errorNotificationOptions);
+              return;
+            }
+            themedToast(<NotificationContent content={`${productDetails.listingMetadata.title} was duplicated. The copy is inactive.`} />, successNotificationOptions);
+            onDuplicated();
+          },
+          onError: (error) => {
+            duplicateInFlight.current = false;
+            themedToast(<NotificationContent content={`Failed to duplicate product. Error: ${error.message}`} />, errorNotificationOptions);
+          },
+        });
         break;
 
       case MoreActionsMenuOptionType.ActivateProduct:
@@ -315,7 +350,14 @@ const ProductCard = ({ rootDataRelay, productDetailsRelay, organizationCustomDom
               <StackRow sx={{ gap: 0.5, flexWrap: 'nowrap' }}>
                 {!productDetails.inactive && (
                   <IconButton onClick={handleDeactivateProductClick} aria-label="Deactivate product">
-                    <Box sx={{ width: 14, height: 14, borderRadius: '50%', backgroundColor: emerald }} />
+                    <Box
+                      sx={{
+                        width: 14,
+                        height: 14,
+                        borderRadius: '50%',
+                        backgroundColor: emerald,
+                      }}
+                    />
                   </IconButton>
                 )}
 
@@ -336,6 +378,7 @@ const ProductCard = ({ rootDataRelay, productDetailsRelay, organizationCustomDom
             <Divider />
 
             <StackRow sx={{ gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
+              {isDuplicating && <Chip size="small" label="Duplicating…" role="status" />}
               <Chip
                 size="small"
                 label={productDetails.inactive ? 'Inactive' : 'Active'}
@@ -357,7 +400,10 @@ const ProductCard = ({ rootDataRelay, productDetailsRelay, organizationCustomDom
                 <SmallIconTypography label="No pricing options configured." />
               ) : (
                 previewPricingOptions.map((pricingOption) => {
-                  const cadence = rootData.membershipTerms.find((item) => item.type === pricingOption.membershipTerm)?.name ?? pricingOption.membershipTerm;
+                  const cadence =
+                    pricingOption.membershipTerm === 'NOT_SET'
+                      ? null
+                      : (rootData.membershipTerms.find((item) => item.type === pricingOption.membershipTerm)?.name ?? pricingOption.membershipTerm);
 
                   return (
                     <Box
@@ -371,9 +417,15 @@ const ProductCard = ({ rootDataRelay, productDetailsRelay, organizationCustomDom
                       }}
                     >
                       <StackColumn spacing={0.75}>
-                        <StackRow sx={{ justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                        <StackRow
+                          sx={{
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: 1,
+                          }}
+                        >
                           <BodyIconTypography label={pricingOption.listingMetadata.title || `Option ${pricingOption.index + 1}`} />
-                          <Chip size="small" label={cadence} />
+                          {cadence && <Chip size="small" label={cadence} />}
                         </StackRow>
                         <SmallIconTypography
                           label={`${currency || productDetails.currency.type}${pricingOption.price} • ${pricingOption.isTaxInclusive ? 'Tax included' : 'Tax excluded'}${

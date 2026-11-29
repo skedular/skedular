@@ -34,7 +34,7 @@ const RootQuery = graphql`
   }
 `;
 
-const OrganizationProducts = ({ queryReference, organizationCustomDomain }: Props) => {
+const OrganizationProducts = ({ queryReference, organizationCustomDomain, onReloadRequired }: Props) => {
   const rootData = usePreloadedQuery<organizationProducts_rootQuery>(RootQuery, queryReference);
   const connectionIds = useMemo(() => [rootData.products.__id], [rootData.products]);
   const products = useMemo(() => rootData.products.edges.map((edge) => edge.node), [rootData.products]);
@@ -46,7 +46,14 @@ const OrganizationProducts = ({ queryReference, organizationCustomDomain }: Prop
   return (
     <OrganizationProductsPageShell actions={<NewProductButton organizationCustomDomain={organizationCustomDomain} />} isEmpty={products.length === 0}>
       {products.map((product) => (
-        <ProductCard key={product.id} rootDataRelay={rootData} productDetailsRelay={product} organizationCustomDomain={organizationCustomDomain} connectionIds={connectionIds} />
+        <ProductCard
+          key={product.id}
+          rootDataRelay={rootData}
+          productDetailsRelay={product}
+          organizationCustomDomain={organizationCustomDomain}
+          connectionIds={connectionIds}
+          onDuplicated={onReloadRequired}
+        />
       ))}
     </OrganizationProductsPageShell>
   );
