@@ -20,6 +20,53 @@ public class UpdatePatchAsyncShould
 {
     [Theory]
     [AutoFakeItEasyData]
+    public async Task Reject_A_Stale_Product_Version_Before_Applying_Changes(
+        [Frozen]
+        IRepositoryFactory repositoryFactory,
+        [Frozen]
+        IProductRepository productRepository,
+        [Frozen]
+        ICustomerService customerService,
+        [Frozen]
+        IEntityMapper entityMapper,
+        ProductService sut,
+        string productId,
+        string currentVersionId,
+        string staleVersionId,
+        CancellationToken cancellationToken)
+    {
+        var existingProduct = new ProductEntity
+        {
+            Id = productId,
+        };
+        var currentVersion = new ProductVersion
+        {
+            Id = currentVersionId,
+            PricingOptions = [],
+        };
+        var request = new ProductPatchRequest(productId, new HashSet<ProductPatchField>
+            {
+                ProductPatchField.PricingOptions,
+            },
+            new ProductVersion
+            {
+                PricingOptions = [],
+            }, staleVersionId);
+        A.CallTo(() => repositoryFactory.ProductRepository).Returns(productRepository);
+        A.CallTo(() => customerService.GetCustomerAsync(cancellationToken)).Returns((new CustomerModel(), new CustomerEntity()));
+        A.CallTo(() => productRepository.GetByIdAsync(productId, cancellationToken)).Returns(existingProduct);
+        A.CallTo(() => entityMapper.MapTo(existingProduct)).Returns(new Product
+        {
+            ProductVersions = [currentVersion],
+        });
+
+        await Should.ThrowAsync<InvalidOperationException>(() => sut.UpdateAsync(request, cancellationToken));
+
+        A.CallTo(() => productRepository.MarkVersionChanged(A<ProductEntity>._)).MustNotHaveHappened();
+    }
+
+    [Theory]
+    [AutoFakeItEasyData]
     public async Task Log_Authorization_Rejection_And_Rethrow(
         [Frozen]
         IRepositoryFactory repositoryFactory,

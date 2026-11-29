@@ -2,6 +2,23 @@ import { createPricingOption, productSchema, sanitizeWeeklyRequiredDays } from '
 import { describe, expect, it } from 'vitest';
 
 describe('weekly price day-selection editor state', () => {
+  it('requires positive whole credit quantity and validity for entitlements', async () => {
+    const pricingOptions = [
+      {
+        ...createPricingOption(15),
+        fulfillmentType: 'ENTITLEMENT',
+        entitlementCreditQuantity: '',
+        entitlementValidityDays: '',
+      },
+    ];
+    await expect(productSchema().validateAt('pricingOptions[0].entitlementCreditQuantity', { pricingOptions })).rejects.toThrow('number of credits');
+    await expect(productSchema().validateAt('pricingOptions[0].entitlementValidityDays', { pricingOptions })).rejects.toThrow('validity in days');
+    pricingOptions[0].entitlementCreditQuantity = '5';
+    pricingOptions[0].entitlementValidityDays = '30';
+    await expect(productSchema().validateAt('pricingOptions[0].entitlementCreditQuantity', { pricingOptions })).resolves.toBe('5');
+    await expect(productSchema().validateAt('pricingOptions[0].entitlementValidityDays', { pricingOptions })).resolves.toBe('30');
+  });
+
   it('initializes reservation fulfillment and empty entitlement settings', () => {
     expect(createPricingOption(15)).toMatchObject({
       fulfillmentType: 'RESERVATION',
@@ -34,7 +51,13 @@ describe('weekly price day-selection editor state', () => {
   it('accepts an exact count within the available weekly days', async () => {
     await expect(
       productSchema().validateAt('pricingOptions[0].requiredDaysPerWeek', {
-        pricingOptions: [{ membershipTerm: 'WEEKLY', availableDays: ['MONDAY', 'TUESDAY'], requiredDaysPerWeek: '2' }],
+        pricingOptions: [
+          {
+            membershipTerm: 'WEEKLY',
+            availableDays: ['MONDAY', 'TUESDAY'],
+            requiredDaysPerWeek: '2',
+          },
+        ],
       }),
     ).resolves.toBe('2');
   });
@@ -42,7 +65,13 @@ describe('weekly price day-selection editor state', () => {
   it('rejects a count greater than the available weekly days', async () => {
     await expect(
       productSchema().validateAt('pricingOptions[0].requiredDaysPerWeek', {
-        pricingOptions: [{ membershipTerm: 'WEEKLY', availableDays: ['MONDAY', 'TUESDAY'], requiredDaysPerWeek: '3' }],
+        pricingOptions: [
+          {
+            membershipTerm: 'WEEKLY',
+            availableDays: ['MONDAY', 'TUESDAY'],
+            requiredDaysPerWeek: '3',
+          },
+        ],
       }),
     ).rejects.toThrow('Set the required number of selected days');
   });
@@ -81,5 +110,20 @@ describe('weekly price day-selection editor state', () => {
         pricingOptions: [weeklyPricingOption('2'), weeklyPricingOption('3')],
       }),
     ).resolves.toHaveLength(2);
+  });
+
+  it('accepts a weekly redemption cap for a daily entitlement', async () => {
+    await expect(
+      productSchema().validateAt('pricingOptions[0].requiredDaysPerWeek', {
+        pricingOptions: [
+          {
+            membershipTerm: 'DAILY',
+            fulfillmentType: 'ENTITLEMENT',
+            availableDays: [],
+            requiredDaysPerWeek: '3',
+          },
+        ],
+      }),
+    ).resolves.toBe('3');
   });
 });

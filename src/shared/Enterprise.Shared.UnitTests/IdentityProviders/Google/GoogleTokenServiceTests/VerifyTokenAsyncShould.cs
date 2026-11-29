@@ -4,7 +4,7 @@ using Enterprise.Shared.IdentityProviders.Google;
 using Enterprise.Shared.UnitTesting.Assertions;
 using Microsoft.Extensions.Logging;
 
-namespace Enterprise.Shared.UnitTests.Security.IdentityProviders.Google.GoogleTokenServiceTests;
+namespace Enterprise.Shared.UnitTests.IdentityProviders.Google.GoogleTokenServiceTests;
 
 [Trait(CategoryNames.Key, CategoryNames.Unit)]
 public class VerifyTokenAsyncShould

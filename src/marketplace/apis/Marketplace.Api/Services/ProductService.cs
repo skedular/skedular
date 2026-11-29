@@ -12,6 +12,7 @@ using Marketplace.Shared.Models;
 using Marketplace.Shared.Publishers;
 using Marketplace.Shared.Repositories;
 using Marketplace.Shared.Services.Cache;
+using Microsoft.EntityFrameworkCore;
 using Organization = Marketplace.Shared.Database.Entities.Organization;
 using OrganizationTag = Marketplace.Shared.Database.Entities.OrganizationTag;
 
@@ -286,6 +287,16 @@ public class ProductService(
                                   throw new ProductNotFound();
             var currentVersion = entityMapper.MapTo(existingProduct).ProductVersions.OrderByDescending(item => item.CreatedAt).First();
 
+            if (request.FieldsToUpdate.Contains(ProductPatchField.PricingOptions) && request.ExpectedProductVersionId is null)
+            {
+                throw new InvalidOperationException("An expected product version is required when updating offers.");
+            }
+
+            if (request.ExpectedProductVersionId is not null && currentVersion.Id != request.ExpectedProductVersionId)
+            {
+                throw new InvalidOperationException("This product was changed by another edit. Reload it before saving your changes.");
+            }
+
             Apply(request, currentVersion);
             var updatedProduct = await UpdateInternalAsync(currentVersion, existingProduct, customer, cancellationToken);
             logger.LogInformation(
@@ -293,6 +304,10 @@ public class ProductService(
                 updatedProduct.Id,
                 editUnits);
             return updatedProduct;
+        }
+        catch (DbUpdateConcurrencyException exception)
+        {
+            throw new InvalidOperationException("This product was changed by another edit. Reload it before saving your changes.", exception);
         }
         catch (UnauthorizedAccessException exception)
         {
@@ -544,6 +559,7 @@ public class ProductService(
 
         var productVersionEntity =
             repositoryFactory.ProductVersionRepository.Add(entityMapper.MapTo(productVersion, existingProduct, organizationTags));
+        repositoryFactory.ProductRepository.MarkVersionChanged(existingProduct);
         existingProduct = entityMapper.MergeTo(existingProduct, existingProduct.Organization);
 
         var product = entityMapper.MapTo(existingProduct);

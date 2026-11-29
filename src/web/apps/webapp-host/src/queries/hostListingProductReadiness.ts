@@ -18,6 +18,7 @@ export const hostListingProductReadinessQuery = graphql`
       id
       products {
         id
+        latestProductVersionId
         inactive
       }
     }

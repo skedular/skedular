@@ -3,7 +3,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using Microsoft.IdentityModel.Tokens;
 
-namespace Enterprise.Shared.UnitTests.Security.IdentityProviders;
+namespace Enterprise.Shared.UnitTests.IdentityProviders;
 
 internal static class JwtTestTokens
 {

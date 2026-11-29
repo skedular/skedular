@@ -1,13 +1,15 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 export type HostListingCoordinatorState = {
   locationId: string | null;
   productId: string | null;
   productReady: boolean;
   pendingProductDraft: {
+    locationId: string;
     title?: string;
     about?: string;
     price?: number;
+    currency?: 'USD' | 'NZD';
     cadence?: string;
     membershipTerm?: string;
     cancellationPolicyType?: string;
@@ -31,10 +33,10 @@ export const useHostListingCoordinator = () => {
     ...sharedState,
   });
 
-  const syncState = (next: HostListingCoordinatorState) => {
+  const syncState = useCallback((next: HostListingCoordinatorState) => {
     sharedState = next;
     setState(next);
-  };
+  }, []);
 
   const setLocationCreated = (locationId: string) => {
     syncState({ ...sharedState, locationId });
@@ -48,9 +50,13 @@ export const useHostListingCoordinator = () => {
     syncState({ ...sharedState, pendingProductDraft: draft });
   };
 
-  const clearPendingProductDraft = () => {
-    syncState({ ...sharedState, pendingProductDraft: null });
-  };
+  const clearPendingProductDraft = useCallback(
+    (expectedDraft?: NonNullable<HostListingCoordinatorState['pendingProductDraft']>) => {
+      if (expectedDraft && sharedState.pendingProductDraft !== expectedDraft) return;
+      syncState({ ...sharedState, pendingProductDraft: null });
+    },
+    [syncState],
+  );
 
   const canEditProduct = useMemo(() => state.productReady && Boolean(state.productId), [state.productId, state.productReady]);
 

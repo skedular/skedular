@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<04fd7916aef5905de598cd8bab71ad8f>>
+ * @generated SignedSource<<3eba6337a0c7d36425f3cc036571674d>>
  * @lightSyntaxTransform
  */
 
@@ -33,6 +33,7 @@ export type locationPricingEditQuery$data = {
         } | null | undefined;
       }>;
       readonly id: string;
+      readonly latestProductVersionId: string;
       readonly listingMetadata: {
         readonly about: string | null | undefined;
         readonly title: string | null | undefined;
@@ -131,6 +132,13 @@ v3 = [
         "plural": true,
         "selections": [
           (v1/*:: as any*/),
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "latestProductVersionId",
+            "storageKey": null
+          },
           {
             "alias": null,
             "args": null,
@@ -425,16 +433,16 @@ return {
     "selections": (v3/*:: as any*/)
   },
   "params": {
-    "cacheID": "f2aa005ff1dda0e2d1a1bf6c3fbaadb5",
+    "cacheID": "786dd68da4d0f65d1841ace36bf6e7d6",
     "id": null,
     "metadata": {},
     "name": "locationPricingEditQuery",
     "operationKind": "query",
-    "text": "query locationPricingEditQuery(\n  $locationId: String!\n) {\n  location(id: $locationId) {\n    id\n    canModify\n    products {\n      id\n      currency {\n        type\n      }\n      listingMetadata {\n        title\n        about\n      }\n      featureImages {\n        original {\n          url\n        }\n      }\n      pricingOptions {\n        id\n        price\n        membershipTerm\n        billingMode\n        acceptedPaymentMethods\n        availableDays\n        requiredDaysPerWeek\n        minDurationMinutes\n        minDurationDisplayUnit\n        maxDurationMinutes\n        maxDurationDisplayUnit\n        cancellationPolicyType\n        cancellationRefundRules {\n          minutesBefore\n          displayUnit\n          refundPercentage\n        }\n        isTaxInclusive\n        supportsSubscriptionAutoRenewal\n        maxAllowedResourcesLockTimePaidViaCard\n        maxAllowedResourcesLockTimePaidViaCardDisplayUnit\n        maxAllowedResourcesLockTimePaidViaBankTransfer\n        maxAllowedResourcesLockTimePaidViaBankTransferDisplayUnit\n        fulfillmentType\n        entitlementCreditQuantity\n        entitlementValidityDays\n        listingMetadata {\n          title\n          subTitle\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query locationPricingEditQuery(\n  $locationId: String!\n) {\n  location(id: $locationId) {\n    id\n    canModify\n    products {\n      id\n      latestProductVersionId\n      currency {\n        type\n      }\n      listingMetadata {\n        title\n        about\n      }\n      featureImages {\n        original {\n          url\n        }\n      }\n      pricingOptions {\n        id\n        price\n        membershipTerm\n        billingMode\n        acceptedPaymentMethods\n        availableDays\n        requiredDaysPerWeek\n        minDurationMinutes\n        minDurationDisplayUnit\n        maxDurationMinutes\n        maxDurationDisplayUnit\n        cancellationPolicyType\n        cancellationRefundRules {\n          minutesBefore\n          displayUnit\n          refundPercentage\n        }\n        isTaxInclusive\n        supportsSubscriptionAutoRenewal\n        maxAllowedResourcesLockTimePaidViaCard\n        maxAllowedResourcesLockTimePaidViaCardDisplayUnit\n        maxAllowedResourcesLockTimePaidViaBankTransfer\n        maxAllowedResourcesLockTimePaidViaBankTransferDisplayUnit\n        fulfillmentType\n        entitlementCreditQuantity\n        entitlementValidityDays\n        listingMetadata {\n          title\n          subTitle\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "4fe02ed7e7441cbcb9fb7fb40bebf7a5";
+(node as any).hash = "861b8648458b7cf24c56ed5972a82b89";
 
 export default node;

@@ -6,6 +6,9 @@ import { memo, useMemo } from 'react';
 import { graphql, useFragment } from 'react-relay';
 
 type Props = {
+  fieldProps?: {
+    onChange?: (event: { target: { value: string } }) => void;
+  };
   rootDataRelay: singleChoiceProductType_query$key;
   name: string;
   required?: boolean;
@@ -16,7 +19,7 @@ type MembershipTermDetails = {
   name: string;
 };
 
-const SingleChoiceProductType = ({ rootDataRelay, name, required }: Props) => {
+const SingleChoiceProductType = ({ fieldProps, rootDataRelay, name, required }: Props) => {
   const rootData = useFragment<singleChoiceProductType_query$key>(
     graphql`
       fragment singleChoiceProductType_query on Query {
@@ -38,6 +41,7 @@ const SingleChoiceProductType = ({ rootDataRelay, name, required }: Props) => {
       multiple={false}
       required={required}
       options={items}
+      fieldProps={fieldProps}
       getOptionValue={(option) => (option as MembershipTermDetails).type}
       getOptionLabel={(option: string | MembershipTermDetails) => (option as MembershipTermDetails).name}
       renderOption={(props, option) => {

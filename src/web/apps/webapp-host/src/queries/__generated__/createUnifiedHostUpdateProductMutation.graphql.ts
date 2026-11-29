@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a220fb00f70b479ea44c6b354c22662c>>
+ * @generated SignedSource<<64dd753bb93bc582af2a5a2cc4684c1d>>
  * @lightSyntaxTransform
  */
 
@@ -21,6 +21,7 @@ export type ProductType = "EVENT" | "RESOURCE" | "%future added value";
 export type UpdateProductInput = {
   clientMutationId?: string | null | undefined;
   currency: Currency;
+  expectedProductVersionId?: string | null | undefined;
   featureImages?: ReadonlyArray<CdnImageFileInput> | null | undefined;
   fieldsToUpdate: ReadonlyArray<ProductPatchField>;
   id: string;
@@ -83,6 +84,7 @@ export type createUnifiedHostUpdateProductMutation$data = {
   readonly updateProduct: {
     readonly product: {
       readonly id: string;
+      readonly latestProductVersionId: string;
     };
   };
 };
@@ -128,6 +130,13 @@ v1 = [
             "kind": "ScalarField",
             "name": "id",
             "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "latestProductVersionId",
+            "storageKey": null
           }
         ],
         "storageKey": null
@@ -154,16 +163,16 @@ return {
     "selections": (v1/*:: as any*/)
   },
   "params": {
-    "cacheID": "0ef929be22cfbc9bf53cfacb65b6426c",
+    "cacheID": "1e9a4f672cd8a49487a7ad2c9ecd6d7a",
     "id": null,
     "metadata": {},
     "name": "createUnifiedHostUpdateProductMutation",
     "operationKind": "mutation",
-    "text": "mutation createUnifiedHostUpdateProductMutation(\n  $input: UpdateProductInput!\n) {\n  updateProduct(input: $input) {\n    product {\n      id\n    }\n  }\n}\n"
+    "text": "mutation createUnifiedHostUpdateProductMutation(\n  $input: UpdateProductInput!\n) {\n  updateProduct(input: $input) {\n    product {\n      id\n      latestProductVersionId\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "74eab374ef161028520f6f9a322160d3";
+(node as any).hash = "825fa1638ee1326b38bf0745c3019a6d";
 
 export default node;

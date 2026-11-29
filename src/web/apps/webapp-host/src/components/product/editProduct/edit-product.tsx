@@ -2,7 +2,7 @@ import { FileUploadResponse } from '@/clients/openapi/skedular/v1/core/core/fetc
 import { listingMetadataSchemaShape } from '@/components/listingMetadata';
 import { errorNotificationOptions, NotificationContent } from '@/components/notification';
 import ProductEditorForm from '@/components/product/product-editor-form';
-import { toRequiredDaysPerWeekInput } from '@/components/product/product-editor-shared';
+import { entitlementPricingSchemaFields, toRequiredDaysPerWeekInput } from '@/components/product/product-editor-shared';
 import type { editProduct_query$key } from '@/queries/__generated__/editProduct_query.graphql';
 import type {
   Currency,
@@ -156,7 +156,11 @@ const createCancellationRefundRule = (refundPercentage = '100'): CancellationRef
 const normalizeCancellationRefundRules = (
   cancellationPolicyType: string,
   cancellationRefundRules:
-    | readonly { readonly minutesBefore: string | number; readonly refundPercentage: string | number; readonly displayUnit?: string | null }[]
+    | readonly {
+        readonly minutesBefore: string | number;
+        readonly refundPercentage: string | number;
+        readonly displayUnit?: string | null;
+      }[]
     | CancellationRefundRuleForm[]
     | null
     | undefined,
@@ -236,6 +240,7 @@ const productSchema = () =>
       .of(
         object({
           ...listingMetadataSchemaShape,
+          ...entitlementPricingSchemaFields,
           membershipTerm: string().required('Please choose how often this pricing applies.'),
           price: string()
             .matches(/^\d+(\.\d{1,2})?$/, 'Enter a valid price.')
@@ -353,6 +358,15 @@ const productSchema = () =>
             .required('Please choose a billing mode.')
             .test('is-not-not-set', 'Please choose a billing mode.', (value) => value !== 'NOT_SET'),
           acceptedPaymentMethods: array().min(1, 'Choose at least one accepted payment method.').required('Please choose at least one accepted payment method.'),
+          requiredDaysPerWeek: string().test('weekly-day-selection', 'Set the required number of selected days from 1 up to the enabled weekdays.', function (value) {
+            const { membershipTerm, availableDays, fulfillmentType } = this.parent as PricingOptionForm;
+            if (membershipTerm === 'DAILY' && fulfillmentType !== 'ENTITLEMENT') return !value;
+            if (!value) return true;
+            const required = Number(value);
+            const availableCount = fulfillmentType === 'ENTITLEMENT' ? 7 : availableDays.length || 7;
+            if (Number.isInteger(required) && required > 0 && required <= availableCount) return true;
+            return fulfillmentType === 'ENTITLEMENT' ? this.createError({ message: 'Enter a maximum of 1 to 7 redemptions per week.' }) : false;
+          }),
         }),
       )
       .min(1, 'Add at least one pricing option.')
@@ -366,7 +380,7 @@ const productSchema = () =>
 
           const seenCombinations = new Set<string>();
           for (const pricingOption of value as PricingOptionForm[]) {
-            const combination = `${pricingOption.membershipTerm}|${pricingOption.numberOfResourcesToBook}|${pricingOption.billingMode}|${pricingOption.membershipTerm === 'DAILY' ? '' : pricingOption.requiredDaysPerWeek}`;
+            const combination = `${pricingOption.membershipTerm}|${pricingOption.numberOfResourcesToBook}|${pricingOption.billingMode}|${pricingOption.membershipTerm === 'DAILY' && pricingOption.fulfillmentType !== 'ENTITLEMENT' ? '' : pricingOption.requiredDaysPerWeek}`;
             if (seenCombinations.has(combination)) {
               return false;
             }
@@ -380,12 +394,13 @@ const productSchema = () =>
       .required('Please add at least one pricing option.'),
   });
 
-const EditProduct = ({ rootDataRelay, organizationCustomDomain }: Props) => {
+const EditProduct = ({ rootDataRelay, onReloadRequired, organizationCustomDomain }: Props) => {
   const rootData = useFragment<editProduct_query$key>(
     graphql`
       fragment editProduct_query on Query {
         product(id: $productId) {
           id
+          latestProductVersionId
           inactive
           listingMetadata {
             title
@@ -490,6 +505,7 @@ const EditProduct = ({ rootDataRelay, organizationCustomDomain }: Props) => {
       updateProduct(input: $input) {
         product {
           id
+          latestProductVersionId
           inactive
           listingMetadata {
             title
@@ -625,12 +641,33 @@ const EditProduct = ({ rootDataRelay, organizationCustomDomain }: Props) => {
                     title: pricingOption.listingMetadata.title ?? null,
                     subTitle: pricingOption.listingMetadata.subTitle ?? null,
                     membershipTerm: pricingOption.membershipTerm,
-                    fulfillmentType: (pricingOption as unknown as { fulfillmentType?: string }).fulfillmentType ?? 'RESERVATION',
-                    entitlementCreditQuantity: (pricingOption as unknown as { entitlementCreditQuantity?: number | null }).entitlementCreditQuantity?.toString() ?? '',
-                    entitlementValidityDays: (pricingOption as unknown as { entitlementValidityDays?: number | null }).entitlementValidityDays?.toString() ?? '',
+                    fulfillmentType:
+                      (
+                        pricingOption as unknown as {
+                          fulfillmentType?: string;
+                        }
+                      ).fulfillmentType ?? 'RESERVATION',
+                    entitlementCreditQuantity:
+                      (
+                        pricingOption as unknown as {
+                          entitlementCreditQuantity?: number | null;
+                        }
+                      ).entitlementCreditQuantity?.toString() ?? '',
+                    entitlementValidityDays:
+                      (
+                        pricingOption as unknown as {
+                          entitlementValidityDays?: number | null;
+                        }
+                      ).entitlementValidityDays?.toString() ?? '',
                     price: pricingOption.price.toString(),
                     supportsSubscriptionAutoRenewal:
-                      (pricingOption as unknown as { fulfillmentType?: string }).fulfillmentType === 'ENTITLEMENT' ? false : pricingOption.supportsSubscriptionAutoRenewal,
+                      (
+                        pricingOption as unknown as {
+                          fulfillmentType?: string;
+                        }
+                      ).fulfillmentType === 'ENTITLEMENT'
+                        ? false
+                        : pricingOption.supportsSubscriptionAutoRenewal,
                     numberOfResourcesToBook: pricingOption.numberOfResourcesToBook.toString(),
                     minDurationMinutes: pricingOption.minDurationMinutes ? pricingOption.minDurationMinutes.toString() : '',
                     minDurationDisplayUnit: pricingOption.minDurationDisplayUnit ?? null,
@@ -649,7 +686,12 @@ const EditProduct = ({ rootDataRelay, organizationCustomDomain }: Props) => {
                     maxAllowedResourcesLockTimePaidViaBankTransferDisplayUnit: pricingOption.maxAllowedResourcesLockTimePaidViaBankTransferDisplayUnit ?? null,
                     billingMode: (pricingOption as unknown as { billingMode?: string }).billingMode ?? 'NOT_SET',
                     acceptedPaymentMethods: pricingOption.acceptedPaymentMethods.map((item) => item),
-                    availableDays: (pricingOption as unknown as { availableDays?: readonly string[] }).availableDays?.slice() ?? [],
+                    availableDays:
+                      (
+                        pricingOption as unknown as {
+                          availableDays?: readonly string[];
+                        }
+                      ).availableDays?.slice() ?? [],
                     requiredDaysPerWeek: pricingOption.requiredDaysPerWeek?.toString() ?? '',
                   }))
                 : [createPricingOption(rootData.defaultMaxAllowedResourcesLockTimePaidViaCard)],
@@ -659,19 +701,45 @@ const EditProduct = ({ rootDataRelay, organizationCustomDomain }: Props) => {
   );
   const previousProductValues = useRef<ProductDetails | null>(initialProductValues);
   const previousFeatureImages = useRef<FileUploadResponse[]>(featureImages);
+  const savedProductValues = useRef<ProductDetails | null>(initialProductValues ? structuredClone(initialProductValues) : null);
+  const savedFeatureImages = useRef(structuredClone(featureImages));
+  const savedPrimaryFeatureImage = useRef(primaryFeatureImage);
+  const savedOffers = useRef(structuredClone(initialProductValues?.pricingOptions ?? []));
+  const savedProductVersionId = useRef(rootData.product?.latestProductVersionId);
+  const productUpdateQueue = useRef<Promise<void>>(Promise.resolve());
+  const productSaveScheduled = useRef(false);
+  const [offerSavePending, setOfferSavePending] = useState(false);
+  const [offerSaveError, setOfferSaveError] = useState(false);
+  const [, setOfferSaveVersion] = useState(0);
+  const [productSavePendingCount, setProductSavePendingCount] = useState(0);
+  const [productSaveError, setProductSaveError] = useState(false);
+  const [, setSavedProductVersion] = useState(0);
 
-  const handleProductDetailUpdateClick = (fieldsToUpdate: ProductPatchField[], productDetails: ProductDetails) => {
+  const executeProductDetailUpdate = (fieldsToUpdate: ProductPatchField[], productDetails: ProductDetails, onResult?: (success: boolean) => void) => {
     const { title, subTitle, includedFeatures, type, currency, productTagIds, amenityIds, pricingOptions } = productDetails;
     const product = rootData.product;
     const validFieldsToUpdate = getValidProductPatchFields(productDetailsSchema, fieldsToUpdate, productDetails);
     if (!product || validFieldsToUpdate.length === 0) {
+      onResult?.(false);
       return;
     }
 
     const productTitle = product.listingMetadata.title || 'product';
     const finalFeatureImages = featureImages.map((image) => ({
-      original: image.original ? { url: image.original.url, height: image.original.height, width: image.original.width } : null,
-      thumbnail: image.thumbnail ? { url: image.thumbnail.url, height: image.thumbnail.height, width: image.thumbnail.width } : null,
+      original: image.original
+        ? {
+            url: image.original.url,
+            height: image.original.height,
+            width: image.original.width,
+          }
+        : null,
+      thumbnail: image.thumbnail
+        ? {
+            url: image.thumbnail.url,
+            height: image.thumbnail.height,
+            width: image.thumbnail.width,
+          }
+        : null,
     }));
 
     const normalizedPricingOptions = pricingOptions.map((pricingOption) => ({
@@ -684,6 +752,7 @@ const EditProduct = ({ rootDataRelay, organizationCustomDomain }: Props) => {
         input: {
           clientMutationId: uuid(),
           id: product.id,
+          expectedProductVersionId: savedProductVersionId.current,
           fieldsToUpdate: validFieldsToUpdate,
           listingMetadata: {
             about: '',
@@ -710,7 +779,7 @@ const EditProduct = ({ rootDataRelay, organizationCustomDomain }: Props) => {
             membershipTerm: pricingOption.membershipTerm as MembershipTerm,
             price: Number(pricingOption.price),
             availableDays: pricingOption.availableDays,
-            requiredDaysPerWeek: toRequiredDaysPerWeekInput(pricingOption.membershipTerm, pricingOption.requiredDaysPerWeek),
+            requiredDaysPerWeek: toRequiredDaysPerWeekInput(pricingOption.membershipTerm, pricingOption.requiredDaysPerWeek, pricingOption.fulfillmentType),
             supportsSubscriptionAutoRenewal: isEventType(type) || pricingOption.fulfillmentType === 'ENTITLEMENT' ? false : pricingOption.supportsSubscriptionAutoRenewal,
             fulfillmentType: pricingOption.fulfillmentType as never,
             entitlementCreditQuantity:
@@ -738,81 +807,74 @@ const EditProduct = ({ rootDataRelay, organizationCustomDomain }: Props) => {
           })),
         },
       } as never,
-      onCompleted: (_, errors) => {
-        if (errors && errors.length > 0) {
-          themedToast(<NotificationContent content={`We couldn't update ${productTitle}. ${getRelayErrorMessage(errors)}`} />, errorNotificationOptions);
+      onCompleted: (response, errors) => {
+        if ((errors && errors.length > 0) || !response.updateProduct?.product) {
+          themedToast(
+            <NotificationContent content={`We couldn't update ${productTitle}. ${errors?.length ? getRelayErrorMessage(errors) : 'The server did not confirm the update.'}`} />,
+            errorNotificationOptions,
+          );
+          onResult?.(false);
 
           return;
         }
+        savedProductVersionId.current = response.updateProduct.product.latestProductVersionId;
+        if (savedProductValues.current) {
+          const nextSavedValues = structuredClone(savedProductValues.current);
+          for (const [patchField, fields] of productFieldGroups) {
+            if (validFieldsToUpdate.includes(patchField)) {
+              for (const field of fields) {
+                (nextSavedValues as unknown as Record<string, unknown>)[field] = productDetails[field];
+              }
+            }
+          }
+          savedProductValues.current = nextSavedValues;
+        }
+        if (validFieldsToUpdate.includes('FEATURE_IMAGES')) {
+          savedFeatureImages.current = structuredClone(featureImages);
+          savedPrimaryFeatureImage.current = primaryFeatureImage;
+        }
+        setSavedProductVersion((version) => version + 1);
+        onResult?.(true);
       },
       onError: (error) => {
         themedToast(<NotificationContent content={`We couldn't update ${productTitle}. ${error.message}`} />, errorNotificationOptions);
+        onResult?.(false);
       },
-      optimisticResponse: {
-        updateProduct: {
-          product: {
-            id: product.id,
-            inactive: false,
-            listingMetadata: {
-              title: title ?? '',
-              subTitle: subTitle ?? '',
-              includedFeatures: (includedFeatures ?? '')
-                .split('\n')
-                .map((feature) => feature.trim())
-                .filter((feature) => feature !== ''),
-            },
-            type: {
-              type: type as ProductType,
-              name: '',
-            },
-            currency: {
-              type: currency as Currency,
-              name: '',
-            },
-            productTags: [],
-            amenities: [],
-            featureImages: finalFeatureImages,
-            pricingOptions: normalizedPricingOptions.map((pricingOption, index) => ({
-              id: pricingOption.id,
-              index,
-              listingMetadata: {
-                title: pricingOption.title ?? '',
-                subTitle: pricingOption.subTitle ?? '',
-              },
-              membershipTerm: pricingOption.membershipTerm as MembershipTerm,
-              price: Number(pricingOption.price),
-              availableDays: pricingOption.availableDays,
-              requiredDaysPerWeek: toRequiredDaysPerWeekInput(pricingOption.membershipTerm, pricingOption.requiredDaysPerWeek),
-              supportsSubscriptionAutoRenewal: isEventType(type) || pricingOption.fulfillmentType === 'ENTITLEMENT' ? false : pricingOption.supportsSubscriptionAutoRenewal,
-              fulfillmentType: pricingOption.fulfillmentType as never,
-              entitlementCreditQuantity:
-                pricingOption.fulfillmentType === 'ENTITLEMENT' && pricingOption.entitlementCreditQuantity ? Number(pricingOption.entitlementCreditQuantity) : null,
-              entitlementValidityDays:
-                pricingOption.fulfillmentType === 'ENTITLEMENT' && pricingOption.entitlementValidityDays ? Number(pricingOption.entitlementValidityDays) : null,
-              numberOfResourcesToBook: isEventType(type) ? 1 : Number(pricingOption.numberOfResourcesToBook),
-              minDurationMinutes: pricingOption.minDurationMinutes ? Number(pricingOption.minDurationMinutes) : null,
-              minDurationDisplayUnit: pricingOption.minDurationDisplayUnit,
-              maxDurationMinutes: pricingOption.maxDurationMinutes ? Number(pricingOption.maxDurationMinutes) : null,
-              maxDurationDisplayUnit: pricingOption.maxDurationDisplayUnit,
-              cancellationPolicyType: pricingOption.cancellationPolicyType as never,
-              cancellationRefundRules: pricingOption.cancellationRefundRules.map((item) => ({
-                minutesBefore: Number(item.minutesBefore),
-                displayUnit: item.displayUnit,
-                refundPercentage: Number(item.refundPercentage),
-              })),
-              isTaxInclusive: pricingOption.isTaxInclusive,
-              maxAllowedResourcesLockTimePaidViaCard: Number(pricingOption.maxAllowedResourcesLockTimePaidViaCard),
-              maxAllowedResourcesLockTimePaidViaCardDisplayUnit: pricingOption.maxAllowedResourcesLockTimePaidViaCardDisplayUnit,
-              maxAllowedResourcesLockTimePaidViaBankTransfer: Number(pricingOption.maxAllowedResourcesLockTimePaidViaBankTransfer),
-              maxAllowedResourcesLockTimePaidViaBankTransferDisplayUnit: pricingOption.maxAllowedResourcesLockTimePaidViaBankTransferDisplayUnit,
-              acceptedPaymentMethods: pricingOption.acceptedPaymentMethods.map((type) => type as PaymentMethod),
-            })),
-          },
-        },
-      } as never,
     });
   };
-  const debouncedProductDetailUpdate = useDebounceCallback(handleProductDetailUpdateClick, productAutosaveDebounceTimeout);
+  const handleProductDetailUpdateClick = (fieldsToUpdate: ProductPatchField[], productDetails: ProductDetails, onResult?: (success: boolean) => void) => {
+    if (onResult) setProductSavePendingCount((count) => count + 1);
+    let settled = false;
+    const settle = (success: boolean) => {
+      if (settled) return;
+      settled = true;
+      if (onResult) setProductSavePendingCount((count) => Math.max(0, count - 1));
+      onResult?.(success);
+    };
+    const queuedUpdate = productUpdateQueue.current.then(
+      () =>
+        new Promise<void>((resolve) => {
+          try {
+            executeProductDetailUpdate(fieldsToUpdate, productDetails, (success) => {
+              settle(success);
+              resolve();
+            });
+          } catch (error) {
+            themedToast(
+              <NotificationContent content={`We couldn't update the product. ${error instanceof Error ? error.message : 'The update failed.'}`} />,
+              errorNotificationOptions,
+            );
+            settle(false);
+            resolve();
+          }
+        }),
+    );
+    productUpdateQueue.current = queuedUpdate.catch(() => undefined);
+  };
+  const debouncedProductDetailUpdate = useDebounceCallback((fields: ProductPatchField[], details: ProductDetails, onResult?: (success: boolean) => void) => {
+    productSaveScheduled.current = false;
+    handleProductDetailUpdateClick(fields, details, onResult);
+  }, productAutosaveDebounceTimeout);
 
   const handleFeatureImageUploadCompleted = (response: FileUploadResponse) => {
     setFeatureImages((prev) => [response, ...prev]);
@@ -858,15 +920,107 @@ const EditProduct = ({ rootDataRelay, organizationCustomDomain }: Props) => {
             debounceSetAmenityIds(values?.amenityIds ?? []);
             const productValues = values as ProductDetails;
             const changedFields = getChangedProductFields(previousProductValues.current, productValues, previousFeatureImages.current, featureImages);
-            if (changedFields.length > 0) {
+            const autosaveFields = [
+              ...new Set([...changedFields, ...getChangedProductFields(savedProductValues.current, productValues, savedFeatureImages.current, featureImages)]),
+            ].filter((field) => field !== 'PRICING_OPTIONS');
+            const productDetailsDirty = getChangedProductFields(savedProductValues.current, productValues, savedFeatureImages.current, featureImages).some(
+              (field) => field !== 'PRICING_OPTIONS',
+            );
+            if (changedFields.some((field) => field !== 'PRICING_OPTIONS') && autosaveFields.length > 0) {
               previousProductValues.current = productValues;
               previousFeatureImages.current = featureImages;
-              debouncedProductDetailUpdate(changedFields, productValues);
+              productSaveScheduled.current = true;
+              debouncedProductDetailUpdate(autosaveFields, productValues, (success) => setProductSaveError(!success));
             }
 
             return (
               <ProductEditorForm
                 mode="edit"
+                offersDirty={JSON.stringify(productValues.pricingOptions) !== JSON.stringify(savedOffers.current)}
+                offerSavePending={offerSavePending}
+                offerSaveError={offerSaveError}
+                productDetailsDirty={productDetailsDirty}
+                productDetailsSavePending={productSavePendingCount > 0 || productSaveScheduled.current}
+                productDetailsSaveError={productSaveError}
+                onSaveProductDetails={() => {
+                  debouncedProductDetailUpdate.cancel();
+                  productSaveScheduled.current = false;
+                  const fieldsToSave = getChangedProductFields(savedProductValues.current, productValues, savedFeatureImages.current, featureImages).filter(
+                    (field) => field !== 'PRICING_OPTIONS',
+                  );
+                  if (fieldsToSave.length === 0) return;
+                  setProductSaveError(false);
+                  handleProductDetailUpdateClick(fieldsToSave, productValues, (success) => setProductSaveError(!success));
+                }}
+                onDiscardProductDetails={() => {
+                  debouncedProductDetailUpdate.cancel();
+                  productSaveScheduled.current = false;
+                  const saved = savedProductValues.current;
+                  if (!saved) return;
+                  (
+                    form as unknown as {
+                      change: (name: string, value: unknown) => void;
+                    }
+                  ).change('title', saved.title);
+                  (
+                    form as unknown as {
+                      change: (name: string, value: unknown) => void;
+                    }
+                  ).change('subTitle', saved.subTitle);
+                  (
+                    form as unknown as {
+                      change: (name: string, value: unknown) => void;
+                    }
+                  ).change('includedFeatures', saved.includedFeatures);
+                  (
+                    form as unknown as {
+                      change: (name: string, value: unknown) => void;
+                    }
+                  ).change('type', saved.type);
+                  (
+                    form as unknown as {
+                      change: (name: string, value: unknown) => void;
+                    }
+                  ).change('currency', saved.currency);
+                  (
+                    form as unknown as {
+                      change: (name: string, value: unknown) => void;
+                    }
+                  ).change('productTagIds', saved.productTagIds);
+                  (
+                    form as unknown as {
+                      change: (name: string, value: unknown) => void;
+                    }
+                  ).change('amenityIds', saved.amenityIds);
+                  previousProductValues.current = saved;
+                  previousFeatureImages.current = savedFeatureImages.current;
+                  setFeatureImages(savedFeatureImages.current);
+                  setPrimaryFeatureImage(savedPrimaryFeatureImage.current);
+                  setProductSaveError(false);
+                }}
+                onReloadProduct={onReloadRequired}
+                onSaveOffers={() => {
+                  const offersBeingSaved = structuredClone(productValues.pricingOptions);
+                  setOfferSaveError(false);
+                  setOfferSavePending(true);
+                  handleProductDetailUpdateClick(['PRICING_OPTIONS'], productValues, (success) => {
+                    if (success) {
+                      savedOffers.current = offersBeingSaved;
+                      setOfferSaveVersion((version) => version + 1);
+                    }
+                    setOfferSaveError(!success);
+                    setOfferSavePending(false);
+                  });
+                }}
+                onDiscardOffers={() => {
+                  const restored = structuredClone(savedOffers.current);
+                  (
+                    form as unknown as {
+                      change: (name: string, value: unknown) => void;
+                    }
+                  ).change('pricingOptions', restored);
+                  return restored;
+                }}
                 onSubmit={handleSubmit}
                 rootDataRelay={rootData}
                 values={values as ProductDetails}

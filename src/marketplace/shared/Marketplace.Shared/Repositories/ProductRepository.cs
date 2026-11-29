@@ -21,6 +21,7 @@ public interface IProductRepository : IRepository<Product>
     Task<IReadOnlyList<Product>> GetAllUntrackedAsync(CancellationToken cancellationToken);
     Product Add(Product product);
     Product Update(Product product);
+    void MarkVersionChanged(Product product);
     void RemoveRange(IEnumerable<Product> products);
 
     Task<(PaginatedInfo, IReadOnlyList<Edge<Product>>, int)> GetPaginatedProductsUntrackedAsync(
@@ -78,6 +79,12 @@ public static class ProductExtensions
 public class ProductRepository(MarketplaceDbContext dbContext, TimeProvider timeProvider)
     : RepositoryBase<MarketplaceDbContext, Product>(dbContext, timeProvider), IProductRepository
 {
+    public void MarkVersionChanged(Product product)
+    {
+        product.ModifiedAt = TimeProvider.GetUtcNow();
+        DbContext.Entry(product).Property(item => item.ModifiedAt).IsModified = true;
+    }
+
     public async Task<Product?> GetByIdAsync(string id, CancellationToken cancellationToken) =>
         await DbContext.Product
             .AddDependentObjects(true)

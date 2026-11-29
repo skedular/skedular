@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b2c3dfcc18dc39baffb1e22a2a40ce6d>>
+ * @generated SignedSource<<4d9d1d9767f020a1bf1be248e3f52bb2>>
  * @lightSyntaxTransform
  */
 
@@ -17,6 +17,7 @@ export type hostListingProductReadinessQuery$data = {
     readonly products: ReadonlyArray<{
       readonly id: string;
       readonly inactive: boolean;
+      readonly latestProductVersionId: string;
     }>;
   } | null | undefined;
 };
@@ -69,6 +70,13 @@ v2 = [
             "alias": null,
             "args": null,
             "kind": "ScalarField",
+            "name": "latestProductVersionId",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
             "name": "inactive",
             "storageKey": null
           }
@@ -97,16 +105,16 @@ return {
     "selections": (v2/*:: as any*/)
   },
   "params": {
-    "cacheID": "a1061dd3a3ebc249e17db6f4f0b589fa",
+    "cacheID": "04c5047566326455bf373f6a8e02dd82",
     "id": null,
     "metadata": {},
     "name": "hostListingProductReadinessQuery",
     "operationKind": "query",
-    "text": "query hostListingProductReadinessQuery(\n  $locationId: String!\n) {\n  location(id: $locationId) {\n    id\n    products {\n      id\n      inactive\n    }\n  }\n}\n"
+    "text": "query hostListingProductReadinessQuery(\n  $locationId: String!\n) {\n  location(id: $locationId) {\n    id\n    products {\n      id\n      latestProductVersionId\n      inactive\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "ac52ff40e21445b8646ea376e5d5698a";
+(node as any).hash = "ecc849c407b7b9c616f10d19ff9f434c";
 
 export default node;

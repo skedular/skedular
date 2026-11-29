@@ -12,7 +12,13 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-vi.mock('next/image', () => ({ default: (props: React.ComponentProps<'img'>) => React.createElement('img', { ...props, alt: props.alt ?? '' }) }));
+vi.mock('next/image', () => ({
+  default: (props: React.ComponentProps<'img'>) =>
+    React.createElement('img', {
+      ...props,
+      alt: props.alt ?? '',
+    }),
+}));
 vi.mock('@/components/icons', () => ({ DeleteIcon: () => <span data-testid="delete-icon" /> }));
 
 vi.mock('@skedular/ui', () => ({
@@ -219,6 +225,108 @@ const baseProps = {
 };
 
 describe('ProductEditorForm', () => {
+  it('asks for the product type before displaying type-dependent offer settings', async () => {
+    const user = userEvent.setup();
+    render(<ProductEditorForm {...baseProps} mode="add" values={{ ...baseProps.values, type: '' }} />);
+    await user.click(screen.getByRole('tab', { name: 'Offers' }));
+    expect(screen.getByText(/Choose a product type before configuring offers/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add offer' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Choose product type' }));
+    expect(screen.getByRole('button', { name: /Classification/ })).toHaveAttribute('aria-expanded', 'true');
+  });
+  it('does not preview an invalid refund percentage as a valid policy', async () => {
+    const user = userEvent.setup();
+    const option = {
+      ...baseProps.values.pricingOptions[0],
+      cancellationPolicyType: 'TIERED_REFUND',
+      cancellationRefundRules: [{ minutesBefore: '0', refundPercentage: '101' }],
+    };
+    render(<ProductEditorForm {...baseProps} mode="edit" values={{ ...baseProps.values, pricingOptions: [option] }} />);
+    await user.click(screen.getByRole('tab', { name: 'Offers' }));
+    await user.click(screen.getByRole('button', { name: /Cancellation/ }));
+    expect(screen.getByText('Enter a valid timing and refund percentage to preview this rule.')).toBeInTheDocument();
+    expect(screen.queryByText(/refund 101%/)).not.toBeInTheDocument();
+  });
+  it('keeps a dirty offer open when browser history navigation is canceled', () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const pushState = vi.spyOn(window.history, 'pushState');
+    const onDiscardOffers = vi.fn();
+    render(<ProductEditorForm {...baseProps} mode="edit" offersDirty onDiscardOffers={onDiscardOffers} />);
+
+    window.dispatchEvent(new PopStateEvent('popstate'));
+
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(pushState).toHaveBeenCalled();
+    expect(onDiscardOffers).not.toHaveBeenCalled();
+    confirm.mockRestore();
+    pushState.mockRestore();
+  });
+  it('protects an unsaved offer when switching and discards only after confirmation', async () => {
+    const user = userEvent.setup();
+    const second = {
+      ...baseProps.values.pricingOptions[0],
+      id: 'offer-2',
+      title: 'Weekly pass',
+      membershipTerm: 'WEEKLY',
+    };
+    const onDiscardOffers = vi.fn(() => [baseProps.values.pricingOptions[0], second]);
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    render(
+      <ProductEditorForm
+        {...baseProps}
+        mode="edit"
+        offersDirty
+        onDiscardOffers={onDiscardOffers}
+        values={{
+          ...baseProps.values,
+          pricingOptions: [baseProps.values.pricingOptions[0], second],
+        }}
+      />,
+    );
+    await user.click(screen.getByRole('tab', { name: 'Offers' }));
+    await user.click(screen.getByRole('button', { name: /Weekly pass.*\$25/ }));
+    expect(onDiscardOffers).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: /Weekly pass.*\$25/ }));
+    expect(onDiscardOffers).toHaveBeenCalledOnce();
+    expect(screen.getByText('Offer 2 of 2')).toBeInTheDocument();
+    confirm.mockRestore();
+  });
+
+  it('keeps invalid offer changes unsaved and opens the relevant section', async () => {
+    const user = userEvent.setup();
+    const onSaveOffers = vi.fn();
+    render(
+      <ProductEditorForm
+        {...baseProps}
+        mode="edit"
+        offersDirty
+        onSaveOffers={onSaveOffers}
+        errors={{ pricingOptions: [{ entitlementValidityDays: 'Enter the validity in days.' }] }}
+      />,
+    );
+    await user.click(screen.getByRole('tab', { name: 'Offers' }));
+    await user.click(screen.getByRole('button', { name: 'Save offer' }));
+    expect(onSaveOffers).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /Term & booking/ })).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('saves valid offer changes only when explicitly requested', async () => {
+    const user = userEvent.setup();
+    const onSaveOffers = vi.fn();
+    render(<ProductEditorForm {...baseProps} mode="edit" offersDirty onSaveOffers={onSaveOffers} />);
+    await user.click(screen.getByRole('tab', { name: 'Offers' }));
+    expect(onSaveOffers).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Save offer' }));
+    expect(onSaveOffers).toHaveBeenCalledOnce();
+  });
+  it('shows offer validation errors prominently and links to the affected offer', async () => {
+    const user = userEvent.setup();
+    render(<ProductEditorForm {...baseProps} mode="edit" errors={{ pricingOptions: [{ entitlementValidityDays: 'Enter the validity in days.' }] }} />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter the validity in days.');
+    await user.click(screen.getByRole('button', { name: /Daily pass \(1 issue\)/ }));
+    expect(screen.getByRole('tab', { name: 'Offers' })).toHaveAttribute('aria-selected', 'true');
+  });
   it('keeps duration fields canonical while carrying optional display units', () => {
     const option = baseProps.values.pricingOptions[0];
 
@@ -232,7 +340,11 @@ describe('ProductEditorForm', () => {
 
   it('shows the modern presentation and customer-facing details', async () => {
     const user = userEvent.setup();
-    const featureImage = { id: 'cover-image', original: { url: 'https://example.test/cover.png' }, thumbnail: { url: 'https://example.test/thumb.png' } };
+    const featureImage = {
+      id: 'cover-image',
+      original: { url: 'https://example.test/cover.png' },
+      thumbnail: { url: 'https://example.test/thumb.png' },
+    };
 
     render(<ProductEditorForm {...baseProps} mode="edit" featureImages={[featureImage]} primaryFeatureImage={featureImage} />);
 
@@ -249,8 +361,16 @@ describe('ProductEditorForm', () => {
     const onUploadCompleted = vi.fn();
     const onRemoveFeatureImage = vi.fn();
     const onSetPrimaryFeatureImage = vi.fn();
-    const firstImage = { id: 'first-image', original: { url: 'https://example.test/one.png' }, thumbnail: { url: 'https://example.test/one-thumb.png' } };
-    const secondImage = { id: 'second-image', original: { url: 'https://example.test/two.png' }, thumbnail: { url: 'https://example.test/two-thumb.png' } };
+    const firstImage = {
+      id: 'first-image',
+      original: { url: 'https://example.test/one.png' },
+      thumbnail: { url: 'https://example.test/one-thumb.png' },
+    };
+    const secondImage = {
+      id: 'second-image',
+      original: { url: 'https://example.test/two.png' },
+      thumbnail: { url: 'https://example.test/two-thumb.png' },
+    };
 
     render(
       <ProductEditorForm
@@ -289,11 +409,24 @@ describe('ProductEditorForm', () => {
 
   it('duplicates and removes offers, while protecting the final offer', async () => {
     const user = userEvent.setup();
-    const secondOffer = { ...baseProps.values.pricingOptions[0], id: 'offer-2', title: 'Weekly pass', membershipTerm: 'WEEKLY' };
+    const secondOffer = {
+      ...baseProps.values.pricingOptions[0],
+      id: 'offer-2',
+      title: 'Weekly pass',
+      membershipTerm: 'WEEKLY',
+    };
     const change = vi.fn();
 
     const { unmount } = render(
-      <ProductEditorForm {...baseProps} mode="edit" form={{ change }} values={{ ...baseProps.values, pricingOptions: [baseProps.values.pricingOptions[0], secondOffer] }} />,
+      <ProductEditorForm
+        {...baseProps}
+        mode="edit"
+        form={{ change }}
+        values={{
+          ...baseProps.values,
+          pricingOptions: [baseProps.values.pricingOptions[0], secondOffer],
+        }}
+      />,
     );
     await user.click(screen.getByRole('tab', { name: 'Offers' }));
     await user.click(screen.getByRole('button', { name: 'Actions for Daily pass' }));
@@ -363,6 +496,100 @@ describe('ProductEditorForm', () => {
 
     await user.click(screen.getByRole('button', { name: /Term & booking/ }));
     expect(screen.getByText(/booking limits that apply when customers use credits/)).toBeInTheDocument();
+    expect(screen.queryByText('Membership term')).not.toBeInTheDocument();
+    expect(screen.getByText(/Minimum booking duration:/)).toBeInTheDocument();
+    expect(screen.getByText(/Maximum booking duration:/)).toBeInTheDocument();
+  });
+
+  it('shows a membership term for an auto-renewing credit entitlement', async () => {
+    const user = userEvent.setup();
+    render(
+      <ProductEditorForm
+        {...baseProps}
+        mode="edit"
+        values={{
+          ...baseProps.values,
+          pricingOptions: [
+            {
+              ...baseProps.values.pricingOptions[0],
+              fulfillmentType: 'ENTITLEMENT',
+              supportsSubscriptionAutoRenewal: true,
+              membershipTerm: 'MONTHLY',
+            },
+          ],
+        }}
+      />,
+    );
+    await user.click(screen.getByRole('tab', { name: 'Offers' }));
+    await user.click(screen.getByRole('button', { name: /Term & booking/ }));
+    expect(screen.getAllByText('Membership term').length).toBeGreaterThan(0);
+    await user.click(screen.getByRole('button', { name: /Payments/ }));
+    expect(screen.getByRole('button', { name: 'Help for Auto-renew subscription' })).toBeInTheDocument();
+  });
+
+  it('hides membership term and resource quantity for an event offer', async () => {
+    const user = userEvent.setup();
+    const eventOffer = { ...baseProps.values.pricingOptions[0], membershipTerm: 'NOT_SET' };
+    render(<ProductEditorForm {...baseProps} mode="edit" values={{ ...baseProps.values, type: 'EVENT', pricingOptions: [eventOffer] }} />);
+    await user.click(screen.getByRole('tab', { name: 'Offers' }));
+    await user.click(screen.getByRole('button', { name: /Term & booking/ }));
+    expect(screen.queryByRole('button', { name: 'Help for Membership term' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Help for Number of Resources to Book' })).not.toBeInTheDocument();
+    expect(screen.queryByText('1 resource')).not.toBeInTheDocument();
+    expect(screen.queryByText('Not Set')).not.toBeInTheDocument();
+  });
+
+  it('preserves hidden reservation settings while an event product change is pending', () => {
+    const change = vi.fn();
+    const eventOffer = {
+      ...baseProps.values.pricingOptions[0],
+      membershipTerm: 'MONTHLY',
+      supportsSubscriptionAutoRenewal: true,
+      numberOfResourcesToBook: '3',
+    };
+
+    render(
+      <ProductEditorForm
+        {...baseProps}
+        mode="edit"
+        form={{ change }}
+        values={{
+          ...baseProps.values,
+          type: 'EVENT',
+          pricingOptions: [eventOffer],
+        }}
+      />,
+    );
+
+    expect(change).not.toHaveBeenCalled();
+  });
+
+  it('shows only the hold window for the selected payment method', async () => {
+    const user = userEvent.setup();
+    render(<ProductEditorForm {...baseProps} mode="edit" />);
+    await user.click(screen.getByRole('tab', { name: 'Offers' }));
+    await user.click(screen.getByRole('button', { name: /Advanced/ }));
+    expect(screen.getByRole('button', { name: 'Help for Card payment lock window' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Help for Bank transfer lock window' })).not.toBeInTheDocument();
+  });
+
+  it('describes payment windows without resource holds for credit purchases', async () => {
+    const user = userEvent.setup();
+    const option = {
+      ...baseProps.values.pricingOptions[0],
+      fulfillmentType: 'ENTITLEMENT',
+      membershipTerm: 'NOT_SET',
+      supportsSubscriptionAutoRenewal: false,
+      entitlementCreditQuantity: '5',
+      entitlementValidityDays: '30',
+    };
+    render(<ProductEditorForm {...baseProps} mode="edit" values={{ ...baseProps.values, pricingOptions: [option] }} />);
+    await user.click(screen.getByRole('tab', { name: 'Offers' }));
+    expect(screen.queryByText('Not Set')).not.toBeInTheDocument();
+    expect(screen.getAllByText('5 credits').length).toBeGreaterThan(0);
+    await user.click(screen.getByRole('button', { name: /Advanced/ }));
+    expect(screen.getByRole('button', { name: 'Help for Card payment window' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Help for Card payment lock window' })).not.toBeInTheDocument();
   });
 
   it('provides field guidance for product relationships and offer rules', async () => {

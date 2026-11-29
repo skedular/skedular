@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d4b1d82b492c5b22698fbef6a173c547>>
+ * @generated SignedSource<<dd229bffd1dafd951f001323e82f4ef9>>
  * @lightSyntaxTransform
  */
 
@@ -58,6 +58,7 @@ export type editProduct_query$data = {
     }>;
     readonly id: string;
     readonly inactive: boolean;
+    readonly latestProductVersionId: string;
     readonly listingMetadata: {
       readonly includedFeatures: ReadonlyArray<string> | null | undefined;
       readonly subTitle: string | null | undefined;
@@ -214,6 +215,13 @@ return {
       "plural": false,
       "selections": [
         (v0/*:: as any*/),
+        {
+          "alias": null,
+          "args": null,
+          "kind": "ScalarField",
+          "name": "latestProductVersionId",
+          "storageKey": null
+        },
         {
           "alias": null,
           "args": null,
@@ -623,6 +631,6 @@ return {
 };
 })();
 
-(node as any).hash = "ef1b5b62c4ca8aa1dc2752845c9c68bd";
+(node as any).hash = "54d69255c79cb9b4c2f890633efc562d";
 
 export default node;

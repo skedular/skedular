@@ -13,6 +13,9 @@ public class UpdateProductInput
     [GraphQLName("id")]
     public string Id { get; set; } = string.Empty;
 
+    [GraphQLName("expectedProductVersionId")]
+    public string? ExpectedProductVersionId { get; set; }
+
     [GraphQLName("fieldsToUpdate")]
     public HashSet<ProductPatchField> FieldsToUpdate { get; set; } = [];
 

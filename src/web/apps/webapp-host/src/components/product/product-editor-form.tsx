@@ -14,6 +14,7 @@ import {
   sanitizeWeeklyRequiredDays,
 } from '@/components/product/product-editor-shared';
 import { ImageFileUploaderWithCropper } from '@/libs/image-file-uploader';
+import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
@@ -44,6 +45,17 @@ import { memo, useEffect, useMemo, useState } from 'react';
 
 type Props = {
   mode: 'add' | 'edit';
+  offersDirty?: boolean;
+  offerSavePending?: boolean;
+  offerSaveError?: boolean;
+  productDetailsDirty?: boolean;
+  productDetailsSavePending?: boolean;
+  productDetailsSaveError?: boolean;
+  onSaveOffers?: () => void;
+  onDiscardOffers?: () => PricingOptionForm[];
+  onSaveProductDetails?: () => void;
+  onDiscardProductDetails?: () => void;
+  onReloadProduct?: () => void;
   onSubmit: (event?: Partial<Pick<React.SyntheticEvent, 'preventDefault' | 'stopPropagation'>>) => Promise<Record<string, unknown> | undefined> | undefined;
   rootDataRelay: {
     defaultMaxAllowedResourcesLockTimePaidViaCard: number;
@@ -153,6 +165,17 @@ const getCancellationPolicyPreview = (pricingOption: PricingOptionForm) => {
 
 const ProductEditorForm = ({
   mode,
+  offersDirty = false,
+  offerSavePending = false,
+  offerSaveError = false,
+  productDetailsDirty = false,
+  productDetailsSavePending = false,
+  productDetailsSaveError = false,
+  onSaveOffers,
+  onDiscardOffers,
+  onSaveProductDetails,
+  onDiscardProductDetails,
+  onReloadProduct,
   onSubmit,
   rootDataRelay,
   values,
@@ -176,6 +199,58 @@ const ProductEditorForm = ({
     pricingOptions.findIndex((pricingOption) => pricingOption.id === expandedOfferId),
   );
   const activeOffer = pricingOptions[activeOfferIndex] ?? null;
+
+  useEffect(() => {
+    const hasUnsavedChanges = offersDirty || productDetailsDirty || offerSavePending || productDetailsSavePending;
+    if (mode !== 'edit' || !hasUnsavedChanges) return;
+    const originalUrl = window.location.href;
+    const beforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    const navigate = (event: MouseEvent) => {
+      const link = event.target instanceof Element ? (event.target.closest('a[href]') as HTMLAnchorElement | null) : null;
+      if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target === '_blank') return;
+      const target = new URL(link.href, window.location.href);
+      if (target.origin === window.location.origin && target.pathname === window.location.pathname) return;
+      if (offerSavePending || productDetailsSavePending || !window.confirm('You have unsaved product changes. Discard them and leave this page?')) {
+        event.preventDefault();
+        event.stopPropagation();
+      } else {
+        if (offersDirty) onDiscardOffers?.();
+        if (productDetailsDirty) onDiscardProductDetails?.();
+      }
+    };
+    const historyNavigation = (event: PopStateEvent) => {
+      if (offerSavePending || productDetailsSavePending || !window.confirm('You have unsaved product changes. Discard them and leave this page?')) {
+        event.stopImmediatePropagation();
+        window.history.pushState(null, '', originalUrl);
+      } else {
+        if (offersDirty) onDiscardOffers?.();
+        if (productDetailsDirty) onDiscardProductDetails?.();
+      }
+    };
+    window.addEventListener('beforeunload', beforeUnload);
+    window.addEventListener('popstate', historyNavigation, true);
+    document.addEventListener('click', navigate, true);
+    return () => {
+      window.removeEventListener('beforeunload', beforeUnload);
+      window.removeEventListener('popstate', historyNavigation, true);
+      document.removeEventListener('click', navigate, true);
+    };
+  }, [mode, offerSavePending, offersDirty, onDiscardOffers, productDetailsDirty, productDetailsSavePending, onDiscardProductDetails]);
+
+  const withOfferChangesResolved = (action: (options: PricingOptionForm[]) => void) => {
+    if (mode !== 'edit' || !offersDirty) {
+      action(pricingOptions);
+    } else if (!offerSavePending && window.confirm('You have unsaved offer changes. Discard them and continue?')) {
+      const restored = onDiscardOffers?.() ?? pricingOptions;
+      if (expandedOfferId && !restored.some((offer) => offer.id === expandedOfferId)) {
+        setExpandedOfferId(restored[0]?.id ?? false);
+      }
+      action(restored);
+    }
+  };
   const pageTitle = mode === 'add' ? 'Create Product' : 'Edit Product';
   const pageDescription =
     mode === 'add'
@@ -200,18 +275,18 @@ const ProductEditorForm = ({
 
   useEffect(() => {
     values.pricingOptions.forEach((pricingOption, index) => {
-      if (pricingOption.membershipTerm === 'DAILY' && pricingOption.requiredDaysPerWeek) {
+      if (pricingOption.membershipTerm === 'DAILY' && pricingOption.fulfillmentType !== 'ENTITLEMENT' && pricingOption.requiredDaysPerWeek) {
         form.change(`pricingOptions[${index}].requiredDaysPerWeek`, '');
       }
     });
   }, [form, values.pricingOptions]);
 
-  const addOffer = (membershipTerm: string) => {
+  const addOffer = (membershipTerm: string, options = pricingOptions) => {
     const nextOffer = {
       ...createPricingOption(rootDataRelay.defaultMaxAllowedResourcesLockTimePaidViaCard),
       membershipTerm,
     };
-    const nextPricingOptions = [...(values?.pricingOptions ?? []), nextOffer];
+    const nextPricingOptions = [...options, nextOffer];
     form.change('pricingOptions', nextPricingOptions);
     setExpandedOfferId(nextOffer.id);
   };
@@ -271,10 +346,10 @@ const ProductEditorForm = ({
           </FormFieldLabel>
           {pricingOption.fulfillmentType === 'ENTITLEMENT' ? (
             <StackRow sx={{ gap: 2, flexWrap: 'wrap' }}>
-              <FormFieldLabel label="Credit quantity">
+              <FormFieldLabel label="Credit quantity" required>
                 <TextField name={`pricingOptions[${index}].entitlementCreditQuantity`} />
               </FormFieldLabel>
-              <FormFieldLabel label="Validity (days)">
+              <FormFieldLabel label="Validity (days)" required>
                 <TextField name={`pricingOptions[${index}].entitlementValidityDays`} />
               </FormFieldLabel>
               <FormFieldLabel
@@ -329,6 +404,23 @@ const ProductEditorForm = ({
         </SettingsSectionCard>
       ) : null}
 
+      {pricingOption.fulfillmentType === 'ENTITLEMENT' ? (
+        <SettingsSectionCard title="Credit Booking Duration" description="When a customer redeems a credit, these duration limits apply to the booking.">
+          <DurationField
+            name={`pricingOptions[${index}].minDurationMinutes`}
+            unitName={`pricingOptions[${index}].minDurationDisplayUnit`}
+            label="Minimum booking duration"
+            required
+          />
+          <DurationField
+            name={`pricingOptions[${index}].maxDurationMinutes`}
+            unitName={`pricingOptions[${index}].maxDurationDisplayUnit`}
+            label="Maximum booking duration"
+            required
+          />
+        </SettingsSectionCard>
+      ) : null}
+
       <SettingsSectionCard
         title="Payments"
         description="Host bookings are paid securely by card. Skedular routes the Host proceeds through Stripe Connect after retaining its commission."
@@ -340,7 +432,10 @@ const ProductEditorForm = ({
           <FormFieldLabel>
             <Switches
               name={`pricingOptions[${index}].supportsSubscriptionAutoRenewal`}
-              data={{ label: 'Supports subscription auto renewal?', value: 'supportsSubscriptionAutoRenewal' }}
+              data={{
+                label: 'Supports subscription auto renewal?',
+                value: 'supportsSubscriptionAutoRenewal',
+              }}
             />
           </FormFieldLabel>
         ) : null}
@@ -519,7 +614,10 @@ const ProductEditorForm = ({
             <Box
               sx={{
                 display: 'grid',
-                gridTemplateColumns: { xs: 'repeat(auto-fill, minmax(140px, 1fr))', sm: 'repeat(auto-fill, minmax(180px, 1fr))' },
+                gridTemplateColumns: {
+                  xs: 'repeat(auto-fill, minmax(140px, 1fr))',
+                  sm: 'repeat(auto-fill, minmax(180px, 1fr))',
+                },
                 gap: 2,
               }}
             >
@@ -591,11 +689,11 @@ const ProductEditorForm = ({
                   <SmallIconTypography label="Select one offer to edit. Add new ones only when the commercial model is genuinely different." />
                 </StackColumn>
                 <StackRow sx={{ flexWrap: 'wrap', gap: 1 }}>
-                  <Button variant="outlined" onClick={() => addOffer('DAILY')}>
+                  <Button variant="outlined" onClick={() => withOfferChangesResolved((options) => addOffer('DAILY', options))}>
                     Add Daily Offer
                   </Button>
                   {!isEventProduct ? (
-                    <Button variant="outlined" onClick={() => addOffer('MONTHLY')}>
+                    <Button variant="outlined" onClick={() => withOfferChangesResolved((options) => addOffer('MONTHLY', options))}>
                       Add Monthly Offer
                     </Button>
                   ) : null}
@@ -605,7 +703,7 @@ const ProductEditorForm = ({
                   <Button
                     key={pricingOption.id}
                     variant={expandedOfferId === pricingOption.id ? 'contained' : 'outlined'}
-                    onClick={() => setExpandedOfferId(pricingOption.id)}
+                    onClick={() => withOfferChangesResolved(() => setExpandedOfferId(pricingOption.id))}
                     sx={{ justifyContent: 'space-between', textTransform: 'none', px: 1.5, py: 1.25 }}
                   >
                     <Box sx={{ textAlign: 'left' }}>
@@ -628,18 +726,45 @@ const ProductEditorForm = ({
                         <LeadIconTypography label={activeOffer.title?.trim() || `Offer ${activeOfferIndex + 1}`} />
                         <SmallIconTypography label="Work through this offer section by section. The pricing logic is isolated here from the rest of the product." />
                       </StackColumn>
-                      {pricingOptions.length > 1 ? (
-                        <Button
-                          color="error"
-                          onClick={() => {
-                            const nextPricingOptions = pricingOptions.filter((_, itemIndex) => itemIndex !== activeOfferIndex);
-                            form.change('pricingOptions', nextPricingOptions);
-                            setExpandedOfferId(nextPricingOptions[0]?.id ?? false);
-                          }}
-                        >
-                          Remove Offer
-                        </Button>
-                      ) : null}
+                      <StackRow sx={{ gap: 1, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                        {mode === 'edit' ? (
+                          <>
+                            <SmallIconTypography label={offerSavePending ? 'Saving offer changes…' : offersDirty ? 'Unsaved offer changes' : 'Offer changes saved'} />
+                            <Button type="button" variant="contained" disabled={!offersDirty || offerSavePending} onClick={onSaveOffers}>
+                              Save offer changes
+                            </Button>
+                            <Button type="button" disabled={!offersDirty || offerSavePending} onClick={() => withOfferChangesResolved(() => undefined)}>
+                              Discard changes
+                            </Button>
+                            {offerSaveError && onReloadProduct ? (
+                              <Button
+                                type="button"
+                                color="error"
+                                disabled={offerSavePending}
+                                onClick={() => {
+                                  if (window.confirm('Reload the latest product and discard your unsaved changes?')) onReloadProduct();
+                                }}
+                              >
+                                Reload latest product
+                              </Button>
+                            ) : null}
+                          </>
+                        ) : null}
+                        {pricingOptions.length > 1 ? (
+                          <Button
+                            color="error"
+                            onClick={() => {
+                              withOfferChangesResolved((options) => {
+                                const nextPricingOptions = options.filter((option) => option.id !== activeOffer.id);
+                                form.change('pricingOptions', nextPricingOptions);
+                                setExpandedOfferId(nextPricingOptions[0]?.id ?? false);
+                              });
+                            }}
+                          >
+                            Remove Offer
+                          </Button>
+                        ) : null}
+                      </StackRow>
                     </StackRow>
                   </CardContent>
                 </Card>
@@ -659,8 +784,15 @@ const ProductEditorForm = ({
         </Box>
       </SettingsSectionCard>
 
-      {typeof errors === 'object' && errors !== null && 'pricingOptions' in errors && typeof errors.pricingOptions === 'string' ? (
-        <BodyIconTypography label={errors.pricingOptions} sx={{ color: 'error.main' }} />
+      {typeof errors === 'object' && errors !== null && 'pricingOptions' in errors && errors.pricingOptions ? (
+        <Alert severity="error" role="alert">
+          <StackColumn spacing={0.5}>
+            {summarizeErrors(errors.pricingOptions).map((item) => (
+              <BodyIconTypography key={item} label={item} sx={{ color: 'error.main' }} />
+            ))}
+            {offersDirty && mode === 'edit' ? <SmallIconTypography label="Offer changes were not saved. Fix these issues, then save the offer again." /> : null}
+          </StackColumn>
+        </Alert>
       ) : null}
     </StackColumn>
   );
@@ -696,12 +828,45 @@ const ProductEditorForm = ({
 
   return (
     <FormStackColumn onSubmit={onSubmit}>
-      <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center', px: { xs: 0, sm: 1, md: 2 }, pb: defaultPadding }}>
+      <Box
+        sx={{
+          width: '100%',
+          display: 'flex',
+          justifyContent: 'center',
+          px: { xs: 0, sm: 1, md: 2 },
+          pb: defaultPadding,
+        }}
+      >
         <StackColumn sx={{ width: '100%', maxWidth: 1200, mx: 'auto', backgroundColor: 'transparent', gap: 2 }}>
           <PageHeaderPanel eyebrow="Product setup" title={pageTitle} description={pageDescription}>
             <SmallIconTypography
               label={mode === 'add' ? 'Basics first, then offers, then a final check before saving.' : 'Update the product in smaller sections instead of one long form.'}
             />
+            {mode === 'edit' && (productDetailsDirty || productDetailsSavePending) ? (
+              <StackRow sx={{ alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1 }}>
+                <SmallIconTypography
+                  label={productDetailsSavePending ? 'Saving product changes…' : productDetailsSaveError ? 'Product changes were not saved.' : 'Unsaved product changes'}
+                />
+                <Button type="button" variant="contained" disabled={productDetailsSavePending} onClick={onSaveProductDetails}>
+                  {productDetailsSaveError ? 'Retry saving product changes' : 'Save product changes'}
+                </Button>
+                {productDetailsSaveError && onReloadProduct ? (
+                  <Button
+                    type="button"
+                    color="error"
+                    disabled={productDetailsSavePending}
+                    onClick={() => {
+                      if (window.confirm('Reload the latest product and discard your unsaved changes?')) onReloadProduct();
+                    }}
+                  >
+                    Reload latest product
+                  </Button>
+                ) : null}
+                <Button type="button" disabled={productDetailsSavePending} onClick={onDiscardProductDetails}>
+                  Discard product changes
+                </Button>
+              </StackRow>
+            ) : null}
           </PageHeaderPanel>
 
           <GuidedEditorProgress steps={steps} activeStepId={activeStep} onStepChange={(stepId) => setActiveStep(stepId as ProductEditorStep['id'])} variant="compact" />

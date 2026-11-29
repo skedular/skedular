@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using WorkOS;
 
-namespace Enterprise.Shared.UnitTests.Security.IdentityProviders.WorkOS.WorkOSTokenServiceTests;
+namespace Enterprise.Shared.UnitTests.IdentityProviders.WorkOS.WorkOSTokenServiceTests;
 
 [Trait(CategoryNames.Key, CategoryNames.Unit)]
 public class VerifyTokenAsyncShould

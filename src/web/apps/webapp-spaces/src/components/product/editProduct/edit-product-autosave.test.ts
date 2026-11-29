@@ -23,16 +23,28 @@ describe('edit product autosave', () => {
     const source = readFileSync(resolve(process.cwd(), 'src/components/product/editProduct/edit-product.tsx'), 'utf8');
 
     expect(source).toContain('getComparableProductFieldValue');
-    expect(source).toContain('productDetails.pricingOptions.map(({ id, ...pricingOption }) =>');
+    expect(source).toMatch(/productDetails\.pricingOptions\.map\(\(\{\s*id,\s*\.\.\.pricingOption\s*\}\)\s*=>/);
     expect(source).toContain('void id');
     expect(source).toContain('getComparableProductFieldValue(left, f)');
     expect(source).toContain('getComparableProductFieldValue(right, f)');
   });
 
-  it('shows saved-state and failed-state feedback for product edits', () => {
+  it('serializes autosaves and explicit offer saves against the latest product version', () => {
     const source = readFileSync(resolve(process.cwd(), 'src/components/product/editProduct/edit-product.tsx'), 'utf8');
 
+    expect(source).toContain('productUpdateQueue.current.then');
+    expect(source).toContain('executeProductDetailUpdate(fieldsToUpdate, productDetails');
+    expect(source).toContain('expectedProductVersionId: savedProductVersionId.current');
+    expect(source).toContain('productUpdateQueue.current = queuedUpdate.catch');
+  });
+
+  it('shows saved-state and failed-state feedback for product edits', () => {
+    const source = readFileSync(resolve(process.cwd(), 'src/components/product/editProduct/edit-product.tsx'), 'utf8');
+    const formSource = readFileSync(resolve(process.cwd(), 'src/components/product/product-editor-form.tsx'), 'utf8');
+
     expect(source).toContain('errorNotificationOptions');
+    expect(source).toContain('savedProductValues.current');
+    expect(formSource).toContain('Retry saving product changes');
   });
 
   it('sends duration display units in the persisted pricing mutation payload', () => {

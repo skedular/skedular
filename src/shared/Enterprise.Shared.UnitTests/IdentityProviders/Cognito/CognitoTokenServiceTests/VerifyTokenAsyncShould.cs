@@ -7,7 +7,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 
-namespace Enterprise.Shared.UnitTests.Security.IdentityProviders.Cognito.CognitoTokenServiceTests;
+namespace Enterprise.Shared.UnitTests.IdentityProviders.Cognito.CognitoTokenServiceTests;
 
 [Trait(CategoryNames.Key, CategoryNames.Unit)]
 public class VerifyTokenAsyncShould

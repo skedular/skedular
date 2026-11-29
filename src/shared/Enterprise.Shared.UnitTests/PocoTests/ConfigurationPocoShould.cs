@@ -166,12 +166,12 @@ public class ConfigurationPocoShould
                 Issuer = "iss",
                 Audiences = "aud",
             },
-            Google = new IdentityProviders.Configurations.Google
+            Google = new Shared.IdentityProviders.Configurations.Google
             {
                 ApplicationId = "appId",
                 Issuer = "google",
             },
-            WorkOS = new IdentityProviders.Configurations.WorkOS
+            WorkOS = new Shared.IdentityProviders.Configurations.WorkOS
             {
                 JwksUri = new Uri("https://workos.example.com"),
                 Issuer = "workos",

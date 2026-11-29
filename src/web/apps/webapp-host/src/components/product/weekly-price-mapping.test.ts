@@ -7,5 +7,6 @@ describe('weekly price mapping', () => {
     expect(toRequiredDaysPerWeekInput('WEEKLY', '  ')).toBeNull();
     expect(toRequiredDaysPerWeekInput('MONTHLY', '2')).toBe(2);
     expect(toRequiredDaysPerWeekInput('DAILY', '2')).toBeNull();
+    expect(toRequiredDaysPerWeekInput('DAILY', '2', 'ENTITLEMENT')).toBe(2);
   });
 });

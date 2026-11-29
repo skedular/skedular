@@ -68,7 +68,11 @@ export const createCancellationRefundRule = (refundPercentage = '100'): Cancella
 export const normalizeCancellationRefundRules = (
   cancellationPolicyType: string,
   cancellationRefundRules:
-    | readonly { readonly minutesBefore: string | number; readonly refundPercentage: string | number; readonly displayUnit?: 'MINUTES' | 'HOURS' | null }[]
+    | readonly {
+        readonly minutesBefore: string | number;
+        readonly refundPercentage: string | number;
+        readonly displayUnit?: 'MINUTES' | 'HOURS' | null;
+      }[]
     | CancellationRefundRuleForm[]
     | null
     | undefined,
@@ -133,10 +137,21 @@ export const isSubscriptionCadence = (membershipTerm?: string | null) =>
 
 export const isEventType = (type?: string | null) => type === 'EVENT';
 
-export const toRequiredDaysPerWeekInput = (membershipTerm: string, requiredDaysPerWeek: string) =>
-  membershipTerm !== 'DAILY' && requiredDaysPerWeek.trim() ? Number(requiredDaysPerWeek) : null;
+export const toRequiredDaysPerWeekInput = (membershipTerm: string, requiredDaysPerWeek: string, fulfillmentType?: string) =>
+  (fulfillmentType === 'ENTITLEMENT' || (membershipTerm !== 'DAILY' && membershipTerm !== 'NOT_SET')) && requiredDaysPerWeek.trim() ? Number(requiredDaysPerWeek) : null;
 
 export const sanitizeWeeklyRequiredDays = (value: string) => value.replace(/[^0-9]/g, '').slice(0, 1);
+
+export const entitlementPricingSchemaFields = {
+  entitlementCreditQuantity: string().when('fulfillmentType', {
+    is: 'ENTITLEMENT',
+    then: (schema) => schema.required('Enter the number of credits.').matches(/^[1-9]\d*$/, 'Enter a whole number greater than zero.'),
+  }),
+  entitlementValidityDays: string().when('fulfillmentType', {
+    is: 'ENTITLEMENT',
+    then: (schema) => schema.required('Enter the validity in days.').matches(/^[1-9]\d*$/, 'Enter a whole number greater than zero.'),
+  }),
+};
 
 export const getDurationStepDetails = (_cadence: string) => {
   switch (_cadence) {
@@ -148,7 +163,7 @@ export const getDurationStepDetails = (_cadence: string) => {
   }
 };
 
-export const productSchema = () =>
+export const productSchema = (isEventProduct = false) =>
   object({
     ...listingMetadataSchemaShape,
     type: string().required('Please choose a product type.'),
@@ -160,20 +175,23 @@ export const productSchema = () =>
       .of(
         object({
           ...listingMetadataSchemaShape,
-          membershipTerm: string().required('Please choose how often this pricing applies.'),
+          ...entitlementPricingSchemaFields,
+          membershipTerm: string()
+            .required('Please choose how often this pricing applies.')
+            .test('renewal-term', 'Choose a membership term for auto-renewal.', function (value) {
+              return !this.parent.supportsSubscriptionAutoRenewal || isSubscriptionCadence(value);
+            }),
           price: string()
             .matches(/^\d+(\.\d{1,2})?$/, 'Enter a valid price.')
             .required('Please enter a price.')
             .test('is-greater-than-zero', 'Price must be more than zero.', (value) => Number(value) > 0),
           numberOfResourcesToBook: string()
             .required('Please enter how many resources can be booked.')
-            .test('is-number', 'Enter a valid number of resources.', (value) => value !== undefined && value.trim() !== '' && !isNaN(Number(value)))
+            .test('is-number', 'Enter a whole number of resources.', (value) => value !== undefined && /^\d+$/.test(value))
             .test('min', 'The number of resources must be at least 1.', (value) => Number(value) > 0),
           minDurationMinutes: string()
-            .required('Please enter the minimum booking length.')
-            .test('is-number', 'Enter a valid minimum booking length.', (value) => value !== undefined && value.trim() !== '' && !isNaN(Number(value)))
-            .test('is-greater-than-zero', 'Minimum booking length must be more than zero.', (value) => Number(value) > 0)
-            .test('is-not-greater-than-a-day', 'Minimum duration cannot be longer than one day.', (value) => Number(value) <= 60 * 24)
+            .test('is-number', 'Enter a valid minimum booking length.', (value) => !value?.trim() || /^\d+$/.test(value))
+            .test('is-greater-than-zero', 'Minimum booking length must be more than zero.', (value) => !value?.trim() || Number(value) > 0)
             .test('is-valid-duration-step', function (value) {
               const { membershipTerm } = this.parent;
               const { durationStepMinutes, durationStepLabel } = getDurationStepDetails(membershipTerm);
@@ -190,6 +208,7 @@ export const productSchema = () =>
             })
             .test('is-less-than-maxDurationMinutes', 'Minimum booking length cannot be longer than the maximum booking length.', function (value) {
               const { maxDurationMinutes: maxDurationMinutesStr } = this.parent;
+              if (!value?.trim() || !maxDurationMinutesStr?.trim()) return true;
               const maxDurationMinutes = Number(maxDurationMinutesStr);
               if (isNaN(maxDurationMinutes)) {
                 return true;
@@ -203,10 +222,8 @@ export const productSchema = () =>
               return minDurationMinutes <= maxDurationMinutes;
             }),
           maxDurationMinutes: string()
-            .required('Please enter the maximum booking length.')
-            .test('is-number', 'Enter a valid maximum booking length.', (value) => value !== undefined && value.trim() !== '' && !isNaN(Number(value)))
-            .test('is-greater-than-zero', 'Maximum booking length must be more than zero.', (value) => Number(value) > 0)
-            .test('is-not-greater-than-a-day', 'Maximum duration cannot be longer than one day.', (value) => Number(value) <= 60 * 24)
+            .test('is-number', 'Enter a valid maximum booking length.', (value) => !value?.trim() || /^\d+$/.test(value))
+            .test('is-greater-than-zero', 'Maximum booking length must be more than zero.', (value) => !value?.trim() || Number(value) > 0)
             .test('is-valid-duration-step', function (value) {
               const { membershipTerm } = this.parent;
               const { durationStepMinutes, durationStepLabel } = getDurationStepDetails(membershipTerm);
@@ -223,6 +240,7 @@ export const productSchema = () =>
             })
             .test('is-less-than-minDurationMinutes', 'Maximum booking length cannot be shorter than the minimum booking length.', function (value) {
               const { minDurationMinutes: minDurationMinutesStr } = this.parent;
+              if (!value?.trim() || !minDurationMinutesStr?.trim()) return true;
               const minDurationMinutes = Number(minDurationMinutesStr);
               if (isNaN(minDurationMinutes)) {
                 return true;
@@ -252,7 +270,7 @@ export const productSchema = () =>
               }
 
               if (cancellationPolicyType === 'FULL_REFUND_BEFORE_CUTOFF') {
-                return true;
+                return rules.length === 1;
               }
 
               if (cancellationPolicyType === 'TIERED_REFUND') {
@@ -263,25 +281,33 @@ export const productSchema = () =>
             }),
           isTaxInclusive: boolean().required(),
           supportsSubscriptionAutoRenewal: boolean().required(),
-          maxAllowedResourcesLockTimePaidViaCard: string()
-            .required('Please enter the hold time for card payments.')
-            .test('is-number', 'Enter a valid hold time.', (value) => !isNaN(Number(value)))
-            .test('is-greater-than-zero', 'Hold time must be more than zero.', (value) => Number(value) > 0),
-          maxAllowedResourcesLockTimePaidViaBankTransfer: string()
-            .required('Please enter the hold time for bank transfers.')
-            .test('is-number', 'Enter a valid hold time.', (value) => !isNaN(Number(value)))
-            .test('is-greater-than-zero', 'Hold time must be more than zero.', (value) => Number(value) > 0),
+          maxAllowedResourcesLockTimePaidViaCard: string().when('acceptedPaymentMethods', ([methods], schema) =>
+            methods?.includes('CARD')
+              ? schema.required('Please enter the hold time for card payments.').test('positive', 'Enter a hold time greater than zero.', (value) => Number(value) > 0)
+              : schema,
+          ),
+          maxAllowedResourcesLockTimePaidViaBankTransfer: string().when('acceptedPaymentMethods', ([methods], schema) =>
+            methods?.includes('BANK_TRANSFER')
+              ? schema.required('Please enter the hold time for bank transfers.').test('positive', 'Enter a hold time greater than zero.', (value) => Number(value) > 0)
+              : schema,
+          ),
           billingMode: string()
             .required('Please choose a billing mode.')
             .test('is-not-not-set', 'Please choose a billing mode.', (value) => value !== 'NOT_SET'),
-          acceptedPaymentMethods: array().min(1, 'Choose at least one accepted payment method.').required('Please choose at least one accepted payment method.'),
+          acceptedPaymentMethods: array()
+            .min(1, 'Choose at least one accepted payment method.')
+            .required('Please choose at least one accepted payment method.')
+            .test('renewal-card', 'Auto-renewal requires card payments.', function (value) {
+              return !this.parent.supportsSubscriptionAutoRenewal || !!value?.includes('CARD');
+            }),
           requiredDaysPerWeek: string().test('weekly-day-selection', 'Set the required number of selected days from 1 up to the enabled weekdays.', function (value) {
             const { membershipTerm, availableDays } = this.parent as PricingOptionForm;
-            if (membershipTerm === 'DAILY') return !value;
+            if (membershipTerm === 'DAILY' && (this.parent as PricingOptionForm).fulfillmentType !== 'ENTITLEMENT') return !value;
             if (!value) return true;
             const required = Number(value);
             const availableCount = (this.parent as PricingOptionForm).fulfillmentType === 'ENTITLEMENT' ? 7 : availableDays.length || 7;
-            return Number.isInteger(required) && required > 0 && required <= availableCount;
+            if (Number.isInteger(required) && required > 0 && required <= availableCount) return true;
+            return (this.parent as PricingOptionForm).fulfillmentType === 'ENTITLEMENT' ? this.createError({ message: 'Enter a maximum of 1 to 7 redemptions per week.' }) : false;
           }),
         }),
       )
@@ -290,13 +316,13 @@ export const productSchema = () =>
         'is-unique-membershipTerm-numberOfResourcesToBook-and-billingMode',
         'Each pricing option must use a different combination of frequency, quantity, and billing mode.',
         (value) => {
-          if (!value || value.length === 0) {
+          if (isEventProduct || !value || value.length === 0) {
             return true;
           }
 
           const combinations = new Set<string>();
           for (const pricingOption of value) {
-            const combination = `${pricingOption.membershipTerm}|${pricingOption.numberOfResourcesToBook}|${pricingOption.billingMode}|${pricingOption.membershipTerm === 'DAILY' ? '' : pricingOption.requiredDaysPerWeek}`;
+            const combination = `${pricingOption.membershipTerm}|${pricingOption.numberOfResourcesToBook}|${pricingOption.billingMode}|${pricingOption.membershipTerm === 'DAILY' && (pricingOption as PricingOptionForm).fulfillmentType !== 'ENTITLEMENT' ? '' : pricingOption.requiredDaysPerWeek}`;
             if (combinations.has(combination)) {
               return false;
             }
@@ -306,14 +332,5 @@ export const productSchema = () =>
 
           return true;
         },
-      )
-      .test('events-cannot-enable-subscriptions', 'Event products cannot use subscription auto-renewal.', function (value) {
-        const { type } = this.parent as ProductDetails;
-        const pricingOptions = value as PricingOptionForm[] | undefined;
-        if (!isEventType(type) || !pricingOptions) {
-          return true;
-        }
-
-        return pricingOptions.every((pricingOption) => !isSubscriptionCadence(pricingOption.membershipTerm) && !pricingOption.supportsSubscriptionAutoRenewal);
-      }),
+      ),
   });

@@ -5,7 +5,7 @@ import { useHostListingCoordinator } from '@/components/unified-listing-form';
 import type { createUnifiedHostLocationMutation } from '@/queries/__generated__/createUnifiedHostLocationMutation.graphql';
 import type { createUnifiedHostLocationOrganizationQuery } from '@/queries/__generated__/createUnifiedHostLocationOrganizationQuery.graphql';
 import type { MembershipTerm, ProductPricingCancellationPolicyType } from '@/queries/__generated__/createUnifiedHostUpdateProductMutation.graphql';
-import { hostListingProductReadinessQuery } from '@/queries/hostListingProductReadiness';
+import { hostListingProductReadinessQuery, hostListingProductReadySubscription } from '@/queries/hostListingProductReadiness';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -20,7 +20,8 @@ import { useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { graphql, useLazyLoadQuery, useMutation, useRelayEnvironment } from 'react-relay';
 import { toast } from 'react-toastify';
-import { fetchQuery } from 'relay-runtime';
+import { type Disposable, fetchQuery, requestSubscription } from 'relay-runtime';
+import type { hostListingProductReadySubscription as ReadinessSubscription } from '@/queries/__generated__/hostListingProductReadySubscription.graphql';
 
 type FormValues = {
   locationName: string;
@@ -80,7 +81,7 @@ const CreateLocationPage = () => {
   const router = useRouter();
   const environment = useRelayEnvironment();
   const coordinator = useHostListingCoordinator();
-  const pollingRef = useRef<number | null>(null);
+  const readinessRef = useRef<Disposable | null>(null);
   const [values, setValues] = useState<FormValues>(defaultValues);
   const [submitting, setSubmitting] = useState(false);
   const [errorSummary, setErrorSummary] = useState<string[]>([]);
@@ -113,6 +114,7 @@ const CreateLocationPage = () => {
       updateProduct(input: $input) {
         product {
           id
+          latestProductVersionId
         }
       }
     }
@@ -125,10 +127,8 @@ const CreateLocationPage = () => {
   };
 
   const stopPolling = () => {
-    if (pollingRef.current !== null) {
-      window.clearInterval(pollingRef.current);
-      pollingRef.current = null;
-    }
+    readinessRef.current?.dispose();
+    readinessRef.current = null;
   };
 
   useEffect(() => {
@@ -137,80 +137,108 @@ const CreateLocationPage = () => {
 
   const startProductReadinessPolling = (locationId: string) => {
     stopPolling();
-    pollingRef.current = window.setInterval(() => {
-      fetchQuery(environment, hostListingProductReadinessQuery, { locationId }).subscribe({
-        next: (payload: unknown) => {
-          const data = payload as { location?: { products?: Array<{ id: string }> } };
-          const productId = data.location?.products?.[0]?.id;
-          if (!productId) {
-            return;
-          }
-
-          coordinator.setProductReady(productId);
-          stopPolling();
-          setStatusMessage('Pricing is now ready. Finishing listing setup...');
-
-          const pendingDraft = coordinator.state.pendingProductDraft;
-          if (!pendingDraft) {
-            router.push(`/locations/${locationId}`);
-            return;
-          }
-
-          const pricingId = crypto.randomUUID();
-          commitUpdateProduct({
-            variables: {
-              input: {
-                id: productId,
-                type: 'EVENT',
-                currency: values.currency,
-                tagIds: [],
-                fieldsToUpdate: ['LISTING_METADATA', 'PRICING_OPTIONS', 'CURRENCY'],
-                listingMetadata: {
-                  title: pendingDraft.title,
-                  subTitle: '',
-                  about: pendingDraft.about,
-                  includedFeatures: [],
-                },
-                pricingOptions: [
-                  {
-                    id: pricingId,
-                    index: 0,
-                    listingMetadata: {
-                      title: pendingDraft.title,
-                      subTitle: '',
-                      about: pendingDraft.about,
-                      includedFeatures: [],
-                    },
-                    membershipTerm: values.membershipTerm,
-                    price: pendingDraft.price,
-                    isTaxInclusive: false,
-                    acceptedPaymentMethods: ['CARD'],
-                    minDurationMinutes: null,
-                    maxDurationMinutes: null,
-                    maxAllowedResourcesLockTimePaidViaCard: 15,
-                    maxAllowedResourcesLockTimePaidViaBankTransfer: 0,
-                    numberOfResourcesToBook: 1,
-                    billingMode: 'UPFRONT',
-                    supportsSubscriptionAutoRenewal: ['MONTHLY'].includes(values.membershipTerm),
-                    cancellationPolicyType: values.cancellationPolicyType,
-                    cancellationRefundRules: [],
-                  },
-                ],
-              },
-            },
-            onCompleted: () => {
-              coordinator.clearPendingProductDraft();
-              router.push(`/locations/${locationId}`);
-            },
-            onError: (cause) => {
+    readinessRef.current = requestSubscription<ReadinessSubscription>(environment, {
+      subscription: hostListingProductReadySubscription,
+      variables: { locationId },
+      onNext: (notification) => {
+        if (!notification?.listingProductReady?.product?.id) return;
+        stopPolling();
+        fetchQuery(environment, hostListingProductReadinessQuery, { locationId }).subscribe({
+          next: (payload: unknown) => {
+            const data = payload as {
+              location?: { products?: Array<{ id: string; latestProductVersionId?: string }> };
+            };
+            const productId = data.location?.products?.[0]?.id;
+            if (!productId) {
               setStatusMessage('Pricing setup is pending. You can continue from the listing card.');
-              toast.warning(`Pricing setup needs retry: ${cause.message}`);
               router.push('/locations');
-            },
-          });
-        },
-      });
-    }, 2000);
+              return;
+            }
+
+            coordinator.setProductReady(productId);
+            stopPolling();
+            setStatusMessage('Pricing is now ready. Finishing listing setup...');
+
+            const pendingDraft = {
+              title: values.listingTitle.trim(),
+              about: values.listingAbout.trim(),
+              price: Number(values.price),
+            };
+
+            const pricingId = crypto.randomUUID();
+            commitUpdateProduct({
+              variables: {
+                input: {
+                  id: productId,
+                  expectedProductVersionId: data.location?.products?.[0]?.latestProductVersionId,
+                  type: 'EVENT',
+                  currency: values.currency,
+                  tagIds: [],
+                  fieldsToUpdate: ['LISTING_METADATA', 'PRICING_OPTIONS', 'CURRENCY'],
+                  listingMetadata: {
+                    title: pendingDraft.title,
+                    subTitle: '',
+                    about: pendingDraft.about,
+                    includedFeatures: [],
+                  },
+                  pricingOptions: [
+                    {
+                      id: pricingId,
+                      index: 0,
+                      listingMetadata: {
+                        title: pendingDraft.title,
+                        subTitle: '',
+                        about: pendingDraft.about,
+                        includedFeatures: [],
+                      },
+                      membershipTerm: values.membershipTerm,
+                      price: pendingDraft.price,
+                      isTaxInclusive: false,
+                      acceptedPaymentMethods: ['CARD'],
+                      minDurationMinutes: null,
+                      maxDurationMinutes: null,
+                      maxAllowedResourcesLockTimePaidViaCard: 15,
+                      maxAllowedResourcesLockTimePaidViaBankTransfer: 0,
+                      numberOfResourcesToBook: 1,
+                      billingMode: 'UPFRONT',
+                      supportsSubscriptionAutoRenewal: ['MONTHLY'].includes(values.membershipTerm),
+                      cancellationPolicyType: values.cancellationPolicyType,
+                      cancellationRefundRules: [],
+                    },
+                  ],
+                },
+              },
+              onCompleted: (response, errors) => {
+                const result = response as {
+                  updateProduct?: { product?: { id?: string | null } | null } | null;
+                };
+                if (errors?.length || !result.updateProduct?.product?.id) {
+                  setStatusMessage('Pricing setup is pending. You can continue from the listing card.');
+                  toast.warning(`Pricing setup needs retry: ${errors?.[0]?.message ?? 'The server did not confirm the update.'}`);
+                  router.push('/locations');
+                  return;
+                }
+                coordinator.clearPendingProductDraft();
+                router.push(`/locations/${locationId}`);
+              },
+              onError: (cause) => {
+                setStatusMessage('Pricing setup is pending. You can continue from the listing card.');
+                toast.warning(`Pricing setup needs retry: ${cause.message}`);
+                router.push('/locations');
+              },
+            });
+          },
+          error: (error: Error) => {
+            toast.warning(`Pricing setup needs retry: ${error.message}`);
+            router.push('/locations');
+          },
+        });
+      },
+      onError: (error) => {
+        toast.warning(`Pricing setup needs retry: ${error.message}`);
+        router.push('/locations');
+      },
+    });
   };
 
   const handleSubmit = (event: FormEvent) => {
@@ -259,10 +287,13 @@ const CreateLocationPage = () => {
         const locationId = response.addLocation.location.id;
         coordinator.setLocationCreated(locationId);
         coordinator.setPendingProductDraft({
+          locationId,
           title: values.listingTitle.trim(),
           about: values.listingAbout.trim(),
           price: Number(values.price),
+          currency: values.currency,
           membershipTerm: values.membershipTerm,
+          supportsSubscriptionAutoRenewal: values.membershipTerm === 'MONTHLY',
           cancellationPolicyType: values.cancellationPolicyType,
         });
 

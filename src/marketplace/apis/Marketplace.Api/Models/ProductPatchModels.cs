@@ -17,4 +17,5 @@ public enum ProductPatchField
 public record ProductPatchRequest(
     string Id,
     IReadOnlySet<ProductPatchField> FieldsToUpdate,
-    ProductVersion ProductVersion);
+    ProductVersion ProductVersion,
+    string? ExpectedProductVersionId = null);

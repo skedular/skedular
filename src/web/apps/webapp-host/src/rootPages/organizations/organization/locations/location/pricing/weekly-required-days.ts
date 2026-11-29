@@ -1,5 +1,5 @@
 export const hasValidWeeklyRequiredDays = (cadence: string, requiredDaysPerWeek: string, availableDays: readonly string[], fulfillmentType = 'RESERVATION') => {
-  if (cadence === 'DAILY' || !requiredDaysPerWeek.trim()) {
+  if ((cadence === 'DAILY' && fulfillmentType !== 'ENTITLEMENT') || !requiredDaysPerWeek.trim()) {
     return true;
   }
 
@@ -17,3 +17,11 @@ export const getWeeklyRequiredDaysError = (cadence: string, requiredDaysPerWeek:
 };
 
 export const sanitizeWeeklyRequiredDays = (value: string) => value.replace(/[^0-9]/g, '').slice(0, 1);
+
+export const getEntitlementErrors = (option: { fulfillmentType: string; entitlementCreditQuantity: string; entitlementValidityDays: string }) => {
+  const valid = (value: string) => /^[1-9]\d*$/.test(value.trim()) && Number.isSafeInteger(Number(value));
+  return {
+    quantity: option.fulfillmentType === 'ENTITLEMENT' && !valid(option.entitlementCreditQuantity) ? 'Enter a whole number greater than zero.' : null,
+    validity: option.fulfillmentType === 'ENTITLEMENT' && !valid(option.entitlementValidityDays) ? 'Enter a whole number greater than zero.' : null,
+  };
+};

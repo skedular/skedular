@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { getWeeklyRequiredDaysError, hasValidWeeklyRequiredDays, sanitizeWeeklyRequiredDays } from './weekly-required-days';
 
 describe('location weekly price validation', () => {
@@ -30,5 +32,22 @@ describe('location weekly price validation', () => {
 
   it('allows multiple entitlement redemptions on one available day', () => {
     expect(hasValidWeeklyRequiredDays('MONTHLY', '2', ['MONDAY'], 'ENTITLEMENT')).toBe(true);
+  });
+
+  it('provides explicit save and guards navigation while pricing edits are unsaved', () => {
+    const source = readFileSync(resolve(process.cwd(), 'src/rootPages/organizations/organization/locations/location/pricing/page.tsx'), 'utf8');
+
+    expect(source).toContain('Save changes');
+    expect(source).toContain('You have unsaved pricing changes. Discard them and leave this page?');
+    expect(source).toContain("addEventListener('beforeunload', beforeUnload)");
+    expect(source).toContain("addEventListener('popstate', historyNavigation, true)");
+  });
+
+  it('queues newer edits behind an in-flight versioned pricing save', () => {
+    const source = readFileSync(resolve(process.cwd(), 'src/rootPages/organizations/organization/locations/location/pricing/page.tsx'), 'utf8');
+
+    expect(source).toContain('saveInFlightRef.current');
+    expect(source).toContain('saveRequestedRef.current');
+    expect(source).toContain('expectedProductVersionId: savedVersionRef.current ?? product.latestProductVersionId');
   });
 });

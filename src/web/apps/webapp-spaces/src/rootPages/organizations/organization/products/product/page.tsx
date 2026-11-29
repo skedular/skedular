@@ -5,7 +5,7 @@ import { EditProduct } from '@/components/product/editProduct';
 import { RootShell } from '@/components/rootShell';
 
 import type { pageOrganizationProduct_rootQuery } from '@/queries/__generated__/pageOrganizationProduct_rootQuery.graphql';
-import { memo, useEffect, useState, useTransition } from 'react';
+import { memo, useEffect, useRef, useState, useTransition } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { graphql, PreloadedQuery, usePreloadedQuery, useQueryLoader } from 'react-relay';
 import { v7 as uuid } from 'uuid';
@@ -46,6 +46,9 @@ const MemoRootPage = memo(RootPage);
 const RootPageWithRelay = () => {
   const [queryReference, loadQuery] = useQueryLoader<pageOrganizationProduct_rootQuery>(RootQuery);
   const [triggerReloadId, setTriggerReloadId] = useState(uuid());
+  const [editorQueryKey, setEditorQueryKey] = useState(0);
+  const lastQueryReference = useRef(queryReference);
+  const forceNetworkReload = useRef(false);
   const [, startTransition] = useTransition();
   const { organizationCustomDomain, productId } = useKnownParams();
 
@@ -58,6 +61,8 @@ const RootPageWithRelay = () => {
   }
 
   useEffect(() => {
+    const fetchPolicy = forceNetworkReload.current ? 'network-only' : 'store-and-network';
+    forceNetworkReload.current = false;
     loadQuery(
       {
         organizationCustomDomain,
@@ -70,12 +75,20 @@ const RootPageWithRelay = () => {
         ],
       },
       {
-        fetchPolicy: 'store-and-network',
+        fetchPolicy,
       },
     );
   }, [loadQuery, triggerReloadId, organizationCustomDomain, productId]);
 
+  useEffect(() => {
+    if (queryReference && queryReference !== lastQueryReference.current) {
+      lastQueryReference.current = queryReference;
+      setEditorQueryKey((key) => key + 1);
+    }
+  }, [queryReference]);
+
   const handleReloadRequired = () => {
+    forceNetworkReload.current = true;
     startTransition(() => {
       setTriggerReloadId(uuid());
     });
@@ -87,7 +100,7 @@ const RootPageWithRelay = () => {
 
   return (
     <ErrorBoundary fallbackRender={({ error }) => <RelayError error={toRootError(error)} />}>
-      <MemoRootPage queryReference={queryReference} onReloadRequired={handleReloadRequired} organizationCustomDomain={organizationCustomDomain} />
+      <MemoRootPage key={editorQueryKey} queryReference={queryReference} onReloadRequired={handleReloadRequired} organizationCustomDomain={organizationCustomDomain} />
     </ErrorBoundary>
   );
 };

@@ -70,6 +70,7 @@ type Props = {
   onAddPricingOption: () => void;
   onRemovePricingOption: (index: number) => void;
   weeklyRequiredDaysErrors: Record<number, string | null>;
+  entitlementErrors: Record<number, { quantity: string | null; validity: string | null }>;
 };
 
 const cadenceOptions = [
@@ -122,6 +123,7 @@ const HostListingProductSettings = ({
   onAddPricingOption,
   onRemovePricingOption,
   weeklyRequiredDaysErrors,
+  entitlementErrors,
 }: Props) => {
   return (
     <StackColumn spacing={3}>
@@ -204,14 +206,28 @@ const HostListingProductSettings = ({
                 {opt.fulfillmentType === 'ENTITLEMENT' ? (
                   <Grid container spacing={2}>
                     <Grid size={{ xs: 12, md: 4 }}>
-                      <FormFieldLabel label="Credit quantity">
-                        <TextField fullWidth value={opt.entitlementCreditQuantity} onChange={onChangePricingOption(index, 'entitlementCreditQuantity')} />
+                      <FormFieldLabel label="Credit quantity" required>
+                        <TextField
+                          fullWidth
+                          required
+                          error={Boolean(entitlementErrors[index]?.quantity)}
+                          helperText={entitlementErrors[index]?.quantity}
+                          value={opt.entitlementCreditQuantity}
+                          onChange={onChangePricingOption(index, 'entitlementCreditQuantity')}
+                        />
                       </FormFieldLabel>
                     </Grid>
                     <Grid size={{ xs: 12, md: 4 }}></Grid>
                     <Grid size={{ xs: 12, md: 4 }}>
-                      <FormFieldLabel label="Validity (days)">
-                        <TextField fullWidth value={opt.entitlementValidityDays} onChange={onChangePricingOption(index, 'entitlementValidityDays')} />
+                      <FormFieldLabel label="Validity (days)" required>
+                        <TextField
+                          fullWidth
+                          required
+                          error={Boolean(entitlementErrors[index]?.validity)}
+                          helperText={entitlementErrors[index]?.validity}
+                          value={opt.entitlementValidityDays}
+                          onChange={onChangePricingOption(index, 'entitlementValidityDays')}
+                        />
                       </FormFieldLabel>
                     </Grid>
                   </Grid>
@@ -271,7 +287,7 @@ const HostListingProductSettings = ({
                   />
                 </Grid>
               </Grid>
-              {opt.cadence !== 'DAILY' ? (
+              {opt.fulfillmentType === 'ENTITLEMENT' || opt.cadence !== 'DAILY' ? (
                 <Grid container spacing={2} sx={{ mt: 0.5 }}>
                   <Grid size={{ xs: 12, md: 6 }}>
                     <FormFieldLabel label={opt.fulfillmentType === 'ENTITLEMENT' ? 'Maximum redemptions per week' : 'Required selected days per week'}>
@@ -279,7 +295,13 @@ const HostListingProductSettings = ({
                         fullWidth
                         type="text"
                         value={opt.requiredDaysPerWeek}
-                        slotProps={{ htmlInput: { inputMode: 'numeric', pattern: '[0-9]*', maxLength: 1 } }}
+                        slotProps={{
+                          htmlInput: {
+                            inputMode: 'numeric',
+                            pattern: '[0-9]*',
+                            maxLength: 1,
+                          },
+                        }}
                         error={Boolean(weeklyRequiredDaysErrors[index])}
                         helperText={
                           weeklyRequiredDaysErrors[index] ??
@@ -417,7 +439,12 @@ const HostListingProductSettings = ({
                       <Card key={ruleIndex} variant="outlined" sx={{ borderRadius: 2 }}>
                         <CardContent>
                           <StackColumn spacing={1.5}>
-                            <StackRow sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
+                            <StackRow
+                              sx={{
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                              }}
+                            >
                               <BodyIconTypography label={`Refund Rule ${ruleIndex + 1}`} />
                               {opt.cancellationRefundRules.length > 1 && (
                                 <Button color="error" size="small" onClick={() => onRemoveCancellationRule(index, ruleIndex)}>

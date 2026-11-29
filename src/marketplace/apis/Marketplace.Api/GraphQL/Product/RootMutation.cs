@@ -39,7 +39,7 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
             ClientMutationId = input.ClientMutationId,
             Product = graphQlMapper.MapTo(
                 await productService.UpdateAsync(
-                    new ProductPatchRequest(input.Id, input.FieldsToUpdate, graphQlMapper.MapTo(input)),
+                    new ProductPatchRequest(input.Id, input.FieldsToUpdate, graphQlMapper.MapTo(input), input.ExpectedProductVersionId),
                     cancellationToken))!,
         };
 

@@ -7,7 +7,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
-namespace Enterprise.Shared.UnitTests.Security.IdentityProviders.Azure.AzureEntraTokenServiceTests;
+namespace Enterprise.Shared.UnitTests.IdentityProviders.Azure.AzureEntraTokenServiceTests;
 
 [Trait(CategoryNames.Key, CategoryNames.Unit)]
 public class VerifyTokenAsyncShould

@@ -3,7 +3,7 @@ import { listingMetadataSchemaShape } from '@/components/listingMetadata';
 import { Loading } from '@/components/loading';
 import { errorNotificationOptions, NotificationContent } from '@/components/notification';
 import ProductEditorForm from '@/components/product/product-editor-form';
-import { toRequiredDaysPerWeekInput } from '@/components/product/product-editor-shared';
+import { entitlementPricingSchemaFields, toRequiredDaysPerWeekInput } from '@/components/product/product-editor-shared';
 import { getRelayErrorMessage, PaletteModeContext, RelayError, toRootError, useKnownParams } from '@skedular/shared';
 
 import type { addProduct_addProductMutation, Currency, MembershipTerm, PaymentMethod, ProductType } from '@/queries/__generated__/addProduct_addProductMutation.graphql';
@@ -163,6 +163,7 @@ const productSchema = () =>
       .of(
         object({
           ...listingMetadataSchemaShape,
+          ...entitlementPricingSchemaFields,
           membershipTerm: string().required('Please choose how often this pricing applies.'),
           price: string()
             .matches(/^\d+(\.\d{1,2})?$/, 'Enter a valid price.')
@@ -280,6 +281,15 @@ const productSchema = () =>
             .required('Please choose a billing mode.')
             .test('is-not-not-set', 'Please choose a billing mode.', (value) => value !== 'NOT_SET'),
           acceptedPaymentMethods: array().min(1, 'Choose at least one accepted payment method.').required('Please choose at least one accepted payment method.'),
+          requiredDaysPerWeek: string().test('weekly-day-selection', 'Set the required number of selected days from 1 up to the enabled weekdays.', function (value) {
+            const { membershipTerm, availableDays, fulfillmentType } = this.parent as PricingOptionForm;
+            if (membershipTerm === 'DAILY' && fulfillmentType !== 'ENTITLEMENT') return !value;
+            if (!value) return true;
+            const required = Number(value);
+            const availableCount = fulfillmentType === 'ENTITLEMENT' ? 7 : availableDays.length || 7;
+            if (Number.isInteger(required) && required > 0 && required <= availableCount) return true;
+            return fulfillmentType === 'ENTITLEMENT' ? this.createError({ message: 'Enter a maximum of 1 to 7 redemptions per week.' }) : false;
+          }),
         }),
       )
       .min(1, 'Add at least one pricing option.')
@@ -293,7 +303,7 @@ const productSchema = () =>
 
           const seenCombinations = new Set<string>();
           for (const pricingOption of value as PricingOptionForm[]) {
-            const combination = `${pricingOption.membershipTerm}|${pricingOption.numberOfResourcesToBook}|${pricingOption.billingMode}|${pricingOption.membershipTerm === 'DAILY' ? '' : pricingOption.requiredDaysPerWeek}`;
+            const combination = `${pricingOption.membershipTerm}|${pricingOption.numberOfResourcesToBook}|${pricingOption.billingMode}|${pricingOption.membershipTerm === 'DAILY' && pricingOption.fulfillmentType !== 'ENTITLEMENT' ? '' : pricingOption.requiredDaysPerWeek}`;
             if (seenCombinations.has(combination)) {
               return false;
             }
@@ -416,8 +426,20 @@ const AddProduct = (props: Props) => {
     const id = uuid();
     const productTitle = title?.trim() || 'product';
     const finalFeatureImages = featureImages.map((image) => ({
-      original: image.original ? { url: image.original.url, height: image.original.height, width: image.original.width } : null,
-      thumbnail: image.thumbnail ? { url: image.thumbnail.url, height: image.thumbnail.height, width: image.thumbnail.width } : null,
+      original: image.original
+        ? {
+            url: image.original.url,
+            height: image.original.height,
+            width: image.original.width,
+          }
+        : null,
+      thumbnail: image.thumbnail
+        ? {
+            url: image.thumbnail.url,
+            height: image.thumbnail.height,
+            width: image.thumbnail.width,
+          }
+        : null,
     }));
 
     commitAddProduct({
@@ -451,7 +473,7 @@ const AddProduct = (props: Props) => {
             membershipTerm: pricingOption.membershipTerm as MembershipTerm,
             price: Number(pricingOption.price),
             availableDays: pricingOption.availableDays,
-            requiredDaysPerWeek: toRequiredDaysPerWeekInput(pricingOption.membershipTerm, pricingOption.requiredDaysPerWeek),
+            requiredDaysPerWeek: toRequiredDaysPerWeekInput(pricingOption.membershipTerm, pricingOption.requiredDaysPerWeek, pricingOption.fulfillmentType),
             supportsSubscriptionAutoRenewal: isEventType(type) || pricingOption.fulfillmentType === 'ENTITLEMENT' ? false : pricingOption.supportsSubscriptionAutoRenewal,
             fulfillmentType: pricingOption.fulfillmentType as never,
             entitlementCreditQuantity:
@@ -525,7 +547,7 @@ const AddProduct = (props: Props) => {
               membershipTerm: pricingOption.membershipTerm as MembershipTerm,
               price: Number(pricingOption.price),
               availableDays: pricingOption.availableDays,
-              requiredDaysPerWeek: toRequiredDaysPerWeekInput(pricingOption.membershipTerm, pricingOption.requiredDaysPerWeek),
+              requiredDaysPerWeek: toRequiredDaysPerWeekInput(pricingOption.membershipTerm, pricingOption.requiredDaysPerWeek, pricingOption.fulfillmentType),
               supportsSubscriptionAutoRenewal: isEventType(type) || pricingOption.fulfillmentType === 'ENTITLEMENT' ? false : pricingOption.supportsSubscriptionAutoRenewal,
               fulfillmentType: pricingOption.fulfillmentType as never,
               entitlementCreditQuantity:

@@ -307,6 +307,7 @@ input ProductWhereInput {
 input UpdateProductInput {
   clientMutationId: String
   id: String!
+  expectedProductVersionId: String
   fieldsToUpdate: [ProductPatchField!]!
   type: ProductType!
   currency: Currency!

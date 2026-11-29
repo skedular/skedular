@@ -1,8 +1,7 @@
 import { FileUploadResponse } from '@/clients/openapi/skedular/v1/core/core/fetch';
-import { listingMetadataSchemaShape } from '@/components/listingMetadata';
 import { errorNotificationOptions, NotificationContent } from '@/components/notification';
 import ProductEditorForm from '@/components/product/product-editor-form';
-import { toRequiredDaysPerWeekInput } from '@/components/product/product-editor-shared';
+import { productSchema, toRequiredDaysPerWeekInput } from '@/components/product/product-editor-shared';
 import type { editProduct_query$key } from '@/queries/__generated__/editProduct_query.graphql';
 import type {
   Currency,
@@ -14,14 +13,13 @@ import type {
 } from '@/queries/__generated__/editProduct_updateProductMutation.graphql';
 import Box from '@mui/material/Box';
 import { getRelayErrorMessage, keyboardTextFieldDebounceTimeout, PaletteModeContext } from '@skedular/shared';
-import { makeRequired, makeValidate } from 'mui-rff';
+import { makeRequired, makeValidateSync } from 'mui-rff';
 import { memo, useContext, useMemo, useRef, useState } from 'react';
 import { Form } from 'react-final-form';
 import { graphql, useFragment, useMutation } from 'react-relay';
 import { toast } from 'react-toastify';
 import { useDebounceCallback } from 'usehooks-ts';
 import { v7 as uuid } from 'uuid';
-import { array, boolean, object, string } from 'yup';
 
 type Props = {
   rootDataRelay: editProduct_query$key;
@@ -135,17 +133,6 @@ const getValidProductPatchFields = (
     }
   });
 
-const cancellationRefundRuleSchema = object({
-  minutesBefore: string()
-    .required('Please enter how long before the booking this rule applies.')
-    .test('is-number', 'Enter a valid number of minutes.', (value) => value !== undefined && value.trim() !== '' && !isNaN(Number(value)))
-    .test('is-not-negative', 'Minutes before must be 0 or more.', (value) => Number(value) >= 0),
-  refundPercentage: string()
-    .required('Please enter the refund percentage.')
-    .test('is-number', 'Enter a valid refund percentage.', (value) => value !== undefined && value.trim() !== '' && !isNaN(Number(value)))
-    .test('is-range', 'Refund percentage must be between 0 and 100.', (value) => Number(value) >= 0 && Number(value) <= 100),
-});
-
 const createCancellationRefundRule = (refundPercentage = '100'): CancellationRefundRuleForm => ({
   minutesBefore: '',
   refundPercentage,
@@ -155,7 +142,11 @@ const createCancellationRefundRule = (refundPercentage = '100'): CancellationRef
 const normalizeCancellationRefundRules = (
   cancellationPolicyType: string,
   cancellationRefundRules:
-    | readonly { readonly minutesBefore: string | number; readonly refundPercentage: string | number; readonly displayUnit?: string | null }[]
+    | readonly {
+        readonly minutesBefore: string | number;
+        readonly refundPercentage: string | number;
+        readonly displayUnit?: string | null;
+      }[]
     | CancellationRefundRuleForm[]
     | null
     | undefined,
@@ -211,192 +202,15 @@ const createPricingOption = (defaultMaxAllowedResourcesLockTimePaidViaCard: numb
   entitlementValidityDays: '',
 });
 
-const isSubscriptionCadence = (membershipTerm?: string | null) =>
-  !!membershipTerm && new Set(['DAILY', 'WEEKLY', 'FORTNIGHTLY', 'MONTHLY', 'TWO_MONTHS', 'QUARTERLY', 'FOUR_MONTHS', 'FIVE_MONTHS', 'SIX_MONTHS', 'YEARLY']).has(membershipTerm);
-
 const isEventType = (type?: string | null) => type === 'EVENT';
 
-const getDurationStepDetails = (_membershipTerm: string) => {
-  switch (_membershipTerm) {
-    default:
-      return {
-        durationStepMinutes: 1,
-        durationStepLabel: '1 minute',
-      };
-  }
-};
-
-const productSchema = () =>
-  object({
-    ...listingMetadataSchemaShape,
-    type: string().required('Please choose a product type.'),
-    currency: string().required('Please choose a currency.'),
-    mustBookAllLocationResources: boolean(),
-    productTagIds: array().min(1, 'Choose at least one booking group.').required('Please choose at least one booking group.'),
-    amenityIds: array().nullable(),
-    pricingOptions: array()
-      .of(
-        object({
-          ...listingMetadataSchemaShape,
-          membershipTerm: string().required('Please choose how often this pricing applies.'),
-          price: string()
-            .matches(/^\d+(\.\d{1,2})?$/, 'Enter a valid price.')
-            .required('Please enter a price.')
-            .test('is-greater-than-zero', 'Price must be more than zero.', (value) => Number(value) > 0),
-          numberOfResourcesToBook: string()
-            .required('Please enter how many resources can be booked.')
-            .test('is-number', 'Enter a valid number of resources.', (value) => value !== undefined && value.trim() !== '' && !isNaN(Number(value)))
-            .test('min', 'The number of resources must be at least 1.', (value) => Number(value) > 0),
-          minDurationMinutes: string()
-            .required('Please enter the minimum booking length.')
-            .test('is-number', 'Enter a valid minimum booking length.', (value) => value !== undefined && value.trim() !== '' && !isNaN(Number(value)))
-            .test('is-greater-than-zero', 'Minimum booking length must be more than zero.', (value) => Number(value) > 0)
-            .test('is-not-greater-than-a-day', 'Minimum duration cannot be longer than one day.', (value) => Number(value) <= 60 * 24)
-            .test('is-valid-duration-step', function (value) {
-              const { membershipTerm } = this.parent;
-              const { durationStepMinutes, durationStepLabel } = getDurationStepDetails(membershipTerm);
-
-              const minDurationMinutes = Number(value);
-              if (isNaN(minDurationMinutes)) {
-                return true;
-              }
-
-              if (minDurationMinutes % durationStepMinutes !== 0) {
-                return this.createError({ message: `Minimum booking length must use ${durationStepLabel} steps.` });
-              }
-
-              return true;
-            })
-            .test('is-less-than-maxDurationMinutes', 'Minimum booking length cannot be longer than the maximum booking length.', function (value) {
-              const { maxDurationMinutes: maxDurationMinutesStr } = this.parent;
-              const maxDurationMinutes = Number(maxDurationMinutesStr);
-              if (isNaN(maxDurationMinutes)) {
-                return true;
-              }
-
-              const minDurationMinutes = Number(value);
-              if (isNaN(minDurationMinutes)) {
-                return true;
-              }
-
-              return minDurationMinutes <= maxDurationMinutes;
-            }),
-          maxDurationMinutes: string()
-            .required('Please enter the maximum booking length.')
-            .test('is-number', 'Enter a valid maximum booking length.', (value) => value !== undefined && value.trim() !== '' && !isNaN(Number(value)))
-            .test('is-greater-than-zero', 'Maximum booking length must be more than zero.', (value) => Number(value) > 0)
-            .test('is-not-greater-than-a-day', 'Maximum duration cannot be longer than one day.', (value) => Number(value) <= 60 * 24)
-            .test('is-valid-duration-step', function (value) {
-              const { membershipTerm } = this.parent;
-              const { durationStepMinutes, durationStepLabel } = getDurationStepDetails(membershipTerm);
-
-              const maxDurationMinutes = Number(value);
-              if (isNaN(maxDurationMinutes)) {
-                return true;
-              }
-
-              if (maxDurationMinutes % durationStepMinutes !== 0) {
-                return this.createError({ message: `Maximum booking length must use ${durationStepLabel} steps.` });
-              }
-
-              return true;
-            })
-            .test('is-less-than-minDurationMinutes', 'Maximum booking length cannot be shorter than the minimum booking length.', function (value) {
-              const { minDurationMinutes: minDurationMinutesStr } = this.parent;
-              const minDurationMinutes = Number(minDurationMinutesStr);
-              if (isNaN(minDurationMinutes)) {
-                return true;
-              }
-
-              const maxDurationMinutes = Number(value);
-              if (isNaN(maxDurationMinutes)) {
-                return true;
-              }
-
-              return maxDurationMinutes >= minDurationMinutes;
-            }),
-          cancellationPolicyType: string()
-            .required('Please choose a cancellation policy.')
-            .test('is-not-not-set', 'Please choose a cancellation policy.', (value) => value !== 'NOT_SET'),
-          cancellationRefundRules: array()
-            .when('cancellationPolicyType', ([cancellationPolicyType], schema) =>
-              cancellationPolicyType === 'NO_CANCELLATION' ? schema.of(object()) : schema.of(cancellationRefundRuleSchema),
-            )
-            .required()
-            .test('matches-cancellation-policy', 'The refund rules do not match the selected cancellation policy.', function (value) {
-              const { cancellationPolicyType } = this.parent as PricingOptionForm;
-              const rules = value ?? [];
-
-              if (cancellationPolicyType === 'NO_CANCELLATION') {
-                return rules.length === 0;
-              }
-
-              if (cancellationPolicyType === 'FULL_REFUND_BEFORE_CUTOFF') {
-                return true;
-              }
-
-              if (cancellationPolicyType === 'TIERED_REFUND') {
-                return rules.length > 0 && new Set(rules.map((item) => item.minutesBefore)).size === rules.length;
-              }
-
-              return false;
-            }),
-          isTaxInclusive: boolean().required(),
-          supportsSubscriptionAutoRenewal: boolean().required(),
-          maxAllowedResourcesLockTimePaidViaCard: string()
-            .required('Please enter the hold time for card payments.')
-            .test('is-number', 'Enter a valid hold time.', (value) => !isNaN(Number(value)))
-            .test('is-greater-than-zero', 'Hold time must be more than zero.', (value) => Number(value) > 0),
-          maxAllowedResourcesLockTimePaidViaBankTransfer: string()
-            .required('Please enter the hold time for bank transfers.')
-            .test('is-number', 'Enter a valid hold time.', (value) => !isNaN(Number(value)))
-            .test('is-greater-than-zero', 'Hold time must be more than zero.', (value) => Number(value) > 0),
-          billingMode: string()
-            .required('Please choose a billing mode.')
-            .test('is-not-not-set', 'Please choose a billing mode.', (value) => value !== 'NOT_SET'),
-          acceptedPaymentMethods: array().min(1, 'Choose at least one accepted payment method.').required('Please choose at least one accepted payment method.'),
-        }),
-      )
-      .min(1, 'Add at least one pricing option.')
-      .test(
-        'is-unique-membershipTerm-numberOfResourcesToBook-and-billingMode',
-        'Each pricing option must use a different combination of frequency, quantity, and billing mode.',
-        (value) => {
-          if (!value || value.length === 0) {
-            return true;
-          }
-
-          const seenCombinations = new Set<string>();
-          for (const pricingOption of value as PricingOptionForm[]) {
-            const combination = `${pricingOption.membershipTerm}|${pricingOption.numberOfResourcesToBook}|${pricingOption.billingMode}|${pricingOption.membershipTerm === 'DAILY' ? '' : pricingOption.requiredDaysPerWeek}`;
-            if (seenCombinations.has(combination)) {
-              return false;
-            }
-
-            seenCombinations.add(combination);
-          }
-
-          return true;
-        },
-      )
-      .test('event-products-must-use-explicit-time-bookings', 'Event products must use pricing with specific booking times.', function (value) {
-        const { type } = this.parent as ProductDetails;
-        const pricingOptions = value as PricingOptionForm[] | undefined;
-        if (!isEventType(type) || !pricingOptions) {
-          return true;
-        }
-
-        return pricingOptions.every((pricingOption) => !isSubscriptionCadence(pricingOption.membershipTerm) && !pricingOption.supportsSubscriptionAutoRenewal);
-      })
-      .required('Please add at least one pricing option.'),
-  });
-
-const EditProduct = ({ rootDataRelay, organizationCustomDomain }: Props) => {
+const EditProduct = ({ rootDataRelay, onReloadRequired, organizationCustomDomain }: Props) => {
   const rootData = useFragment<editProduct_query$key>(
     graphql`
       fragment editProduct_query on Query {
         product(id: $productId) {
           id
+          latestProductVersionId
           inactive
           listingMetadata {
             title
@@ -501,6 +315,7 @@ const EditProduct = ({ rootDataRelay, organizationCustomDomain }: Props) => {
       updateProduct(input: $input) {
         product {
           id
+          latestProductVersionId
           inactive
           listingMetadata {
             title
@@ -575,7 +390,7 @@ const EditProduct = ({ rootDataRelay, organizationCustomDomain }: Props) => {
   const paletteMode = useContext(PaletteModeContext);
   const themedToast = paletteMode === 'dark' ? toast.dark : toast;
   const productDetailsSchema = productSchema();
-  const validateProductDetails = makeValidate(productDetailsSchema);
+  const validateProductDetails = (values: ProductDetails) => makeValidateSync(productSchema(isEventType(values.type)))(values);
   const requiredFields = makeRequired(productDetailsSchema);
 
   const [title, setTitle] = useState<string | null>(rootData.product?.listingMetadata.title ?? null);
@@ -637,11 +452,25 @@ const EditProduct = ({ rootDataRelay, organizationCustomDomain }: Props) => {
                     subTitle: pricingOption.listingMetadata.subTitle ?? null,
                     membershipTerm: pricingOption.membershipTerm,
                     price: pricingOption.price.toString(),
-                    fulfillmentType: (pricingOption as unknown as { fulfillmentType?: string }).fulfillmentType ?? 'RESERVATION',
-                    entitlementCreditQuantity: (pricingOption as unknown as { entitlementCreditQuantity?: number }).entitlementCreditQuantity?.toString() ?? '',
-                    entitlementValidityDays: (pricingOption as unknown as { entitlementValidityDays?: number }).entitlementValidityDays?.toString() ?? '',
-                    supportsSubscriptionAutoRenewal:
-                      (pricingOption as unknown as { fulfillmentType?: string }).fulfillmentType === 'ENTITLEMENT' ? false : pricingOption.supportsSubscriptionAutoRenewal,
+                    fulfillmentType:
+                      (
+                        pricingOption as unknown as {
+                          fulfillmentType?: string;
+                        }
+                      ).fulfillmentType ?? 'RESERVATION',
+                    entitlementCreditQuantity:
+                      (
+                        pricingOption as unknown as {
+                          entitlementCreditQuantity?: number;
+                        }
+                      ).entitlementCreditQuantity?.toString() ?? '',
+                    entitlementValidityDays:
+                      (
+                        pricingOption as unknown as {
+                          entitlementValidityDays?: number;
+                        }
+                      ).entitlementValidityDays?.toString() ?? '',
+                    supportsSubscriptionAutoRenewal: pricingOption.supportsSubscriptionAutoRenewal,
                     numberOfResourcesToBook: pricingOption.numberOfResourcesToBook.toString(),
                     minDurationMinutes: pricingOption.minDurationMinutes ? pricingOption.minDurationMinutes.toString() : '',
                     minDurationDisplayUnit: pricingOption.minDurationDisplayUnit ?? null,
@@ -660,7 +489,12 @@ const EditProduct = ({ rootDataRelay, organizationCustomDomain }: Props) => {
                     maxAllowedResourcesLockTimePaidViaBankTransferDisplayUnit: pricingOption.maxAllowedResourcesLockTimePaidViaBankTransferDisplayUnit ?? null,
                     billingMode: (pricingOption as unknown as { billingMode?: string }).billingMode ?? 'NOT_SET',
                     acceptedPaymentMethods: pricingOption.acceptedPaymentMethods.map((item) => item),
-                    availableDays: (pricingOption as unknown as { availableDays?: readonly string[] }).availableDays?.slice() ?? [],
+                    availableDays:
+                      (
+                        pricingOption as unknown as {
+                          availableDays?: readonly string[];
+                        }
+                      ).availableDays?.slice() ?? [],
                     requiredDaysPerWeek: pricingOption.requiredDaysPerWeek?.toString() ?? '',
                   }))
                 : [createPricingOption(rootData.defaultMaxAllowedResourcesLockTimePaidViaCard, rootData.defaultMaxAllowedResourcesLockTimePaidViaBankTransfer)],
@@ -681,19 +515,62 @@ const EditProduct = ({ rootDataRelay, organizationCustomDomain }: Props) => {
   );
   const previousProductValues = useRef<ProductDetails | null>(initialProductValues);
   const previousFeatureImages = useRef<FileUploadResponse[]>(featureImages);
+  const savedProductValues = useRef<ProductDetails | null>(initialProductValues ? structuredClone(initialProductValues) : null);
+  const savedFeatureImages = useRef(structuredClone(featureImages));
+  const savedPrimaryFeatureImage = useRef(primaryFeatureImage);
+  const savedOffers = useRef(structuredClone(initialProductValues?.pricingOptions ?? []));
+  const savedProductVersionId = useRef(rootData.product?.latestProductVersionId);
+  const productUpdateQueue = useRef<Promise<void>>(Promise.resolve());
+  const productSaveScheduled = useRef(false);
+  const savedProductType = useRef(initialProductValues?.type ?? '');
+  const [offerSavePending, setOfferSavePending] = useState(false);
+  const [offerSaveError, setOfferSaveError] = useState(false);
+  const [, setOfferSaveVersion] = useState(0);
+  const [productSavePendingCount, setProductSavePendingCount] = useState(0);
+  const [productSaveError, setProductSaveError] = useState(false);
+  const [, setSavedProductVersion] = useState(0);
 
-  const handleProductDetailUpdateClick = (fieldsToUpdate: ProductPatchField[], productDetails: ProductDetails) => {
+  const executeProductDetailUpdate = (fieldsToUpdate: ProductPatchField[], productDetails: ProductDetails, onResult?: (success: boolean) => void) => {
     const { title, subTitle, includedFeatures, type, currency, productTagIds, amenityIds, pricingOptions } = productDetails;
     const product = rootData.product;
-    const validFieldsToUpdate = getValidProductPatchFields(productDetailsSchema, fieldsToUpdate, productDetails);
+    const detailsForValidation = isEventType(type)
+      ? {
+          ...productDetails,
+          pricingOptions: pricingOptions.map((option) => ({
+            ...option,
+            membershipTerm: 'NOT_SET',
+            supportsSubscriptionAutoRenewal: false,
+            numberOfResourcesToBook: '1',
+            requiredDaysPerWeek: option.fulfillmentType === 'ENTITLEMENT' ? option.requiredDaysPerWeek : '',
+          })),
+        }
+      : productDetails;
+    const validFieldsToUpdate = getValidProductPatchFields(productSchema(isEventType(type)), fieldsToUpdate, detailsForValidation);
+    if (fieldsToUpdate.includes('TYPE') && fieldsToUpdate.includes('PRICING_OPTIONS') && !validFieldsToUpdate.includes('PRICING_OPTIONS')) {
+      onResult?.(false);
+      return;
+    }
     if (!product || validFieldsToUpdate.length === 0) {
+      onResult?.(false);
       return;
     }
 
     const productTitle = product.listingMetadata.title || 'product';
     const finalFeatureImages = featureImages.map((image) => ({
-      original: image.original ? { url: image.original.url, height: image.original.height, width: image.original.width } : null,
-      thumbnail: image.thumbnail ? { url: image.thumbnail.url, height: image.thumbnail.height, width: image.thumbnail.width } : null,
+      original: image.original
+        ? {
+            url: image.original.url,
+            height: image.original.height,
+            width: image.original.width,
+          }
+        : null,
+      thumbnail: image.thumbnail
+        ? {
+            url: image.thumbnail.url,
+            height: image.thumbnail.height,
+            width: image.thumbnail.width,
+          }
+        : null,
     }));
 
     const normalizedPricingOptions = pricingOptions.map((pricingOption) => ({
@@ -706,6 +583,7 @@ const EditProduct = ({ rootDataRelay, organizationCustomDomain }: Props) => {
         input: {
           clientMutationId: uuid(),
           id: product.id,
+          expectedProductVersionId: savedProductVersionId.current,
           fieldsToUpdate: validFieldsToUpdate,
           listingMetadata: {
             about: '',
@@ -729,7 +607,7 @@ const EditProduct = ({ rootDataRelay, organizationCustomDomain }: Props) => {
               subTitle: pricingOption.subTitle ?? '',
               includedFeatures: [],
             },
-            membershipTerm: pricingOption.membershipTerm as MembershipTerm,
+            membershipTerm: isEventType(type) ? ('NOT_SET' as MembershipTerm) : (pricingOption.membershipTerm as MembershipTerm),
             price: Number(pricingOption.price),
             fulfillmentType: pricingOption.fulfillmentType as never,
             entitlementCreditQuantity:
@@ -737,8 +615,8 @@ const EditProduct = ({ rootDataRelay, organizationCustomDomain }: Props) => {
             entitlementValidityDays:
               pricingOption.fulfillmentType === 'ENTITLEMENT' && pricingOption.entitlementValidityDays ? Number(pricingOption.entitlementValidityDays) : null,
             availableDays: pricingOption.availableDays,
-            requiredDaysPerWeek: toRequiredDaysPerWeekInput(pricingOption.membershipTerm, pricingOption.requiredDaysPerWeek),
-            supportsSubscriptionAutoRenewal: isEventType(type) || pricingOption.fulfillmentType === 'ENTITLEMENT' ? false : pricingOption.supportsSubscriptionAutoRenewal,
+            requiredDaysPerWeek: toRequiredDaysPerWeekInput(pricingOption.membershipTerm, pricingOption.requiredDaysPerWeek, pricingOption.fulfillmentType),
+            supportsSubscriptionAutoRenewal: isEventType(type) ? false : pricingOption.supportsSubscriptionAutoRenewal,
             numberOfResourcesToBook: isEventType(type) ? 1 : Number(pricingOption.numberOfResourcesToBook),
             minDurationMinutes: pricingOption.minDurationMinutes ? Number(pricingOption.minDurationMinutes) : null,
             minDurationDisplayUnit: pricingOption.minDurationDisplayUnit,
@@ -760,81 +638,74 @@ const EditProduct = ({ rootDataRelay, organizationCustomDomain }: Props) => {
           })),
         },
       } as never,
-      onCompleted: (_, errors) => {
-        if (errors && errors.length > 0) {
-          themedToast(<NotificationContent content={`We couldn't update ${productTitle}. ${getRelayErrorMessage(errors)}`} />, errorNotificationOptions);
-
+      onCompleted: (response, errors) => {
+        if ((errors && errors.length > 0) || !response.updateProduct?.product) {
+          themedToast(
+            <NotificationContent content={`We couldn't update ${productTitle}. ${errors?.length ? getRelayErrorMessage(errors) : 'The server did not confirm the update.'}`} />,
+            errorNotificationOptions,
+          );
+          onResult?.(false);
           return;
         }
+        savedProductVersionId.current = response.updateProduct.product.latestProductVersionId;
+        if (validFieldsToUpdate.includes('TYPE')) savedProductType.current = type;
+        if (savedProductValues.current) {
+          const nextSavedValues = structuredClone(savedProductValues.current);
+          for (const [patchField, fields] of productFieldGroups) {
+            if (validFieldsToUpdate.includes(patchField)) {
+              for (const field of fields) {
+                (nextSavedValues as unknown as Record<string, unknown>)[field] = productDetails[field];
+              }
+            }
+          }
+          savedProductValues.current = nextSavedValues;
+        }
+        if (validFieldsToUpdate.includes('FEATURE_IMAGES')) {
+          savedFeatureImages.current = structuredClone(featureImages);
+          savedPrimaryFeatureImage.current = primaryFeatureImage;
+        }
+        setSavedProductVersion((version) => version + 1);
+        onResult?.(true);
       },
       onError: (error) => {
         themedToast(<NotificationContent content={`We couldn't update ${productTitle}. ${error.message}`} />, errorNotificationOptions);
+        onResult?.(false);
       },
-      optimisticResponse: {
-        updateProduct: {
-          product: {
-            id: product.id,
-            inactive: false,
-            listingMetadata: {
-              title: title ?? '',
-              subTitle: subTitle ?? '',
-              includedFeatures: (includedFeatures ?? '')
-                .split('\n')
-                .map((feature) => feature.trim())
-                .filter((feature) => feature !== ''),
-            },
-            type: {
-              type: type as ProductType,
-              name: '',
-            },
-            currency: {
-              type: currency as Currency,
-              name: '',
-            },
-            productTags: [],
-            amenities: [],
-            featureImages: finalFeatureImages,
-            pricingOptions: normalizedPricingOptions.map((pricingOption, index) => ({
-              id: pricingOption.id,
-              index,
-              listingMetadata: {
-                title: pricingOption.title ?? '',
-                subTitle: pricingOption.subTitle ?? '',
-              },
-              membershipTerm: pricingOption.membershipTerm as MembershipTerm,
-              price: Number(pricingOption.price),
-              fulfillmentType: pricingOption.fulfillmentType as never,
-              entitlementCreditQuantity:
-                pricingOption.fulfillmentType === 'ENTITLEMENT' && pricingOption.entitlementCreditQuantity ? Number(pricingOption.entitlementCreditQuantity) : null,
-              entitlementValidityDays:
-                pricingOption.fulfillmentType === 'ENTITLEMENT' && pricingOption.entitlementValidityDays ? Number(pricingOption.entitlementValidityDays) : null,
-              availableDays: pricingOption.availableDays,
-              requiredDaysPerWeek: toRequiredDaysPerWeekInput(pricingOption.membershipTerm, pricingOption.requiredDaysPerWeek),
-              supportsSubscriptionAutoRenewal: isEventType(type) || pricingOption.fulfillmentType === 'ENTITLEMENT' ? false : pricingOption.supportsSubscriptionAutoRenewal,
-              numberOfResourcesToBook: isEventType(type) ? 1 : Number(pricingOption.numberOfResourcesToBook),
-              minDurationMinutes: pricingOption.minDurationMinutes ? Number(pricingOption.minDurationMinutes) : null,
-              minDurationDisplayUnit: pricingOption.minDurationDisplayUnit,
-              maxDurationMinutes: pricingOption.maxDurationMinutes ? Number(pricingOption.maxDurationMinutes) : null,
-              maxDurationDisplayUnit: pricingOption.maxDurationDisplayUnit,
-              cancellationPolicyType: pricingOption.cancellationPolicyType as never,
-              cancellationRefundRules: pricingOption.cancellationRefundRules.map((item) => ({
-                minutesBefore: Number(item.minutesBefore),
-                displayUnit: item.displayUnit,
-                refundPercentage: Number(item.refundPercentage),
-              })),
-              isTaxInclusive: pricingOption.isTaxInclusive,
-              maxAllowedResourcesLockTimePaidViaCard: Number(pricingOption.maxAllowedResourcesLockTimePaidViaCard),
-              maxAllowedResourcesLockTimePaidViaCardDisplayUnit: pricingOption.maxAllowedResourcesLockTimePaidViaCardDisplayUnit,
-              maxAllowedResourcesLockTimePaidViaBankTransfer: Number(pricingOption.maxAllowedResourcesLockTimePaidViaBankTransfer),
-              maxAllowedResourcesLockTimePaidViaBankTransferDisplayUnit: pricingOption.maxAllowedResourcesLockTimePaidViaBankTransferDisplayUnit,
-              acceptedPaymentMethods: pricingOption.acceptedPaymentMethods.map((type) => type as PaymentMethod),
-            })),
-          },
-        },
-      } as never,
     });
   };
-  const debouncedProductDetailUpdate = useDebounceCallback(handleProductDetailUpdateClick, productAutosaveDebounceTimeout);
+  const handleProductDetailUpdateClick = (fieldsToUpdate: ProductPatchField[], productDetails: ProductDetails, onResult?: (success: boolean) => void) => {
+    if (onResult) setProductSavePendingCount((count) => count + 1);
+    let settled = false;
+    const settle = (success: boolean) => {
+      if (settled) return;
+      settled = true;
+      if (onResult) setProductSavePendingCount((count) => Math.max(0, count - 1));
+      onResult?.(success);
+    };
+    const queuedUpdate = productUpdateQueue.current.then(
+      () =>
+        new Promise<void>((resolve) => {
+          try {
+            executeProductDetailUpdate(fieldsToUpdate, productDetails, (success) => {
+              settle(success);
+              resolve();
+            });
+          } catch (error) {
+            themedToast(
+              <NotificationContent content={`We couldn't update the product. ${error instanceof Error ? error.message : 'The update failed.'}`} />,
+              errorNotificationOptions,
+            );
+            settle(false);
+            resolve();
+          }
+        }),
+    );
+    productUpdateQueue.current = queuedUpdate.catch(() => undefined);
+  };
+  const debouncedProductDetailUpdate = useDebounceCallback((fields: ProductPatchField[], details: ProductDetails, onResult?: (success: boolean) => void) => {
+    productSaveScheduled.current = false;
+    handleProductDetailUpdateClick(fields, details, onResult);
+  }, productAutosaveDebounceTimeout);
 
   const handleFeatureImageUploadCompleted = (response: FileUploadResponse) => {
     setFeatureImages((prev) => [response, ...prev]);
@@ -880,15 +751,111 @@ const EditProduct = ({ rootDataRelay, organizationCustomDomain }: Props) => {
             debounceSetAmenityIds(values?.amenityIds ?? []);
             const productValues = values as ProductDetails;
             const changedFields = getChangedProductFields(previousProductValues.current, productValues, previousFeatureImages.current, featureImages);
-            if (changedFields.length > 0) {
+            const productDetailsDirty = getChangedProductFields(savedProductValues.current, productValues, savedFeatureImages.current, featureImages).some(
+              (field) => field !== 'PRICING_OPTIONS',
+            );
+            const productTypeChanged = productValues.type !== savedProductType.current;
+            const handleProductSaveResult = (success: boolean) => {
+              setProductSaveError(!success);
+              if (!success || !productTypeChanged) return;
+              const savedOfferValues = isEventType(productValues.type)
+                ? productValues.pricingOptions.map((option) => ({
+                    ...option,
+                    membershipTerm: 'NOT_SET',
+                    supportsSubscriptionAutoRenewal: false,
+                    numberOfResourcesToBook: '1',
+                    requiredDaysPerWeek: option.fulfillmentType === 'ENTITLEMENT' ? option.requiredDaysPerWeek : '',
+                  }))
+                : structuredClone(productValues.pricingOptions);
+              savedOffers.current = savedOfferValues;
+              if (isEventType(productValues.type)) {
+                const formApi = form as unknown as {
+                  change: (name: string, value: unknown) => void;
+                  getState: () => { values: ProductDetails };
+                };
+                if (JSON.stringify(formApi.getState().values.pricingOptions) === JSON.stringify(productValues.pricingOptions)) {
+                  formApi.change('pricingOptions', savedOfferValues);
+                }
+              }
+            };
+            const unsavedFields = getChangedProductFields(savedProductValues.current, productValues, savedFeatureImages.current, featureImages);
+            const autosaveFields =
+              productTypeChanged || changedFields.includes('TYPE')
+                ? [...new Set([...changedFields, ...unsavedFields, 'TYPE' as ProductPatchField, 'PRICING_OPTIONS' as ProductPatchField])]
+                : [...new Set([...changedFields, ...unsavedFields])].filter((field) => field !== 'PRICING_OPTIONS');
+            if (changedFields.some((field) => field !== 'PRICING_OPTIONS') && autosaveFields.length > 0) {
               previousProductValues.current = productValues;
               previousFeatureImages.current = featureImages;
-              debouncedProductDetailUpdate(changedFields, productValues);
+              productSaveScheduled.current = true;
+              debouncedProductDetailUpdate(autosaveFields, productValues, handleProductSaveResult);
             }
 
             return (
               <ProductEditorForm
                 mode="edit"
+                offersDirty={JSON.stringify(productValues.pricingOptions) !== JSON.stringify(savedOffers.current)}
+                offerSavePending={offerSavePending}
+                offerSaveError={offerSaveError}
+                productDetailsDirty={productDetailsDirty}
+                productDetailsSavePending={productSavePendingCount > 0 || productSaveScheduled.current}
+                productDetailsSaveError={productSaveError}
+                onSaveProductDetails={() => {
+                  debouncedProductDetailUpdate.cancel();
+                  productSaveScheduled.current = false;
+                  const changedProductFields = getChangedProductFields(savedProductValues.current, productValues, savedFeatureImages.current, featureImages);
+                  const fieldsToSave: ProductPatchField[] = changedProductFields.filter((field) => field !== 'PRICING_OPTIONS');
+                  if (productValues.type !== savedProductType.current) {
+                    fieldsToSave.push('PRICING_OPTIONS' as ProductPatchField);
+                  }
+                  if (fieldsToSave.length === 0) return;
+                  setProductSaveError(false);
+                  handleProductDetailUpdateClick(fieldsToSave, productValues, handleProductSaveResult);
+                }}
+                onDiscardProductDetails={() => {
+                  debouncedProductDetailUpdate.cancel();
+                  productSaveScheduled.current = false;
+                  const saved = savedProductValues.current;
+                  if (!saved) return;
+                  const change = (
+                    form as unknown as {
+                      change: (name: string, value: unknown) => void;
+                    }
+                  ).change;
+                  change('title', saved.title);
+                  change('subTitle', saved.subTitle);
+                  change('includedFeatures', saved.includedFeatures);
+                  change('type', saved.type);
+                  change('currency', saved.currency);
+                  change('productTagIds', saved.productTagIds);
+                  change('amenityIds', saved.amenityIds);
+                  previousProductValues.current = saved;
+                  previousFeatureImages.current = savedFeatureImages.current;
+                  setFeatureImages(savedFeatureImages.current);
+                  setPrimaryFeatureImage(savedPrimaryFeatureImage.current);
+                  setProductSaveError(false);
+                }}
+                onReloadProduct={onReloadRequired}
+                onSaveOffers={() => {
+                  setOfferSaveError(false);
+                  setOfferSavePending(true);
+                  handleProductDetailUpdateClick(['PRICING_OPTIONS'], productValues, (success) => {
+                    if (success) {
+                      savedOffers.current = structuredClone(productValues.pricingOptions);
+                      setOfferSaveVersion((version) => version + 1);
+                    }
+                    setOfferSaveError(!success);
+                    setOfferSavePending(false);
+                  });
+                }}
+                onDiscardOffers={() => {
+                  const restored = structuredClone(savedOffers.current);
+                  (
+                    form as unknown as {
+                      change: (name: string, value: unknown) => void;
+                    }
+                  ).change('pricingOptions', restored);
+                  return restored;
+                }}
                 onSubmit={handleSubmit}
                 rootDataRelay={rootData}
                 values={values as ProductDetails}

@@ -68,7 +68,11 @@ export const createCancellationRefundRule = (refundPercentage = '100'): Cancella
 export const normalizeCancellationRefundRules = (
   cancellationPolicyType: string,
   cancellationRefundRules:
-    | readonly { readonly minutesBefore: string | number; readonly refundPercentage: string | number; readonly displayUnit?: 'MINUTES' | 'HOURS' | null }[]
+    | readonly {
+        readonly minutesBefore: string | number;
+        readonly refundPercentage: string | number;
+        readonly displayUnit?: 'MINUTES' | 'HOURS' | null;
+      }[]
     | CancellationRefundRuleForm[]
     | null
     | undefined,
@@ -130,10 +134,21 @@ export const createPricingOption = (defaultMaxAllowedResourcesLockTimePaidViaCar
 
 export const isEventType = (type?: string | null) => type === 'EVENT';
 
-export const toRequiredDaysPerWeekInput = (membershipTerm: string, requiredDaysPerWeek: string) =>
-  membershipTerm !== 'DAILY' && requiredDaysPerWeek.trim() ? Number(requiredDaysPerWeek) : null;
+export const toRequiredDaysPerWeekInput = (membershipTerm: string, requiredDaysPerWeek: string, fulfillmentType?: string) =>
+  (fulfillmentType === 'ENTITLEMENT' || membershipTerm !== 'DAILY') && requiredDaysPerWeek.trim() ? Number(requiredDaysPerWeek) : null;
 
 export const sanitizeWeeklyRequiredDays = (value: string) => value.replace(/[^0-9]/g, '').slice(0, 1);
+
+export const entitlementPricingSchemaFields = {
+  entitlementCreditQuantity: string().when('fulfillmentType', {
+    is: 'ENTITLEMENT',
+    then: (schema) => schema.required('Enter the number of credits.').matches(/^[1-9]\d*$/, 'Enter a whole number greater than zero.'),
+  }),
+  entitlementValidityDays: string().when('fulfillmentType', {
+    is: 'ENTITLEMENT',
+    then: (schema) => schema.required('Enter the validity in days.').matches(/^[1-9]\d*$/, 'Enter a whole number greater than zero.'),
+  }),
+};
 
 export const getDurationStepDetails = (membershipTerm: string) => {
   switch (membershipTerm) {
@@ -157,6 +172,7 @@ export const productSchema = () =>
       .of(
         object({
           ...listingMetadataSchemaShape,
+          ...entitlementPricingSchemaFields,
           membershipTerm: string().required('Please choose how often this pricing applies.'),
           price: string()
             .matches(/^\d+(\.\d{1,2})?$/, 'Enter a valid price.')
@@ -274,7 +290,7 @@ export const productSchema = () =>
           acceptedPaymentMethods: array().min(1, 'Choose at least one accepted payment method.').required('Please choose at least one accepted payment method.'),
           requiredDaysPerWeek: string().test('weekly-day-selection', 'Set the required number of selected days from 1 up to the enabled weekdays.', function (value) {
             const { membershipTerm, availableDays } = this.parent as PricingOptionForm;
-            if (membershipTerm === 'DAILY') return !value;
+            if (membershipTerm === 'DAILY' && (this.parent as PricingOptionForm).fulfillmentType !== 'ENTITLEMENT') return !value;
             if (!value) return true;
             const required = Number(value);
             const availableCount = (this.parent as PricingOptionForm).fulfillmentType === 'ENTITLEMENT' ? 7 : availableDays.length || 7;
@@ -293,7 +309,7 @@ export const productSchema = () =>
 
           const combinations = new Set<string>();
           for (const pricingOption of value) {
-            const combination = `${pricingOption.membershipTerm}|${pricingOption.numberOfResourcesToBook}|${pricingOption.billingMode}|${pricingOption.membershipTerm === 'DAILY' ? '' : pricingOption.requiredDaysPerWeek}`;
+            const combination = `${pricingOption.membershipTerm}|${pricingOption.numberOfResourcesToBook}|${pricingOption.billingMode}|${pricingOption.membershipTerm === 'DAILY' && (pricingOption as PricingOptionForm).fulfillmentType !== 'ENTITLEMENT' ? '' : pricingOption.requiredDaysPerWeek}`;
             if (combinations.has(combination)) {
               return false;
             }

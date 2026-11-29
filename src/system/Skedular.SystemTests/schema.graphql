@@ -6144,6 +6144,7 @@ input UpdatePrivateRecurringBookingInput @fusion__type(schema: BOOKING_API) {
 input UpdateProductInput @fusion__type(schema: MARKETPLACE_API) {
   clientMutationId: String @fusion__inputField(schema: MARKETPLACE_API)
   currency: Currency! @fusion__inputField(schema: MARKETPLACE_API)
+  expectedProductVersionId: String @fusion__inputField(schema: MARKETPLACE_API)
   featureImages: [CdnImageFileInput!] @fusion__inputField(schema: MARKETPLACE_API)
   fieldsToUpdate: [ProductPatchField!]! @fusion__inputField(schema: MARKETPLACE_API)
   id: String! @fusion__inputField(schema: MARKETPLACE_API)

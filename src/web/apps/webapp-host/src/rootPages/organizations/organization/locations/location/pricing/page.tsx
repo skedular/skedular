@@ -6,8 +6,9 @@ import { RootShell } from '@/components/rootShell';
 import { useHostListingCoordinator } from '@/components/unified-listing-form';
 import type { CancellationRefundRuleForm, PricingOptionForm } from '@/components/unified-listing-form/HostListingProductSettings';
 import HostListingProductSettings from '@/components/unified-listing-form/HostListingProductSettings';
+import type { locationPricingRecoveryQuery } from '@/queries/__generated__/locationPricingRecoveryQuery.graphql';
 import type { locationPricingEditQuery } from '@/queries/__generated__/locationPricingEditQuery.graphql';
-import { getWeeklyRequiredDaysError, hasValidWeeklyRequiredDays, sanitizeWeeklyRequiredDays } from './weekly-required-days';
+import { getEntitlementErrors, getWeeklyRequiredDaysError, hasValidWeeklyRequiredDays, sanitizeWeeklyRequiredDays } from './weekly-required-days';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -17,7 +18,8 @@ import { useIntegratedPlatform, useKnownParams } from '@skedular/shared';
 import { BodyIconTypography, MediumHeadingIconTypography, SmallIconTypography } from '@skedular/ui';
 import NextLink from 'next/link';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { graphql, useLazyLoadQuery, useMutation } from 'react-relay';
+import { graphql, useLazyLoadQuery, useMutation, useRelayEnvironment } from 'react-relay';
+import { fetchQuery } from 'relay-runtime';
 import { toast } from 'react-toastify';
 import { useDebounceCallback } from 'usehooks-ts';
 
@@ -55,11 +57,9 @@ type FormValues = {
   pricingOptions: PricingOptionForm[];
 };
 
-type QueryData = locationPricingEditQuery['response'];
+type PricingProduct = NonNullable<NonNullable<locationPricingEditQuery['response']['location']>['products']>[number];
 
-const buildInitialValues = (data: QueryData): FormValues => {
-  const product = data.location?.products?.[0];
-
+const buildInitialValues = (product: PricingProduct | null | undefined): FormValues => {
   const pricingOptions: PricingOptionForm[] = (product?.pricingOptions ?? []).map((opt) => ({
     id: opt.id ?? crypto.randomUUID(),
     title: opt.listingMetadata?.title ?? '',
@@ -103,80 +103,133 @@ const buildInitialValues = (data: QueryData): FormValues => {
 };
 
 export const PricingPage = ({ embedded = false }: { embedded?: boolean }) => {
+  const environment = useRelayEnvironment();
+  const [reloadPending, setReloadPending] = useState(false);
   const { organizationCustomDomain, locationId } = useKnownParams();
   const { integratedPlatform } = useIntegratedPlatform();
   const coordinator = useHostListingCoordinator();
+  const clearPendingProductDraft = coordinator.clearPendingProductDraft;
 
   if (!organizationCustomDomain) throw new Error('organizationCustomDomain is required');
   if (!locationId) throw new Error('locationId is required');
 
   const backLink = getOrganizationLocationBaseLink(integratedPlatform, organizationCustomDomain, locationId);
 
-  const data = useLazyLoadQuery<locationPricingEditQuery>(
-    graphql`
-      query locationPricingEditQuery($locationId: String!) {
-        location(id: $locationId) {
+  const pricingQuery = graphql`
+    query locationPricingEditQuery($locationId: String!) {
+      location(id: $locationId) {
+        id
+        canModify
+        products {
           id
-          canModify
-          products {
-            id
-            currency {
-              type
+          latestProductVersionId
+          currency {
+            type
+          }
+          listingMetadata {
+            title
+            about
+          }
+          featureImages {
+            original {
+              url
             }
+          }
+          pricingOptions {
+            id
+            price
+            membershipTerm
+            billingMode
+            acceptedPaymentMethods
+            availableDays
+            requiredDaysPerWeek
+            minDurationMinutes
+            minDurationDisplayUnit
+            maxDurationMinutes
+            maxDurationDisplayUnit
+            cancellationPolicyType
+            cancellationRefundRules {
+              minutesBefore
+              displayUnit
+              refundPercentage
+            }
+            isTaxInclusive
+            supportsSubscriptionAutoRenewal
+            maxAllowedResourcesLockTimePaidViaCard
+            maxAllowedResourcesLockTimePaidViaCardDisplayUnit
+            maxAllowedResourcesLockTimePaidViaBankTransfer
+            maxAllowedResourcesLockTimePaidViaBankTransferDisplayUnit
+            fulfillmentType
+            entitlementCreditQuantity
+            entitlementValidityDays
             listingMetadata {
               title
-              about
-            }
-            featureImages {
-              original {
-                url
-              }
-            }
-            pricingOptions {
-              id
-              price
-              membershipTerm
-              billingMode
-              acceptedPaymentMethods
-              availableDays
-              requiredDaysPerWeek
-              minDurationMinutes
-              minDurationDisplayUnit
-              maxDurationMinutes
-              maxDurationDisplayUnit
-              cancellationPolicyType
-              cancellationRefundRules {
-                minutesBefore
-                displayUnit
-                refundPercentage
-              }
-              isTaxInclusive
-              supportsSubscriptionAutoRenewal
-              maxAllowedResourcesLockTimePaidViaCard
-              maxAllowedResourcesLockTimePaidViaCardDisplayUnit
-              maxAllowedResourcesLockTimePaidViaBankTransfer
-              maxAllowedResourcesLockTimePaidViaBankTransferDisplayUnit
-              fulfillmentType
-              entitlementCreditQuantity
-              entitlementValidityDays
-              listingMetadata {
-                title
-                subTitle
-              }
+              subTitle
             }
           }
         }
       }
-    `,
-    { locationId },
-    { fetchPolicy: 'store-and-network' },
-  );
+    }
+  `;
+  const recoveryQuery = graphql`
+    query locationPricingRecoveryQuery($productId: String!) {
+      product(id: $productId) {
+        id
+        latestProductVersionId
+        currency {
+          type
+        }
+        listingMetadata {
+          title
+          about
+        }
+        featureImages {
+          original {
+            url
+          }
+        }
+        pricingOptions {
+          id
+          price
+          membershipTerm
+          billingMode
+          acceptedPaymentMethods
+          availableDays
+          requiredDaysPerWeek
+          minDurationMinutes
+          minDurationDisplayUnit
+          maxDurationMinutes
+          maxDurationDisplayUnit
+          cancellationPolicyType
+          cancellationRefundRules {
+            minutesBefore
+            displayUnit
+            refundPercentage
+          }
+          isTaxInclusive
+          supportsSubscriptionAutoRenewal
+          maxAllowedResourcesLockTimePaidViaCard
+          maxAllowedResourcesLockTimePaidViaCardDisplayUnit
+          maxAllowedResourcesLockTimePaidViaBankTransfer
+          maxAllowedResourcesLockTimePaidViaBankTransferDisplayUnit
+          fulfillmentType
+          entitlementCreditQuantity
+          entitlementValidityDays
+          listingMetadata {
+            title
+            subTitle
+          }
+        }
+      }
+    }
+  `;
+  const data = useLazyLoadQuery<locationPricingEditQuery>(pricingQuery, { locationId }, { fetchPolicy: 'store-and-network' });
 
   const product = data.location?.products?.[0];
   const productReady = Boolean(product?.id);
   const canModify = Boolean(data.location?.canModify);
 
-  const initialValues = useMemo(() => buildInitialValues(data), [data]);
+  const initialValues = useMemo(() => buildInitialValues(product), [product]);
   const [values, setValues] = useState<FormValues>(initialValues);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const weeklyRequiredDaysErrors = useMemo(
@@ -189,39 +242,59 @@ export const PricingPage = ({ embedded = false }: { embedded?: boolean }) => {
       ),
     [values.pricingOptions],
   );
+  const entitlementErrors = useMemo(() => Object.fromEntries(values.pricingOptions.map((option, index) => [index, getEntitlementErrors(option)])), [values.pricingOptions]);
+  const hasInvalidEntitlement = Object.values(entitlementErrors).some((error) => error.quantity || error.validity);
   const hasInvalidWeeklyRequiredDays = Object.values(weeklyRequiredDaysErrors).some(Boolean);
-  const displayedSaveStatus = hasInvalidWeeklyRequiredDays ? 'error' : saveStatus;
+  const displayedSaveStatus = hasInvalidWeeklyRequiredDays || hasInvalidEntitlement ? 'error' : saveStatus;
+  const [lastSavedValues, setLastSavedValues] = useState<FormValues>(initialValues);
   const lastSavedRef = useRef<FormValues>(initialValues);
   const currentValuesRef = useRef<FormValues>(initialValues);
   const isInitialMountRef = useRef(true);
+  const saveInFlightRef = useRef(false);
+  const reloadPendingRef = useRef(false);
+  const saveRequestedRef = useRef(false);
+  const savedVersionRef = useRef(product?.latestProductVersionId);
+  const initializedProductRef = useRef(product?.id);
+  const hasUnsavedChanges = JSON.stringify(values) !== JSON.stringify(lastSavedValues);
 
   useEffect(() => {
+    if (product?.id && initializedProductRef.current !== product.id) {
+      initializedProductRef.current = product.id;
+      savedVersionRef.current = product.latestProductVersionId;
+      if (JSON.stringify(currentValuesRef.current) === JSON.stringify(lastSavedRef.current)) {
+        currentValuesRef.current = initialValues;
+        lastSavedRef.current = initialValues;
+        setLastSavedValues(initialValues);
+        setValues(initialValues);
+      }
+      return;
+    }
     // The mutation response and the query subscription can arrive out of order.
     // Do not overwrite a locally saved edit with a stale query snapshot.
-    if (JSON.stringify(initialValues) !== JSON.stringify(lastSavedRef.current)) {
+    if (JSON.stringify(currentValuesRef.current) !== JSON.stringify(lastSavedRef.current) || JSON.stringify(initialValues) !== JSON.stringify(lastSavedRef.current)) {
       return;
     }
     setValues(initialValues);
     lastSavedRef.current = initialValues;
-  }, [initialValues]);
+    setLastSavedValues(initialValues);
+  }, [initialValues, product?.id, product?.latestProductVersionId]);
 
   useEffect(() => {
     currentValuesRef.current = values;
   }, [values]);
 
-  const appliedPendingDraftRef = useRef(false);
+  const appliedPendingDraftRef = useRef<typeof coordinator.state.pendingProductDraft>(null);
   useEffect(() => {
     if (!productReady || appliedPendingDraftRef.current) return;
     const draft = coordinator.state.pendingProductDraft;
-    if (!draft) return;
+    if (!draft || draft.locationId !== locationId) return;
 
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setValues((current) => {
       const firstOpt = current.pricingOptions[0] ?? defaultPricingOption();
       const updatedFirstOpt: PricingOptionForm = {
         ...firstOpt,
         price: draft.price != null ? String(draft.price) : firstOpt.price,
-        cadence: draft.cadence ?? firstOpt.cadence,
+        cadence: draft.membershipTerm ?? draft.cadence ?? firstOpt.cadence,
         cancellationPolicyType: draft.cancellationPolicyType ?? firstOpt.cancellationPolicyType,
         minDurationMinutes: draft.minDurationMinutes != null ? String(draft.minDurationMinutes) : firstOpt.minDurationMinutes,
         maxDurationMinutes: draft.maxDurationMinutes != null ? String(draft.maxDurationMinutes) : firstOpt.maxDurationMinutes,
@@ -232,20 +305,65 @@ export const PricingPage = ({ embedded = false }: { embedded?: boolean }) => {
         ...current,
         listingTitle: draft.title ?? current.listingTitle,
         listingAbout: draft.about ?? current.listingAbout,
+        currency: draft.currency ?? current.currency,
         imageUrlsCsv: draft.imageUrls?.join('\n') ?? current.imageUrlsCsv,
         pricingOptions: [updatedFirstOpt, ...current.pricingOptions.slice(1)],
       };
     });
 
-    coordinator.clearPendingProductDraft();
-    appliedPendingDraftRef.current = true;
-  }, [coordinator, productReady]);
+    appliedPendingDraftRef.current = draft;
+  }, [coordinator, locationId, productReady]);
 
   const [commitProduct] = useMutation(graphql`
     mutation locationPricingEditUpdateProductMutation($input: UpdateProductInput!) {
       updateProduct(input: $input) {
         product {
           id
+          latestProductVersionId
+          currency {
+            type
+          }
+          listingMetadata {
+            title
+            about
+          }
+          featureImages {
+            original {
+              url
+            }
+          }
+          pricingOptions {
+            id
+            price
+            membershipTerm
+            billingMode
+            acceptedPaymentMethods
+            availableDays
+            requiredDaysPerWeek
+            minDurationMinutes
+            minDurationDisplayUnit
+            maxDurationMinutes
+            maxDurationDisplayUnit
+            cancellationPolicyType
+            cancellationRefundRules {
+              minutesBefore
+              displayUnit
+              refundPercentage
+            }
+            isTaxInclusive
+            supportsSubscriptionAutoRenewal
+            maxAllowedResourcesLockTimePaidViaCard
+            maxAllowedResourcesLockTimePaidViaCardDisplayUnit
+            maxAllowedResourcesLockTimePaidViaBankTransfer
+            maxAllowedResourcesLockTimePaidViaBankTransferDisplayUnit
+            fulfillmentType
+            entitlementCreditQuantity
+            entitlementValidityDays
+            listingMetadata {
+              title
+              subTitle
+            }
+          }
         }
       }
     }
@@ -264,7 +382,7 @@ export const PricingPage = ({ embedded = false }: { embedded?: boolean }) => {
           ? {
               ...opt,
               [field]: value,
-              ...(field === 'cadence' && value === 'DAILY' ? { requiredDaysPerWeek: '' } : {}),
+              ...(field === 'cadence' && value === 'DAILY' && opt.fulfillmentType !== 'ENTITLEMENT' ? { requiredDaysPerWeek: '' } : {}),
             }
           : opt,
       ),
@@ -274,7 +392,14 @@ export const PricingPage = ({ embedded = false }: { embedded?: boolean }) => {
   const onChangeFulfillmentType = (index: number, value: string) => {
     setValues((current) => ({
       ...current,
-      pricingOptions: current.pricingOptions.map((opt, i) => (i === index ? { ...opt, fulfillmentType: value } : opt)),
+      pricingOptions: current.pricingOptions.map((opt, i) =>
+        i === index
+          ? {
+              ...opt,
+              fulfillmentType: value,
+            }
+          : opt,
+      ),
     }));
   };
 
@@ -296,7 +421,14 @@ export const PricingPage = ({ embedded = false }: { embedded?: boolean }) => {
   const onChangePaymentMethods = (optionIndex: number, methods: string[]) => {
     setValues((current) => ({
       ...current,
-      pricingOptions: current.pricingOptions.map((opt, i) => (i === optionIndex ? { ...opt, acceptedPaymentMethods: methods } : opt)),
+      pricingOptions: current.pricingOptions.map((opt, i) =>
+        i === optionIndex
+          ? {
+              ...opt,
+              acceptedPaymentMethods: methods,
+            }
+          : opt,
+      ),
     }));
   };
 
@@ -314,9 +446,22 @@ export const PricingPage = ({ embedded = false }: { embedded?: boolean }) => {
         if (i !== optionIndex) return opt;
         let rules: CancellationRefundRuleForm[] = [];
         if (policy === 'FULL_REFUND_BEFORE_CUTOFF') {
-          rules = [{ minutesBefore: opt.cancellationRefundRules[0]?.minutesBefore ?? '', refundPercentage: '100' }];
+          rules = [
+            {
+              minutesBefore: opt.cancellationRefundRules[0]?.minutesBefore ?? '',
+              refundPercentage: '100',
+            },
+          ];
         } else if (policy === 'TIERED_REFUND') {
-          rules = opt.cancellationRefundRules.length > 0 ? opt.cancellationRefundRules : [{ minutesBefore: '', refundPercentage: '100' }];
+          rules =
+            opt.cancellationRefundRules.length > 0
+              ? opt.cancellationRefundRules
+              : [
+                  {
+                    minutesBefore: '',
+                    refundPercentage: '100',
+                  },
+                ];
         }
         return { ...opt, cancellationPolicyType: policy, cancellationRefundRules: rules };
       }),
@@ -327,7 +472,19 @@ export const PricingPage = ({ embedded = false }: { embedded?: boolean }) => {
     setValues((current) => ({
       ...current,
       pricingOptions: current.pricingOptions.map((opt, i) =>
-        i === optionIndex ? { ...opt, cancellationRefundRules: opt.cancellationRefundRules.map((rule, ri) => (ri === ruleIndex ? { ...rule, [field]: value } : rule)) } : opt,
+        i === optionIndex
+          ? {
+              ...opt,
+              cancellationRefundRules: opt.cancellationRefundRules.map((rule, ri) =>
+                ri === ruleIndex
+                  ? {
+                      ...rule,
+                      [field]: value,
+                    }
+                  : rule,
+              ),
+            }
+          : opt,
       ),
     }));
   };
@@ -336,7 +493,18 @@ export const PricingPage = ({ embedded = false }: { embedded?: boolean }) => {
     setValues((current) => ({
       ...current,
       pricingOptions: current.pricingOptions.map((opt, i) =>
-        i === optionIndex ? { ...opt, cancellationRefundRules: [...opt.cancellationRefundRules, { minutesBefore: '', refundPercentage: '0' }] } : opt,
+        i === optionIndex
+          ? {
+              ...opt,
+              cancellationRefundRules: [
+                ...opt.cancellationRefundRules,
+                {
+                  minutesBefore: '',
+                  refundPercentage: '0',
+                },
+              ],
+            }
+          : opt,
       ),
     }));
   };
@@ -345,7 +513,12 @@ export const PricingPage = ({ embedded = false }: { embedded?: boolean }) => {
     setValues((current) => ({
       ...current,
       pricingOptions: current.pricingOptions.map((opt, i) =>
-        i === optionIndex ? { ...opt, cancellationRefundRules: opt.cancellationRefundRules.filter((_, ri) => ri !== ruleIndex) } : opt,
+        i === optionIndex
+          ? {
+              ...opt,
+              cancellationRefundRules: opt.cancellationRefundRules.filter((_, ri) => ri !== ruleIndex),
+            }
+          : opt,
       ),
     }));
   };
@@ -353,6 +526,14 @@ export const PricingPage = ({ embedded = false }: { embedded?: boolean }) => {
   const executeSaveProduct = useCallback(
     (vals: FormValues) => {
       if (!productReady || !product) return Promise.resolve();
+      if (
+        vals.pricingOptions.some((option) => {
+          const error = getEntitlementErrors(option);
+          return error.quantity || error.validity;
+        })
+      ) {
+        return Promise.reject(new Error('Enter a valid credit quantity and validity for each entitlement offer.'));
+      }
       if (
         vals.pricingOptions.some(
           (pricingOption) => !hasValidWeeklyRequiredDays(pricingOption.cadence, pricingOption.requiredDaysPerWeek, pricingOption.availableDays, pricingOption.fulfillmentType),
@@ -371,22 +552,33 @@ export const PricingPage = ({ embedded = false }: { embedded?: boolean }) => {
           variables: {
             input: {
               id: product.id,
+              expectedProductVersionId: savedVersionRef.current ?? product.latestProductVersionId,
               type: 'EVENT',
               currency: vals.currency,
               fieldsToUpdate: ['LISTING_METADATA', 'PRICING_OPTIONS', 'CURRENCY', 'FEATURE_IMAGES'],
               featureImages: imageUrls,
-              listingMetadata: { title: vals.listingTitle.trim(), subTitle: '', about: vals.listingAbout.trim(), includedFeatures: [] },
+              listingMetadata: {
+                title: vals.listingTitle.trim(),
+                subTitle: '',
+                about: vals.listingAbout.trim(),
+                includedFeatures: [],
+              },
               tagIds: [],
               pricingOptions: vals.pricingOptions.map((opt, idx) => ({
                 id: opt.id,
                 index: idx,
-                listingMetadata: { title: opt.title || vals.listingTitle.trim(), subTitle: '', about: vals.listingAbout.trim(), includedFeatures: [] },
+                listingMetadata: {
+                  title: opt.title || vals.listingTitle.trim(),
+                  subTitle: '',
+                  about: vals.listingAbout.trim(),
+                  includedFeatures: [],
+                },
                 membershipTerm: opt.cadence,
                 price: Number(opt.price),
                 isTaxInclusive: opt.isTaxInclusive,
                 acceptedPaymentMethods: opt.acceptedPaymentMethods.length > 0 ? opt.acceptedPaymentMethods : ['CARD'],
                 availableDays: opt.availableDays,
-                requiredDaysPerWeek: opt.cadence !== 'DAILY' && opt.requiredDaysPerWeek.trim() ? Number(opt.requiredDaysPerWeek) : null,
+                requiredDaysPerWeek: (opt.fulfillmentType === 'ENTITLEMENT' || opt.cadence !== 'DAILY') && opt.requiredDaysPerWeek.trim() ? Number(opt.requiredDaysPerWeek) : null,
                 minDurationMinutes: opt.minDurationMinutes.trim() ? Number(opt.minDurationMinutes) : null,
                 minDurationDisplayUnit: opt.minDurationDisplayUnit,
                 maxDurationMinutes: opt.maxDurationMinutes.trim() ? Number(opt.maxDurationMinutes) : null,
@@ -403,14 +595,28 @@ export const PricingPage = ({ embedded = false }: { embedded?: boolean }) => {
                 cancellationPolicyType: opt.cancellationPolicyType,
                 cancellationRefundRules: opt.cancellationRefundRules
                   .filter((r) => r.minutesBefore.trim() && r.refundPercentage.trim())
-                  .map((r) => ({ minutesBefore: Number(r.minutesBefore), displayUnit: r.displayUnit, refundPercentage: Number(r.refundPercentage) })),
+                  .map((r) => ({
+                    minutesBefore: Number(r.minutesBefore),
+                    displayUnit: r.displayUnit,
+                    refundPercentage: Number(r.refundPercentage),
+                  })),
                 fulfillmentType: opt.fulfillmentType,
                 entitlementCreditQuantity: opt.fulfillmentType === 'ENTITLEMENT' && opt.entitlementCreditQuantity.trim() ? Number(opt.entitlementCreditQuantity) : null,
                 entitlementValidityDays: opt.fulfillmentType === 'ENTITLEMENT' && opt.entitlementValidityDays.trim() ? Number(opt.entitlementValidityDays) : null,
               })),
             },
           },
-          onCompleted: (_, gqlErrors) => (gqlErrors?.length ? reject(new Error(gqlErrors[0].message)) : resolve()),
+          onCompleted: (response, gqlErrors) => {
+            const result = response as {
+              updateProduct?: { product?: { latestProductVersionId?: string } };
+            };
+            if (gqlErrors?.length || !result.updateProduct?.product?.latestProductVersionId) {
+              reject(new Error(gqlErrors?.[0]?.message ?? 'The server did not confirm the update.'));
+              return;
+            }
+            savedVersionRef.current = result.updateProduct.product.latestProductVersionId;
+            resolve();
+          },
           onError: reject,
         });
       });
@@ -418,52 +624,173 @@ export const PricingPage = ({ embedded = false }: { embedded?: boolean }) => {
     [commitProduct, product, productReady],
   );
 
-  const runAutoSave = useCallback(() => {
-    const current = currentValuesRef.current;
-    const last = lastSavedRef.current;
-    if (!canModify) return;
+  const runAutoSave = useCallback(
+    function runAutoSave() {
+      const current = currentValuesRef.current;
+      const last = lastSavedRef.current;
+      if (!canModify || reloadPendingRef.current) return;
+      if (saveInFlightRef.current) {
+        saveRequestedRef.current = true;
+        return;
+      }
 
-    const productChangedFlag =
-      productReady &&
-      (current.listingTitle !== last.listingTitle ||
-        current.listingAbout !== last.listingAbout ||
-        current.currency !== last.currency ||
-        current.imageUrlsCsv !== last.imageUrlsCsv ||
-        JSON.stringify(current.pricingOptions) !== JSON.stringify(last.pricingOptions));
+      const productChangedFlag =
+        productReady &&
+        (current.listingTitle !== last.listingTitle ||
+          current.listingAbout !== last.listingAbout ||
+          current.currency !== last.currency ||
+          current.imageUrlsCsv !== last.imageUrlsCsv ||
+          JSON.stringify(current.pricingOptions) !== JSON.stringify(last.pricingOptions));
 
-    if (!productChangedFlag) {
-      setSaveStatus('idle');
-      return;
-    }
+      if (!productChangedFlag) {
+        setSaveStatus('idle');
+        return;
+      }
 
-    Promise.all([executeSaveProduct(current)])
-      .then(() => {
-        lastSavedRef.current = current;
-        setSaveStatus('saved');
-      })
-      .catch((err) => {
-        setSaveStatus('error');
-        toast.error(<NotificationContent content={err instanceof Error ? err.message : 'Auto-save failed.'} />);
-      });
-  }, [canModify, productReady, executeSaveProduct]);
+      saveInFlightRef.current = true;
+      executeSaveProduct(current)
+        .then(() => {
+          lastSavedRef.current = current;
+          if (appliedPendingDraftRef.current) {
+            clearPendingProductDraft(appliedPendingDraftRef.current);
+            appliedPendingDraftRef.current = null;
+          }
+          setLastSavedValues(current);
+          setSaveStatus('saved');
+        })
+        .catch((err) => {
+          setSaveStatus('error');
+          toast.error(<NotificationContent content={err instanceof Error ? err.message : 'Auto-save failed.'} />);
+        })
+        .finally(() => {
+          saveInFlightRef.current = false;
+          if (saveRequestedRef.current) {
+            saveRequestedRef.current = false;
+            runAutoSave();
+          }
+        });
+    },
+    [canModify, clearPendingProductDraft, productReady, executeSaveProduct],
+  );
 
   const debouncedSave = useDebounceCallback(runAutoSave, 800);
+
+  useEffect(() => {
+    if (!hasUnsavedChanges && saveStatus !== 'saving') return;
+    const originalUrl = window.location.href;
+    const discardAppliedDraft = () => {
+      if (!appliedPendingDraftRef.current) return;
+      clearPendingProductDraft(appliedPendingDraftRef.current);
+      appliedPendingDraftRef.current = null;
+    };
+    const beforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    const navigate = (event: MouseEvent) => {
+      const link = event.target instanceof Element ? (event.target.closest('a[href]') as HTMLAnchorElement | null) : null;
+      if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target === '_blank') return;
+      const target = new URL(link.href, window.location.href);
+      if (target.origin === window.location.origin && target.pathname === window.location.pathname) return;
+      if (saveStatus === 'saving') {
+        event.preventDefault();
+        event.stopPropagation();
+        toast.info('Wait for the pricing changes to finish saving before leaving this page.');
+        return;
+      }
+      if (!window.confirm('You have unsaved pricing changes. Discard them and leave this page?')) {
+        event.preventDefault();
+        event.stopPropagation();
+      } else {
+        debouncedSave.cancel();
+        discardAppliedDraft();
+      }
+    };
+    const historyNavigation = (event: PopStateEvent) => {
+      if (saveStatus === 'saving' || !window.confirm('You have unsaved pricing changes. Discard them and leave this page?')) {
+        event.stopImmediatePropagation();
+        window.history.pushState(null, '', originalUrl);
+        if (saveStatus === 'saving') toast.info('Wait for the pricing changes to finish saving before leaving this page.');
+      } else {
+        debouncedSave.cancel();
+        discardAppliedDraft();
+      }
+    };
+    window.addEventListener('beforeunload', beforeUnload);
+    window.addEventListener('popstate', historyNavigation, true);
+    document.addEventListener('click', navigate, true);
+    return () => {
+      window.removeEventListener('beforeunload', beforeUnload);
+      window.removeEventListener('popstate', historyNavigation, true);
+      document.removeEventListener('click', navigate, true);
+    };
+  }, [clearPendingProductDraft, debouncedSave, hasUnsavedChanges, saveStatus]);
+
+  const reloadLatestProduct = async () => {
+    if (!window.confirm('Reload the latest product and discard your unsaved pricing changes?')) return;
+    debouncedSave.cancel();
+    const draftAtReload = JSON.stringify(currentValuesRef.current);
+    reloadPendingRef.current = true;
+    setReloadPending(true);
+    try {
+      if (!product?.id) throw new Error('The product could not be found.');
+      const latest = await fetchQuery<locationPricingRecoveryQuery>(environment, recoveryQuery, { productId: product.id }, { fetchPolicy: 'network-only' }).toPromise();
+      const latestProduct = latest?.product;
+      if (!latest || !latestProduct?.latestProductVersionId) throw new Error('The latest product could not be loaded.');
+      if (JSON.stringify(currentValuesRef.current) !== draftAtReload) throw new Error('Pricing changed while reloading. Your draft was kept; try again.');
+      const restored = buildInitialValues(latestProduct);
+      if (appliedPendingDraftRef.current) {
+        clearPendingProductDraft(appliedPendingDraftRef.current);
+        appliedPendingDraftRef.current = null;
+      }
+      savedVersionRef.current = latestProduct.latestProductVersionId;
+      initializedProductRef.current = latestProduct.id;
+      currentValuesRef.current = restored;
+      lastSavedRef.current = restored;
+      setLastSavedValues(restored);
+      setValues(restored);
+      setSaveStatus('idle');
+    } catch (error) {
+      debouncedSave.cancel();
+      setSaveStatus('error');
+      toast.error(<NotificationContent content={error instanceof Error ? error.message : 'The latest product could not be loaded.'} />);
+    } finally {
+      reloadPendingRef.current = false;
+      setReloadPending(false);
+    }
+  };
+
+  const saveChangesButton = (
+    <Button
+      type="button"
+      variant="contained"
+      disabled={!hasUnsavedChanges || saveStatus === 'saving' || reloadPending || hasInvalidWeeklyRequiredDays || hasInvalidEntitlement || !canModify}
+      onClick={() => {
+        debouncedSave.cancel();
+        setSaveStatus('saving');
+        runAutoSave();
+      }}
+    >
+      Save changes
+    </Button>
+  );
 
   useEffect(() => {
     if (isInitialMountRef.current) {
       isInitialMountRef.current = false;
       return;
     }
-    if (hasInvalidWeeklyRequiredDays) {
+    if (hasInvalidWeeklyRequiredDays || hasInvalidEntitlement) {
       debouncedSave.cancel();
+      if (!saveInFlightRef.current) setSaveStatus('error');
       return;
     }
 
     // The visible save state is updated only when a valid user edit schedules persistence.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+
     setSaveStatus('saving');
     debouncedSave();
-  }, [debouncedSave, hasInvalidWeeklyRequiredDays, values]);
+  }, [debouncedSave, hasInvalidWeeklyRequiredDays, hasInvalidEntitlement, values]);
 
   return (
     <Container maxWidth={embedded ? false : 'lg'} disableGutters={embedded}>
@@ -480,12 +807,46 @@ export const PricingPage = ({ embedded = false }: { embedded?: boolean }) => {
               <MediumHeadingIconTypography label="Pricing and booking" />
               <BodyIconTypography label="Manage rates, membership terms, cancellation policies, and booking rules." />
             </Box>
-            <Box>
+            <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
               {displayedSaveStatus === 'saving' && <SmallIconTypography label="Saving…" />}
               {displayedSaveStatus === 'saved' && <SmallIconTypography label="All changes saved" />}
-              {displayedSaveStatus === 'error' && <SmallIconTypography label="Fix the highlighted weekly day selection before saving." />}
-            </Box>
+              {displayedSaveStatus === 'error' && (
+                <SmallIconTypography
+                  label={
+                    hasInvalidWeeklyRequiredDays || hasInvalidEntitlement ? 'Fix the highlighted pricing fields before saving.' : 'Save failed. Review the error and try again.'
+                  }
+                />
+              )}
+              {saveChangesButton}
+            </Stack>
           </Stack>
+        ) : null}
+
+        {embedded ? (
+          <Stack direction="row" spacing={1.5} sx={{ justifyContent: 'flex-end', alignItems: 'center' }}>
+            {displayedSaveStatus === 'saving' && <SmallIconTypography label="Saving…" />}
+            {displayedSaveStatus === 'saved' && <SmallIconTypography label="All changes saved" />}
+            {displayedSaveStatus === 'error' && (
+              <SmallIconTypography
+                label={hasInvalidWeeklyRequiredDays || hasInvalidEntitlement ? 'Fix the highlighted pricing fields before saving.' : 'Save failed. Review the error and try again.'}
+              />
+            )}
+            {saveChangesButton}
+          </Stack>
+        ) : null}
+
+        {hasInvalidWeeklyRequiredDays || hasInvalidEntitlement ? <Alert severity="error">Fix the highlighted pricing fields before saving changes.</Alert> : null}
+        {saveStatus === 'error' && !hasInvalidWeeklyRequiredDays && !hasInvalidEntitlement ? (
+          <Alert
+            severity="error"
+            action={
+              <Button color="inherit" disabled={reloadPending} onClick={() => void reloadLatestProduct()}>
+                Reload latest product
+              </Button>
+            }
+          >
+            Pricing changes did not save. Retry, or reload the latest product.
+          </Alert>
         ) : null}
 
         {!canModify ? <Alert severity="warning">You do not have permission to edit this listing.</Alert> : null}
@@ -506,6 +867,7 @@ export const PricingPage = ({ embedded = false }: { embedded?: boolean }) => {
             onAddPricingOption={onAddPricingOption}
             onRemovePricingOption={onRemovePricingOption}
             weeklyRequiredDaysErrors={weeklyRequiredDaysErrors}
+            entitlementErrors={entitlementErrors}
           />
         ) : (
           <BodyIconTypography label="Pricing and booking settings are still being set up. Return once setup is complete." />
