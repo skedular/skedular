@@ -17,11 +17,6 @@ public static class SerilogExtensions
         public IHostBuilder UseSerilogCustom(string? appName) =>
             hostBuilder.UseSerilog((hostingContext, serviceProvider, loggerConfiguration) =>
                 {
-                    if (hostingContext.HostingEnvironment.IsDevelopment())
-                    {
-                        loggerConfiguration.WriteTo.Console();
-                    }
-
                     loggerConfiguration
                         .Enrich.WithProperty("ApplicationContext", appName)
                         .Enrich.WithSpan()

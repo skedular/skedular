@@ -35,7 +35,7 @@ public sealed class MarketplacePartialBookingResolutionService(
 
         await using var transaction = await transactionBuilder.BeginTransactionAsync(repositoryFactory.UnitOfWork, cancellationToken);
         var failure = await repositoryFactory.MarketplaceBookingFailureRepository.GetByIdAsync(failureId, cancellationToken)
-                      ?? throw new InvalidOperationException($"Marketplace booking failure was not found: {failureId}");
+                      ?? throw new MarketplaceBookingFailureNotFoundException(failureId);
         if (failure.ResolutionDecision is not null)
         {
             await transaction.CommitAsync(cancellationToken);
@@ -127,8 +127,7 @@ public sealed class MarketplacePartialBookingResolutionService(
         {
             repositoryFactory.ResetChangeTracker();
             var winner = await repositoryFactory.MarketplaceBookingFailureRepository.GetByIdAsync(failureId, cancellationToken)
-                         ?? throw new InvalidOperationException(
-                             $"Marketplace booking failure was not found after a concurrent resolution: {failureId}");
+                         ?? throw new MarketplaceBookingFailureNotFoundException(failureId);
             if (winner.ResolutionDecision is not null)
             {
                 return winner;

@@ -1,4 +1,4 @@
-﻿using Api.Shared.Services;
+using Api.Shared.Services;
 using Api.Shared.Services.Models;
 using Location.Shared.Models;
 using Location.Shared.Services.Cache;
@@ -26,7 +26,7 @@ public class OrganizationAuthorizationService(
         var organization = await cachedOrganizationService.GetByIdOrCustomDomainAsync(organizationId, null, cancellationToken) ??
                            throw new OrganizationNotFound();
 
-        return organization.OrganizationMembers.SingleOrDefault(item => item.Customer.Id == customerId) is
+        return organization.OrganizationMembers.FirstOrDefault(item => item.Customer.Id == customerId) is
         {
             Status: OrganizationMemberStatusConstants.Active,
             Role: OrganizationMemberRoleConstants.Owner or OrganizationMemberRoleConstants.Administrator or OrganizationMemberRoleConstants.Member,
@@ -38,7 +38,7 @@ public class OrganizationAuthorizationService(
         var organization = await cachedOrganizationService.GetByIdOrCustomDomainAsync(organizationId, null, cancellationToken) ??
                            throw new OrganizationNotFound();
 
-        return organization.OrganizationMembers.SingleOrDefault(item => item.Customer.Id == customerId) is
+        return organization.OrganizationMembers.FirstOrDefault(item => item.Customer.Id == customerId) is
         {
             Status: OrganizationMemberStatusConstants.Active,
             Role: OrganizationMemberRoleConstants.Owner or OrganizationMemberRoleConstants.Administrator,
@@ -50,7 +50,7 @@ public class OrganizationAuthorizationService(
         var organization = await cachedOrganizationService.GetByIdOrCustomDomainAsync(organizationId, null, cancellationToken) ??
                            throw new OrganizationNotFound();
 
-        return organization.OrganizationMembers.SingleOrDefault(item => item.Customer.Id == customerId) is
+        return organization.OrganizationMembers.FirstOrDefault(item => item.Customer.Id == customerId) is
         {
             Status: OrganizationMemberStatusConstants.Active,
             Role: OrganizationMemberRoleConstants.Owner,
@@ -62,7 +62,7 @@ public class OrganizationAuthorizationService(
         var organization = await cachedOrganizationService.GetByIdOrCustomDomainAsync(organizationId, null, cancellationToken) ??
                            throw new OrganizationNotFound();
 
-        return organization.OrganizationMembers.SingleOrDefault(item => item.Customer.Id == customerId) is
+        return organization.OrganizationMembers.FirstOrDefault(item => item.Customer.Id == customerId) is
         {
             Status: OrganizationMemberStatusConstants.Active,
             Role: OrganizationMemberRoleConstants.Owner or OrganizationMemberRoleConstants.Administrator,

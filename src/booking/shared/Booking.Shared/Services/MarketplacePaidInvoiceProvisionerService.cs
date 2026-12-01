@@ -1,4 +1,4 @@
-﻿using Api.Shared.Services.Models;
+using Api.Shared.Services.Models;
 using Booking.Shared.Repositories;
 using Booking.Shared.Services.Entitlements;
 
@@ -34,7 +34,7 @@ public sealed class MarketplacePaidInvoiceProvisioner(
         {
             var recurringBooking = (await repositoryFactory.RecurringBookingRepository
                     .GetByMarketplaceBookingSubscriptionIdAsync(marketplaceBookingSubscriptionId, cancellationToken))
-                .SingleOrDefault(item =>
+                .FirstOrDefault(item =>
                     item.StartDate.UtcDateTime.Date <= invoicePeriodStart.UtcDateTime.Date &&
                     item.EndDate.HasValue &&
                     item.EndDate.Value.UtcDateTime.Date >= invoicePeriodStart.UtcDateTime.Date &&

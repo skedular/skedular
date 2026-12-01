@@ -1186,7 +1186,7 @@ public class GraphQlMapper : IGraphQlMapper
         organization.OrganizationOfferings = [.. MapTo(src.OrganizationOfferings, organization)];
         organization.OrganizationSpacesSubscription = includeSpacesSubscription
             ? src.OrganizationOfferings.Where(item => IsSpacesOffering(src, item)).Select(item => MapToSpacesSubscription(item, src))
-                .SingleOrDefault()
+                .FirstOrDefault()
             : null;
         organization.DailyMemberCountRecordings = [.. MapTo(src.DailyMemberCountRecordings, organization)];
         organization.JoinInvitations = [.. MapTo(src.JoinInvitations, organization)];
@@ -1750,32 +1750,32 @@ public class GraphQlMapper : IGraphQlMapper
     private static Shared.Models.OrganizationStripeConnectAccount MapTo(
         OrganizationStripeConnectAccount src,
         Shared.Models.Organization organization) => new()
-        {
-            Id = src.Id,
-            CreatedAt = src.CreatedAt,
-            ModifiedAt = src.ModifiedAt,
-            DeletedAt = src.DeletedAt,
-            IsDefault = src.IsDefault,
-            StripeAccountId = src.StripeAccountId,
-            Name = src.Name,
-            ChargesEnabled = src.ChargesEnabled,
-            PayoutsEnabled = src.PayoutsEnabled,
-            Type = src.Type,
-            Country = src.Country,
-            DefaultCurrency = src.DefaultCurrency,
-            BusinessType = src.BusinessType,
-            Url = src.Url,
-            SupportUrl = src.SupportUrl,
-            CompanyName = src.CompanyName,
-            ContactEmail = src.ContactEmail,
-            ContactPhone = src.ContactPhone,
-            DetailsSubmitted = src.DetailsSubmitted,
-            CapabilitiesCardPayments = src.CapabilitiesCardPayments,
-            CapabilitiesTransfers = src.CapabilitiesTransfers,
-            OnboardingUrl = src.OnboardingUrl,
-            Organization = organization,
-            OrganizationStripeConnectAccountAuthorization = MapTo(src.OrganizationStripeConnectAccountAuthorization),
-        };
+    {
+        Id = src.Id,
+        CreatedAt = src.CreatedAt,
+        ModifiedAt = src.ModifiedAt,
+        DeletedAt = src.DeletedAt,
+        IsDefault = src.IsDefault,
+        StripeAccountId = src.StripeAccountId,
+        Name = src.Name,
+        ChargesEnabled = src.ChargesEnabled,
+        PayoutsEnabled = src.PayoutsEnabled,
+        Type = src.Type,
+        Country = src.Country,
+        DefaultCurrency = src.DefaultCurrency,
+        BusinessType = src.BusinessType,
+        Url = src.Url,
+        SupportUrl = src.SupportUrl,
+        CompanyName = src.CompanyName,
+        ContactEmail = src.ContactEmail,
+        ContactPhone = src.ContactPhone,
+        DetailsSubmitted = src.DetailsSubmitted,
+        CapabilitiesCardPayments = src.CapabilitiesCardPayments,
+        CapabilitiesTransfers = src.CapabilitiesTransfers,
+        OnboardingUrl = src.OnboardingUrl,
+        Organization = organization,
+        OrganizationStripeConnectAccountAuthorization = MapTo(src.OrganizationStripeConnectAccountAuthorization),
+    };
 
     private static OrganizationSsoSettingsDetails? MapTo(OrganizationSsoSettings? src) =>
         src is null

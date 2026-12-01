@@ -57,7 +57,7 @@ public class KafkaOutboxBackgroundService<TDbContext>(
         logger.LogInformation("Starting Kafka Outbox - {Class}", className);
 
         await Policy
-            .Handle<Exception>()
+            .Handle<Exception>(exception => exception is not OperationCanceledException || !stoppingToken.IsCancellationRequested)
             .WaitAndRetryForeverAsync(
                 _ => TimeSpan.FromSeconds(5),
                 (exception, retry, retryTime) =>

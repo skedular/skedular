@@ -19,7 +19,7 @@ partial class BookingDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261123082816_FixMarketplaceBookingFailureRecurringBookingFk";
+    public override string LastMigrationId => "20261201095818_ScopeStripePriceUniquenessToStripeProduct";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -3531,7 +3531,7 @@ partial class BookingDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("StripeAccountId", "StripePriceId")
                     .IsUnique();
 
-                b.HasIndex("StripeAccountId", "ProductPricingId", "UnitAmount", "Currency", "MembershipTerm", "BillingMode", "IsTaxInclusive", "IsRecurring")
+                b.HasIndex("StripeAccountId", "StripeProductId", "ProductPricingId", "UnitAmount", "Currency", "MembershipTerm", "BillingMode", "IsTaxInclusive", "IsRecurring")
                     .IsUnique();
 
                 b.ToTable("StripePrice");

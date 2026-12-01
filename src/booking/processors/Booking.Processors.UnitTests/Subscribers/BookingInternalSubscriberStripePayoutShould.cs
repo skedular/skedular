@@ -489,7 +489,7 @@ public class BookingInternalSubscriberStripePayoutShould
         A.CallTo(() => repositoryFactory.MarketplaceRefundRepository).Returns(refundRepository);
         A.CallTo(() => repositoryFactory.UnitOfWork).Returns(unitOfWork);
         A.CallTo(() => checkoutRepository.GetByPayoutIdAsync("po_failed_metadata", cancellationToken))
-            .Returns(Task.FromResult<StripeCheckoutSession?>(null));
+            .Returns(Task.FromResult<IReadOnlyList<StripeCheckoutSession>>([]));
         A.CallTo(() => checkoutRepository.GetByPaymentIntentIdAsync("pi_failed", cancellationToken)).Returns(checkout);
         A.CallTo(() => refundRepository.GetByStripePaymentContextAsync(
                 A<string?>._, A<string?>._, "pi_failed", cancellationToken))
@@ -544,7 +544,7 @@ public class BookingInternalSubscriberStripePayoutShould
         A.CallTo(() => repositoryFactory.MarketplaceRefundRepository).Returns(refundRepository);
         A.CallTo(() => repositoryFactory.UnitOfWork).Returns(unitOfWork);
         A.CallTo(() => checkoutRepository.GetByPayoutIdAsync("po_canceled_balance", cancellationToken))
-            .Returns(Task.FromResult<StripeCheckoutSession?>(null));
+            .Returns(Task.FromResult<IReadOnlyList<StripeCheckoutSession>>([]));
         A.CallTo(() => stripeClient.GetPayoutBalanceTransactionsAsync("po_canceled_balance", "acct_1", cancellationToken))
             .Returns(new[]
             {
@@ -602,7 +602,7 @@ public class BookingInternalSubscriberStripePayoutShould
         A.CallTo(() => repositoryFactory.MarketplaceRefundRepository).Returns(refundRepository);
         A.CallTo(() => repositoryFactory.UnitOfWork).Returns(unitOfWork);
         A.CallTo(() => checkoutRepository.GetByPayoutIdAsync("po_canceled_metadata", cancellationToken))
-            .Returns(Task.FromResult<StripeCheckoutSession?>(null));
+            .Returns(Task.FromResult<IReadOnlyList<StripeCheckoutSession>>([]));
         A.CallTo(() => checkoutRepository.GetByPaymentIntentIdAsync("pi_canceled", cancellationToken)).Returns(checkout);
         A.CallTo(() => refundRepository.GetByStripePaymentContextAsync(
                 A<string?>._, A<string?>._, "pi_canceled", cancellationToken))
@@ -655,7 +655,7 @@ public class BookingInternalSubscriberStripePayoutShould
         A.CallTo(() => repositoryFactory.MarketplaceRefundRepository).Returns(refundRepository);
         A.CallTo(() => repositoryFactory.UnitOfWork).Returns(unitOfWork);
         A.CallTo(() => checkoutRepository.GetByPayoutIdAsync("po_failed_balance", cancellationToken))
-            .Returns(Task.FromResult<StripeCheckoutSession?>(null));
+            .Returns(Task.FromResult<IReadOnlyList<StripeCheckoutSession>>([]));
         A.CallTo(() => stripeClient.GetPayoutBalanceTransactionsAsync("po_failed_balance", "acct_1", cancellationToken))
             .Returns(new[]
             {
@@ -988,14 +988,14 @@ public class BookingInternalSubscriberStripePayoutShould
         };
         A.CallTo(() => repositoryFactory.StripeCheckoutSessionRepository).Returns(checkoutRepository);
         A.CallTo(() => repositoryFactory.UnitOfWork).Returns(unitOfWork);
-        A.CallTo(() => checkoutRepository.GetByPayoutIdAsync("po_1", cancellationToken)).Returns(checkout);
+        A.CallTo(() => checkoutRepository.GetByPayoutIdAsync("po_1", cancellationToken)).Returns([checkout]);
 
         await sut.HandleStateChangedAsync(new Payout
-        {
-            Id = "po_1",
-            Status = "failed",
-            FailureMessage = "bank rejected",
-        }, eventType,
+            {
+                Id = "po_1",
+                Status = "failed",
+                FailureMessage = "bank rejected",
+            }, eventType,
             cancellationToken);
 
         checkout.PayoutDisbursedAt.ShouldBeNull();
@@ -1023,7 +1023,7 @@ public class BookingInternalSubscriberStripePayoutShould
         };
         A.CallTo(() => repositoryFactory.StripeCheckoutSessionRepository).Returns(checkoutRepository);
         A.CallTo(() => repositoryFactory.UnitOfWork).Returns(unitOfWork);
-        A.CallTo(() => checkoutRepository.GetByPayoutIdAsync("po_1", cancellationToken)).Returns(checkout);
+        A.CallTo(() => checkoutRepository.GetByPayoutIdAsync("po_1", cancellationToken)).Returns([checkout]);
 
         await sut.HandleStateChangedAsync(
             new Payout
@@ -1065,7 +1065,7 @@ public class BookingInternalSubscriberStripePayoutShould
         A.CallTo(() => repositoryFactory.StripeCheckoutSessionRepository).Returns(checkoutRepository);
         A.CallTo(() => repositoryFactory.MarketplaceRefundRepository).Returns(refundRepository);
         A.CallTo(() => repositoryFactory.UnitOfWork).Returns(unitOfWork);
-        A.CallTo(() => checkoutRepository.GetByPayoutIdAsync("po_1", cancellationToken)).Returns(checkout);
+        A.CallTo(() => checkoutRepository.GetByPayoutIdAsync("po_1", cancellationToken)).Returns([checkout]);
         A.CallTo(() => refundRepository.GetExternalReconciliationAsync(
                 "STRIPE_PAYOUT", "po_1", null, cancellationToken))
             .Returns(reconciliation);
@@ -1115,7 +1115,7 @@ public class BookingInternalSubscriberStripePayoutShould
         };
         A.CallTo(() => repositoryFactory.StripeCheckoutSessionRepository).Returns(checkoutRepository);
         A.CallTo(() => checkoutRepository.GetByPayoutIdAsync("po_1", cancellationToken))
-            .Returns(Task.FromResult<StripeCheckoutSession?>(null));
+            .Returns(Task.FromResult<IReadOnlyList<StripeCheckoutSession>>([]));
         A.CallTo(() => repositoryFactory.MarketplaceRefundRepository).Returns(refundRepository);
         A.CallTo(() => repositoryFactory.UnitOfWork).Returns(unitOfWork);
         A.CallTo(() => refundRepository.GetExternalReconciliationAsync("STRIPE_PAYOUT", "po_1", null, cancellationToken))
@@ -1172,7 +1172,7 @@ public class BookingInternalSubscriberStripePayoutShould
         A.CallTo(() => repositoryFactory.StripeCheckoutSessionRepository).Returns(checkoutRepository);
         A.CallTo(() => repositoryFactory.MarketplaceRefundRepository).Returns(refundRepository);
         A.CallTo(() => repositoryFactory.UnitOfWork).Returns(unitOfWork);
-        A.CallTo(() => checkoutRepository.GetByPayoutIdAsync("po_1", cancellationToken)).Returns(checkout);
+        A.CallTo(() => checkoutRepository.GetByPayoutIdAsync("po_1", cancellationToken)).Returns([checkout]);
         A.CallTo(() => refundRepository.GetByStripePaymentContextAsync("tr_1", "", "", cancellationToken))
             .Returns([refund]);
         A.CallTo(() => refundTransitionService.TransitionAsync(

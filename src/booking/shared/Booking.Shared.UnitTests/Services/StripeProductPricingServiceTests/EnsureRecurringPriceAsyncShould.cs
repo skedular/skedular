@@ -68,6 +68,9 @@ public sealed class EnsureRecurringPriceAsyncShould
             .ReturnsLazily((StripePrice price) => price);
         A.CallTo(() => repositoryFactory.StripeProductRepository).Returns(stripeProductRepository);
         A.CallTo(() => repositoryFactory.StripePriceRepository).Returns(stripePriceRepository);
+        A.CallTo(() => stripePriceRepository.GetByDetailsAsync(A<string>._, A<string>._, A<string>._, A<decimal>._,
+                A<string>._, A<string>._, A<string>._, A<bool?>._, true, cancellationToken))
+            .Returns((StripePrice?)null);
         A.CallTo(() => repositoryFactory.UnitOfWork).Returns(unitOfWork);
 
         var result = await sut.EnsureRecurringPriceAsync(

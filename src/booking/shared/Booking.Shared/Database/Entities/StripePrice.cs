@@ -52,6 +52,7 @@ public class StripePriceConfiguration : IEntityTypeConfiguration<StripePrice>
         builder.HasIndex(item => new
         {
             item.StripeAccountId,
+            item.StripeProductId,
             item.ProductPricingId,
             item.UnitAmount,
             item.Currency,

@@ -22,7 +22,7 @@
 
     <ItemGroup>
         <!-- Build Tools / gRPC (Server) -->
-        <PackageReference Include="Grpc.Tools" Version="2.85.0">
+        <PackageReference Include="Grpc.Tools" Version="2.86.0">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
@@ -30,7 +30,7 @@
 
     <ItemGroup>
         <!-- Analyzers (HotChocolate) -->
-        <PackageReference Include="HotChocolate.Types.Analyzers" Version="16.7.7">
+        <PackageReference Include="HotChocolate.Types.Analyzers" Version="16.7.8">
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
             <PrivateAssets>all</PrivateAssets>
         </PackageReference>

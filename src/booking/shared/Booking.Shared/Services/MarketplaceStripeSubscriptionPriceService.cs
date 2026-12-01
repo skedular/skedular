@@ -154,11 +154,11 @@ public sealed class MarketplaceStripeSubscriptionPriceService(
                 IdempotencyKey = $"marketplace-subscription-price:{sourceId}:{stripePriceId}",
             };
             var stripeSubscription = await subscriptionService.GetAsync(subscription.StripeSubscriptionId, null, requestOptions, cancellationToken);
-            var item = stripeSubscription.Items.Data.SingleOrDefault();
+            var item = FindSubscriptionItem(stripeSubscription, subscription.StripePriceId, stripePriceId);
             if (item is null)
             {
                 logger.LogWarning(
-                    "Could not update marketplace Stripe subscription price because no subscription item exists. MarketplaceSubscriptionId={MarketplaceSubscriptionId}, StripeSubscriptionId={StripeSubscriptionId}",
+                    "Could not update marketplace Stripe subscription price because the subscription item could not be identified uniquely. MarketplaceSubscriptionId={MarketplaceSubscriptionId}, StripeSubscriptionId={StripeSubscriptionId}",
                     sourceId,
                     subscription.StripeSubscriptionId);
                 return false;
@@ -232,7 +232,7 @@ public sealed class MarketplaceStripeSubscriptionPriceService(
                 IdempotencyKey = $"marketplace-subscription-price:{sourceId}:{stripePriceId}",
             };
             var stripeSubscription = await subscriptionService.GetAsync(purchase.StripeSubscriptionId, null, requestOptions, cancellationToken);
-            var item = stripeSubscription.Items.Data.SingleOrDefault();
+            var item = FindSubscriptionItem(stripeSubscription, purchase.StripePriceId, stripePriceId);
             if (item is null)
             {
                 return false;
@@ -267,5 +267,28 @@ public sealed class MarketplaceStripeSubscriptionPriceService(
                 sourceId, purchase.StripeSubscriptionId, stripePriceId);
             return false;
         }
+    }
+
+    internal static SubscriptionItem? FindSubscriptionItem(Subscription subscription, string? previousPriceId, string desiredPriceId)
+    {
+        if (subscription.Items.HasMore)
+        {
+            return null;
+        }
+
+        var items = subscription.Items.Data;
+        if (string.IsNullOrWhiteSpace(previousPriceId))
+        {
+            return items.Count == 1 ? items[0] : null;
+        }
+
+        var matches = items.Where(item => string.Equals(item.Price?.Id, previousPriceId, StringComparison.Ordinal)).Take(2).ToList();
+        if (matches.Count == 0)
+        {
+            // Stripe may have accepted a previous attempt before local persistence failed.
+            matches = items.Where(item => string.Equals(item.Price?.Id, desiredPriceId, StringComparison.Ordinal)).Take(2).ToList();
+        }
+
+        return matches.Count == 1 ? matches[0] : null;
     }
 }

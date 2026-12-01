@@ -52,7 +52,7 @@ public class TemporalOutboxBackgroundService<TDbContext>(
         logger.LogInformation("Starting Temporal Outbox - {Class}", className);
 
         await Policy
-            .Handle<Exception>()
+            .Handle<Exception>(exception => exception is not OperationCanceledException || !stoppingToken.IsCancellationRequested)
             .WaitAndRetryForeverAsync(
                 _ => TimeSpan.FromSeconds(5),
                 (exception, retry, retryTime) =>

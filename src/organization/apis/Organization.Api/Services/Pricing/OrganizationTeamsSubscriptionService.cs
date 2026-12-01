@@ -1,4 +1,4 @@
-﻿using Api.Shared.Services;
+using Api.Shared.Services;
 using Api.Shared.Services.Models;
 using Api.Shared.Services.Offering;
 using Enterprise.Shared.Database;
@@ -50,7 +50,7 @@ public class OrganizationTeamsSubscriptionService(
 
         return await compatibilityService.GetTeamsOfferingPlanAsync(
             organizationId,
-            organization.OrganizationOfferings.SingleOrDefault(),
+            organization.OrganizationOfferings.FirstOrDefault(),
             now,
             cancellationToken);
     }
@@ -84,7 +84,7 @@ public class OrganizationTeamsSubscriptionService(
             throw new PaymentMethodRequired();
         }
 
-        var currentOffering = organization.OrganizationOfferings.SingleOrDefault();
+        var currentOffering = organization.OrganizationOfferings.FirstOrDefault();
 
         await using var transaction = await transactionBuilder.BeginTransactionAsync(repositoryFactory.UnitOfWork, cancellationToken);
 

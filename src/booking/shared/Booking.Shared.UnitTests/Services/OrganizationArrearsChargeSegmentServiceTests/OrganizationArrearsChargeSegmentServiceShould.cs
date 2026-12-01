@@ -9,6 +9,27 @@ public class OrganizationArrearsChargeSegmentServiceShould
 {
     [Theory]
     [AutoFakeItEasyData]
+    public void RejectMultiplePossiblePayers(OrganizationArrearsChargeSegmentService sut, string firstCustomerId, string secondCustomerId)
+    {
+        var booking = CreateBooking(MembershipTerm.Daily, 10m, 1, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow.AddDays(1));
+        booking.CreatedByCustomer = null;
+        booking.InvolvedCustomers =
+        [
+            new Customer
+            {
+                Id = firstCustomerId,
+            },
+            new Customer
+            {
+                Id = secondCustomerId,
+            },
+        ];
+
+        Should.Throw<InvalidOperationException>(() => sut.BuildChargeSegments(booking, OrganizationBillingCycle.Monthly));
+    }
+
+    [Theory]
+    [AutoFakeItEasyData]
     public void Build_Single_Per_Hour_Charge_Segment_For_In_Arrears_Booking(OrganizationArrearsChargeSegmentService sut)
     {
         var booking = CreateBooking(

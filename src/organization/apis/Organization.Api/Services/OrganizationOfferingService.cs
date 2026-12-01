@@ -1,4 +1,4 @@
-﻿using Api.Shared.Services;
+using Api.Shared.Services;
 using Api.Shared.Services.Models;
 using Api.Shared.Services.Offering;
 using Enterprise.Shared.Database;
@@ -87,7 +87,7 @@ public class OrganizationOfferingService(
 
         EnsurePaymentMethodIsPresentForChargeableOffering(organization, offeringCode);
 
-        var activeOffering = organization.OrganizationOfferings.SingleOrDefault();
+        var activeOffering = organization.OrganizationOfferings.FirstOrDefault();
         if (activeOffering is not null && activeOffering.Code == offeringCode)
         {
             return;
@@ -296,7 +296,7 @@ public class OrganizationOfferingService(
         await using var transaction = await transactionBuilder.BeginTransactionAsync(repositoryFactory.UnitOfWork, cancellationToken);
 
         var now = timeProvider.GetUtcNow();
-        var activeOffering = organization.OrganizationOfferings.SingleOrDefault();
+        var activeOffering = organization.OrganizationOfferings.FirstOrDefault();
         if (activeOffering is null)
         {
             activeOffering = new OrganizationOffering

@@ -1,4 +1,4 @@
-﻿using Booking.Shared.Database;
+using Booking.Shared.Database;
 using Booking.Shared.Database.Entities;
 using Booking.Shared.Models.Entitlements;
 using Enterprise.Shared.Database;
@@ -49,7 +49,7 @@ public sealed class EntitlementRepository(BookingDbContext dbContext, TimeProvid
             .ThenInclude(item => item.MarketplaceRefund)
             .Include(item => item.EntitlementPurchase)
             .ThenInclude(item => item!.ProductVersion)
-            .SingleOrDefaultAsync(item => item.Id == id, cancellationToken);
+            .FirstOrDefaultAsync(item => item.Id == id, cancellationToken);
 
     public async Task<IReadOnlyDictionary<string, string>> GetPurchaseReferencesByIdsAsync(
         IReadOnlyCollection<string> ids,
@@ -80,7 +80,7 @@ public sealed class EntitlementRepository(BookingDbContext dbContext, TimeProvid
             .ThenInclude(item => item.MarketplaceRefund)
             .Include(item => item.EntitlementPurchase)
             .ThenInclude(item => item!.ProductVersion)
-            .SingleOrDefaultAsync(item => item.PurchaseReference == purchaseReference, cancellationToken);
+            .FirstOrDefaultAsync(item => item.PurchaseReference == purchaseReference, cancellationToken);
 
     public async Task<IReadOnlyList<Entitlement>> GetActiveForCustomerAsync(
         string customerId,
@@ -166,7 +166,7 @@ public sealed class EntitlementRepository(BookingDbContext dbContext, TimeProvid
         DbContext.CreditLedgerEntry
             .Include(item => item.Entitlement)
             .ThenInclude(item => item.LedgerEntries)
-            .SingleOrDefaultAsync(
+            .FirstOrDefaultAsync(
                 item => item.BookingId == bookingId && item.TransactionType == CreditLedgerTransactionType.Consumed.ToPersistedValue(),
                 cancellationToken);
 

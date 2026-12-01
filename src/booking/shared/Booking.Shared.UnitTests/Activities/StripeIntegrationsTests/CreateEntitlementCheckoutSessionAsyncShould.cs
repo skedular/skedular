@@ -76,7 +76,8 @@ public sealed class CreateEntitlementCheckoutSessionAsyncShould
         A.CallTo(() => productVersionRepository.GetByIdAsync(productVersionId, activityEnvironment.CancellationTokenSource.Token))
             .Returns(productVersion);
         A.CallTo(() => repositoryFactory.ProductVersionRepository).Returns(productVersionRepository);
-        A.CallTo(() => stripeProductPricingService.GetOneTimePriceId(productVersion, pricing, "acct_1"))
+        A.CallTo(() => stripeProductPricingService.GetOneTimePriceIdAsync(productVersion, pricing, "acct_1",
+                activityEnvironment.CancellationTokenSource.Token))
             .Returns(stripePriceId);
         A.CallTo(() => sessionCreateService.CreateAsync(A<SessionCreateOptions>._, A<RequestOptions>._,
                 activityEnvironment.CancellationTokenSource.Token))

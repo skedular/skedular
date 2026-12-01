@@ -1,4 +1,4 @@
-﻿using Api.Shared.Grpc.Skedular.Customer.Admin.V1;
+using Api.Shared.Grpc.Skedular.Customer.Admin.V1;
 using Api.Shared.Services.Models;
 using Api.Shared.Services.Offering;
 using Enterprise.Shared;
@@ -215,7 +215,7 @@ public class EntityMapper : IEntityMapper
         organization.OrganizationOfferings = [.. MapTo(src.OrganizationOfferings, organization)];
         organization.OrganizationSpacesSubscription = includeSpacesSubscription
             ? src.OrganizationOfferings.Where(item => IsSpacesOffering(src, item)).Select(item => MapToSpacesSubscription(item, src))
-                .SingleOrDefault()
+                .FirstOrDefault()
             : null;
         organization.DailyMemberCountRecordings = [.. MapTo(src.DailyMemberCountRecordings, organization)];
         organization.JoinInvitations = [.. MapTo(src.JoinInvitations, organization)];

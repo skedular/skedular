@@ -9,7 +9,7 @@
         <Company>Skedular Ltd</Company>
         <RepositoryUrl>https://github.com/skedular/skedular</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
-        <TargetFramework>netstandard2.0</TargetFramework>
+        <TargetFramework>netstandard2.1</TargetFramework>
         <LangVersion>15</LangVersion>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
@@ -23,7 +23,7 @@
         <PackageReference Include="Grpc.Net.ClientFactory" Version="2.85.0"/>
 
         <!-- Build Tools / Event Protobuf Serialization -->
-        <PackageReference Include="Grpc.Tools" Version="2.85.0">
+        <PackageReference Include="Grpc.Tools" Version="2.86.0">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>

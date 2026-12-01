@@ -1,4 +1,4 @@
-﻿using Api.Shared.Services;
+using Api.Shared.Services;
 using Api.Shared.Services.Models;
 using Organization.Shared.Models;
 using Organization.Shared.Services.Cache;
@@ -48,7 +48,7 @@ public class OrganizationAuthorizationService(
         Shared.Database.Entities.Organization organization,
         string customerId,
         CancellationToken cancellationToken) =>
-        ValueTask.FromResult(organization.OrganizationMembers.SingleOrDefault(item => item.Customer.Id == customerId) is
+        ValueTask.FromResult(organization.OrganizationMembers.FirstOrDefault(item => item.Customer.Id == customerId) is
         {
             Status: OrganizationMemberStatusConstants.Active,
             Role: OrganizationMemberRoleConstants.Owner or OrganizationMemberRoleConstants.Administrator or OrganizationMemberRoleConstants.Member,
@@ -58,7 +58,7 @@ public class OrganizationAuthorizationService(
         Shared.Database.Entities.Organization organization,
         string customerId,
         CancellationToken cancellationToken) =>
-        organization.OrganizationMembers.SingleOrDefault(item => item.Customer.Id == customerId) is
+        organization.OrganizationMembers.FirstOrDefault(item => item.Customer.Id == customerId) is
         {
             Status: OrganizationMemberStatusConstants.Active,
             Role: OrganizationMemberRoleConstants.Owner or OrganizationMemberRoleConstants.Administrator or OrganizationMemberRoleConstants.Member,
@@ -68,7 +68,7 @@ public class OrganizationAuthorizationService(
         Shared.Database.Entities.Organization organization,
         string customerId,
         CancellationToken cancellationToken) =>
-        organization.OrganizationMembers.SingleOrDefault(item => item.Customer.Id == customerId) is
+        organization.OrganizationMembers.FirstOrDefault(item => item.Customer.Id == customerId) is
         {
             Status: OrganizationMemberStatusConstants.Active,
             Role: OrganizationMemberRoleConstants.Owner or OrganizationMemberRoleConstants.Administrator,
@@ -78,7 +78,7 @@ public class OrganizationAuthorizationService(
         Shared.Database.Entities.Organization organization,
         string customerId,
         CancellationToken cancellationToken) =>
-        organization.OrganizationMembers.SingleOrDefault(item => item.Customer.Id == customerId) is
+        organization.OrganizationMembers.FirstOrDefault(item => item.Customer.Id == customerId) is
         {
             Status: OrganizationMemberStatusConstants.Active,
             Role: OrganizationMemberRoleConstants.Owner,
@@ -86,7 +86,7 @@ public class OrganizationAuthorizationService(
 
     public async ValueTask<bool> CanInvitePeopleAsync(Shared.Database.Entities.Organization organization, string customerId,
         CancellationToken cancellationToken) =>
-        organization.OrganizationMembers.SingleOrDefault(item => item.Customer.Id == customerId) is
+        organization.OrganizationMembers.FirstOrDefault(item => item.Customer.Id == customerId) is
         {
             Status: OrganizationMemberStatusConstants.Active,
             Role: OrganizationMemberRoleConstants.Owner or OrganizationMemberRoleConstants.Administrator,
@@ -95,7 +95,7 @@ public class OrganizationAuthorizationService(
     public async ValueTask<bool> CanCancelPeopleExistingInvitationsAsync(
         Shared.Database.Entities.Organization organization,
         string customerId, CancellationToken cancellationToken) =>
-        organization.OrganizationMembers.SingleOrDefault(item => item.Customer.Id == customerId) is
+        organization.OrganizationMembers.FirstOrDefault(item => item.Customer.Id == customerId) is
         {
             Status: OrganizationMemberStatusConstants.Active,
             Role: OrganizationMemberRoleConstants.Owner or OrganizationMemberRoleConstants.Administrator,
@@ -105,7 +105,7 @@ public class OrganizationAuthorizationService(
         Shared.Database.Entities.Organization organization,
         string customerId,
         CancellationToken cancellationToken) =>
-        organization.OrganizationMembers.SingleOrDefault(item => item.Customer.Id == customerId) is
+        organization.OrganizationMembers.FirstOrDefault(item => item.Customer.Id == customerId) is
         {
             Status: OrganizationMemberStatusConstants.Active,
             Role: OrganizationMemberRoleConstants.Owner or OrganizationMemberRoleConstants.Administrator,
@@ -115,7 +115,7 @@ public class OrganizationAuthorizationService(
         Shared.Database.Entities.Organization organization,
         string customerId,
         CancellationToken cancellationToken) =>
-        organization.OrganizationMembers.SingleOrDefault(item => item.Customer.Id == customerId) is
+        organization.OrganizationMembers.FirstOrDefault(item => item.Customer.Id == customerId) is
         {
             Status: OrganizationMemberStatusConstants.Active,
             Role: OrganizationMemberRoleConstants.Owner or OrganizationMemberRoleConstants.Administrator,
@@ -125,7 +125,7 @@ public class OrganizationAuthorizationService(
         Shared.Database.Entities.Organization organization,
         string customerId,
         CancellationToken cancellationToken) =>
-        organization.OrganizationMembers.SingleOrDefault(item => item.Customer.Id == customerId) is
+        organization.OrganizationMembers.FirstOrDefault(item => item.Customer.Id == customerId) is
         {
             Status: OrganizationMemberStatusConstants.Active,
             Role: OrganizationMemberRoleConstants.Owner or OrganizationMemberRoleConstants.Administrator or OrganizationMemberRoleConstants.Member,
@@ -135,7 +135,7 @@ public class OrganizationAuthorizationService(
         Shared.Database.Entities.Organization organization,
         string customerId,
         CancellationToken cancellationToken) =>
-        organization.OrganizationMembers.SingleOrDefault(item => item.Customer.Id == customerId) is
+        organization.OrganizationMembers.FirstOrDefault(item => item.Customer.Id == customerId) is
         {
             Status: OrganizationMemberStatusConstants.Active,
             Role: OrganizationMemberRoleConstants.Owner or OrganizationMemberRoleConstants.Administrator,

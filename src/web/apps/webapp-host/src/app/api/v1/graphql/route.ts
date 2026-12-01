@@ -14,6 +14,7 @@ const handler = async (request: NextRequest) => {
   const forwardedAuthorization = getForwardedAuthorizationHeader(authorization, session.accessToken);
 
   const headers: Record<string, string> = {
+    Accept: request.headers.get('Accept') ?? 'application/json',
     'Content-Type': request.headers.get('Content-Type') ?? 'application/json',
     'X-Correlation-Id': correlationId,
     'X-SSO-Cookies': Buffer.from(JSON.stringify(request.cookies.getAll().filter((item) => item.name.startsWith('organization-sso'))), 'binary').toString('base64'),
@@ -24,10 +25,13 @@ const handler = async (request: NextRequest) => {
     headers.Authorization = forwardedAuthorization;
   }
 
-  const response = await fetch(federatedGraphQLEndpoint, {
+  const target = new URL(federatedGraphQLEndpoint);
+  target.search = request.nextUrl.search;
+  const response = await fetch(target, {
     method: request.method,
     headers,
-    body: await request.text(),
+    body: request.method === 'GET' ? undefined : await request.text(),
+    signal: request.signal,
   });
 
   // Stream the response through so subscriptions (SSE) keep flowing.

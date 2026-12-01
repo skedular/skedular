@@ -30,7 +30,6 @@ const getGraphqlErrors = (payload: GraphQLResponse) => ('errors' in payload && A
 export function createNetwork(endpoint: string, token?: string | null | undefined) {
   const buildHeaders = () => {
     const headers: { [key: string]: string } = {
-      'Content-Type': 'application/json',
       'X-Correlation-Id': uuid(),
     };
 
@@ -53,7 +52,7 @@ export function createNetwork(endpoint: string, token?: string | null | undefine
       try {
         response = await fetch(endpoint, {
           method: 'POST',
-          headers: buildHeaders(),
+          headers: { ...buildHeaders(), 'Content-Type': 'application/json' },
           body: JSON.stringify({
             query: params.text,
             variables,
@@ -87,19 +86,9 @@ export function createNetwork(endpoint: string, token?: string | null | undefine
     throw new Error('GraphQL request retries exhausted.');
   };
 
-  const sseFetch: typeof fetch = (input, init) =>
-    fetch(input, {
-      ...init,
-      headers: {
-        ...(init?.headers ?? {}),
-        'Content-Type': 'application/json',
-      },
-    });
-
   const sseClient = createClient({
     url: endpoint,
     headers: buildHeaders,
-    fetchFn: sseFetch,
   });
 
   const subscribeFn: SubscribeFunction = (params, variables, _cacheConfig) =>

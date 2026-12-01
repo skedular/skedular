@@ -1,4 +1,4 @@
-﻿using Api.Shared.Services;
+using Api.Shared.Services;
 using Api.Shared.Services.Models;
 using Customer.Shared.Services.Cache;
 
@@ -27,7 +27,7 @@ public class OrganizationAuthorizationService(
         var organization = await cachedOrganizationService.GetByIdOrCustomDomainAsync(organizationId, null, cancellationToken) ??
                            throw new OrganizationNotFound();
 
-        return organization.OrganizationMembers.SingleOrDefault(item => item.Customer.Id == customerId) is
+        return organization.OrganizationMembers.FirstOrDefault(item => item.Customer.Id == customerId) is
         {
             Status: OrganizationMemberStatusConstants.Active,
             Role: OrganizationMemberRoleConstants.Owner

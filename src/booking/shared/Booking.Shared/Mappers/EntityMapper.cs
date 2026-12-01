@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using Api.Shared.Services.Models;
 using Booking.Shared.Models;
 using Booking.Shared.Models.Entitlements;
@@ -146,8 +146,8 @@ public class EntityMapper(TimeProvider timeProvider) : IEntityMapper, IEntitleme
         NetPurchaseAmount = src.NetPurchaseAmount,
         Currency = src.Currency,
         ProductPricing = src.EntitlementPurchase?.ProductPricing ??
-                         src.EntitlementPurchase?.ProductVersion?.PricingOptions?.SingleOrDefault(item => item.Id == src.PricingId),
-        Refund = src.RefundLinks.SingleOrDefault() is { } refund
+                         src.EntitlementPurchase?.ProductVersion?.PricingOptions?.FirstOrDefault(item => item.Id == src.PricingId),
+        Refund = src.RefundLinks.FirstOrDefault() is { } refund
             ? new EntitlementRefundModel
             {
                 Id = refund.MarketplaceRefundId,

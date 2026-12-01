@@ -175,7 +175,7 @@ public class GraphQlMapper(IEntityMapper sharedEntityMapper) : IGraphQlMapper
         Restrictions = src.EntitlementPurchase is { } purchase && GetPricing(src) is { } pricing
             ? MapToRestrictions(pricing, purchase.ProductVersion?.ProductId ?? string.Empty, purchase.ProductVersionId)
             : null,
-        Refund = src.RefundLinks.SingleOrDefault() is { } refund ? MapTo(refund) : null,
+        Refund = src.RefundLinks.FirstOrDefault() is { } refund ? MapTo(refund) : null,
         Ledger = src.LedgerEntries.OrderByDescending(item => item.CreatedAt).Select(MapTo).ToList(),
         LinkedBookingIds = src.MarketplaceBookings
             .Where(item => item.BookingId is not null)
@@ -1128,21 +1128,21 @@ public class GraphQlMapper(IEntityMapper sharedEntityMapper) : IGraphQlMapper
 
     private static MarketplaceBookingFailureResourceReleaseStatusDetails ToResourceReleaseStatusDetails(
         MarketplaceBookingFailureResourceReleaseStatus status) => new()
-        {
-            Type = status,
-            Name = status.ToDisplayName(),
-        };
+    {
+        Type = status,
+        Name = status.ToDisplayName(),
+    };
 
     private static MarketplaceBookingFailureAccountingCleanupStatusDetails ToAccountingCleanupStatusDetails(
         MarketplaceBookingFailureAccountingCleanupStatus status) => new()
-        {
-            Type = status,
-            Name = status.ToDisplayName(),
-        };
+    {
+        Type = status,
+        Name = status.ToDisplayName(),
+    };
 
     private static ProductPricing? GetPricing(EntitlementEntity source) =>
         source.EntitlementPurchase?.ProductPricing ??
-        source.EntitlementPurchase?.ProductVersion?.PricingOptions?.SingleOrDefault(item => item.Id == source.PricingId);
+        source.EntitlementPurchase?.ProductVersion?.PricingOptions?.FirstOrDefault(item => item.Id == source.PricingId);
 
     private static EntitlementRestrictionsDetails MapToRestrictions(ProductPricing pricing, string productId, string productVersionId) => new()
     {

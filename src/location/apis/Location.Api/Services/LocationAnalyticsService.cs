@@ -1,4 +1,4 @@
-﻿using Api.Shared.Services;
+using Api.Shared.Services;
 using Api.Shared.Services.Models;
 using Enterprise.Shared.Pagination;
 using Location.Api.Models;
@@ -152,7 +152,7 @@ public class LocationAnalyticsService(
                         var matchedBookingsCount = dailyDeskBookingCounts
                             .Where(recording => recording.Location.Id == locationId && recording.Date == item.Date)
                             .Select(recording => recording.Count)
-                            .SingleOrDefault();
+                            .FirstOrDefault();
 
                         return new LocationDesksOccupancyPercentage
                         {
@@ -177,7 +177,7 @@ public class LocationAnalyticsService(
                         var matchedBookingsCount = dailyRoomBookingCounts
                             .Where(recording => recording.Location.Id == locationId && recording.Date == item.Date)
                             .Select(recording => recording.Count)
-                            .SingleOrDefault();
+                            .FirstOrDefault();
 
                         return new LocationRoomsOccupancyPercentage
                         {

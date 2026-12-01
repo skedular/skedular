@@ -177,7 +177,7 @@ public class RetryUnmatchedAsyncShould
         A.CallTo(() => marketplaceRefundRepository.GetOpenStripePayoutReconciliationsAsync(now, 100, cancellationToken))
             .Returns([reconciliation]);
         A.CallTo(() => stripeHostRefundClient.GetPayoutAsync("po_1", "acct_1", cancellationToken)).Returns(payout);
-        A.CallTo(() => stripeCheckoutSessionRepository.GetByPayoutIdAsync("po_1", cancellationToken)).Returns(checkout);
+        A.CallTo(() => stripeCheckoutSessionRepository.GetByPayoutIdAsync("po_1", cancellationToken)).Returns([checkout]);
         A.CallTo(() => marketplaceRefundRepository.GetByStripePaymentContextAsync(
                 A<string?>._, A<string?>._, A<string?>._, cancellationToken))
             .Returns([]);

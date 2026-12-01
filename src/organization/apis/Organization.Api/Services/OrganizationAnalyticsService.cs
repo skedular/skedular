@@ -1,4 +1,4 @@
-﻿using Api.Shared.Services;
+using Api.Shared.Services;
 using Organization.Api.GraphQL.Analytics;
 using Organization.Api.Services.Authorization;
 using Organization.Shared.Repositories;
@@ -56,7 +56,7 @@ public class OrganizationAnalyticsService(
             var matchedBookingsCount = dailyBookingCounts
                 .Where(recording => recording.Date == item.Date)
                 .Select(recording => recording.Count)
-                .SingleOrDefault();
+                .FirstOrDefault();
 
             return new OrganizationMemberAttendancePercentage
             {

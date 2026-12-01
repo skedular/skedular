@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using Api.Shared.Services.Models;
 using Booking.Shared.Database.Entities;
 using Booking.Shared.Mappers;
@@ -23,6 +23,13 @@ public interface IStripeProductPricingService
         CancellationToken cancellationToken);
 
     string? GetOneTimePriceId(ProductVersion productVersion, ProductPricing pricing, string stripeAccountId);
+
+    Task<string?> GetOneTimePriceIdAsync(
+        ProductVersion productVersion,
+        ProductPricing pricing,
+        string stripeAccountId,
+        CancellationToken cancellationToken);
+
     string? GetRecurringPriceId(ProductVersion productVersion, ProductPricing pricing, string stripeAccountId);
 
     Task<string> EnsureRecurringPriceAsync(
@@ -55,25 +62,39 @@ public class StripeProductPricingService(
         MembershipTerm recurringTerm,
         CancellationToken cancellationToken)
     {
-        // Recurring prices are schedule-specific. Ensure only the shared Product here;
-        // one-time catalog entries are created separately by EnsureProductPricingAsync.
         var stripeProduct = await EnsureStripeProductAsync(productVersion, pricing, stripeAccountId, cancellationToken);
         var persistedTerm = recurringTerm.ToMembershipTerms();
         var persistedBillingMode = pricing.BillingMode.ToProductPricingBillingMode();
-        var existing = stripeProduct.StripePrices.SingleOrDefault(item =>
-            item.IsRecurring &&
-            item.StripeAccountId == stripeAccountId &&
-            item.ProductPricingId == pricing.Id &&
-            item.UnitAmount == unitAmount &&
-            item.Currency == productVersion.Currency &&
-            item.MembershipTerm == persistedTerm &&
-            item.BillingMode == persistedBillingMode &&
-            item.IsTaxInclusive == pricing.IsTaxInclusive);
+        var existing = await repositoryFactory.StripePriceRepository.GetByDetailsAsync(
+            productVersion.Id,
+            stripeAccountId,
+            pricing.Id,
+            unitAmount,
+            productVersion.Currency ?? string.Empty,
+            persistedTerm,
+            persistedBillingMode,
+            pricing.IsTaxInclusive,
+            true,
+            cancellationToken);
+        existing ??= productVersion.StripeProducts
+            .Where(item => item.StripeAccountId == stripeAccountId)
+            .SelectMany(item => item.StripePrices)
+            .FirstOrDefault(item =>
+                item.IsRecurring &&
+                item.StripeAccountId == stripeAccountId &&
+                item.ProductPricingId == pricing.Id &&
+                item.UnitAmount == unitAmount &&
+                item.Currency == productVersion.Currency &&
+                item.MembershipTerm == persistedTerm &&
+                item.BillingMode == persistedBillingMode &&
+                item.IsTaxInclusive == pricing.IsTaxInclusive);
         if (existing is not null)
         {
             return existing.StripePriceId;
         }
 
+        // Recurring prices are schedule-specific. Ensure only the shared Product here;
+        // one-time catalog entries are created separately by EnsureProductPricingAsync.
         var priceOptions = entityMapper.MapTo(pricing, stripeProduct);
         priceOptions.UnitAmountDecimal = unitAmount * 100;
         priceOptions.Recurring = ToStripeRecurring(recurringTerm);
@@ -119,43 +140,78 @@ public class StripeProductPricingService(
         CancellationToken cancellationToken)
     {
         var stripeProductEntity = await EnsureStripeProductAsync(productVersion, pricing, stripeAccountId, cancellationToken);
-
-        var oneTimePrice = stripeProductEntity.StripePrices.SingleOrDefault(item =>
-            !item.IsRecurring && item.StripeAccountId == stripeAccountId && item.ProductPricingId == pricing.Id &&
-            item.UnitAmount == pricing.Price && item.Currency == productVersion.Currency &&
-            item.MembershipTerm == pricing.MembershipTerm.ToMembershipTerms() &&
-            item.BillingMode == pricing.BillingMode.ToProductPricingBillingMode() && item.IsTaxInclusive == pricing.IsTaxInclusive);
-        if (oneTimePrice is null)
+        var existingPrice = await repositoryFactory.StripePriceRepository.GetByDetailsAsync(
+            productVersion.Id,
+            stripeAccountId,
+            pricing.Id,
+            pricing.Price,
+            productVersion.Currency ?? string.Empty,
+            pricing.MembershipTerm.ToMembershipTerms(),
+            pricing.BillingMode.ToProductPricingBillingMode(),
+            pricing.IsTaxInclusive,
+            false,
+            cancellationToken);
+        existingPrice ??= productVersion.StripeProducts
+            .Where(item => item.StripeAccountId == stripeAccountId)
+            .SelectMany(item => item.StripePrices)
+            .FirstOrDefault(item =>
+                !item.IsRecurring && item.StripeAccountId == stripeAccountId && item.ProductPricingId == pricing.Id &&
+                item.UnitAmount == pricing.Price && item.Currency == productVersion.Currency &&
+                item.MembershipTerm == pricing.MembershipTerm.ToMembershipTerms() &&
+                item.BillingMode == pricing.BillingMode.ToProductPricingBillingMode() && item.IsTaxInclusive == pricing.IsTaxInclusive);
+        if (existingPrice is not null)
         {
-            var priceId = randomHelper.Generate();
-            var stripePrice = await priceCreateService.CreateAsync(
-                entityMapper.MapTo(pricing, stripeProductEntity),
-                new RequestOptions
-                {
-                    IdempotencyKey = CreatePriceIdempotencyKey(productVersion, pricing, stripeAccountId, false,
-                        pricing.Price, pricing.MembershipTerm),
-                    StripeAccount = stripeAccountId,
-                },
-                cancellationToken);
-
-            oneTimePrice = repositoryFactory.StripePriceRepository.Add(new StripePrice
-            {
-                Id = priceId,
-                StripeProductId = stripeProductEntity.Id,
-                StripeAccountId = stripeAccountId,
-                ProductPricingId = pricing.Id,
-                StripePriceId = stripePrice.Id,
-                Currency = productVersion.Currency ?? string.Empty,
-                UnitAmount = pricing.Price,
-                MembershipTerm = pricing.MembershipTerm.ToMembershipTerms(),
-                BillingMode = pricing.BillingMode.ToProductPricingBillingMode(),
-                IsTaxInclusive = pricing.IsTaxInclusive,
-                StripeProduct = stripeProductEntity,
-            });
-            stripeProductEntity.StripePrices.Add(oneTimePrice);
+            return;
         }
 
+        var priceId = randomHelper.Generate();
+        var stripePrice = await priceCreateService.CreateAsync(
+            entityMapper.MapTo(pricing, stripeProductEntity),
+            new RequestOptions
+            {
+                IdempotencyKey = CreatePriceIdempotencyKey(productVersion, pricing, stripeAccountId, false,
+                    pricing.Price, pricing.MembershipTerm),
+                StripeAccount = stripeAccountId,
+            },
+            cancellationToken);
+
+        var oneTimePrice = repositoryFactory.StripePriceRepository.Add(new StripePrice
+        {
+            Id = priceId,
+            StripeProductId = stripeProductEntity.Id,
+            StripeAccountId = stripeAccountId,
+            ProductPricingId = pricing.Id,
+            StripePriceId = stripePrice.Id,
+            Currency = productVersion.Currency ?? string.Empty,
+            UnitAmount = pricing.Price,
+            MembershipTerm = pricing.MembershipTerm.ToMembershipTerms(),
+            BillingMode = pricing.BillingMode.ToProductPricingBillingMode(),
+            IsTaxInclusive = pricing.IsTaxInclusive,
+            StripeProduct = stripeProductEntity,
+        });
+        stripeProductEntity.StripePrices.Add(oneTimePrice);
+
         await repositoryFactory.UnitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<string?> GetOneTimePriceIdAsync(
+        ProductVersion productVersion,
+        ProductPricing pricing,
+        string stripeAccountId,
+        CancellationToken cancellationToken)
+    {
+        var price = await repositoryFactory.StripePriceRepository.GetByDetailsAsync(
+            productVersion.Id,
+            stripeAccountId,
+            pricing.Id,
+            pricing.Price,
+            productVersion.Currency ?? string.Empty,
+            pricing.MembershipTerm.ToMembershipTerms(),
+            pricing.BillingMode.ToProductPricingBillingMode(),
+            pricing.IsTaxInclusive,
+            false,
+            cancellationToken);
+        return price?.StripePriceId ?? GetOneTimePriceId(productVersion, pricing, stripeAccountId);
     }
 
     private async Task<StripeProduct> EnsureStripeProductAsync(
@@ -198,17 +254,17 @@ public class StripeProductPricingService(
     private static string? GetPriceId(ProductVersion productVersion, ProductPricing pricing, string stripeAccountId, bool isRecurring)
     {
         var stripePrices = productVersion.StripeProducts
-            .FirstOrDefault(item => item.StripeAccountId == stripeAccountId)?
-            .StripePrices ?? productVersion.StripeProducts
-            .Where(item => string.IsNullOrWhiteSpace(item.StripeAccountId) && item.ProductPricingId == pricing.Id)
-            .Select(item => item.StripePrices)
-            .SingleOrDefault();
-        if (stripePrices is null)
+            .Where(item => item.StripeAccountId == stripeAccountId)
+            .SelectMany(item => item.StripePrices)
+            .ToList();
+        if (stripePrices.Count == 0)
         {
-            return null;
+            stripePrices.AddRange(productVersion.StripeProducts
+                .Where(item => string.IsNullOrWhiteSpace(item.StripeAccountId) && item.ProductPricingId == pricing.Id)
+                .SelectMany(item => item.StripePrices));
         }
 
-        var exactMatch = stripePrices.SingleOrDefault(item =>
+        var exactMatch = stripePrices.FirstOrDefault(item =>
             item.IsRecurring == isRecurring &&
             item.StripeAccountId == stripeAccountId &&
             item.ProductPricingId == pricing.Id &&

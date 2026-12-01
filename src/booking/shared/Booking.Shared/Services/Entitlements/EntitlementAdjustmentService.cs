@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 using Api.Shared.Services;
 using Booking.Shared.Database.Entities;
 using Booking.Shared.Mappers;
@@ -65,7 +65,7 @@ public sealed class EntitlementAdjustmentService(
             throw new EntitlementCreditUnavailable();
         }
 
-        var existing = entitlement.LedgerEntries.SingleOrDefault(item => item.ReferenceKey == idempotencyKey);
+        var existing = entitlement.LedgerEntries.FirstOrDefault(item => item.ReferenceKey == idempotencyKey);
         if (existing is not null)
         {
             logger.LogInformation("Entitlement adjustment is idempotent. EntitlementId={EntitlementId}, IdempotencyKey={IdempotencyKey}",

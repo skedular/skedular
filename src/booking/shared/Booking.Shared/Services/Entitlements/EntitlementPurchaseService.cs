@@ -1,4 +1,4 @@
-﻿using Api.Shared.Services;
+using Api.Shared.Services;
 using Api.Shared.Services.Models;
 using Booking.Shared.Mappers;
 using Booking.Shared.Models;
@@ -168,7 +168,7 @@ public sealed class EntitlementPurchaseService(
         CancellationToken cancellationToken)
     {
         var productVersion = await repositoryFactory.ProductVersionRepository.GetByIdAsync(productVersionId, cancellationToken);
-        var pricing = productVersion?.PricingOptions?.SingleOrDefault(item => item.Id == pricingId);
+        var pricing = productVersion?.PricingOptions?.FirstOrDefault(item => item.Id == pricingId);
         return productVersion is null || pricing is null
             ? null
             : new EntitlementPurchaseProductModel(pricing, productVersion.Currency ?? string.Empty, productVersion.Product.OrganizationId);

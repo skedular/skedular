@@ -243,8 +243,8 @@ public class StripeIntegrations(
                             productVersion.StripeProducts.FirstOrDefault(item => item.StripeAccountId == args.StripeConnectAccountId) ??
                             throw new InvalidOperationException(
                                 $"Stripe product is not configured for pricing {marketplaceBooking.ProductPricing.Id}.");
-        var oneTimeStripePriceId = stripeProductPricingService.GetOneTimePriceId(
-            productVersion, marketplaceBooking.ProductPricing, args.StripeConnectAccountId);
+        var oneTimeStripePriceId = await stripeProductPricingService.GetOneTimePriceIdAsync(
+            productVersion, marketplaceBooking.ProductPricing, args.StripeConnectAccountId, cancellationToken);
 
         var marketplaceSubscription = booking.RecurringBooking?.MarketplaceBookingSubscription;
         var usesStripeSubscription = marketplaceSubscription is { AutoRenew: true } &&
@@ -412,8 +412,8 @@ public class StripeIntegrations(
         var stripeProduct = productVersion.StripeProducts.FirstOrDefault(item => item.ProductPricingId == purchase.ProductPricing.Id) ??
                             productVersion.StripeProducts.FirstOrDefault(item => item.StripeAccountId == args.StripeConnectAccountId) ??
                             throw new InvalidOperationException($"Stripe product is not configured for pricing {purchase.ProductPricing.Id}.");
-        var oneTimeStripePriceId = stripeProductPricingService.GetOneTimePriceId(
-            productVersion, purchase.ProductPricing, args.StripeConnectAccountId);
+        var oneTimeStripePriceId = await stripeProductPricingService.GetOneTimePriceIdAsync(
+            productVersion, purchase.ProductPricing, args.StripeConnectAccountId, cancellationToken);
         ArgumentException.ThrowIfNullOrWhiteSpace(oneTimeStripePriceId);
 
         var checkoutReturnUrl = purchase.CheckoutReturnUrl ?? applicationConfiguration.WebAppBaseDomain.ToString();
@@ -489,8 +489,8 @@ public class StripeIntegrations(
 
         var stripeProduct = productVersion.StripeProducts.FirstOrDefault(item => item.ProductPricingId == marketplaceBooking.ProductPricing.Id) ??
                             productVersion.StripeProducts.First(item => item.StripeAccountId == args.StripeConnectAccountId);
-        var oneTimeStripePriceId = stripeProductPricingService.GetOneTimePriceId(
-            productVersion, marketplaceBooking.ProductPricing, args.StripeConnectAccountId);
+        var oneTimeStripePriceId = await stripeProductPricingService.GetOneTimePriceIdAsync(
+            productVersion, marketplaceBooking.ProductPricing, args.StripeConnectAccountId, cancellationToken);
         var usesStripeSubscription = marketplaceSubscription is { AutoRenew: true } &&
                                      marketplaceBooking.ProductPricing.SupportsSubscriptionAutoRenewal;
         var recurringStripePriceId = usesStripeSubscription

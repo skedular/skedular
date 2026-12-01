@@ -1,4 +1,4 @@
-﻿using Api.Shared.Services.Models;
+using Api.Shared.Services.Models;
 using Booking.Shared.Database;
 using Booking.Shared.Database.Entities;
 using Booking.Shared.Models;
@@ -69,9 +69,9 @@ public class MarketplacePurchaseHistoryRepository(BookingDbContext dbContext, Ti
         };
 
         var existing = await dbContext.MarketplacePurchaseHistory.AsNoTracking()
-            .SingleOrDefaultAsync(item => item.SourceType == sourceType
-                                          && item.SourceId == eventModel.SourceId
-                                          && item.IdempotencyKey == idempotencyKey,
+            .FirstOrDefaultAsync(item => item.SourceType == sourceType
+                                         && item.SourceId == eventModel.SourceId
+                                         && item.IdempotencyKey == idempotencyKey,
                 cancellationToken);
         if (existing is not null)
         {
@@ -148,8 +148,8 @@ public class MarketplacePurchaseHistoryRepository(BookingDbContext dbContext, Ti
         catch (DbUpdateException)
         {
             var replay = await dbContext.MarketplacePurchaseHistory.AsNoTracking()
-                .SingleOrDefaultAsync(item => item.SourceType == entity.SourceType && item.SourceId == entity.SourceId
-                                                                                   && item.IdempotencyKey == idempotencyKey, cancellationToken);
+                .FirstOrDefaultAsync(item => item.SourceType == entity.SourceType && item.SourceId == entity.SourceId
+                                                                                  && item.IdempotencyKey == idempotencyKey, cancellationToken);
             if (replay is not null)
             {
                 return ToEventModel(replay);
@@ -338,7 +338,7 @@ public class MarketplacePurchaseHistoryRepository(BookingDbContext dbContext, Ti
                        ?? await dbContext.EntitlementPurchase.AsTracking()
                            .Include(item => item.ProductVersion).ThenInclude(item => item.Product)
                            .Include(item => item.Entitlement).ThenInclude(item => item!.LedgerEntries)
-                           .SingleOrDefaultAsync(item => item.Id == purchaseId, cancellationToken);
+                           .FirstOrDefaultAsync(item => item.Id == purchaseId, cancellationToken);
         if (purchase is null)
         {
             return;
@@ -523,7 +523,7 @@ public class MarketplacePurchaseHistoryRepository(BookingDbContext dbContext, Ti
                         .Include(item => item.MarketplaceBooking).ThenInclude(item => item!.ProductVersion).ThenInclude(item => item.Product)
                         .Include(item => item.MarketplaceBooking).ThenInclude(item => item!.PaidByCustomer)
                         .Include(item => item.DeletedByCustomer)
-                        .SingleOrDefaultAsync(item => item.MarketplaceBooking != null && item.MarketplaceBooking.Id == refund.LocalEntityId,
+                        .FirstOrDefaultAsync(item => item.MarketplaceBooking != null && item.MarketplaceBooking.Id == refund.LocalEntityId,
                             cancellationToken);
                     if (booking is not null)
                     {
@@ -539,7 +539,7 @@ public class MarketplacePurchaseHistoryRepository(BookingDbContext dbContext, Ti
                         .Include(item => item.MarketplaceBooking).ThenInclude(item => item!.PaidByCustomer)
                         .Include(item => item.ProductVersion).ThenInclude(item => item.Product)
                         .Include(item => item.DeletedByCustomer)
-                        .SingleOrDefaultAsync(item => item.Id == refund.LocalEntityId, cancellationToken);
+                        .FirstOrDefaultAsync(item => item.Id == refund.LocalEntityId, cancellationToken);
                     if (subscription is not null)
                     {
                         await UpsertMarketplaceBookingSubscriptionAsync(subscription, latestRefund, cancellationToken);
@@ -602,7 +602,7 @@ public class MarketplacePurchaseHistoryRepository(BookingDbContext dbContext, Ti
             .Include(item => item.MarketplaceBooking).ThenInclude(item => item!.PaidByCustomer)
             .Include(item => item.ProductVersion).ThenInclude(item => item.Product)
             .Include(item => item.DeletedByCustomer)
-            .SingleOrDefaultAsync(item => item.MarketplaceBooking.Id == marketplaceBookingId, cancellationToken);
+            .FirstOrDefaultAsync(item => item.MarketplaceBooking.Id == marketplaceBookingId, cancellationToken);
         if (subscription is not null)
         {
             await UpsertMarketplaceBookingSubscriptionAsync(subscription, null, cancellationToken);
@@ -613,7 +613,7 @@ public class MarketplacePurchaseHistoryRepository(BookingDbContext dbContext, Ti
             .Include(item => item.MarketplaceBooking).ThenInclude(item => item!.ProductVersion).ThenInclude(item => item.Product)
             .Include(item => item.MarketplaceBooking).ThenInclude(item => item!.PaidByCustomer)
             .Include(item => item.DeletedByCustomer)
-            .SingleOrDefaultAsync(item => item.MarketplaceBooking != null && item.MarketplaceBooking.Id == marketplaceBookingId, cancellationToken);
+            .FirstOrDefaultAsync(item => item.MarketplaceBooking != null && item.MarketplaceBooking.Id == marketplaceBookingId, cancellationToken);
         if (booking is not null)
         {
             await UpsertMarketplaceBookingAsync(booking, null, cancellationToken);
@@ -628,7 +628,7 @@ public class MarketplacePurchaseHistoryRepository(BookingDbContext dbContext, Ti
             .Include(item => item.MarketplaceBooking).ThenInclude(item => item!.PaidByCustomer)
             .Include(item => item.ProductVersion).ThenInclude(item => item.Product)
             .Include(item => item.DeletedByCustomer)
-            .SingleOrDefaultAsync(item => item.RecurringBookings.Any(recurringBooking =>
+            .FirstOrDefaultAsync(item => item.RecurringBookings.Any(recurringBooking =>
                 recurringBooking.MarketplaceBooking != null && recurringBooking.MarketplaceBooking.Id == marketplaceBookingId), cancellationToken);
         if (subscription is not null)
         {
@@ -643,7 +643,7 @@ public class MarketplacePurchaseHistoryRepository(BookingDbContext dbContext, Ti
             .Include(item => item.MarketplaceBooking).ThenInclude(item => item!.PaidByCustomer)
             .Include(item => item.ProductVersion).ThenInclude(item => item.Product)
             .Include(item => item.DeletedByCustomer)
-            .SingleOrDefaultAsync(item => item.Id == subscriptionId, cancellationToken);
+            .FirstOrDefaultAsync(item => item.Id == subscriptionId, cancellationToken);
         if (subscription is not null)
         {
             await UpsertMarketplaceBookingSubscriptionAsync(subscription, null, cancellationToken);
@@ -995,7 +995,7 @@ public class MarketplacePurchaseHistoryRepository(BookingDbContext dbContext, Ti
     private async Task<MarketplacePurchaseHistory?> FindBySourceAsync(string sourceType, string sourceId, CancellationToken cancellationToken) =>
         dbContext.MarketplacePurchaseHistory.Local.FirstOrDefault(item =>
             item.SourceType == sourceType && item.SourceId == sourceId && item.EventType == null)
-        ?? await dbContext.MarketplacePurchaseHistory.SingleOrDefaultAsync(
+        ?? await dbContext.MarketplacePurchaseHistory.FirstOrDefaultAsync(
             item => item.SourceType == sourceType && item.SourceId == sourceId && item.EventType == null,
             cancellationToken);
 

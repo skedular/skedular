@@ -12,7 +12,7 @@ public interface IStripeCheckoutSessionRepository : IRepository<StripeCheckoutSe
     Task<StripeCheckoutSession?> GetByPaymentIntentIdAsync(string paymentIntentId, CancellationToken cancellationToken);
     Task<StripeCheckoutSession?> GetByMarketplaceBookingIdAsync(string marketplaceBookingId, CancellationToken cancellationToken);
     Task<StripeCheckoutSession?> GetByTransferIdAsync(string transferId, CancellationToken cancellationToken);
-    Task<StripeCheckoutSession?> GetByPayoutIdAsync(string payoutId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<StripeCheckoutSession>> GetByPayoutIdAsync(string payoutId, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<StripeCheckoutSession>> GetDestinationChargeCandidatesAsync(
         string destinationAccountId, IReadOnlyCollection<string> sourceIds, CancellationToken cancellationToken);
@@ -71,10 +71,10 @@ public class StripeCheckoutSessionRepository(BookingDbContext dbContext, TimePro
         await DbContext.StripeCheckoutSession.FirstOrDefaultAsync(
             query => query.TransferId == transferId, cancellationToken);
 
-    public async Task<StripeCheckoutSession?> GetByPayoutIdAsync(
+    public async Task<IReadOnlyList<StripeCheckoutSession>> GetByPayoutIdAsync(
         string payoutId, CancellationToken cancellationToken) =>
-        await DbContext.StripeCheckoutSession.FirstOrDefaultAsync(
-            query => query.PayoutId == payoutId, cancellationToken);
+        await DbContext.StripeCheckoutSession.Where(query => query.PayoutId == payoutId)
+            .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<StripeCheckoutSession>> GetDestinationChargeCandidatesAsync(
         string destinationAccountId, IReadOnlyCollection<string> sourceIds, CancellationToken cancellationToken) =>

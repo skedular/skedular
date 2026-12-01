@@ -1,4 +1,4 @@
-﻿using Booking.Shared.Database.Entities;
+using Booking.Shared.Database.Entities;
 using Booking.Shared.Models;
 using Booking.Shared.Repositories;
 using Microsoft.Extensions.Logging;
@@ -119,12 +119,12 @@ public sealed class StripePayoutReconciliationService(
         string? correlationId = null)
     {
         correlationId ??= payout.Id;
-        var checkout = await repositoryFactory.StripeCheckoutSessionRepository.GetByPayoutIdAsync(payout.Id, cancellationToken);
-        if (checkout is null)
+        var checkouts = await repositoryFactory.StripeCheckoutSessionRepository.GetByPayoutIdAsync(payout.Id, cancellationToken);
+        if (checkouts.Count == 0)
         {
             var resolution = await ResolveCheckoutAsync(payout, stripeAccountId, cancellationToken);
-            checkout = resolution.Checkouts.SingleOrDefault();
-            if (checkout is null)
+            checkouts = resolution.Checkouts;
+            if (checkouts.Count == 0)
             {
                 await RecordUnmatchedAsync(
                     payout,
@@ -136,48 +136,47 @@ public sealed class StripePayoutReconciliationService(
             }
         }
 
-        checkout.PayoutId = payout.Id;
-        checkout.PayoutStatus = payout.Status ?? eventType;
-        checkout.PayoutFailureMessage = payout.FailureMessage;
-        if (eventType == "payout.updated" && payout.Status == "paid")
-        {
-            checkout.PayoutDisbursedAt ??= eventCreatedAt ?? timeProvider.GetUtcNow();
-            repositoryFactory.StripeCheckoutSessionRepository.Update(checkout);
-            await SynchronizeRefundPayoutContextAsync(checkout, true, cancellationToken);
-            await MarkReconciliationResolvedAsync(payout.Id, cancellationToken);
-            await repositoryFactory.UnitOfWork.SaveChangesAsync(cancellationToken);
-            return;
-        }
-
+        var paid = eventType == "payout.updated" && payout.Status == "paid";
         var terminalFailure = payout.Status is "failed" or "canceled" || eventType is "payout.failed" or "payout.canceled";
-        if (terminalFailure)
+        foreach (var checkout in checkouts)
         {
-            checkout.PayoutDisbursedAt = null;
-        }
-
-        repositoryFactory.StripeCheckoutSessionRepository.Update(checkout);
-        if (terminalFailure)
-        {
-            var refunds = await repositoryFactory.MarketplaceRefundRepository.GetByStripePaymentContextAsync(
-                checkout.TransferId, checkout.ChargeId, checkout.PaymentIntentId, cancellationToken);
-            foreach (var refund in refunds.Where(item => item.Status is MarketplaceRefundStatusConstants.Processing
-                         or MarketplaceRefundStatusConstants.ProviderPending
-                         or MarketplaceRefundStatusConstants.Failed
-                         or MarketplaceRefundStatusConstants.Completed))
+            checkout.PayoutId = payout.Id;
+            checkout.PayoutStatus = payout.Status ?? eventType;
+            checkout.PayoutFailureMessage = payout.FailureMessage;
+            if (paid)
             {
-                var error = "The Stripe payout failed or was canceled after refund processing context was recorded.";
-                refund.PaymentRefundLastError = error;
-                await refundTransitionService.TransitionAsync(
-                    refund,
-                    MarketplaceRefundStatusConstants.ReconciliationRequired,
-                    error,
-                    null,
-                    correlationId,
-                    cancellationToken);
+                checkout.PayoutDisbursedAt ??= eventCreatedAt ?? timeProvider.GetUtcNow();
+            }
+            else if (terminalFailure)
+            {
+                checkout.PayoutDisbursedAt = null;
             }
 
-            await repositoryFactory.UnitOfWork.SaveChangesAsync(cancellationToken);
-            return;
+            repositoryFactory.StripeCheckoutSessionRepository.Update(checkout);
+            if (paid)
+            {
+                await SynchronizeRefundPayoutContextAsync(checkout, true, cancellationToken);
+            }
+            else if (terminalFailure)
+            {
+                var refunds = await repositoryFactory.MarketplaceRefundRepository.GetByStripePaymentContextAsync(
+                    checkout.TransferId, checkout.ChargeId, checkout.PaymentIntentId, cancellationToken);
+                foreach (var refund in refunds.Where(item => item.Status is MarketplaceRefundStatusConstants.Processing
+                             or MarketplaceRefundStatusConstants.ProviderPending
+                             or MarketplaceRefundStatusConstants.Failed
+                             or MarketplaceRefundStatusConstants.Completed))
+                {
+                    var error = "The Stripe payout failed or was canceled after refund processing context was recorded.";
+                    refund.PaymentRefundLastError = error;
+                    await refundTransitionService.TransitionAsync(
+                        refund, MarketplaceRefundStatusConstants.ReconciliationRequired, error, null, correlationId, cancellationToken);
+                }
+            }
+        }
+
+        if (paid)
+        {
+            await MarkReconciliationResolvedAsync(payout.Id, cancellationToken);
         }
 
         await repositoryFactory.UnitOfWork.SaveChangesAsync(cancellationToken);

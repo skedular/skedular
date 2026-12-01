@@ -93,8 +93,8 @@ public sealed class EntitlementPurchaseCheckoutService(
             productVersion, purchase.ProductPricing, stripeAccountId, cancellationToken);
         var stripeProduct = productVersion.StripeProducts.FirstOrDefault(item => item.StripeAccountId == stripeAccountId)
                             ?? throw new InvalidOperationException($"Stripe product is not configured for pricing {purchase.ProductPricing.Id}.");
-        var oneTimeStripePriceId = stripeProductPricingService.GetOneTimePriceId(
-            productVersion, purchase.ProductPricing, stripeAccountId);
+        var oneTimeStripePriceId = await stripeProductPricingService.GetOneTimePriceIdAsync(
+            productVersion, purchase.ProductPricing, stripeAccountId, cancellationToken);
         var usesStripeSubscription = purchase.AutoRenew;
         var recurringStripePriceId = usesStripeSubscription
             ? await EnsureEntitlementRecurringPriceAsync(productVersion, purchase, stripeAccountId, cancellationToken)

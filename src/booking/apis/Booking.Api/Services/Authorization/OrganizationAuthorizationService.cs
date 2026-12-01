@@ -1,4 +1,4 @@
-﻿using Api.Shared.Services;
+using Api.Shared.Services;
 using Api.Shared.Services.Models;
 using Booking.Shared.Models;
 using Booking.Shared.Repositories;
@@ -72,7 +72,7 @@ public class OrganizationAuthorizationService(
         var organization = await cachedOrganizationService.GetByIdOrCustomDomainAsync(organizationId, null, cancellationToken) ??
                            throw new OrganizationNotFound();
 
-        return organization.OrganizationMembers.SingleOrDefault(item => item.Customer.Id == customerId) is
+        return organization.OrganizationMembers.FirstOrDefault(item => item.Customer.Id == customerId) is
         {
             Status: OrganizationMemberStatusConstants.Active,
             Role: OrganizationMemberRoleConstants.Owner or OrganizationMemberRoleConstants.Administrator or OrganizationMemberRoleConstants.Member,
@@ -89,7 +89,7 @@ public class OrganizationAuthorizationService(
             return await organizationSsoAuthorizationService.IsSsoValidAsync(organization, customerId, cancellationToken);
         }
 
-        return organization.OrganizationMembers.SingleOrDefault(item => item.Customer.Id == customerId) is
+        return organization.OrganizationMembers.FirstOrDefault(item => item.Customer.Id == customerId) is
         {
             Status: OrganizationMemberStatusConstants.Active,
             Role: OrganizationMemberRoleConstants.Owner or OrganizationMemberRoleConstants.Administrator or OrganizationMemberRoleConstants.Member,
@@ -109,7 +109,7 @@ public class OrganizationAuthorizationService(
         string customerId,
         CancellationToken cancellationToken)
     {
-        var member = organization.OrganizationMembers.SingleOrDefault(item => item.Customer.Id == customerId);
+        var member = organization.OrganizationMembers.FirstOrDefault(item => item.Customer.Id == customerId);
         if (member is null || member.Status != OrganizationMemberStatusConstants.Active)
         {
             return ValueTask.FromResult(false);
@@ -189,7 +189,7 @@ public class OrganizationAuthorizationService(
         var organization = await cachedOrganizationService.GetByIdOrCustomDomainAsync(organizationId, null, cancellationToken) ??
                            throw new OrganizationNotFound();
 
-        return organization.OrganizationMembers.SingleOrDefault(item => item.Customer.Id == customerId) is
+        return organization.OrganizationMembers.FirstOrDefault(item => item.Customer.Id == customerId) is
         {
             Status: OrganizationMemberStatusConstants.Active,
             Role: OrganizationMemberRoleConstants.Owner or OrganizationMemberRoleConstants.Administrator or OrganizationMemberRoleConstants.Member,
@@ -398,7 +398,7 @@ public class OrganizationAuthorizationService(
         Organization organization,
         string customerId,
         CancellationToken cancellationToken) =>
-        organization.OrganizationMembers.SingleOrDefault(item => item.Customer.Id == customerId) is
+        organization.OrganizationMembers.FirstOrDefault(item => item.Customer.Id == customerId) is
         {
             Status: OrganizationMemberStatusConstants.Active,
             Role: OrganizationMemberRoleConstants.Owner or OrganizationMemberRoleConstants.Administrator,
@@ -414,7 +414,7 @@ public class OrganizationAuthorizationService(
             return await organizationSsoAuthorizationService.IsSsoValidAsync(organization, customerId, cancellationToken);
         }
 
-        return organization.OrganizationMembers.SingleOrDefault(item => item.Customer.Id == customerId) is
+        return organization.OrganizationMembers.FirstOrDefault(item => item.Customer.Id == customerId) is
         {
             Status: OrganizationMemberStatusConstants.Active,
             Role: OrganizationMemberRoleConstants.Owner or OrganizationMemberRoleConstants.Administrator or OrganizationMemberRoleConstants.Member,

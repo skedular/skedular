@@ -1,4 +1,4 @@
-﻿using Api.Shared.Services;
+using Api.Shared.Services;
 using Booking.Shared.Database.Entities;
 using Booking.Shared.Models.Entitlements;
 using Enterprise.Shared.Random;
@@ -27,7 +27,7 @@ public sealed class CreditLedgerService(IRandomHelper randomHelper, ILogger<Cred
 
     public CreditLedgerEntry AddConsumption(Entitlement entitlement, string bookingId, string idempotencyKey, DateTimeOffset occurredAt)
     {
-        var existing = entitlement.LedgerEntries.SingleOrDefault(item => item.ReferenceKey == idempotencyKey);
+        var existing = entitlement.LedgerEntries.FirstOrDefault(item => item.ReferenceKey == idempotencyKey);
         if (existing is not null)
         {
             logger.LogInformation(

@@ -1,4 +1,4 @@
-﻿using Api.Shared.Services.Models;
+using Api.Shared.Services.Models;
 using Booking.Shared.Database;
 using Booking.Shared.Database.Entities;
 using Enterprise.Shared.Database;
@@ -154,7 +154,7 @@ public sealed class EntitlementPurchaseRepository(BookingDbContext dbContext, Ti
             .Include(item => item.Customer)
             .Include(item => item.ProductVersion)
             .ThenInclude(item => item.Product)
-            .SingleOrDefaultAsync(item => item.Id == id, cancellationToken);
+            .FirstOrDefaultAsync(item => item.Id == id, cancellationToken);
 
     public async Task<IReadOnlyList<EntitlementPurchase>> GetForCustomerAsync(string customerId, CancellationToken cancellationToken) =>
         await DbContext.EntitlementPurchase

@@ -1,4 +1,4 @@
-﻿using Api.Shared.Services;
+using Api.Shared.Services;
 using Api.Shared.Services.Models;
 using Api.Shared.Services.Offering;
 using Enterprise.Shared.Database;
@@ -271,10 +271,10 @@ public class OrganizationSpacesSubscriptionService(
         };
 
     private static OrganizationOfferingEntity? GetSpacesSubscription(Shared.Database.Entities.Organization organization) =>
-        organization.OrganizationOfferings.SingleOrDefault(IsSpacesSubscription);
+        organization.OrganizationOfferings.FirstOrDefault(IsSpacesSubscription);
 
     private static OrganizationOfferingEntity? GetAssignableSubscription(Shared.Database.Entities.Organization organization) =>
-        GetSpacesSubscription(organization) ?? organization.OrganizationOfferings.SingleOrDefault(offering => !offering.DeletedAt.HasValue);
+        GetSpacesSubscription(organization) ?? organization.OrganizationOfferings.FirstOrDefault(offering => !offering.DeletedAt.HasValue);
 
     private static bool IsSpacesSubscription(OrganizationOfferingEntity offering) =>
         !offering.DeletedAt.HasValue &&

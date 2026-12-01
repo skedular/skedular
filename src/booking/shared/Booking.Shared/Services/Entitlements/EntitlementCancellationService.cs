@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 using Api.Shared.Services.Models;
 using Booking.Shared.Database.Entities;
 using Booking.Shared.GraphQL;
@@ -66,7 +66,7 @@ public sealed class EntitlementCancellationService(
         }
 
         var referenceKey = $"booking:{bookingId}:" + (restoreCredit ? "released" : "forfeited");
-        var existing = entry.Entitlement.LedgerEntries.SingleOrDefault(item => item.ReferenceKey == referenceKey);
+        var existing = entry.Entitlement.LedgerEntries.FirstOrDefault(item => item.ReferenceKey == referenceKey);
         if (existing is not null)
         {
             logger.LogInformation(
