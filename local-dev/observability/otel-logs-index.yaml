@@ -77,5 +77,5 @@ search_settings:
   default_search_fields: [ body.message ]
 
 retention:
-  period: 3 days
+  period: 1 day
   schedule: "@daily"

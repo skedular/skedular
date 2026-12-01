@@ -164,8 +164,8 @@ services:
     cpus: "1.00"
     command:
       - "-config.file=/etc/mimir/mimir.yaml"
-      - "-compactor.blocks-retention-period=72h"
-      - "-blocks-storage.tsdb.retention-period=72h"
+      - "-compactor.blocks-retention-period=24h"
+      - "-blocks-storage.tsdb.retention-period=24h"
     depends_on:
       observability-object-storage-init:
         condition: service_completed_successfully
