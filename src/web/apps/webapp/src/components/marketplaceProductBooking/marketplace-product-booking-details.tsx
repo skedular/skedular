@@ -1,5 +1,6 @@
 import { ArrowLeftIcon } from '@/components/icons';
 import { getMarketplaceBookingModificationLink } from '@/components/links';
+import { getMarketplaceBookingDetailsHeading } from './booking-details-heading';
 import { Loading } from '@/components/loading';
 import { errorNotificationOptions, NotificationContent } from '@/components/notification';
 import { getCustomerFullName, getRelayErrorMessage, isStoredFullDayRange, RelayError, toRootError, toStoredBookingTimeRange, useIntegratedPlatform } from '@skedular/shared';
@@ -515,12 +516,12 @@ const MarketplaceProductBookingDetails = ({ queryReference }: { queryReference: 
                     opacity: 0.66,
                   }}
                 />
-                <LeadIconTypography label="Review your booking and payment status" sx={{ mt: 1 }} />
+                <LeadIconTypography label={getMarketplaceBookingDetailsHeading(isCancelled, marketplaceBooking.paymentStatus.type)} sx={{ mt: 1 }} />
                 <BodyIconTypography
                   label={
                     isCancelled
                       ? 'This booking has been cancelled. You can keep this page as your confirmation and review the original booking details here.'
-                      : 'This page stays in sync while checkout is being prepared, and it remains the place to return to after payment.'
+                      : 'Your booking details and payment status are shown below. You can return to this page to manage your booking.'
                   }
                   sx={{ mt: 1, opacity: 0.82 }}
                 />
@@ -638,14 +639,6 @@ const MarketplaceProductBookingDetails = ({ queryReference }: { queryReference: 
                     }}
                   >
                     <CardContent sx={{ p: 2.5 }}>
-                      <CaptionIconTypography
-                        label="Booking actions"
-                        sx={{
-                          letterSpacing: '0.08em',
-                          textTransform: 'uppercase',
-                          opacity: 0.68,
-                        }}
-                      />
                       <SubtitleIconTypography label="Change date and time" sx={{ mt: 1 }} />
                       <BodyIconTypography
                         label="Check a new date and time for this confirmed booking. Your product, price, and payment will not change."
@@ -671,14 +664,6 @@ const MarketplaceProductBookingDetails = ({ queryReference }: { queryReference: 
                     }}
                   >
                     <CardContent sx={{ p: 2.5 }}>
-                      <CaptionIconTypography
-                        label="Booking actions"
-                        sx={{
-                          letterSpacing: '0.08em',
-                          textTransform: 'uppercase',
-                          opacity: 0.68,
-                        }}
-                      />
                       <SubtitleIconTypography label="Cancel booking" sx={{ mt: 1 }} />
                       <BodyIconTypography
                         label={
@@ -725,8 +710,8 @@ const MarketplaceProductBookingDetails = ({ queryReference }: { queryReference: 
               ) : null}
               <SettingsSectionCard title="Booking Summary" description="Your current booking details.">
                 <StackColumn spacing={2}>
-                  <DetailsRow label="Booking date" value={toStoredBookingDate(booking.from)} />
-                  {!isStoredFullDayRange(booking.from, booking.until) ? <DetailsRow label="Booking time" value={toStoredBookingTimeRange(booking.from, booking.until)} /> : null}
+                  <DetailsRow label="Date" value={toStoredBookingDate(booking.from)} />
+                  {!isStoredFullDayRange(booking.from, booking.until) ? <DetailsRow label="Time" value={toStoredBookingTimeRange(booking.from, booking.until)} /> : null}
                   {marketplaceBooking.productVersion?.type.type !== 'EVENT' ? <DetailsRow label="Quantity" value={`${marketplaceBooking.quantity}`} /> : null}
                   <DetailsRow label="Booked for" value={booking.involvedCustomers.map((item) => getCustomerFullName(item)).join(', ') || 'Not available'} />
                   <DetailsRow label="Location" value={booking.involvedLocations.map((location) => location.name).join(', ') || 'Not available'} />

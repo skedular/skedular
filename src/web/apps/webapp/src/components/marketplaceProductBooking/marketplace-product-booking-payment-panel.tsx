@@ -73,13 +73,17 @@ const MarketplaceProductBookingPaymentPanel = ({
         <SubtitleIconTypography label={isSettled ? `${entityLabel} ready` : `${entityLabel} created`} sx={{ mt: 1 }} />
         <BodyIconTypography
           label={
-            isWaitingForCheckout
-              ? 'We are preparing your payment link. This screen updates automatically when checkout is ready.'
-              : isWaitingForManualConfirmation
-                ? 'We are waiting for your payment to be confirmed. Come back to this page later or refresh it to see the latest status.'
-                : showsPendingStatusMessage
-                  ? pendingStatusMessage
-                  : `Payment status: ${paymentStatusLabel}`
+            isSettled
+              ? paymentStatusType === 'NO_PAYMENT_REQUIRED'
+                ? `No payment is due for this ${entityLabel.toLowerCase()}.`
+                : 'Your payment has been confirmed.'
+              : isWaitingForCheckout
+                ? 'We are preparing your payment link. This screen updates automatically when checkout is ready.'
+                : isWaitingForManualConfirmation
+                  ? 'We are waiting for your payment to be confirmed. Come back to this page later or refresh it to see the latest status.'
+                  : showsPendingStatusMessage
+                    ? pendingStatusMessage
+                    : `Payment status: ${paymentStatusLabel}`
           }
           sx={{ mt: 1, opacity: 0.82 }}
         />

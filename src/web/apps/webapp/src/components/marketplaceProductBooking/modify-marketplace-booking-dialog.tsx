@@ -12,7 +12,9 @@ import type { modifyMarketplaceBookingDialog_query$key } from '@/queries/__gener
 import type { modifyMarketplaceBookingDialog_modifyMarketplaceBookingMutation } from '@/queries/__generated__/modifyMarketplaceBookingDialog_modifyMarketplaceBookingMutation.graphql';
 import Alert from '@mui/material/Alert';
 import Autocomplete from '@mui/material/Autocomplete';
+import Button from '@mui/material/Button';
 import Box from '@mui/material/Box';
+import Divider from '@mui/material/Divider';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Switch from '@mui/material/Switch';
 import Dialog from '@mui/material/Dialog';
@@ -23,9 +25,9 @@ import { TimeRangePicker } from '@mui/x-date-pickers-pro/TimeRangePicker';
 import type { DateRange } from '@mui/x-date-pickers-pro/models';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { getOpeningHoursFromDateTime, getRelayErrorMessage, isMidnight, toOpeningHoursFromTime } from '@skedular/shared';
-import { BodyIconTypography, DefaultDialogTitle, SettingsSectionCard, StackColumn, StackRow, TwoButtonsDialogActions } from '@skedular/ui';
+import { BodyIconTypography, DefaultDialogTitle, LeadIconTypography, SettingsSectionCard, StackColumn, StackRow, TwoButtonsDialogActions } from '@skedular/ui';
 import dayjs, { type Dayjs } from 'dayjs';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { graphql, useMutation, useRefetchableFragment } from 'react-relay';
 import { toast } from 'react-toastify';
 import { v7 as uuid } from 'uuid';
@@ -100,6 +102,11 @@ const ModifyMarketplaceBookingDialog = ({
   const [selectedLocationId, setSelectedLocationId] = useState<string | undefined>(currentLocationId);
   const [selectedResourceIds, setSelectedResourceIds] = useState<ReadonlyArray<string>>(currentResourceIds);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [checkingAvailability, setCheckingAvailability] = useState(false);
+  const [availabilityError, setAvailabilityError] = useState(false);
+  const [availabilityReady, setAvailabilityReady] = useState(false);
+  const availabilityRequest = useRef(0);
+  const availabilityTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [commitModifyMarketplaceBooking, isInFlight] = useMutation<modifyMarketplaceBookingDialog_modifyMarketplaceBookingMutation>(ModifyMarketplaceBookingMutation);
   const [resourceSelectionData, refetchResourceSelection] = useRefetchableFragment<
     modifyMarketplaceBookingDialog_booking_refetchableFragment,
@@ -158,19 +165,74 @@ const ModifyMarketplaceBookingDialog = ({
   );
   const filterLocation = createFilterOptions<LocationOption>();
   const canSubmitResourceSelection = !canSelectResources || (selectedResourceIds.length > 0 && selectedResourceIds.length <= maximumResourceCount);
+  const [startTime, endTime] = timeRange;
+  const proposedFrom =
+    selectedDate?.isValid() && (allDay || startTime?.isValid())
+      ? allDay
+        ? selectedDate.utc().startOf('day')
+        : selectedDate.utc().hour(startTime!.hour()).minute(startTime!.minute()).second(0).millisecond(0)
+      : null;
+  const proposedUntil =
+    proposedFrom && (allDay || endTime?.isValid())
+      ? allDay
+        ? proposedFrom.add(1, 'day')
+        : selectedDate!.utc().hour(endTime!.hour()).minute(endTime!.minute()).second(0).millisecond(0)
+      : null;
+  const invalidSchedule = !proposedFrom || !proposedUntil || !proposedUntil.isAfter(proposedFrom);
+  const initialAllDay = isMidnight(initialStart.utc()) && initialEnd.utc().isSame(initialStart.utc().add(1, 'day'));
+  const scheduleChanged = !proposedFrom?.isSame(initialStart) || !proposedUntil?.isSame(initialEnd);
+  const resourcesChanged = selectedResourceIds.length !== currentResourceIds.length || selectedResourceIds.some((id) => !currentResourceIds.includes(id));
+  const locationChanged = selectedLocationId !== currentLocationId;
+  const hasChanges = scheduleChanged || resourcesChanged || locationChanged;
+  const hasValidAvailability = !canSelectResources || (availabilityReady && !availabilityError && !checkingAvailability);
+  const formatSchedule = (from: Dayjs, until: Dayjs, isAllDay: boolean) =>
+    isAllDay ? `${from.utc().format('MMM D, YYYY')} · All day` : `${from.utc().format('MMM D, YYYY, h:mm A')} – ${until.utc().format('MMM D, YYYY, h:mm A')}`;
 
+  // The loading indicator reflects the lifecycle of the external Relay request.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
+    if (!hasChanges || isInFlight) return;
+    const warnBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warnBeforeUnload);
+    return () => window.removeEventListener('beforeunload', warnBeforeUnload);
+  }, [hasChanges, isInFlight]);
+
+  const closeEditor = () => {
+    if (!hasChanges || window.confirm('Discard your unsaved changes?')) onClose();
+  };
+
+  const checkAvailability = useCallback(() => {
+    const request = ++availabilityRequest.current;
+    if (availabilityTimeout.current) clearTimeout(availabilityTimeout.current);
+    setAvailabilityReady(false);
     const [startTime, endTime] = timeRange;
-    if (!selectedDate || !startTime || !endTime) {
+    if (!selectedDate?.isValid() || !startTime?.isValid() || !endTime?.isValid()) {
+      setCheckingAvailability(false);
+      setAvailabilityError(false);
+      setAvailabilityReady(false);
       return;
     }
 
     const from = allDay ? selectedDate.utc().startOf('day') : selectedDate.utc().hour(startTime.hour()).minute(startTime.minute()).second(0);
     const until = allDay ? from.add(1, 'day') : selectedDate.utc().hour(endTime.hour()).minute(endTime.minute()).second(0);
     if (!until.isAfter(from)) {
+      setCheckingAvailability(false);
+      setAvailabilityError(false);
+      setAvailabilityReady(false);
       return;
     }
 
+    setCheckingAvailability(true);
+    setAvailabilityError(false);
+    availabilityTimeout.current = setTimeout(() => {
+      if (request === availabilityRequest.current) {
+        setCheckingAvailability(false);
+        setAvailabilityError(true);
+      }
+    }, 15000);
     refetchResourceSelection(
       {
         bookingId,
@@ -178,9 +240,32 @@ const ModifyMarketplaceBookingDialog = ({
         until: until.toISOString(),
         locationId: selectedLocationId ?? null,
       },
-      { fetchPolicy: 'store-and-network' },
+      {
+        fetchPolicy: 'store-and-network',
+        onComplete: (error) => {
+          if (request === availabilityRequest.current) {
+            if (availabilityTimeout.current) clearTimeout(availabilityTimeout.current);
+            setCheckingAvailability(false);
+            setAvailabilityError(!!error);
+            setAvailabilityReady(!error);
+          }
+        },
+      },
     );
   }, [allDay, bookingId, refetchResourceSelection, selectedDate, selectedLocationId, timeRange]);
+
+  useEffect(() => {
+    checkAvailability();
+  }, [checkAvailability]);
+
+  useEffect(
+    () => () => {
+      availabilityRequest.current += 1;
+      if (availabilityTimeout.current) clearTimeout(availabilityTimeout.current);
+    },
+    [],
+  );
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const submit = () => {
     const [startTime, endTime] = timeRange;
@@ -238,7 +323,7 @@ const ModifyMarketplaceBookingDialog = ({
           logger,
           bookingId,
         });
-        toast(<NotificationContent content="Your booking dates and times have been updated." />);
+        toast(<NotificationContent content="Your booking has been updated." />);
         onModified();
       },
       onError: (error) => {
@@ -258,11 +343,25 @@ const ModifyMarketplaceBookingDialog = ({
     <StackColumn spacing={2} sx={{ pt: 1 }}>
       {!page ? <BodyIconTypography label="Your purchase, price, and payment stay the same. We’ll check availability before saving this change." /> : null}
       {validationError ? <Alert severity="error">{validationError}</Alert> : null}
+      {availabilityError ? (
+        <Alert
+          severity="warning"
+          action={
+            <Button color="inherit" size="small" onClick={checkAvailability}>
+              Retry
+            </Button>
+          }
+        >
+          Could not refresh availability. Retry the check before updating this booking.
+        </Alert>
+      ) : null}
       {page ? (
         <StackColumn spacing={1.5}>
-          <StackRow spacing={2} sx={{ alignItems: 'center' }}>
+          <LeadIconTypography label="Date and time" sx={{ fontWeight: 700, mb: 0.5 }} />
+          <StackRow spacing={2} sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 1.5 }}>
             <DatePicker
               label="Date"
+              format="MMM D, YYYY"
               value={selectedDate}
               onChange={(value) => {
                 const normalizedValue = value ? dayjs.utc(value.format('YYYY-MM-DD')).startOf('day') : null;
@@ -272,7 +371,7 @@ const ModifyMarketplaceBookingDialog = ({
                 }
               }}
               disablePast
-              sx={{ width: 245 }}
+              sx={{ width: { xs: '100%', sm: 245 } }}
             />
             <FormControlLabel
               control={
@@ -288,17 +387,35 @@ const ModifyMarketplaceBookingDialog = ({
                   }}
                 />
               }
-              label="All Day"
+              label="All day"
             />
           </StackRow>
-          <TimeRangePicker value={timeRange} onChange={setTimeRange} disabled={allDay} sx={{ width: 245 }} />
+          <TimeRangePicker
+            label="Time"
+            value={timeRange}
+            onChange={setTimeRange}
+            disabled={allDay}
+            slotProps={{ textField: { error: invalidSchedule, helperText: invalidSchedule ? 'Choose a valid date and an end time after the start time.' : undefined } }}
+            sx={{ width: { xs: '100%', sm: 245 } }}
+          />
         </StackColumn>
       ) : (
         <>
           <DatePicker label="Date" value={selectedDate} onChange={setSelectedDate} disablePast />
-          <TimeRangePicker value={timeRange} onChange={setTimeRange} />
+          <TimeRangePicker
+            label="Time"
+            value={timeRange}
+            onChange={setTimeRange}
+            slotProps={{ textField: { error: invalidSchedule, helperText: invalidSchedule ? 'Choose a valid date and an end time after the start time.' : undefined } }}
+          />
         </>
       )}
+      {page && (locations.length > 0 || canSelectResources) ? (
+        <Box sx={{ pt: 1 }}>
+          <Divider sx={{ mb: 2.5 }} />
+          <LeadIconTypography label="Location and resources" sx={{ fontWeight: 700 }} />
+        </Box>
+      ) : null}
       {locations.length > 0 ? (
         <Autocomplete
           options={locations}
@@ -310,7 +427,7 @@ const ModifyMarketplaceBookingDialog = ({
               {option.name}
             </li>
           )}
-          renderInput={(params) => <TextField {...params} label="Location" helperText="Choose a location with resources eligible for this product." />}
+          renderInput={(params) => <TextField {...params} label="Location" />}
           onChange={(_, location) => {
             setSelectedLocationId(location?.id);
             setSelectedResourceIds(location?.id === currentLocationId ? currentResourceIds : []);
@@ -319,11 +436,10 @@ const ModifyMarketplaceBookingDialog = ({
       ) : null}
       {canSelectResources ? (
         <StackColumn spacing={0.5}>
-          <BodyIconTypography label={`Resources (${selectedResourceIds.length}/${maximumResourceCount})`} />
-          <SmallResourceSelectionHelp maximumResourceCount={maximumResourceCount} />
           {resourceOptions.length > 0 ? (
             <Autocomplete
               multiple
+              loading={checkingAvailability}
               options={resourceOptions}
               value={resourceOptions.filter((resource) => selectedResourceIds.includes(resource.id))}
               getOptionLabel={(resource) => (resource.available ? resource.name : `${resource.name} (unavailable)`)}
@@ -333,7 +449,22 @@ const ModifyMarketplaceBookingDialog = ({
                 setSelectedResourceIds(maximumResourceCount === 1 ? nextResourceIds.slice(-1) : nextResourceIds.slice(0, maximumResourceCount));
               }}
               renderInput={(params) => (
-                <TextField {...params} label="Resources" helperText={`Select up to ${maximumResourceCount} resource${maximumResourceCount === 1 ? '' : 's'}.`} />
+                <TextField
+                  {...params}
+                  label="Resources"
+                  error={!canSubmitResourceSelection}
+                  helperText={
+                    !canSubmitResourceSelection
+                      ? `Select between 1 and ${maximumResourceCount} eligible resources.`
+                      : availabilityError
+                        ? 'Availability could not be checked. Retry before updating.'
+                        : checkingAvailability
+                          ? 'Checking availability…'
+                          : availabilityReady
+                            ? `Select up to ${maximumResourceCount} resource${maximumResourceCount === 1 ? '' : 's'}. Availability is checked again when you update the booking.`
+                            : 'Check availability before updating.'
+                  }
+                />
               )}
             />
           ) : (
@@ -341,21 +472,50 @@ const ModifyMarketplaceBookingDialog = ({
           )}
         </StackColumn>
       ) : null}
+      {page ? (
+        <Box sx={{ pt: 1 }}>
+          <Divider sx={{ mb: 2.5 }} />
+          <LeadIconTypography label="Reason for change" sx={{ fontWeight: 700 }} />
+        </Box>
+      ) : null}
       <TextField
         label="Reason"
         required
         value={reason}
         onChange={(event) => setReason(event.target.value)}
-        helperText="Explain why this booking is being changed."
+        helperText="A reason is required to update this booking."
         multiline
         minRows={2}
       />
+      {(scheduleChanged || resourcesChanged || locationChanged) && !invalidSchedule ? (
+        <Box sx={{ p: 2, borderRadius: 2, bgcolor: 'action.hover' }} aria-label="Review changes">
+          <LeadIconTypography label="Review changes" sx={{ fontWeight: 700, mb: 1 }} />
+          {scheduleChanged && proposedFrom && proposedUntil ? (
+            <BodyIconTypography label={`Schedule: ${formatSchedule(initialStart, initialEnd, initialAllDay)} → ${formatSchedule(proposedFrom, proposedUntil, allDay)}`} />
+          ) : null}
+          {locationChanged ? (
+            <BodyIconTypography
+              label={`Location: ${locations.find((location) => location.id === currentLocationId)?.name ?? 'Current location'} → ${locations.find((location) => location.id === selectedLocationId)?.name ?? 'No location selected'}`}
+            />
+          ) : null}
+          {resourcesChanged ? (
+            <BodyIconTypography
+              label={`Resources: ${currentResources.map((resource) => resource.name).join(', ') || 'None'} → ${selectedResourceIds.map((id) => resourceOptions.find((resource) => resource.id === id)?.name ?? 'Unavailable resource').join(', ') || 'None selected'}`}
+            />
+          ) : null}
+          <BodyIconTypography label="Availability is confirmed when you update the booking." sx={{ mt: 1, opacity: 0.75 }} />
+        </Box>
+      ) : null}
+      {!reason.trim() || !canSubmitResourceSelection ? (
+        <BodyIconTypography label={!reason.trim() ? 'Enter a reason to update this booking.' : 'Select an eligible resource to update this booking.'} sx={{ opacity: 0.75 }} />
+      ) : null}
+      {availabilityError && canSelectResources ? <BodyIconTypography label="Retry the availability check before updating this booking." sx={{ color: 'warning.dark' }} /> : null}
       <TwoButtonsDialogActions
         primaryLabel="Update booking"
         secondaryLabel="Cancel"
-        primaryDisabled={isInFlight || !canSubmitResourceSelection || !reason.trim()}
+        primaryDisabled={isInFlight || !canSubmitResourceSelection || !reason.trim() || !hasValidAvailability}
         onPrimaryClicked={submit}
-        onSecondaryClicked={onClose}
+        onSecondaryClicked={closeEditor}
       />
     </StackColumn>
   );
@@ -365,14 +525,17 @@ const ModifyMarketplaceBookingDialog = ({
       <Box
         sx={{
           width: '100%',
-          maxWidth: 1200,
+          maxWidth: 800,
           mx: 'auto',
           px: { xs: 1, sm: 2, md: 3 },
           pt: { xs: 2, md: 3 },
           pb: 4,
         }}
       >
-        <SettingsSectionCard title="Schedule" description="Pick the date and time for this booking.">
+        <SettingsSectionCard
+          title="Change booking"
+          description={`Current booking: ${formatSchedule(initialStart, initialEnd, initialAllDay)}${currentResources.length ? ` · ${currentResources.map((resource) => resource.name).join(', ')}` : ''}. Availability will be checked when you update.`}
+        >
           {formContent}
         </SettingsSectionCard>
       </Box>
@@ -380,7 +543,7 @@ const ModifyMarketplaceBookingDialog = ({
   }
 
   return (
-    <Dialog open onClose={isInFlight ? undefined : onClose} fullWidth maxWidth="sm">
+    <Dialog open onClose={isInFlight ? undefined : closeEditor} fullWidth maxWidth="sm">
       <DefaultDialogTitle title="Change booking date and time" />
       <DialogContent>{formContent}</DialogContent>
     </Dialog>

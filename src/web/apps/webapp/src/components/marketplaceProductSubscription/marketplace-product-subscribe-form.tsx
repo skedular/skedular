@@ -15,6 +15,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
+import Divider from '@mui/material/Divider';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
@@ -377,13 +378,14 @@ const MarketplaceProductSubscribeForm = ({ bookingAvailable, bookingAvailability
           <BodyIconTypography
             label={
               selectedResourceIds.length > 0
-                ? 'Choose the plan, start date, and contact emails. This subscription will only try to book the floor-plan resource selection you made, and it will fail instead of switching to another resource.'
-                : 'Choose the plan, start date, and contact emails. Resource allocation is handled in the background after purchase.'
+                ? 'Choose your plan and schedule. Your selected resources will be used for this plan.'
+                : 'Choose your plan and schedule, then review your payment and renewal details.'
             }
             sx={{ mt: 1, opacity: 0.82 }}
           />
 
-          <StackColumn spacing={2.25} sx={{ mt: 3 }}>
+          <StackColumn spacing={2.25} sx={{ mt: 3, maxWidth: 720 }}>
+            <LeadIconTypography label="Plan and schedule" sx={{ fontWeight: 700 }} />
             <TextField
               select
               label="Plan"
@@ -404,13 +406,14 @@ const MarketplaceProductSubscribeForm = ({ bookingAvailable, bookingAvailability
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
               <DatePicker
                 label="Start date"
+                format="MMM D, YYYY"
                 value={startedAt}
                 onChange={(value) => value && setStartedAt(value)}
                 shouldDisableDate={(date) => !isDateAvailableForPrice(date, selectedPricingOption?.availableDays)}
                 slotProps={{ textField: { helperText: getAvailableDaysGuidance(selectedPricingOption?.availableDays) } }}
                 sx={{ flex: 1 }}
               />
-              <TimeRangePicker minutesStep={1} value={timeRange} onChange={(value) => setTimeRange(value)} sx={{ flex: 1 }} />
+              <TimeRangePicker label="Access time" minutesStep={1} value={timeRange} onChange={(value) => setTimeRange(value)} sx={{ flex: 1 }} />
             </Stack>
 
             {weeklySelectionRequired ? (
@@ -447,6 +450,10 @@ const MarketplaceProductSubscribeForm = ({ bookingAvailable, bookingAvailability
               sx={{ width: { xs: '100%', sm: 160 } }}
             />
 
+            <Box sx={{ pt: 2 }}>
+              <Divider sx={{ mb: 3 }} />
+              <LeadIconTypography label="Payment" sx={{ fontWeight: 700 }} />
+            </Box>
             <TextField select label="Payment method" value={effectivePaymentMethod} onChange={(event) => setPaymentMethod(event.target.value as PaymentMethod)}>
               {availablePaymentMethods.map((method) => (
                 <MenuItem key={method.type} value={method.type}>
@@ -465,10 +472,12 @@ const MarketplaceProductSubscribeForm = ({ bookingAvailable, bookingAvailability
             />
 
             {selectedPricingOption?.supportsSubscriptionAutoRenewal ? (
-              <FormControlLabel
-                control={<Switch checked={autoRenew} onChange={(event) => setAutoRenew(event.target.checked)} />}
-                label="Auto-renew this plan using the latest matching pricing option"
-              />
+              <Box sx={{ pt: 2 }}>
+                <Divider sx={{ mb: 3 }} />
+                <LeadIconTypography label="Renewal" sx={{ fontWeight: 700, mb: 1 }} />
+                <FormControlLabel control={<Switch checked={autoRenew} onChange={(event) => setAutoRenew(event.target.checked)} />} label="Automatically renew this plan" />
+                <BodyIconTypography label="Your subscription renews automatically at the end of each term." sx={{ opacity: 0.75, ml: 4 }} />
+              </Box>
             ) : null}
 
             <CustomerTermsAndConditionsPanel
@@ -508,7 +517,7 @@ const MarketplaceProductSubscribeForm = ({ bookingAvailable, bookingAvailability
                     !isWeeklySelectionComplete(weeklySelectionRequired, weeklySelectedDays, requiredDaysPerWeek) ||
                     (!!rootData.product.organization.customerFacingTermsAndConditionsUrl && !hasAcceptedTermsAndConditions)
                   }
-                  sx={{ textTransform: 'none' }}
+                  sx={{ textTransform: 'none', px: 3, py: 1.25 }}
                 >
                   Start plan
                 </Button>

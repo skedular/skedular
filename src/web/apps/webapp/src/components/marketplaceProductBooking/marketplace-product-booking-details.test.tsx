@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { getFailureHeadline, hasRebookAction, isAvailabilityConflictFailure, type MarketplaceBookingFailureSummary } from './marketplace-booking-failure-eligibility';
+import { getMarketplaceBookingDetailsHeading } from './booking-details-heading';
 import { canRequestMarketplaceBookingCancellation, canRequestMarketplaceBookingModification, shouldEnterRefundLifecycle } from './marketplace-self-service-eligibility';
 
 describe('MarketplaceProductBookingDetails action eligibility', () => {
@@ -71,5 +72,15 @@ describe('MarketplaceProductBookingDetails history boundary', () => {
     expect(source).not.toContain('marketplacePurchaseHistory');
     expect(source).not.toContain('MarketplacePurchaseHistoryEventList');
     expect(source).toContain('RefundHistoryTimeline');
+  });
+});
+
+describe('Marketplace booking details heading', () => {
+  it('only claims confirmation for settled or no-payment-required bookings', () => {
+    expect(getMarketplaceBookingDetailsHeading(false, 'CONFIRMED')).toBe('Your booking is confirmed');
+    expect(getMarketplaceBookingDetailsHeading(false, 'NO_PAYMENT_REQUIRED')).toBe('Your booking is confirmed');
+    expect(getMarketplaceBookingDetailsHeading(false, 'PENDING')).toBe('Booking details');
+    expect(getMarketplaceBookingDetailsHeading(false, 'REJECTED')).toBe('Booking details');
+    expect(getMarketplaceBookingDetailsHeading(true, 'CONFIRMED')).toBe('Booking cancelled');
   });
 });

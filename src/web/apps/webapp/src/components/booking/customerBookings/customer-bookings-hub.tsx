@@ -1,5 +1,5 @@
 import { LocationIcon, ResourceIcon, TeamIcon } from '@/components/icons';
-import { getMarketplaceBookingDetailsLink, getTeamsOrganizationBookingBaseLink } from '@/components/links';
+import { getMarketplaceBookingDetailsLink, getRootLink, getTeamsOrganizationBookingBaseLink } from '@/components/links';
 import { Loading } from '@/components/loading';
 import type { customerBookingsHub_pastBookingsPaginationQuery } from '@/queries/__generated__/customerBookingsHub_pastBookingsPaginationQuery.graphql';
 import type { customerBookingsHub_pastBookings_query$key } from '@/queries/__generated__/customerBookingsHub_pastBookings_query.graphql';
@@ -333,8 +333,17 @@ const ScheduleSection = ({
           boxShadow: 'none',
         }}
       >
-        <CardContent sx={{ p: 2.5 }}>
-          <BodyIconTypography label={emptyMessage} sx={{ opacity: 0.75 }} />
+        <CardContent sx={{ p: 3 }}>
+          <SubtitleIconTypography label={emptyMessage} />
+          <BodyIconTypography
+            label={label === 'Past bookings' ? 'When you complete a booking, it will appear here.' : 'Browse available spaces to find a time that works for you.'}
+            sx={{ mt: 0.75, opacity: 0.75 }}
+          />
+          {label !== 'Past bookings' ? (
+            <Button component={NextLink} href={getRootLink(integratedPlatform)} variant="outlined" sx={{ mt: 2, textTransform: 'none' }}>
+              Browse spaces
+            </Button>
+          ) : null}
         </CardContent>
       </Card>
     )}
@@ -435,7 +444,7 @@ const BookingRow = ({ booking, integratedPlatform }: { booking: BookingNode; int
             flexWrap: 'wrap',
           }}
         >
-          {paymentStatus ? <PaymentChip type={paymentStatus.type} name={paymentStatus.name} /> : null}
+          {paymentStatus && paymentStatus.type !== 'CONFIRMED' ? <PaymentChip type={paymentStatus.type} name={paymentStatus.name} /> : null}
           {booking.recurringBooking ? <Chip label={booking.recurringBooking.frequency.name} size="small" variant="outlined" /> : null}
         </StackRow>
         <ChevronRightIcon fontSize="small" color="action" />
@@ -448,7 +457,7 @@ const BookingRow = ({ booking, integratedPlatform }: { booking: BookingNode; int
               flexWrap: 'wrap',
             }}
           >
-            {paymentStatus ? <PaymentChip type={paymentStatus.type} name={paymentStatus.name} /> : null}
+            {paymentStatus && paymentStatus.type !== 'CONFIRMED' ? <PaymentChip type={paymentStatus.type} name={paymentStatus.name} /> : null}
             {booking.recurringBooking ? <Chip label={booking.recurringBooking.frequency.name} size="small" variant="outlined" /> : null}
           </StackRow>
         ) : null}

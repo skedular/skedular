@@ -43,6 +43,7 @@ const MarketplaceProductSubscribeSummary = ({
       <CardContent sx={{ p: 3 }}>
         <CaptionIconTypography label="Order summary" sx={{ letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.68 }} />
         <LeadIconTypography label={title} sx={{ mt: 1 }} />
+        <CaptionIconTypography label="Plan price" sx={{ mt: 2, opacity: 0.7 }} />
         <SubtitleIconTypography label={amountLabel} sx={{ mt: 1.5, fontSize: '2rem', lineHeight: 1 }} />
         <CaptionIconTypography label={taxLabel} sx={{ mt: 0.5, opacity: 0.7 }} />
 
@@ -65,7 +66,7 @@ const MarketplaceProductSubscribeSummary = ({
                     ? 'Each cycle will reserve the full matching event resource set again, including across multiple locations. If one required resource is unavailable for a future cycle, that cycle cannot be materialized.'
                     : 'This purchase reserves the full matching event resource set for the current membership-term window only.'
                   : autoRenew
-                    ? 'Your next cycle will use the latest matching pricing option for the same membership term.'
+                    ? 'Your subscription renews at the end of each term.'
                     : 'This purchase covers the current pricing period only. No additional renewal will be created.'
               }
               sx={{ opacity: 0.86 }}
