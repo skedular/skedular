@@ -16,28 +16,9 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <!-- Build Tools / gRPC (Client) -->
-        <PackageReference Include="Grpc.Tools" Version="2.86.0">
-            <PrivateAssets>all</PrivateAssets>
-            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-        </PackageReference>
-    </ItemGroup>
-
-    <ItemGroup>
-        <!-- gRPC -->
-        <PackageReference Include="Grpc.Net.Client" Version="2.85.0"/>
-
-        <!-- Test Framework -->
-        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0"/>
 
         <!-- GraphQL Testing (StrawberryShake) -->
-        <PackageReference Include="StrawberryShake.Server" Version="16.7.8"/>
-
-        <!-- Code Coverage -->
-        <PackageReference Include="coverlet.collector" Version="10.1.1">
-            <PrivateAssets>all</PrivateAssets>
-            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-        </PackageReference>
+        <PackageReference Include="StrawberryShake.Server" Version="16.8.0"/>
 
         <!-- Analyzers -->
         <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.12.1">

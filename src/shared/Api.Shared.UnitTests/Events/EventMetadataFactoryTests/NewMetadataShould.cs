@@ -26,7 +26,9 @@ public class NewMetadataShould
     public void Populate_all_fields(string domainSource, string appSource, string correlationId)
     {
         var metadata = KafkaEventMetadataFactory.NewMetadata<SampleMetadata, SampleEventType>(
-            domainSource, appSource, SampleEventType.Created, correlationId);
+            domainSource, appSource,
+            SampleEventType.Created,
+            correlationId);
 
         metadata.DomainSource.ShouldBe(domainSource);
         metadata.AppSource.ShouldBe(appSource);

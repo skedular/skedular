@@ -12,10 +12,10 @@
     <ItemGroup>
         <!-- Aspire / Infrastructure Hosting -->
         <PackageReference Include="InfinityFlow.Aspire.Temporal" Version="1.0.2"/>
-        <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.0"/>
-        <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.0"/>
-        <PackageReference Include="Aspire.Hosting.Redis" Version="17.0.0"/>
-        <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="17.0.0"/>
+        <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.1"/>
+        <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.1"/>
+        <PackageReference Include="Aspire.Hosting.Redis" Version="17.0.1"/>
+        <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="17.0.1"/>
 
         <!-- Analyzers -->
         <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.12.1">

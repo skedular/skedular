@@ -19,18 +19,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <!-- Build Tools / gRPC (Server) -->
-        <PackageReference Include="Grpc.Tools" Version="2.86.0">
-            <PrivateAssets>all</PrivateAssets>
-            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-        </PackageReference>
-
-        <!-- gRPC (Server) -->
-        <PackageReference Include="Grpc.AspNetCore" Version="2.85.0"/>
-    </ItemGroup>
-
-
-    <ItemGroup>
         <ProjectReference Include="../../../shared/Enterprise.Shared/Enterprise.Shared.csproj"/>
         <ProjectReference Include="../../../shared/Api.Shared.Clients/Api.Shared.Clients.csproj"/>
     </ItemGroup>

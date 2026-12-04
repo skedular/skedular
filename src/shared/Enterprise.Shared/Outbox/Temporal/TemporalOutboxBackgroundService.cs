@@ -10,6 +10,7 @@ using Microsoft.Extensions.Logging;
 using Polly;
 using Temporalio.Client;
 using IsolationLevel = System.Data.IsolationLevel;
+using Policy = Polly.Policy;
 
 namespace Enterprise.Shared.Outbox.Temporal;
 

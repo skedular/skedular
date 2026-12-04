@@ -12,6 +12,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Polly;
 using IsolationLevel = System.Data.IsolationLevel;
+using Policy = Polly.Policy;
 
 namespace Enterprise.Shared.Outbox.Kafka;
 

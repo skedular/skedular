@@ -53,6 +53,7 @@ dotnet tool update dotnet-ef
 dotnet tool update dotnet-outdated-tool
 dotnet tool update chillicream.nitro.commandline
 dotnet tool update strawberryshake.tools
+dotnet tool update dotnet-stryker
 
 for unit_test_tool_dir in "${UNIT_TEST_TOOL_DIRS[@]}"; do
   pushd "$BASE_DIR/$unit_test_tool_dir" >/dev/null
