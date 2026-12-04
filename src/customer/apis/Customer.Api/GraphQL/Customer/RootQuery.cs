@@ -1,4 +1,5 @@
-﻿using Api.Shared.Services.Models;
+﻿using Api.Shared.Services;
+using Api.Shared.Services.Models;
 using Customer.Api.Mappers;
 using Customer.Api.Services;
 using HotChocolate;
@@ -41,6 +42,15 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
         string id,
         [Service]
         ICustomerService customerService,
-        CancellationToken cancellationToken) =>
-        graphQlMapper.MapTo(await customerService.GetByIdAsync(id, true, cancellationToken));
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            return graphQlMapper.MapTo(await customerService.GetByIdAsync(id, false, cancellationToken));
+        }
+        catch (CustomerNotFound)
+        {
+            return null;
+        }
+    }
 }

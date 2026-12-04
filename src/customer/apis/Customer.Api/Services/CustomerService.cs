@@ -100,15 +100,15 @@ public class CustomerService(
             return mappedCustomer;
         }
 
-        if (mappedCustomer.PersonalInformationVisibility == PersonalInformationVisibility.Redacted)
-        {
-            return mappedCustomer.Redact(mappedCustomer.PersonalInformationVisibility);
-        }
-
         mappedCustomer.Identities = [];
         mappedCustomer.BillingDetails = null;
         mappedCustomer.StripePaymentMethods = [];
         mappedCustomer.StripeCustomer = null;
+
+        if (mappedCustomer.PersonalInformationVisibility == PersonalInformationVisibility.Redacted)
+        {
+            return mappedCustomer.Redact(mappedCustomer.PersonalInformationVisibility);
+        }
 
         return mappedCustomer;
     }

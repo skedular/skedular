@@ -775,6 +775,7 @@ type MarketplaceExternalRefundReconciliationPayload {
 }
 
 type MarketplacePurchaseHistoryDetails {
+  customer: CustomerDetails
   refund: MarketplaceRefundDetails @cost(weight: "10")
   id: String!
   sourceId: String!

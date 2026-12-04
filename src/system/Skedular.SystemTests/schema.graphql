@@ -2795,6 +2795,7 @@ type MarketplacePurchaseHistoryDetails @fusion__type(schema: BOOKING_API) {
   cancellationReason: String @fusion__field(schema: BOOKING_API)
   creditQuantity: Int! @fusion__field(schema: BOOKING_API)
   currency: Currency @fusion__field(schema: BOOKING_API)
+  customer: CustomerDetails @fusion__field(schema: BOOKING_API)
   customerId: String @fusion__field(schema: BOOKING_API)
   deletedByCustomerId: String @fusion__field(schema: BOOKING_API)
   entitlementStatus: EntitlementStatus @fusion__field(schema: BOOKING_API)

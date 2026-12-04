@@ -41,6 +41,8 @@ public sealed class MarketplacePurchaseHistoryDetails
     public int AvailableQuantity { get; set; }
     public required bool IsDeleted { get; set; }
 
+    public CustomerDetails? GetCustomer() => string.IsNullOrWhiteSpace(CustomerId) ? null : new CustomerDetails(CustomerId);
+
     [UseResolverScope]
     public async Task<MarketplaceRefundDetails?> GetRefund(
         [Service]
