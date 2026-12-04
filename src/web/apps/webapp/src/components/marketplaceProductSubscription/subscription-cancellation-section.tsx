@@ -5,7 +5,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import { alpha } from '@mui/material/styles';
 import type { SxProps, Theme } from '@mui/system';
-import { BodyIconTypography, SmallIconTypography, StackColumn, StackRow, SubtitleIconTypography } from '@skedular/ui';
+import { BodyIconTypography, SmallIconTypography, StackColumn, SubtitleIconTypography } from '@skedular/ui';
 
 const cancellationButtonSx: SxProps<Theme> = {
   borderColor: (theme) => alpha(theme.palette.mode === 'dark' ? theme.palette.info.light : theme.palette.info.main, 0.45),
@@ -22,6 +22,7 @@ const cancellationButtonSx: SxProps<Theme> = {
 
 type Props = {
   entityLabel?: string;
+  periodEndLabel?: string;
   isCancelled?: boolean;
   cancelAtPeriodEnd: boolean;
   isInFlight: boolean;
@@ -35,6 +36,7 @@ type Props = {
 
 const SubscriptionCancellationSection = ({
   entityLabel = 'subscription',
+  periodEndLabel,
   isCancelled = false,
   cancelAtPeriodEnd,
   isInFlight,
@@ -50,11 +52,7 @@ const SubscriptionCancellationSection = ({
       <SmallIconTypography label="Subscription actions" sx={{ opacity: 0.62, textTransform: 'uppercase', letterSpacing: '0.06em' }} />
       <SubtitleIconTypography label={`Cancel ${entityLabel}`} sx={{ mt: 0.35 }} />
       <BodyIconTypography
-        label={
-          hasConfirmedPayment
-            ? `Choose how to stop future renewals. Ending at period end keeps the current period active. Immediate cancellation stops future billing now. Issued invoices stay on record, and any refund review is handled separately.`
-            : `Choose how to stop future renewals. Ending at period end keeps the current period active. Immediate cancellation stops future billing now. If payment for the current period was never confirmed, cancellation does not create a refund.`
-        }
+        label={hasConfirmedPayment ? 'Any refund is assessed separately under the cancellation policy.' : 'Unconfirmed payments do not create a refund.'}
         sx={{ mt: 0.75, opacity: 0.82 }}
       />
     </Box>
@@ -100,18 +98,26 @@ const SubscriptionCancellationSection = ({
         This {entityLabel} is already set to stop at the end of the current period.
       </Alert>
     ) : (
-      <StackRow sx={{ rowGap: 1 }}>
+      <StackColumn spacing={1.5}>
         {atPeriodEndCancellationMode ? (
-          <Button variant="outlined" disabled={isInFlight} onClick={onAtPeriodEndCancellationClick} aria-label={`Cancel ${entityLabel} at period end`} sx={cancellationButtonSx}>
-            Cancel at period end
-          </Button>
+          <Box>
+            <SubtitleIconTypography label={periodEndLabel ? `At the end of this period · ${periodEndLabel}` : 'At the end of this period'} />
+            <BodyIconTypography label="Keep your current period active and stop future renewals." sx={{ mb: 1 }} />
+            <Button variant="outlined" disabled={isInFlight} onClick={onAtPeriodEndCancellationClick} aria-label={`Cancel ${entityLabel} at period end`} sx={cancellationButtonSx}>
+              Cancel at period end
+            </Button>
+          </Box>
         ) : null}
         {immediateCancellationMode ? (
-          <Button variant="outlined" disabled={isInFlight} onClick={onImmediateCancellationClick} aria-label={`Cancel ${entityLabel} now`} sx={cancellationButtonSx}>
-            Cancel now
-          </Button>
+          <Box>
+            <SubtitleIconTypography label="Immediately" />
+            <BodyIconTypography label="Stop the subscription and future billing now." sx={{ mb: 1 }} />
+            <Button variant="outlined" disabled={isInFlight} onClick={onImmediateCancellationClick} aria-label={`Cancel ${entityLabel} now`} sx={cancellationButtonSx}>
+              Cancel now
+            </Button>
+          </Box>
         ) : null}
-      </StackRow>
+      </StackColumn>
     )}
   </StackColumn>
 );

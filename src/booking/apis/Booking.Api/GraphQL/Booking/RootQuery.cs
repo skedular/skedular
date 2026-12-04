@@ -223,7 +223,11 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
                 where.TeamIds.ToSafeCollection(),
                 where.CustomerIds.ToSafeCollection(),
                 where.RecurringBookingIds.ToSafeCollection(),
-                null),
+                null)
+            {
+                UpcomingAtLocation = where.UpcomingAtLocation == true,
+                LocationTimeZoneUnresolved = where.LocationTimeZoneUnresolved == true,
+            },
             [.. orderBy.ToSafeCollection().Select(item => new BookingOrder(item.Direction, item.Field))],
             false,
             cancellationToken);

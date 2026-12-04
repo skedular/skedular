@@ -6,6 +6,12 @@ namespace Booking.Api.GraphQL.Booking;
 [GraphQLName("BookingWhereInput")]
 public class BookingWhereInput
 {
+    [GraphQLName("upcomingAtLocation")]
+    public bool? UpcomingAtLocation { get; set; }
+
+    [GraphQLName("locationTimeZoneUnresolved")]
+    public bool? LocationTimeZoneUnresolved { get; set; }
+
     [GraphQLName("fromGt")]
     public DateTimeOffset? FromGt { get; set; }
 

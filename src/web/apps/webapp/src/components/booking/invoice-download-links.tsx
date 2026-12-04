@@ -1,3 +1,4 @@
+import { customerInvoiceUrl } from './invoice-url';
 import { PdfIcon } from '@/components/icons';
 import Link from '@mui/material/Link';
 import { BodyIconTypography, SmallIconTypography, StackColumn } from '@skedular/ui';
@@ -29,7 +30,7 @@ const InvoiceDownloadLinks = ({ emptyLabel, invoices, legacyInvoiceUrl, linkLabe
     }
 
     return (
-      <Link component={NextLink} href={legacyInvoiceUrl} target="_blank" rel="noopener noreferrer" underline="none">
+      <Link component={NextLink} href={customerInvoiceUrl(legacyInvoiceUrl)} target="_blank" rel="noopener noreferrer" underline="none">
         {size === 'body' ? <BodyIconTypography label={linkLabel} startElement={<PdfIcon />} /> : <SmallIconTypography label={linkLabel} startElement={<PdfIcon />} />}
       </Link>
     );
@@ -44,7 +45,7 @@ const InvoiceDownloadLinks = ({ emptyLabel, invoices, legacyInvoiceUrl, linkLabe
           <Link
             key={`${invoice.invoiceUrl}-${invoice.invoiceNumber ?? ''}-${invoice.billingPeriodStartInclusive ?? ''}`}
             component={NextLink}
-            href={invoice.invoiceUrl!}
+            href={customerInvoiceUrl(invoice.invoiceUrl!)}
             target="_blank"
             rel="noopener noreferrer"
             underline="none"

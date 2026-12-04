@@ -1,4 +1,5 @@
-import { ArrowLeftIcon, LocationIcon, PaymentStatusIcon, QuantityIcon, ResourceIcon } from '@/components/icons';
+import { customerInvoiceUrl } from '@/components/booking/invoice-url';
+import { ArrowLeftIcon, PaymentStatusIcon } from '@/components/icons';
 import { getMarketplaceBookingDetailsLink, getMarketplaceProductLink } from '@/components/links';
 import { Loading } from '@/components/loading';
 import {
@@ -10,21 +11,16 @@ import { toMarketplaceBookingSubscriptionLifecycleDisplay } from '@/components/m
 import { getResourceAssignmentPendingMessage } from '@/components/marketplaceProductSubscription/resource-assignment-status';
 import SubscriptionCancellationSection from '@/components/marketplaceProductSubscription/subscription-cancellation-section';
 import { errorNotificationOptions, NotificationContent } from '@/components/notification';
-import {
-  convertCalendarDayToStartOfDay,
-  getCustomerFullName,
-  getRelayErrorMessage,
-  RelayError,
-  toRootError,
-  toStoredBookingTimeRange,
-  useIntegratedPlatform,
-} from '@skedular/shared';
+import { getCustomerFullName, getRelayErrorMessage, RelayError, toRootError, toStoredBookingTimeRange, useIntegratedPlatform } from '@skedular/shared';
 
 import useKnownParams from '@/hooks/use-known-params';
 import type { marketplaceProductSubscriptionDetails_deleteMarketplaceBookingSubscriptionMutation } from '@/queries/__generated__/marketplaceProductSubscriptionDetails_deleteMarketplaceBookingSubscriptionMutation.graphql';
 import type { marketplaceProductSubscriptionDetails_relatedBookingsQuery } from '@/queries/__generated__/marketplaceProductSubscriptionDetails_relatedBookingsQuery.graphql';
 import type { marketplaceProductSubscriptionDetails_rootQuery } from '@/queries/__generated__/marketplaceProductSubscriptionDetails_rootQuery.graphql';
 import type { marketplaceProductSubscriptionDetails_createAutomaticPaymentRecoveryMutation } from '@/queries/__generated__/marketplaceProductSubscriptionDetails_createAutomaticPaymentRecoveryMutation.graphql';
+import Accordion from '@mui/material/Accordion';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import AccordionSummary from '@mui/material/AccordionSummary';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -66,7 +62,7 @@ import MarketplaceRefundStatusCard from '../marketplaceProductBooking/marketplac
 import { canRequestMarketplaceSubscriptionCancellation } from '../marketplaceProductBooking/marketplace-self-service-eligibility';
 import { getSubscriptionOccurrenceModificationLabel } from './subscription-occurrence-display';
 import { getFailureCleanupMessage } from '../marketplaceProductBooking/marketplace-booking-failure-eligibility';
-import { MarketplacePurchaseHistoryEventList } from '@/components/marketplacePurchaseHistory/marketplace-purchase-history-event-list';
+import { type MarketplacePurchaseHistoryEvent, MarketplacePurchaseHistoryEventList } from '@/components/marketplacePurchaseHistory/marketplace-purchase-history-event-list';
 
 const toCustomerSubscriptionCancellationErrorMessage = (message: string) =>
   message.toLowerCase().includes('cancellation') && message.toLowerCase().includes('not allowed')
@@ -160,6 +156,7 @@ const RootQuery = graphql`
       marketplaceBooking {
         id
         quantity
+        totalAmountToDisplay
         invoiceUrl
         isPaymentRequired
         paymentExpiry
@@ -264,6 +261,7 @@ const RootQuery = graphql`
         marketplaceBooking {
           id
           quantity
+          totalAmountToDisplay
           invoiceUrl
           isPaymentRequired
           paymentExpiry
@@ -322,13 +320,19 @@ const RelatedBookingsQuery = graphql`
     $organizationCustomDomain: String!
     $recurringBookingIds: [String!]
     $relatedBookingsFirst: Int!
-    $today: DateTime!
+    $hasRecurringBookings: Boolean!
   ) {
     bookings(
       first: $relatedBookingsFirst
-      where: { includeMineOnly: true, organizationCustomDomain: $organizationCustomDomain, channel: MARKETPLACE, recurringBookingIds: $recurringBookingIds, fromGte: $today }
+      where: {
+        includeMineOnly: true
+        organizationCustomDomain: $organizationCustomDomain
+        channel: MARKETPLACE
+        recurringBookingIds: $recurringBookingIds
+        upcomingAtLocation: true
+      }
       orderBy: [{ field: FROM, direction: ASCENDING }]
-    ) {
+    ) @include(if: $hasRecurringBookings) {
       totalCount
       edges {
         node {
@@ -358,6 +362,28 @@ const RelatedBookingsQuery = graphql`
         }
       }
     }
+    unresolved: bookings(
+      first: $relatedBookingsFirst
+      where: {
+        includeMineOnly: true
+        organizationCustomDomain: $organizationCustomDomain
+        channel: MARKETPLACE
+        recurringBookingIds: $recurringBookingIds
+        locationTimeZoneUnresolved: true
+      }
+      orderBy: [{ field: FROM, direction: ASCENDING }]
+    ) @include(if: $hasRecurringBookings) {
+      totalCount
+      edges {
+        node {
+          id
+          from
+          involvedLocations {
+            name
+          }
+        }
+      }
+    }
   }
 `;
 
@@ -379,6 +405,7 @@ const SubscriptionUpdates = graphql`
       marketplaceBooking {
         id
         quantity
+        totalAmountToDisplay
         invoiceUrl
         isPaymentRequired
         paymentExpiry
@@ -464,6 +491,7 @@ const SubscriptionUpdates = graphql`
         marketplaceBooking {
           id
           quantity
+          totalAmountToDisplay
           invoiceUrl
           isPaymentRequired
           paymentExpiry
@@ -536,11 +564,17 @@ const MarketplaceProductSubscriptionDetails = ({
   const router = useRouter();
   const { integratedPlatform } = useIntegratedPlatform();
   const { isCustomDomain, organizationCustomDomain } = useKnownParams();
-  const [relatedBookingsFirst, setRelatedBookingsFirst] = useState(8);
+  const [relatedBookingsFirst, setRelatedBookingsFirst] = useState(3);
+  const [bookingRefreshKey, setBookingRefreshKey] = useState(0);
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === 'visible') setBookingRefreshKey((current) => current + 1);
+    }, 60_000);
+    return () => window.clearInterval(interval);
+  }, []);
   const subscription = rootData.marketplaceBookingSubscription;
   const [commitAutomaticPaymentRecovery, isAutomaticPaymentRecoveryInFlight] =
     useMutation<marketplaceProductSubscriptionDetails_createAutomaticPaymentRecoveryMutation>(CreateAutomaticPaymentRecoveryMutation);
-  const today = useMemo(() => convertCalendarDayToStartOfDay(dayjs()).toISOString(), []);
 
   useSubscription({
     variables: { subscriptionId: subscription?.id ?? '' },
@@ -558,10 +592,11 @@ const MarketplaceProductSubscriptionDetails = ({
       organizationCustomDomain,
       recurringBookingIds,
       relatedBookingsFirst,
-      today,
+      hasRecurringBookings: recurringBookingIds.length > 0,
     },
     {
       fetchPolicy: 'store-and-network',
+      fetchKey: bookingRefreshKey,
     },
   );
   const relatedBookings = useMemo(
@@ -575,6 +610,7 @@ const MarketplaceProductSubscriptionDetails = ({
         autoRenew: subscription.autoRenew,
         cancelAtPeriodEnd: subscription.cancelAtPeriodEnd,
         isCancelled: subscription.status.type === 'CANCELLED',
+        statusType: subscription.status.type,
         fallbackActiveLabel: subscription.status.name,
       })
     : null;
@@ -685,14 +721,14 @@ const MarketplaceProductSubscriptionDetails = ({
       },
     });
   };
-  const handleRequestImmediateCancellationClick = () => {
-    if (!immediateCancellationMode) {
+  const handleRequestCancellationClick = (mode: SupportedMarketplaceBookingSubscriptionCancellationModeDetails | null) => {
+    if (!mode) {
       return;
     }
 
     setPendingCancellationConfirmation({
-      type: immediateCancellationMode.type,
-      name: immediateCancellationMode.name,
+      type: mode.type,
+      name: mode.name,
       productTitle,
     });
   };
@@ -727,6 +763,7 @@ const MarketplaceProductSubscriptionDetails = ({
 
         {productVersion ? (
           <MarketplaceProductBookingDetailsHero
+            compact
             about={productVersion.listingMetadata.about}
             imageUrl={productVersion.featureImages[0]?.original?.url}
             includedFeatures={productVersion.listingMetadata.includedFeatures}
@@ -749,9 +786,22 @@ const MarketplaceProductSubscriptionDetails = ({
               alignItems: 'start',
             }}
           >
-            <Card sx={{ borderRadius: 4, border: 1, borderColor: (theme) => theme.palette.divider }}>
+            <Card
+              sx={{
+                borderRadius: 4,
+                border: 1,
+                borderColor: (theme) => theme.palette.divider,
+              }}
+            >
               <CardContent sx={{ p: { xs: 2.5, md: 3 } }}>
-                <CaptionIconTypography label="Subscription details" sx={{ letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.66 }} />
+                <CaptionIconTypography
+                  label="Subscription details"
+                  sx={{
+                    letterSpacing: '0.08em',
+                    textTransform: 'uppercase',
+                    opacity: 0.66,
+                  }}
+                />
                 <LeadIconTypography label="Preparing subscription details" sx={{ mt: 1 }} />
                 <BodyIconTypography label="We’re still preparing the current cycle details and payment state for this subscription." sx={{ mt: 1, opacity: 0.82 }} />
 
@@ -760,15 +810,20 @@ const MarketplaceProductSubscriptionDetails = ({
                 </StackRow>
 
                 <StackColumn spacing={2} sx={{ mt: 3 }}>
-                  <DetailsRow label="Started" value={toStoredDate(subscription.startedAt)} />
                   {currentCycle ? <DetailsRow label="Booking time" value={toStoredBookingTimeRange(currentCycle.from, currentCycle.until)} /> : null}
                   <DetailsRow
                     label="Next renewal"
-                    value={subscription.nextRenewalAt ? toStoredDate(subscription.nextRenewalAt) : (lifecycleDisplay?.nextRenewalFallbackLabel ?? 'Not scheduled')}
+                    value={
+                      subscription.nextRenewalAt && subscription.autoRenew && !subscription.cancelAtPeriodEnd && subscription.status.type === 'ACTIVE'
+                        ? toStoredDate(subscription.nextRenewalAt)
+                        : (lifecycleDisplay?.nextRenewalFallbackLabel ?? 'Not scheduled')
+                    }
                   />
                   <DetailsRow label="Booked for" value={subscription.involvedCustomers.map((item) => getCustomerFullName(item)).join(', ') || 'Not available'} />
                   <DetailsRow label="Renewal" value={lifecycleDisplay?.renewalLabel ?? (subscription.autoRenew ? 'Auto-renew on' : 'Ends after this period')} />
-                  {subscription.automaticPaymentStatus?.configured ? <DetailsRow label="Automatic payment" value={subscription.automaticPaymentStatus.status} /> : null}
+                  {subscription.automaticPaymentStatus?.configured ? (
+                    <DetailsRow label="Automatic payment" value={subscription.automaticPaymentStatus.status.replaceAll('_', ' ').toLowerCase()} />
+                  ) : null}
                   {automaticPaymentNeedsRecovery ? (
                     <Button variant="outlined" onClick={recoverAutomaticPayment} disabled={isAutomaticPaymentRecoveryInFlight} sx={{ textTransform: 'none' }}>
                       Resolve automatic payment
@@ -782,9 +837,22 @@ const MarketplaceProductSubscriptionDetails = ({
               </CardContent>
             </Card>
 
-            <Card sx={{ borderRadius: 4, border: 1, borderColor: (theme) => theme.palette.divider }}>
+            <Card
+              sx={{
+                borderRadius: 4,
+                border: 1,
+                borderColor: (theme) => theme.palette.divider,
+              }}
+            >
               <CardContent sx={{ p: 2.5 }}>
-                <CaptionIconTypography label="Payment progress" sx={{ letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.68 }} />
+                <CaptionIconTypography
+                  label="Payment progress"
+                  sx={{
+                    letterSpacing: '0.08em',
+                    textTransform: 'uppercase',
+                    opacity: 0.68,
+                  }}
+                />
                 <LeadIconTypography label="Setting up payment" sx={{ mt: 1 }} />
                 <BodyIconTypography label="This page updates automatically as soon as the current subscription cycle and payment link are ready." sx={{ mt: 1, opacity: 0.82 }} />
               </CardContent>
@@ -797,21 +865,31 @@ const MarketplaceProductSubscriptionDetails = ({
               display: 'grid',
               gap: { xs: 3, lg: 4 },
               gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1.15fr) 380px' },
+              gridTemplateAreas: {
+                xs: '"summary" "billing" "bookings"',
+                lg: '"summary billing" "bookings billing"',
+              },
               alignItems: 'start',
             }}
           >
-            <Card sx={{ borderRadius: 4, border: 1, borderColor: (theme) => theme.palette.divider }}>
+            <Card
+              sx={{
+                gridArea: 'summary',
+                borderRadius: 4,
+                border: 1,
+                borderColor: (theme) => theme.palette.divider,
+              }}
+            >
               <CardContent sx={{ p: { xs: 2.5, md: 3 } }}>
-                <CaptionIconTypography label="Subscription details" sx={{ letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.66 }} />
-                <LeadIconTypography label="Review this subscription period and payment status" sx={{ mt: 1 }} />
-                <BodyIconTypography
-                  label={
-                    subscription.status.type === 'CANCELLED'
-                      ? 'This subscription has been cancelled. You can keep this page as your record of the subscription details and any refund outcome.'
-                      : 'This page stays in sync while the current cycle payment is being prepared, and it remains the place to return to after payment.'
-                  }
-                  sx={{ mt: 1, opacity: 0.82 }}
+                <CaptionIconTypography
+                  label="Subscription details"
+                  sx={{
+                    letterSpacing: '0.08em',
+                    textTransform: 'uppercase',
+                    opacity: 0.66,
+                  }}
                 />
+                <LeadIconTypography label="Your subscription" sx={{ mt: 1 }} />
 
                 <StackRow sx={{ mt: 2, rowGap: 1 }}>
                   <Chip label={lifecycleDisplay?.statusLabel ?? subscription.status.name} color={lifecycleDisplay?.statusColor ?? 'default'} />
@@ -843,46 +921,48 @@ const MarketplaceProductSubscriptionDetails = ({
                   </StackColumn>
                 ) : null}
 
-                {subscription.status.type === 'ACTIVE' && !immediateCancellationMode && !atPeriodEndCancellationMode ? (
-                  <Alert severity="info" sx={{ mt: 2, borderRadius: 3 }}>
-                    {subscription.cancellationAvailability.immediate.unavailableReason ??
-                      subscription.cancellationAvailability.atPeriodEnd.unavailableReason ??
-                      'This subscription cannot be cancelled at the moment.'}
-                  </Alert>
-                ) : null}
-
-                {canRequestMarketplaceSubscriptionCancellation({
-                  isActive: subscription.status.type === 'ACTIVE',
-                  cancellationModeAvailable: Boolean(immediateCancellationMode || atPeriodEndCancellationMode),
-                }) ? (
-                  <StackColumn spacing={2}>
-                    <SubscriptionCancellationSection
-                      cancelAtPeriodEnd={subscription.cancelAtPeriodEnd}
-                      hasConfirmedPayment={hasConfirmedCurrentCyclePayment}
-                      isInFlight={isDeleteMarketplaceBookingSubscriptionInFlight}
-                      immediateCancellationMode={immediateCancellationMode}
-                      atPeriodEndCancellationMode={atPeriodEndCancellationMode}
-                      onImmediateCancellationClick={handleRequestImmediateCancellationClick}
-                      onAtPeriodEndCancellationClick={() =>
-                        atPeriodEndCancellationMode ? handleDeleteMarketplaceBookingSubscriptionClick(atPeriodEndCancellationMode.type) : undefined
-                      }
-                    />
-                    <Divider />
-                  </StackColumn>
-                ) : null}
-
-                <StackColumn spacing={2}>
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: {
+                      xs: '1fr',
+                      sm: 'repeat(2, minmax(0, 1fr))',
+                    },
+                    gap: 2.5,
+                  }}
+                >
                   {currentCycle ? <DetailsRow label="Current period" value={`${toStoredDate(currentCycle.startDate)} - ${toStoredDate(currentCycle.endDate)}`} /> : null}
-                  <DetailsRow label="Started" value={toStoredDate(subscription.startedAt)} />
                   {currentCycle ? <DetailsRow label="Booking time" value={toStoredBookingTimeRange(currentCycle.from, currentCycle.until)} /> : null}
                   <DetailsRow
                     label="Next renewal"
-                    value={subscription.nextRenewalAt ? toStoredDate(subscription.nextRenewalAt) : (lifecycleDisplay?.nextRenewalFallbackLabel ?? 'Not scheduled')}
+                    value={
+                      subscription.nextRenewalAt && subscription.autoRenew && !subscription.cancelAtPeriodEnd && subscription.status.type === 'ACTIVE'
+                        ? toStoredDate(subscription.nextRenewalAt)
+                        : (lifecycleDisplay?.nextRenewalFallbackLabel ?? 'Not scheduled')
+                    }
                   />
-                  <DetailsRow label="Quantity" value={`${displayMarketplaceBooking.quantity}`} />
                   <DetailsRow label="Booked for" value={subscription.involvedCustomers.map((item) => getCustomerFullName(item)).join(', ') || 'Not available'} />
-                  <DetailsRow label="Renewal" value={lifecycleDisplay?.renewalLabel ?? (subscription.autoRenew ? 'Auto-renew on' : 'Ends after this period')} />
-                  {subscription.automaticPaymentStatus?.configured ? <DetailsRow label="Automatic payment" value={subscription.automaticPaymentStatus.status} /> : null}
+                  <DetailsRow label="Started" value={toStoredDate(subscription.startedAt)} />
+                  <DetailsRow label="Quantity" value={`${displayMarketplaceBooking.quantity}`} />
+                  <DetailsRow
+                    label="Renewal"
+                    value={
+                      subscription.autoRenew && !subscription.cancelAtPeriodEnd && subscription.status.type === 'ACTIVE'
+                        ? 'Renews automatically'
+                        : (lifecycleDisplay?.renewalLabel ?? 'Not scheduled')
+                    }
+                  />
+                  {subscription.automaticPaymentStatus?.configured ? (
+                    <DetailsRow
+                      label="Automatic payment"
+                      value={subscription.automaticPaymentStatus.status === 'ACTIVE' ? 'Enabled' : subscription.automaticPaymentStatus.status.replaceAll('_', ' ').toLowerCase()}
+                    />
+                  ) : null}
+                  {automaticPaymentNeedsRecovery ? (
+                    <Button variant="outlined" onClick={recoverAutomaticPayment} disabled={isAutomaticPaymentRecoveryInFlight} sx={{ textTransform: 'none' }}>
+                      Resolve automatic payment
+                    </Button>
+                  ) : null}
                   {subscription.cancellationPolicyOverridden ? (
                     <DetailsRow label="Cancellation reason" value={subscription.cancellationOverrideReason ?? 'Policy overridden'} />
                   ) : null}
@@ -928,79 +1008,22 @@ const MarketplaceProductSubscriptionDetails = ({
                       }
                     />
                   ) : null}
-                </StackColumn>
-
-                <Divider sx={{ my: 3 }} />
-
-                <Box>
-                  <CaptionIconTypography label="Included periods" sx={{ letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.66 }} />
-                  <LeadIconTypography label="Recurring periods in this subscription" sx={{ mt: 0.75 }} />
-                  <StackColumn spacing={0} sx={{ mt: 1.5 }}>
-                    {[...subscription.recurringBookings]
-                      .sort((left, right) => new Date(right.startDate).getTime() - new Date(left.startDate).getTime())
-                      .map((recurringBooking, recurringBookingIndex, recurringBookings) => {
-                        const isCurrentCycle = recurringBooking.id === currentCycle?.id;
-
-                        return (
-                          <StackColumn key={recurringBooking.id} spacing={0}>
-                            <Box sx={{ py: 1.75 }}>
-                              <StackRow sx={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'nowrap', gap: 2 }}>
-                                <Box>
-                                  <SmallIconTypography
-                                    label={isCurrentCycle ? 'Current period' : 'Subscription period'}
-                                    sx={{ opacity: 0.62, textTransform: 'uppercase', letterSpacing: '0.06em' }}
-                                  />
-                                  <SubtitleIconTypography label={`${toStoredDate(recurringBooking.startDate)} - ${toStoredDate(recurringBooking.endDate)}`} sx={{ mt: 0.35 }} />
-                                </Box>
-                                <Chip
-                                  size="small"
-                                  icon={<PaymentStatusIcon />}
-                                  label={
-                                    isCurrentCycle
-                                      ? subscription.status.type === 'CANCELLED'
-                                        ? (lifecycleDisplay?.statusLabel ?? subscription.status.name)
-                                        : displayMarketplaceBooking.paymentStatus.name
-                                      : (recurringBooking.marketplaceBooking?.paymentStatus.name ?? 'Preparing')
-                                  }
-                                  color={isCurrentCycle && displayMarketplaceBooking.paymentStatus.type === 'CONFIRMED' ? 'success' : 'default'}
-                                  variant={isCurrentCycle && displayMarketplaceBooking.paymentStatus.type === 'CONFIRMED' ? 'filled' : 'outlined'}
-                                />
-                              </StackRow>
-                              {recurringBooking.failure ? (
-                                <StackColumn spacing={0.35} sx={{ mt: 0.75 }}>
-                                  <BodyIconTypography
-                                    label={`${recurringBooking.failure.category.name}: ${recurringBooking.failure.customerAction.name}`}
-                                    sx={{ color: 'warning.main' }}
-                                  />
-                                  <BodyIconTypography label={getFailureCleanupMessage(recurringBooking.failure)} sx={{ color: 'warning.main' }} />
-                                </StackColumn>
-                              ) : null}
-                              {recurringBooking.marketplaceBooking?.invoiceUrl ? (
-                                <Link
-                                  href={recurringBooking.marketplaceBooking.invoiceUrl}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  underline="hover"
-                                  sx={{ mt: 1.25, display: 'inline-flex' }}
-                                >
-                                  View invoice
-                                </Link>
-                              ) : null}
-                            </Box>
-                            {recurringBookingIndex < recurringBookings.length - 1 ? <Divider /> : null}
-                          </StackColumn>
-                        );
-                      })}
-                  </StackColumn>
                 </Box>
-
-                <Divider sx={{ my: 3 }} />
-
+              </CardContent>
+            </Card>
+            <Card sx={{ gridArea: 'bookings', borderRadius: 4, border: 1, borderColor: 'divider' }}>
+              <CardContent sx={{ p: { xs: 2.5, md: 3 } }}>
                 <Box>
-                  <MarketplacePurchaseHistoryEventList events={subscription.history.edges.map(({ node }) => node)} />
-                  <Divider sx={{ my: 3 }} />
-                  <CaptionIconTypography label="Related bookings" sx={{ letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.66 }} />
-                  <LeadIconTypography label="Booking instances created from this subscription" sx={{ mt: 0.75 }} />
+                  <CaptionIconTypography
+                    label="Upcoming bookings"
+                    sx={{
+                      letterSpacing: '0.08em',
+                      textTransform: 'uppercase',
+                      opacity: 0.66,
+                    }}
+                  />
+                  <LeadIconTypography label={`Your upcoming bookings (${relatedBookingsData.bookings?.totalCount ?? 0})`} sx={{ mt: 0.75 }} />
+                  <SmallIconTypography label="Times are shown in each location's local time." sx={{ color: 'text.secondary', mt: 0.5 }} />
                   {relatedBookings.length > 0 ? (
                     <>
                       <Box
@@ -1008,16 +1031,15 @@ const MarketplaceProductSubscriptionDetails = ({
                           mt: 2,
                           display: 'grid',
                           gap: 1.25,
-                          gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' },
+                          gridTemplateColumns: '1fr',
                         }}
                       >
-                        {relatedBookings.map((booking) => {
+                        {relatedBookings.map((booking, bookingIndex) => {
                           const bookingLink = getMarketplaceBookingDetailsLink(integratedPlatform, isCustomDomain, organizationCustomDomain, booking.id);
                           const locationLabel = booking.involvedLocations[0]?.name ?? 'Location to be confirmed';
                           const resourcesLabel = booking.bookingResources.map((item) => item.resource.name).join(', ') || 'Assigned later';
                           const isResourceAssignmentPending = booking.bookingResources.length === 0;
                           const isConfirmed = booking.marketplaceBooking?.paymentStatus.type === 'CONFIRMED';
-                          const isTodayBooking = dayjs.utc(booking.from).isSame(dayjs.utc(today), 'day');
 
                           return (
                             <Link
@@ -1030,9 +1052,14 @@ const MarketplaceProductSubscriptionDetails = ({
                                 display: 'block',
                                 borderRadius: 3,
                                 border: 1,
-                                borderColor: (theme) => (isTodayBooking ? theme.palette.primary.main : theme.palette.divider),
-                                bgcolor: (theme) => (isTodayBooking ? theme.palette.action.selected : theme.palette.background.paper),
+                                borderColor: (theme) => theme.palette.divider,
+                                bgcolor: (theme) => theme.palette.background.paper,
                                 transition: 'transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease',
+                                '&:focus-visible': {
+                                  outline: '3px solid',
+                                  outlineColor: 'primary.main',
+                                  outlineOffset: 2,
+                                },
                                 '&:hover': {
                                   transform: 'translateY(-2px)',
                                   boxShadow: (theme) => theme.shadows[3],
@@ -1040,54 +1067,77 @@ const MarketplaceProductSubscriptionDetails = ({
                                 },
                               }}
                             >
-                              <Box sx={{ p: 2 }}>
-                                <StackRow sx={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'nowrap' }}>
-                                  <Box>
-                                    <SmallIconTypography label={toStoredDate(booking.from)} sx={{ opacity: 0.62, textTransform: 'uppercase', letterSpacing: '0.06em' }} />
-                                    {toStoredBookingTimeRange(booking.from, booking.until) ? (
-                                      <SubtitleIconTypography label={toStoredBookingTimeRange(booking.from, booking.until)} sx={{ mt: 0.35 }} />
-                                    ) : null}
-                                  </Box>
-                                  <StackColumn spacing={0.75} sx={{ alignItems: 'flex-end' }}>
-                                    {isTodayBooking ? <Chip size="small" label="Today" color="primary" /> : null}
-                                    {isResourceAssignmentPending ? <Chip size="small" label="Awaiting resource assignment" color="warning" variant="outlined" /> : null}
-                                    {getSubscriptionOccurrenceModificationLabel(booking.hasRecurringInstanceOverrides) ? (
-                                      <Chip size="small" label={getSubscriptionOccurrenceModificationLabel(booking.hasRecurringInstanceOverrides)!} variant="outlined" />
-                                    ) : null}
+                              <Box
+                                sx={{
+                                  p: 1.5,
+                                  pr: 4,
+                                  position: 'relative',
+                                  display: 'flex',
+                                  gap: 2,
+                                  alignItems: 'center',
+                                  flexWrap: 'wrap',
+                                }}
+                              >
+                                <Box sx={{ minWidth: 62, textAlign: 'center' }}>
+                                  <SmallIconTypography
+                                    label={dayjs.utc(booking.from).format('ddd')}
+                                    sx={{
+                                      textTransform: 'uppercase',
+                                      color: 'text.secondary',
+                                    }}
+                                  />
+                                  <SubtitleIconTypography label={dayjs.utc(booking.from).format('D MMM')} />
+                                </Box>
+                                <Box sx={{ flex: '1 1 180px', minWidth: 0 }}>
+                                  <SubtitleIconTypography label={toStoredBookingTimeRange(booking.from, booking.until) || 'All day'} />
+                                  <BodyIconTypography
+                                    label={`${locationLabel} · ${resourcesLabel}`}
+                                    sx={{
+                                      color: 'text.secondary',
+                                      overflowWrap: 'anywhere',
+                                    }}
+                                  />
+                                  {(booking.marketplaceBooking?.quantity ?? displayMarketplaceBooking.quantity) !== 1 ? (
+                                    <SmallIconTypography label={`Quantity ${booking.marketplaceBooking?.quantity ?? displayMarketplaceBooking.quantity}`} />
+                                  ) : null}
+                                  {isResourceAssignmentPending ? (
+                                    <SmallIconTypography label={getResourceAssignmentPendingMessage(Boolean(booking.hasRecurringInstanceOverrides))} />
+                                  ) : null}
+                                </Box>
+                                <StackRow sx={{ gap: 0.75, flexWrap: 'wrap' }}>
+                                  {bookingIndex === 0 ? <Chip size="small" label="Next or in progress" color="primary" /> : null}
+                                  {isResourceAssignmentPending ? <Chip size="small" label="Awaiting assignment" color="warning" variant="outlined" /> : null}
+                                  {getSubscriptionOccurrenceModificationLabel(booking.hasRecurringInstanceOverrides) ? (
+                                    <Chip size="small" label={getSubscriptionOccurrenceModificationLabel(booking.hasRecurringInstanceOverrides)!} variant="outlined" />
+                                  ) : null}
+                                  {!isConfirmed ? (
                                     <Chip
                                       size="small"
                                       icon={<PaymentStatusIcon />}
                                       label={booking.marketplaceBooking?.paymentStatus.name ?? displayMarketplaceBooking.paymentStatus.name}
-                                      color={isConfirmed ? 'success' : 'default'}
-                                      variant={isConfirmed ? 'filled' : 'outlined'}
+                                      variant="outlined"
                                     />
-                                  </StackColumn>
-                                </StackRow>
-
-                                <StackColumn spacing={1} sx={{ mt: 2 }}>
-                                  <StackRow sx={{ flexWrap: 'nowrap' }}>
-                                    <LocationIcon fontSize="small" />
-                                    <BodyIconTypography label={locationLabel} sx={{ opacity: 0.88 }} />
-                                  </StackRow>
-                                  <StackRow sx={{ flexWrap: 'nowrap' }}>
-                                    <QuantityIcon fontSize="small" />
-                                    <BodyIconTypography label={`Quantity ${booking.marketplaceBooking?.quantity ?? displayMarketplaceBooking.quantity}`} sx={{ opacity: 0.88 }} />
-                                  </StackRow>
-                                  <StackRow sx={{ flexWrap: 'nowrap' }}>
-                                    <ResourceIcon fontSize="small" />
-                                    <BodyIconTypography label={resourcesLabel} sx={{ opacity: 0.88 }} />
-                                  </StackRow>
-                                  {isResourceAssignmentPending ? (
-                                    <SmallIconTypography label={getResourceAssignmentPendingMessage(Boolean(booking.hasRecurringInstanceOverrides))} sx={{ opacity: 0.76 }} />
                                   ) : null}
-                                </StackColumn>
+                                </StackRow>
+                                <Box
+                                  component="span"
+                                  aria-hidden="true"
+                                  sx={{
+                                    position: 'absolute',
+                                    right: 12,
+                                    top: '50%',
+                                    transform: 'translateY(-50%)',
+                                  }}
+                                >
+                                  →
+                                </Box>
                               </Box>
                             </Link>
                           );
                         })}
                       </Box>
 
-                      {relatedBookingsData.bookings.totalCount > relatedBookings.length ? (
+                      {(relatedBookingsData.bookings?.totalCount ?? 0) > relatedBookings.length ? (
                         <Button variant="text" onClick={() => setRelatedBookingsFirst((current) => current + 8)} sx={{ mt: 1.5, textTransform: 'none', px: 0 }}>
                           Show more bookings
                         </Button>
@@ -1098,48 +1148,221 @@ const MarketplaceProductSubscriptionDetails = ({
                       <BodyIconTypography
                         label={
                           subscription.status.type === 'CANCELLED'
-                            ? 'No upcoming booking instances remain for this cancelled subscription. Any past booking instances that were already created stay on record in their own booking history.'
-                            : 'No upcoming booking instances have been created for this subscription yet.'
+                            ? 'No recent bookings remain for this canceled subscription. Earlier bookings are still available in your booking history.'
+                            : 'No bookings are available for this subscription yet.'
                         }
                         sx={{ opacity: 0.8 }}
                       />
                     </Box>
                   )}
+                  {relatedBookingsData.unresolved?.totalCount ? (
+                    <Alert severity="warning" sx={{ mt: 2 }}>
+                      <BodyIconTypography
+                        label={`We cannot determine whether ${relatedBookingsData.unresolved.totalCount} booking(s) have ended because their location time zone is missing, conflicting, or in a repeated daylight-saving hour. Contact the space if this does not resolve.`}
+                      />
+                      <StackColumn spacing={0.5} sx={{ mt: 1 }}>
+                        {relatedBookingsData.unresolved.edges.map(({ node }) =>
+                          node ? (
+                            <Link key={node.id} component={NextLink} href={getMarketplaceBookingDetailsLink(integratedPlatform, isCustomDomain, organizationCustomDomain, node.id)}>
+                              {toStoredDate(node.from)} · {node.involvedLocations[0]?.name ?? 'Location not available'}
+                            </Link>
+                          ) : null,
+                        )}
+                      </StackColumn>
+                      {relatedBookingsData.unresolved.totalCount > relatedBookingsData.unresolved.edges.length ? (
+                        <Button onClick={() => setRelatedBookingsFirst((current) => current + 8)} sx={{ mt: 1, textTransform: 'none' }}>
+                          Show more bookings needing review
+                        </Button>
+                      ) : null}
+                    </Alert>
+                  ) : null}
                 </Box>
               </CardContent>
             </Card>
 
-            {subscription.status.type !== 'CANCELLED' ? (
-              <MarketplaceProductBookingPaymentPanel
-                checkoutUrl={displayMarketplaceBooking.bookingCheckoutSession?.checkoutUrl ?? null}
-                ctaLabel="Pay for plan"
-                entityLabel="subscription"
-                invoices={subscription.arrearsInvoices ?? []}
-                invoiceUrl={displayMarketplaceBooking.invoiceUrl ?? null}
-                isPaymentRequired={displayMarketplaceBooking.isPaymentRequired}
-                pendingStatusMessage="Payment status: Pending. The first invoice for this subscription period is ready here now and can be paid using the selected payment method."
-                paymentExpiry={displayMarketplaceBooking.paymentExpiry}
-                paymentMethodType={displayMarketplaceBooking.paymentMethod.type}
-                paymentStatusLabel={displayMarketplaceBooking.paymentStatus.name}
-                paymentStatusType={displayMarketplaceBooking.paymentStatus.type}
-              />
-            ) : null}
+            <StackColumn spacing={2} sx={{ gridArea: 'billing', minWidth: 0 }}>
+              {subscription.status.type !== 'CANCELLED' ? (
+                <MarketplaceProductBookingPaymentPanel
+                  checkoutUrl={displayMarketplaceBooking.bookingCheckoutSession?.checkoutUrl ?? null}
+                  ctaLabel="Pay for plan"
+                  entityLabel="subscription"
+                  heading="Billing"
+                  paymentMethodLabel={displayMarketplaceBooking.paymentMethod.name}
+                  currentChargeLabel={displayMarketplaceBooking.isPaymentRequired ? displayMarketplaceBooking.totalAmountToDisplay : null}
+                  renewalMayChange={subscription.autoRenew && !subscription.cancelAtPeriodEnd && subscription.status.type === 'ACTIVE'}
+                  invoices={subscription.arrearsInvoices ?? []}
+                  invoiceUrl={displayMarketplaceBooking.invoiceUrl ?? null}
+                  isPaymentRequired={displayMarketplaceBooking.isPaymentRequired}
+                  pendingStatusMessage="Payment status: Pending. The first invoice for this subscription period is ready here now and can be paid using the selected payment method."
+                  paymentExpiry={displayMarketplaceBooking.paymentExpiry}
+                  paymentMethodType={displayMarketplaceBooking.paymentMethod.type}
+                  paymentStatusLabel={displayMarketplaceBooking.paymentStatus.name}
+                  paymentStatusType={displayMarketplaceBooking.paymentStatus.type}
+                />
+              ) : null}
+              {subscription.recurringBookings.some((item) => subscription.status.type === 'CANCELLED' || item.id !== currentCycle?.id) ? (
+                <Accordion disableGutters>
+                  <AccordionSummary expandIcon={<span aria-hidden="true">⌄</span>}>
+                    <SubtitleIconTypography label={subscription.status.type === 'CANCELLED' ? 'Subscription periods' : 'Previous periods'} />
+                  </AccordionSummary>
+                  <AccordionDetails>
+                    <Box>
+                      <StackColumn spacing={0} sx={{ mt: 1.5 }}>
+                        {[...subscription.recurringBookings]
+                          .filter((item) => subscription.status.type === 'CANCELLED' || item.id !== currentCycle?.id)
+                          .sort((left, right) => new Date(right.startDate).getTime() - new Date(left.startDate).getTime())
+                          .map((recurringBooking, recurringBookingIndex, recurringBookings) => {
+                            const isCurrentCycle = recurringBooking.id === currentCycle?.id;
+
+                            return (
+                              <StackColumn key={recurringBooking.id} spacing={0}>
+                                <Box sx={{ py: 1.75 }}>
+                                  <StackRow
+                                    sx={{
+                                      justifyContent: 'space-between',
+                                      alignItems: 'flex-start',
+                                      flexWrap: 'nowrap',
+                                      gap: 2,
+                                    }}
+                                  >
+                                    <Box>
+                                      <SmallIconTypography
+                                        label={isCurrentCycle ? 'Current period' : 'Subscription period'}
+                                        sx={{
+                                          opacity: 0.62,
+                                          textTransform: 'uppercase',
+                                          letterSpacing: '0.06em',
+                                        }}
+                                      />
+                                      <SubtitleIconTypography label={`${toStoredDate(recurringBooking.startDate)} - ${toStoredDate(recurringBooking.endDate)}`} sx={{ mt: 0.35 }} />
+                                    </Box>
+                                    <Chip
+                                      size="small"
+                                      icon={<PaymentStatusIcon />}
+                                      label={
+                                        isCurrentCycle
+                                          ? subscription.status.type === 'CANCELLED'
+                                            ? (lifecycleDisplay?.statusLabel ?? subscription.status.name)
+                                            : displayMarketplaceBooking.paymentStatus.name
+                                          : (recurringBooking.marketplaceBooking?.paymentStatus.name ?? 'Preparing')
+                                      }
+                                      color={isCurrentCycle && displayMarketplaceBooking.paymentStatus.type === 'CONFIRMED' ? 'success' : 'default'}
+                                      variant={isCurrentCycle && displayMarketplaceBooking.paymentStatus.type === 'CONFIRMED' ? 'filled' : 'outlined'}
+                                    />
+                                  </StackRow>
+                                  {recurringBooking.failure ? (
+                                    <StackColumn spacing={0.35} sx={{ mt: 0.75 }}>
+                                      <BodyIconTypography
+                                        label={`${recurringBooking.failure.category.name}: ${recurringBooking.failure.customerAction.name}`}
+                                        sx={{ color: 'warning.main' }}
+                                      />
+                                      <BodyIconTypography label={getFailureCleanupMessage(recurringBooking.failure)} sx={{ color: 'warning.main' }} />
+                                    </StackColumn>
+                                  ) : null}
+                                  {recurringBooking.marketplaceBooking?.invoiceUrl ? (
+                                    <Link
+                                      href={customerInvoiceUrl(recurringBooking.marketplaceBooking.invoiceUrl)}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      underline="hover"
+                                      sx={{ mt: 1.25, display: 'inline-flex' }}
+                                    >
+                                      View invoice
+                                    </Link>
+                                  ) : null}
+                                </Box>
+                                {recurringBookingIndex < recurringBookings.length - 1 ? <Divider /> : null}
+                              </StackColumn>
+                            );
+                          })}
+                      </StackColumn>
+                    </Box>
+                  </AccordionDetails>
+                </Accordion>
+              ) : null}
+              {subscription.status.type === 'ACTIVE' ? (
+                <Accordion
+                  disableGutters
+                  sx={{
+                    borderRadius: 3,
+                    border: 1,
+                    borderColor: 'divider',
+                    overflow: 'hidden',
+                    '&:before': { display: 'none' },
+                  }}
+                >
+                  <AccordionSummary expandIcon={<span aria-hidden="true">⌄</span>}>
+                    <SubtitleIconTypography label="Manage subscription" />
+                  </AccordionSummary>
+                  <AccordionDetails>
+                    {subscription.status.type === 'ACTIVE' && !immediateCancellationMode && !atPeriodEndCancellationMode ? (
+                      <Alert severity="info" sx={{ mt: 2, borderRadius: 3 }}>
+                        {subscription.cancellationAvailability.immediate.unavailableReason ??
+                          subscription.cancellationAvailability.atPeriodEnd.unavailableReason ??
+                          'This subscription cannot be cancelled at the moment.'}
+                      </Alert>
+                    ) : null}
+
+                    {canRequestMarketplaceSubscriptionCancellation({
+                      isActive: subscription.status.type === 'ACTIVE',
+                      cancellationModeAvailable: Boolean(immediateCancellationMode || atPeriodEndCancellationMode),
+                    }) ? (
+                      <StackColumn spacing={2}>
+                        <SubscriptionCancellationSection
+                          cancelAtPeriodEnd={subscription.cancelAtPeriodEnd}
+                          periodEndLabel={currentCycle ? toStoredDate(currentCycle.endDate) : undefined}
+                          hasConfirmedPayment={hasConfirmedCurrentCyclePayment}
+                          isInFlight={isDeleteMarketplaceBookingSubscriptionInFlight}
+                          immediateCancellationMode={immediateCancellationMode}
+                          atPeriodEndCancellationMode={atPeriodEndCancellationMode}
+                          onImmediateCancellationClick={() => handleRequestCancellationClick(immediateCancellationMode)}
+                          onAtPeriodEndCancellationClick={() => handleRequestCancellationClick(atPeriodEndCancellationMode)}
+                        />
+                        <Divider />
+                      </StackColumn>
+                    ) : null}
+                  </AccordionDetails>
+                </Accordion>
+              ) : null}
+              <Accordion
+                disableGutters
+                sx={{
+                  borderRadius: 3,
+                  border: 1,
+                  borderColor: 'divider',
+                  overflow: 'hidden',
+                  '&:before': { display: 'none' },
+                  '&:last-of-type': { borderRadius: 3 },
+                }}
+              >
+                <AccordionSummary expandIcon={<span aria-hidden="true">⌄</span>}>
+                  <SubtitleIconTypography label="Purchase history" />
+                </AccordionSummary>
+                <AccordionDetails>
+                  <CustomerSubscriptionHistory events={subscription.history.edges.map(({ node }) => node)} />
+                </AccordionDetails>
+              </Accordion>
+            </StackColumn>
           </Box>
         )}
       </Container>
 
       <Dialog open={!!pendingCancellationConfirmation} onClose={handleCancelImmediateCancellationClick}>
-        <DefaultDialogTitle title="Cancel subscription now" />
+        <DefaultDialogTitle title={pendingCancellationConfirmation?.type === 'AT_PERIOD_END' ? 'Cancel at period end' : 'Cancel subscription now'} />
         <DialogContent sx={{ mt: 2 }}>
           <DialogContentText>
-            {`Cancel ${pendingCancellationConfirmation?.productTitle ?? 'this subscription'} now? Future billing will stop right away. Previous invoices will still stay on record.`}
+            {pendingCancellationConfirmation?.type === 'AT_PERIOD_END'
+              ? `Cancel ${pendingCancellationConfirmation.productTitle} at the end of the current period${currentCycle ? ` on ${toStoredDate(currentCycle.endDate)}` : ''}? Your current period stays active and future renewals will stop.`
+              : `Cancel ${pendingCancellationConfirmation?.productTitle ?? 'this subscription'} now? Future billing will stop right away. Previous invoices will still stay on record.`}
           </DialogContentText>
-          <DialogContentText sx={{ mt: 1.5 }}>
-            {hasConfirmedCurrentCyclePayment
-              ? 'If the current period has already been billed, any refund will still be reviewed separately using the cancellation policy and payment status.'
-              : 'If payment for the current period was never confirmed, this will stop future billing without creating a refund.'}
-          </DialogContentText>
-          {pendingCancellationConfirmation?.type === 'IMMEDIATE' && rootData.marketplaceBookingSubscriptionRefundPreview.isRefundable ? (
+          {pendingCancellationConfirmation?.type === 'IMMEDIATE' ? (
+            <DialogContentText sx={{ mt: 1.5 }}>
+              {hasConfirmedCurrentCyclePayment
+                ? 'If the current period has already been billed, any refund will still be reviewed separately using the cancellation policy and payment status.'
+                : 'If payment for the current period was never confirmed, this will stop future billing without creating a refund.'}
+            </DialogContentText>
+          ) : null}
+          {pendingCancellationConfirmation?.type === 'IMMEDIATE' && hasConfirmedCurrentCyclePayment && rootData.marketplaceBookingSubscriptionRefundPreview.isRefundable ? (
             <Alert severity="info" sx={{ mt: 1.5 }}>
               Estimated refund: {rootData.marketplaceBookingSubscriptionRefundPreview.refundAmount ?? 0} {rootData.marketplaceBookingSubscriptionRefundPreview.currencyToDisplay}
               {rootData.marketplaceBookingSubscriptionRefundPreview.refundPercentage != null
@@ -1170,7 +1393,7 @@ const MarketplaceProductSubscriptionDetails = ({
             }
             onPrimaryClicked={handleConfirmImmediateCancellationClick}
             onSecondaryClicked={handleCancelImmediateCancellationClick}
-            primaryLabel="Cancel now"
+            primaryLabel={pendingCancellationConfirmation?.type === 'AT_PERIOD_END' ? 'Cancel at period end' : 'Cancel now'}
             secondaryLabel="Keep subscription"
           />
         </DialogContent>
@@ -1179,9 +1402,67 @@ const MarketplaceProductSubscriptionDetails = ({
   );
 };
 
+const CustomerSubscriptionHistory = ({ events }: { events: ReadonlyArray<MarketplacePurchaseHistoryEvent> }) => {
+  const milestones = events.filter(
+    (event) =>
+      ['PURCHASE_CREATED', 'SUBSCRIPTION_STARTED', 'CANCELLATION_SCHEDULED', 'CANCELLATION_COMPLETED', 'REFUND_STATE_CHANGED'].includes(event.type) ||
+      (event.type === 'PAYMENT_STATE_CHANGED' && ['CONFIRMED', 'REJECTED', 'EXPIRED'].includes(event.paymentStatus ?? '')),
+  );
+  const seen = new Set<string>();
+  const visible = milestones.filter((event) => {
+    const key = `${event.type}:${event.paymentStatus ?? ''}:${event.refundStatus ?? ''}:${event.occurredAt}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  return (
+    <StackColumn spacing={1.5}>
+      {visible.length ? (
+        visible.map((event) => (
+          <Box key={event.id}>
+            <SubtitleIconTypography label={event.type === 'PAYMENT_STATE_CHANGED' ? `Payment ${(event.paymentStatus ?? '').toLowerCase()}` : event.name} />
+            <SmallIconTypography
+              label={new Date(event.occurredAt).toLocaleString(undefined, {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+              })}
+            />
+          </Box>
+        ))
+      ) : (
+        <BodyIconTypography label="No activity is available yet." />
+      )}
+      <Accordion disableGutters elevation={0}>
+        <AccordionSummary expandIcon={<span aria-hidden="true">⌄</span>}>
+          <SubtitleIconTypography label="Technical details" />
+        </AccordionSummary>
+        <AccordionDetails>
+          <MarketplacePurchaseHistoryEventList
+            events={events.map((event) =>
+              event.type === 'SUBSCRIPTION_RENEWED'
+                ? {
+                    ...event,
+                    name: 'Renewal date recorded',
+                  }
+                : event,
+            )}
+          />
+        </AccordionDetails>
+      </Accordion>
+    </StackColumn>
+  );
+};
+
 const DetailsRow = ({ label, value }: { label: string; value: ReactNode }) => (
   <StackColumn spacing={0.35}>
-    <SmallIconTypography label={label} sx={{ opacity: 0.62, textTransform: 'uppercase', letterSpacing: '0.06em' }} />
+    <SmallIconTypography
+      label={label}
+      sx={{
+        opacity: 0.62,
+        textTransform: 'uppercase',
+        letterSpacing: '0.06em',
+      }}
+    />
     {typeof value === 'string' ? <SubtitleIconTypography label={value} /> : value}
   </StackColumn>
 );

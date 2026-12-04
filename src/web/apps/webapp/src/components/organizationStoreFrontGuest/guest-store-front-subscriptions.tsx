@@ -194,7 +194,12 @@ const GuestStoreFrontSubscriptions = ({ queryReference, onReloadRequired }: Prop
   const pendingEntitlementPurchases = useMemo(() => rootData.entitlementPurchases.filter((purchase) => purchase.paymentStatus === 'PENDING'), [rootData.entitlementPurchases]);
 
   useEffect(() => {
-    logCustomerPurchaseHubLoaded({ logger, customerIdHash: 'current-customer', bookingCount: 0, subscriptionCount: rootData.marketplaceBookingSubscriptions.totalCount });
+    logCustomerPurchaseHubLoaded({
+      logger,
+      customerIdHash: 'current-customer',
+      bookingCount: 0,
+      subscriptionCount: rootData.marketplaceBookingSubscriptions.totalCount,
+    });
   }, [rootData.marketplaceBookingSubscriptions.totalCount, subscriptions.length]);
   const immediateCancellationMode = useMemo((): SupportedMarketplaceBookingSubscriptionCancellationModeDetails | null => {
     const mode = rootData.marketplaceBookingSubscriptionCancellationModes.find((item) => item.type === 'IMMEDIATE');
@@ -285,7 +290,14 @@ const GuestStoreFrontSubscriptions = ({ queryReference, onReloadRequired }: Prop
           }}
         >
           <CardContent sx={{ p: { xs: 2.5, md: 3.5 } }}>
-            <CaptionIconTypography label="Marketplace subscriptions" sx={{ letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.66 }} />
+            <CaptionIconTypography
+              label="Marketplace subscriptions"
+              sx={{
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+                opacity: 0.66,
+              }}
+            />
             <LeadIconTypography label={`Your subscriptions at ${rootData.organizationPublic?.name ?? 'this store'}`} sx={{ mt: 0.75 }} />
             <BodyIconTypography
               label="Open any subscription to review the current cycle, payment progress, and cancellation options. Stopping a plan ends future billing, but issued invoices stay on record."
@@ -306,9 +318,23 @@ const GuestStoreFrontSubscriptions = ({ queryReference, onReloadRequired }: Prop
         <Box sx={{ mt: 4 }}>
           {pendingEntitlementPurchases.length > 0 ? (
             <Box sx={{ mb: 4 }}>
-              <CaptionIconTypography label="Pending credit purchases" sx={{ letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.66 }} />
+              <CaptionIconTypography
+                label="Pending credit purchases"
+                sx={{
+                  letterSpacing: '0.08em',
+                  textTransform: 'uppercase',
+                  opacity: 0.66,
+                }}
+              />
               <LeadIconTypography label="Complete payment for your credits" sx={{ mt: 0.5 }} />
-              <Box sx={{ mt: 2, display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' } }}>
+              <Box
+                sx={{
+                  mt: 2,
+                  display: 'grid',
+                  gap: 1.5,
+                  gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' },
+                }}
+              >
                 {pendingEntitlementPurchases.map((purchase) => (
                   <Link
                     key={purchase.id}
@@ -316,12 +342,26 @@ const GuestStoreFrontSubscriptions = ({ queryReference, onReloadRequired }: Prop
                     href={getMarketplaceEntitlementPurchaseDetailsLink(integratedPlatform, isCustomDomain, organizationCustomDomain, purchase.id)}
                     underline="none"
                     color="inherit"
-                    sx={{ display: 'block', borderRadius: 3, border: 1, borderColor: 'divider', bgcolor: 'background.paper', '&:hover': { borderColor: 'warning.main' } }}
+                    sx={{
+                      display: 'block',
+                      borderRadius: 3,
+                      border: 1,
+                      borderColor: 'divider',
+                      bgcolor: 'background.paper',
+                      '&:hover': { borderColor: 'warning.main' },
+                    }}
                   >
                     <Box sx={{ p: 2.25 }}>
                       <StackRow sx={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
                         <Box>
-                          <SmallIconTypography label="Credit entitlement" sx={{ opacity: 0.62, textTransform: 'uppercase', letterSpacing: '0.06em' }} />
+                          <SmallIconTypography
+                            label="Credit entitlement"
+                            sx={{
+                              opacity: 0.62,
+                              textTransform: 'uppercase',
+                              letterSpacing: '0.06em',
+                            }}
+                          />
                           <SubtitleIconTypography label={`${purchase.creditQuantity} credits`} sx={{ mt: 0.4 }} />
                         </Box>
                         <Chip label="Payment pending" color="warning" />
@@ -351,7 +391,11 @@ const GuestStoreFrontSubscriptions = ({ queryReference, onReloadRequired }: Prop
                 mt: 2,
                 display: 'grid',
                 gap: 1.5,
-                gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))', xl: 'repeat(3, minmax(0, 1fr))' },
+                gridTemplateColumns: {
+                  xs: '1fr',
+                  md: 'repeat(2, minmax(0, 1fr))',
+                  xl: 'repeat(3, minmax(0, 1fr))',
+                },
               }}
             >
               {subscriptions.map((subscription) => {
@@ -366,6 +410,7 @@ const GuestStoreFrontSubscriptions = ({ queryReference, onReloadRequired }: Prop
                   autoRenew: subscription.autoRenew,
                   cancelAtPeriodEnd: subscription.cancelAtPeriodEnd,
                   isCancelled: subscription.status.type === 'CANCELLED',
+                  statusType: subscription.status.type,
                   fallbackActiveLabel: subscription.status.name,
                 });
 
@@ -392,9 +437,22 @@ const GuestStoreFrontSubscriptions = ({ queryReference, onReloadRequired }: Prop
                     }}
                   >
                     <Box sx={{ p: 2.25 }}>
-                      <StackRow sx={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'nowrap' }}>
+                      <StackRow
+                        sx={{
+                          justifyContent: 'space-between',
+                          alignItems: 'flex-start',
+                          flexWrap: 'nowrap',
+                        }}
+                      >
                         <Box>
-                          <SmallIconTypography label="Subscription" sx={{ opacity: 0.62, textTransform: 'uppercase', letterSpacing: '0.06em' }} />
+                          <SmallIconTypography
+                            label="Subscription"
+                            sx={{
+                              opacity: 0.62,
+                              textTransform: 'uppercase',
+                              letterSpacing: '0.06em',
+                            }}
+                          />
                           <SubtitleIconTypography label={subscription.marketplaceBooking.productVersion.listingMetadata.title ?? 'Subscription'} sx={{ mt: 0.4 }} />
                         </Box>
                         <Chip

@@ -21,4 +21,34 @@ describe('MarketplaceProductBookingPaymentPanel', () => {
     expect(screen.getByText('Time left to pay:', { exact: false })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Pay now' })).toHaveAttribute('href', 'https://checkout.stripe.test/session');
   });
+  it('shows a pending manual payment without a checkout action', () => {
+    render(
+      <MarketplaceProductBookingPaymentPanel
+        checkoutUrl={null}
+        invoiceUrl={null}
+        isPaymentRequired
+        paymentExpiry={null}
+        paymentMethodType="BANK_TRANSFER"
+        paymentStatusLabel="Pending"
+        paymentStatusType="PENDING"
+      />,
+    );
+    expect(screen.getByText(/waiting for your payment to be confirmed/i)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Pay now' })).not.toBeInTheDocument();
+  });
+
+  it('shows a rejected payment rather than a confirmed state', () => {
+    render(
+      <MarketplaceProductBookingPaymentPanel
+        checkoutUrl={null}
+        invoiceUrl={null}
+        isPaymentRequired
+        paymentExpiry={null}
+        paymentStatusLabel="Rejected"
+        paymentStatusType="REJECTED"
+      />,
+    );
+    expect(screen.getByText('Payment status: Rejected')).toBeInTheDocument();
+    expect(screen.queryByText('Payment confirmed')).not.toBeInTheDocument();
+  });
 });

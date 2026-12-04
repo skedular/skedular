@@ -444,11 +444,37 @@ public class BookingRepository(BookingDbContext dbContext, TimeProvider timeProv
         BookingSearchCriteria searchCriteria,
         IReadOnlyList<BookingOrder> orderByFields,
         BookingAccessScope? accessScope,
-        CancellationToken cancellationToken) =>
-        await DbContext.Booking
-            .AddSearchCriteria(searchCriteria, TimeProvider, accessScope)
-            .AddSingleBookingMinimumDependentObjects(false)
+        CancellationToken cancellationToken)
+    {
+        var query = DbContext.Booking.AddSearchCriteria(searchCriteria, TimeProvider, accessScope);
+        if (searchCriteria.UpcomingAtLocation || searchCriteria.LocationTimeZoneUnresolved)
+        {
+            var now = TimeProvider.GetUtcNow();
+            // No real-world time zone is more than one day away from UTC.
+            query = query.Where(booking => booking.Until > now.AddDays(-1));
+            var filters = BookingLocationTimeZoneFilter.Build(now);
+            query = query.Where(searchCriteria.LocationTimeZoneUnresolved ? filters.Unresolved : filters.Upcoming);
+            if (searchCriteria.UpcomingAtLocation && !searchCriteria.LocationTimeZoneUnresolved)
+            {
+                var instantFields = GetLocationInstantPaginationFields();
+                var page = await query.AddSingleBookingMinimumDependentObjects(false)
+                    .ToPaginatedAsync(paginationInputParam, instantFields, booking => booking.Id, cancellationToken);
+                return page;
+            }
+        }
+
+        return await query.AddSingleBookingMinimumDependentObjects(false)
             .ToPaginatedAsync(paginationInputParam, GetPaginationFields(orderByFields), cancellationToken);
+    }
+
+    internal static List<KeysetPaginationField<Database.Entities.Booking>> GetLocationInstantPaginationFields() =>
+    [
+        KeysetPaginationField<Database.Entities.Booking>.Create(
+            "FromInstant",
+            booking => BookingTimeZoneFunctions.ToInstant(
+                booking.InvolvedLocations.Select(location => location.Timezone).FirstOrDefault() ?? "UTC", booking.From.DateTime),
+            OrderDirection.Ascending),
+    ];
 
     private static List<KeysetPaginationField<Database.Entities.Booking>> GetPaginationFields(IReadOnlyList<BookingOrder> orderByFields)
     {

@@ -5,6 +5,9 @@ using Enterprise.Shared.Outbox.Kafka;
 using Enterprise.Shared.Outbox.Temporal;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Booking.Shared.Database;
 
@@ -57,6 +60,18 @@ public class BookingDbContext(DbContextOptions<BookingDbContext> options, Custom
     public DbSet<KafkaOutbox> KafkaOutbox { get; set; }
     public DbSet<TemporalOutbox> TemporalOutbox { get; set; }
     public DbSet<TemporalSignalOutbox> TemporalSignalOutbox { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+        var mappings = this.GetService<IRelationalTypeMappingSource>();
+        var instantMapping = mappings.FindMapping(typeof(DateTimeOffset), "timestamp with time zone");
+        var localMapping = mappings.FindMapping(typeof(DateTime), "timestamp without time zone");
+        builder.HasDbFunction(typeof(BookingTimeZoneFunctions).GetMethod(nameof(BookingTimeZoneFunctions.ToInstant))!)
+            .HasTranslation(args => new SqlFunctionExpression("timezone", args, true, [true, true], typeof(DateTimeOffset), instantMapping));
+        builder.HasDbFunction(typeof(BookingTimeZoneFunctions).GetMethod(nameof(BookingTimeZoneFunctions.ToLocal))!)
+            .HasTranslation(args => new SqlFunctionExpression("timezone", args, true, [true, true], typeof(DateTime), localMapping));
+    }
 
     // ReSharper disable once UnusedType.Global
     public class BookingDbContextDesignFactory : IDesignTimeDbContextFactory<BookingDbContext>

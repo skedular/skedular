@@ -13,6 +13,11 @@ dayjs.extend(utc);
 
 type Props = {
   checkoutUrl: string | null;
+  heading?: string;
+  currentChargeLabel?: string | null;
+  renewalMayChange?: boolean;
+  paymentMethodLabel?: string;
+  renewalLabel?: string | null;
   ctaLabel?: string;
   entityLabel?: string;
   invoices?: readonly InvoiceLinkItem[];
@@ -29,6 +34,11 @@ type Props = {
 
 const MarketplaceProductBookingPaymentPanel = ({
   checkoutUrl,
+  heading = 'Payment progress',
+  currentChargeLabel,
+  renewalMayChange = false,
+  paymentMethodLabel,
+  renewalLabel,
   ctaLabel = 'Pay now',
   entityLabel = 'Booking',
   invoices = [],
@@ -69,14 +79,17 @@ const MarketplaceProductBookingPaymentPanel = ({
   return (
     <Card sx={{ mt: 2.5, borderRadius: 3, border: 1, borderColor: (theme) => theme.palette.divider }}>
       <CardContent sx={{ p: 2.5 }}>
-        <CaptionIconTypography label="Payment progress" sx={{ letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.68 }} />
-        <SubtitleIconTypography label={isSettled ? `${entityLabel} ready` : `${entityLabel} created`} sx={{ mt: 1 }} />
+        <CaptionIconTypography label={heading} sx={{ letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.68 }} />
+        <SubtitleIconTypography
+          label={paymentStatusType === 'CONFIRMED' ? 'Payment confirmed' : paymentStatusType === 'NO_PAYMENT_REQUIRED' ? 'No payment required' : 'Payment status'}
+          sx={{ mt: 1 }}
+        />
         <BodyIconTypography
           label={
             isSettled
               ? paymentStatusType === 'NO_PAYMENT_REQUIRED'
                 ? `No payment is due for this ${entityLabel.toLowerCase()}.`
-                : 'Your payment has been confirmed.'
+                : 'Your payment for this period has been confirmed.'
               : isWaitingForCheckout
                 ? 'We are preparing your payment link. This screen updates automatically when checkout is ready.'
                 : isWaitingForManualConfirmation
@@ -87,7 +100,11 @@ const MarketplaceProductBookingPaymentPanel = ({
           }
           sx={{ mt: 1, opacity: 0.82 }}
         />
-        {isPaymentRequired && paymentStatusType === 'PENDING' ? (
+        {currentChargeLabel ? <BodyIconTypography label={`Current period: ${currentChargeLabel}`} sx={{ mt: 1 }} /> : null}
+        {renewalMayChange ? <BodyIconTypography label="The renewal price may change with the plan's current pricing." sx={{ mt: 0.5, color: 'text.secondary' }} /> : null}
+        {paymentMethodLabel ? <BodyIconTypography label={`Payment method: ${paymentMethodLabel}`} sx={{ mt: 1 }} /> : null}
+        {renewalLabel ? <BodyIconTypography label={`Next renewal: ${renewalLabel}`} sx={{ mt: 0.5 }} /> : null}
+        {isPaymentRequired && paymentStatusType === 'PENDING' && paymentExpiry ? (
           <BodyIconTypography label={`Time left to pay: ${timeLeftToPay ?? 'Expired'}`} sx={{ mt: 1, color: 'error.main' }} />
         ) : null}
         {paymentInstructions ? <BodyIconTypography label={paymentInstructions} sx={{ mt: 1, opacity: 0.82 }} /> : null}

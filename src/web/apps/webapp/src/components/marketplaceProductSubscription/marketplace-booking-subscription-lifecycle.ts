@@ -9,6 +9,7 @@ type Input = {
   autoRenew: boolean;
   cancelAtPeriodEnd: boolean;
   isCancelled?: boolean;
+  statusType?: string;
   fallbackActiveLabel?: string;
 };
 
@@ -16,6 +17,7 @@ export const toMarketplaceBookingSubscriptionLifecycleDisplay = ({
   autoRenew,
   cancelAtPeriodEnd,
   isCancelled = false,
+  statusType = 'ACTIVE',
   fallbackActiveLabel = 'Active',
 }: Input): MarketplaceBookingSubscriptionLifecycleDisplay => {
   if (isCancelled) {
@@ -23,7 +25,16 @@ export const toMarketplaceBookingSubscriptionLifecycleDisplay = ({
       statusLabel: 'Cancelled',
       statusColor: 'default',
       nextRenewalFallbackLabel: 'No further renewals',
-      renewalLabel: 'Cancelled immediately',
+      renewalLabel: 'No further renewals',
+    };
+  }
+
+  if (statusType === 'RENEWAL_FAILED' || statusType === 'PAUSED' || statusType === 'EXPIRED') {
+    return {
+      statusLabel: fallbackActiveLabel,
+      statusColor: statusType === 'RENEWAL_FAILED' ? 'warning' : 'default',
+      nextRenewalFallbackLabel: 'Not scheduled',
+      renewalLabel: statusType === 'RENEWAL_FAILED' ? 'Renewal failed' : statusType === 'PAUSED' ? 'Paused' : 'Expired',
     };
   }
 

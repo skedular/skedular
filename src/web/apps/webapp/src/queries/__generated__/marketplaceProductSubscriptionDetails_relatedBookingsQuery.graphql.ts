@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9f7451416292bfbc70a9f9bf1ed23bd6>>
+ * @generated SignedSource<<975a4f00737e1dafcd3807fd3c6c741d>>
  * @lightSyntaxTransform
  */
 
@@ -10,13 +10,13 @@
 import { ConcreteRequest } from 'relay-runtime';
 export type PaymentStatus = "CONFIRMED" | "EXPIRED" | "NOT_SET" | "NO_PAYMENT_REQUIRED" | "PENDING" | "RECORD_NEVER_CREATED" | "REJECTED" | "%future added value";
 export type marketplaceProductSubscriptionDetails_relatedBookingsQuery$variables = {
+  hasRecurringBookings: boolean;
   organizationCustomDomain: string;
   recurringBookingIds?: ReadonlyArray<string> | null | undefined;
   relatedBookingsFirst: number;
-  today: any;
 };
 export type marketplaceProductSubscriptionDetails_relatedBookingsQuery$data = {
-  readonly bookings: {
+  readonly bookings?: {
     readonly edges: ReadonlyArray<{
       readonly node: {
         readonly bookingResources: ReadonlyArray<{
@@ -46,6 +46,18 @@ export type marketplaceProductSubscriptionDetails_relatedBookingsQuery$data = {
     }>;
     readonly totalCount: number;
   };
+  readonly unresolved?: {
+    readonly edges: ReadonlyArray<{
+      readonly node: {
+        readonly from: any;
+        readonly id: string;
+        readonly involvedLocations: ReadonlyArray<{
+          readonly name: string;
+        }>;
+      };
+    }>;
+    readonly totalCount: number;
+  };
 };
 export type marketplaceProductSubscriptionDetails_relatedBookingsQuery = {
   response: marketplaceProductSubscriptionDetails_relatedBookingsQuery$data;
@@ -53,91 +65,95 @@ export type marketplaceProductSubscriptionDetails_relatedBookingsQuery = {
 };
 
 const node: ConcreteRequest = (function(){
-var v0 = [
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "organizationCustomDomain"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "recurringBookingIds"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "relatedBookingsFirst"
-  },
-  {
-    "defaultValue": null,
-    "kind": "LocalArgument",
-    "name": "today"
-  }
-],
-v1 = [
-  {
-    "kind": "Variable",
-    "name": "first",
-    "variableName": "relatedBookingsFirst"
-  },
-  {
-    "kind": "Literal",
-    "name": "orderBy",
-    "value": [
-      {
-        "direction": "ASCENDING",
-        "field": "FROM"
-      }
-    ]
-  },
+var v0 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "hasRecurringBookings"
+},
+v1 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "organizationCustomDomain"
+},
+v2 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "recurringBookingIds"
+},
+v3 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "relatedBookingsFirst"
+},
+v4 = {
+  "kind": "Variable",
+  "name": "first",
+  "variableName": "relatedBookingsFirst"
+},
+v5 = {
+  "kind": "Literal",
+  "name": "orderBy",
+  "value": [
+    {
+      "direction": "ASCENDING",
+      "field": "FROM"
+    }
+  ]
+},
+v6 = {
+  "kind": "Literal",
+  "name": "channel",
+  "value": "MARKETPLACE"
+},
+v7 = {
+  "kind": "Literal",
+  "name": "includeMineOnly",
+  "value": true
+},
+v8 = {
+  "kind": "Variable",
+  "name": "organizationCustomDomain",
+  "variableName": "organizationCustomDomain"
+},
+v9 = {
+  "kind": "Variable",
+  "name": "recurringBookingIds",
+  "variableName": "recurringBookingIds"
+},
+v10 = [
+  (v4/*:: as any*/),
+  (v5/*:: as any*/),
   {
     "fields": [
+      (v6/*:: as any*/),
+      (v7/*:: as any*/),
+      (v8/*:: as any*/),
+      (v9/*:: as any*/),
       {
         "kind": "Literal",
-        "name": "channel",
-        "value": "MARKETPLACE"
-      },
-      {
-        "kind": "Variable",
-        "name": "fromGte",
-        "variableName": "today"
-      },
-      {
-        "kind": "Literal",
-        "name": "includeMineOnly",
+        "name": "upcomingAtLocation",
         "value": true
-      },
-      {
-        "kind": "Variable",
-        "name": "organizationCustomDomain",
-        "variableName": "organizationCustomDomain"
-      },
-      {
-        "kind": "Variable",
-        "name": "recurringBookingIds",
-        "variableName": "recurringBookingIds"
       }
     ],
     "kind": "ObjectValue",
     "name": "where"
   }
 ],
-v2 = {
+v11 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "totalCount",
   "storageKey": null
 },
-v3 = {
+v12 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 },
-v4 = {
+v13 = {
   "alias": null,
   "args": null,
   "concreteType": "RecurringBookingDetails",
@@ -145,39 +161,39 @@ v4 = {
   "name": "recurringBooking",
   "plural": false,
   "selections": [
-    (v3/*:: as any*/)
+    (v12/*:: as any*/)
   ],
   "storageKey": null
 },
-v5 = {
+v14 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "hasRecurringInstanceOverrides",
   "storageKey": null
 },
-v6 = {
+v15 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "from",
   "storageKey": null
 },
-v7 = {
+v16 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "until",
   "storageKey": null
 },
-v8 = {
+v17 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "name",
   "storageKey": null
 },
-v9 = {
+v18 = {
   "alias": null,
   "args": null,
   "concreteType": "Booking_LocationDetails",
@@ -185,11 +201,11 @@ v9 = {
   "name": "involvedLocations",
   "plural": true,
   "selections": [
-    (v8/*:: as any*/)
+    (v17/*:: as any*/)
   ],
   "storageKey": null
 },
-v10 = {
+v19 = {
   "alias": null,
   "args": null,
   "concreteType": "BookingResourceDetails",
@@ -205,22 +221,22 @@ v10 = {
       "name": "resource",
       "plural": false,
       "selections": [
-        (v3/*:: as any*/),
-        (v8/*:: as any*/)
+        (v12/*:: as any*/),
+        (v17/*:: as any*/)
       ],
       "storageKey": null
     }
   ],
   "storageKey": null
 },
-v11 = {
+v20 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "quantity",
   "storageKey": null
 },
-v12 = {
+v21 = {
   "alias": null,
   "args": null,
   "concreteType": "PaymentStatusDetails",
@@ -235,59 +251,127 @@ v12 = {
       "name": "type",
       "storageKey": null
     },
-    (v8/*:: as any*/)
+    (v17/*:: as any*/)
+  ],
+  "storageKey": null
+},
+v22 = {
+  "alias": "unresolved",
+  "args": [
+    (v4/*:: as any*/),
+    (v5/*:: as any*/),
+    {
+      "fields": [
+        (v6/*:: as any*/),
+        (v7/*:: as any*/),
+        {
+          "kind": "Literal",
+          "name": "locationTimeZoneUnresolved",
+          "value": true
+        },
+        (v8/*:: as any*/),
+        (v9/*:: as any*/)
+      ],
+      "kind": "ObjectValue",
+      "name": "where"
+    }
+  ],
+  "concreteType": "ConnectionOfBookingEdge",
+  "kind": "LinkedField",
+  "name": "bookings",
+  "plural": false,
+  "selections": [
+    (v11/*:: as any*/),
+    {
+      "alias": null,
+      "args": null,
+      "concreteType": "BookingEdge",
+      "kind": "LinkedField",
+      "name": "edges",
+      "plural": true,
+      "selections": [
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "BookingDetails",
+          "kind": "LinkedField",
+          "name": "node",
+          "plural": false,
+          "selections": [
+            (v12/*:: as any*/),
+            (v15/*:: as any*/),
+            (v18/*:: as any*/)
+          ],
+          "storageKey": null
+        }
+      ],
+      "storageKey": null
+    }
   ],
   "storageKey": null
 };
 return {
   "fragment": {
-    "argumentDefinitions": (v0/*:: as any*/),
+    "argumentDefinitions": [
+      (v0/*:: as any*/),
+      (v1/*:: as any*/),
+      (v2/*:: as any*/),
+      (v3/*:: as any*/)
+    ],
     "kind": "Fragment",
     "metadata": null,
     "name": "marketplaceProductSubscriptionDetails_relatedBookingsQuery",
     "selections": [
       {
-        "alias": null,
-        "args": (v1/*:: as any*/),
-        "concreteType": "ConnectionOfBookingEdge",
-        "kind": "LinkedField",
-        "name": "bookings",
-        "plural": false,
+        "condition": "hasRecurringBookings",
+        "kind": "Condition",
+        "passingValue": true,
         "selections": [
-          (v2/*:: as any*/),
           {
             "alias": null,
-            "args": null,
-            "concreteType": "BookingEdge",
+            "args": (v10/*:: as any*/),
+            "concreteType": "ConnectionOfBookingEdge",
             "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
+            "name": "bookings",
+            "plural": false,
             "selections": [
+              (v11/*:: as any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "BookingDetails",
+                "concreteType": "BookingEdge",
                 "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
+                "name": "edges",
+                "plural": true,
                 "selections": [
-                  (v3/*:: as any*/),
-                  (v4/*:: as any*/),
-                  (v5/*:: as any*/),
-                  (v6/*:: as any*/),
-                  (v7/*:: as any*/),
-                  (v9/*:: as any*/),
-                  (v10/*:: as any*/),
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "MarketplaceBookingDetails",
+                    "concreteType": "BookingDetails",
                     "kind": "LinkedField",
-                    "name": "marketplaceBooking",
+                    "name": "node",
                     "plural": false,
                     "selections": [
-                      (v11/*:: as any*/),
-                      (v12/*:: as any*/)
+                      (v12/*:: as any*/),
+                      (v13/*:: as any*/),
+                      (v14/*:: as any*/),
+                      (v15/*:: as any*/),
+                      (v16/*:: as any*/),
+                      (v18/*:: as any*/),
+                      (v19/*:: as any*/),
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "MarketplaceBookingDetails",
+                        "kind": "LinkedField",
+                        "name": "marketplaceBooking",
+                        "plural": false,
+                        "selections": [
+                          (v20/*:: as any*/),
+                          (v21/*:: as any*/)
+                        ],
+                        "storageKey": null
+                      }
                     ],
                     "storageKey": null
                   }
@@ -296,9 +380,9 @@ return {
               }
             ],
             "storageKey": null
-          }
-        ],
-        "storageKey": null
+          },
+          (v22/*:: as any*/)
+        ]
       }
     ],
     "type": "Query",
@@ -306,53 +390,66 @@ return {
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": (v0/*:: as any*/),
+    "argumentDefinitions": [
+      (v1/*:: as any*/),
+      (v2/*:: as any*/),
+      (v3/*:: as any*/),
+      (v0/*:: as any*/)
+    ],
     "kind": "Operation",
     "name": "marketplaceProductSubscriptionDetails_relatedBookingsQuery",
     "selections": [
       {
-        "alias": null,
-        "args": (v1/*:: as any*/),
-        "concreteType": "ConnectionOfBookingEdge",
-        "kind": "LinkedField",
-        "name": "bookings",
-        "plural": false,
+        "condition": "hasRecurringBookings",
+        "kind": "Condition",
+        "passingValue": true,
         "selections": [
-          (v2/*:: as any*/),
           {
             "alias": null,
-            "args": null,
-            "concreteType": "BookingEdge",
+            "args": (v10/*:: as any*/),
+            "concreteType": "ConnectionOfBookingEdge",
             "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
+            "name": "bookings",
+            "plural": false,
             "selections": [
+              (v11/*:: as any*/),
               {
                 "alias": null,
                 "args": null,
-                "concreteType": "BookingDetails",
+                "concreteType": "BookingEdge",
                 "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
+                "name": "edges",
+                "plural": true,
                 "selections": [
-                  (v3/*:: as any*/),
-                  (v4/*:: as any*/),
-                  (v5/*:: as any*/),
-                  (v6/*:: as any*/),
-                  (v7/*:: as any*/),
-                  (v9/*:: as any*/),
-                  (v10/*:: as any*/),
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "MarketplaceBookingDetails",
+                    "concreteType": "BookingDetails",
                     "kind": "LinkedField",
-                    "name": "marketplaceBooking",
+                    "name": "node",
                     "plural": false,
                     "selections": [
-                      (v11/*:: as any*/),
                       (v12/*:: as any*/),
-                      (v3/*:: as any*/)
+                      (v13/*:: as any*/),
+                      (v14/*:: as any*/),
+                      (v15/*:: as any*/),
+                      (v16/*:: as any*/),
+                      (v18/*:: as any*/),
+                      (v19/*:: as any*/),
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "MarketplaceBookingDetails",
+                        "kind": "LinkedField",
+                        "name": "marketplaceBooking",
+                        "plural": false,
+                        "selections": [
+                          (v20/*:: as any*/),
+                          (v21/*:: as any*/),
+                          (v12/*:: as any*/)
+                        ],
+                        "storageKey": null
+                      }
                     ],
                     "storageKey": null
                   }
@@ -361,23 +458,23 @@ return {
               }
             ],
             "storageKey": null
-          }
-        ],
-        "storageKey": null
+          },
+          (v22/*:: as any*/)
+        ]
       }
     ]
   },
   "params": {
-    "cacheID": "4e3cdbaeb70cf6c5a98b2ae91773b4fd",
+    "cacheID": "bfa1977d08888372cf389722ac57009c",
     "id": null,
     "metadata": {},
     "name": "marketplaceProductSubscriptionDetails_relatedBookingsQuery",
     "operationKind": "query",
-    "text": "query marketplaceProductSubscriptionDetails_relatedBookingsQuery(\n  $organizationCustomDomain: String!\n  $recurringBookingIds: [String!]\n  $relatedBookingsFirst: Int!\n  $today: DateTime!\n) {\n  bookings(first: $relatedBookingsFirst, where: {includeMineOnly: true, organizationCustomDomain: $organizationCustomDomain, channel: MARKETPLACE, recurringBookingIds: $recurringBookingIds, fromGte: $today}, orderBy: [{field: FROM, direction: ASCENDING}]) {\n    totalCount\n    edges {\n      node {\n        id\n        recurringBooking {\n          id\n        }\n        hasRecurringInstanceOverrides\n        from\n        until\n        involvedLocations {\n          name\n        }\n        bookingResources {\n          resource {\n            id\n            name\n          }\n        }\n        marketplaceBooking {\n          quantity\n          paymentStatus {\n            type\n            name\n          }\n          id\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query marketplaceProductSubscriptionDetails_relatedBookingsQuery(\n  $organizationCustomDomain: String!\n  $recurringBookingIds: [String!]\n  $relatedBookingsFirst: Int!\n  $hasRecurringBookings: Boolean!\n) {\n  bookings(first: $relatedBookingsFirst, where: {includeMineOnly: true, organizationCustomDomain: $organizationCustomDomain, channel: MARKETPLACE, recurringBookingIds: $recurringBookingIds, upcomingAtLocation: true}, orderBy: [{field: FROM, direction: ASCENDING}]) @include(if: $hasRecurringBookings) {\n    totalCount\n    edges {\n      node {\n        id\n        recurringBooking {\n          id\n        }\n        hasRecurringInstanceOverrides\n        from\n        until\n        involvedLocations {\n          name\n        }\n        bookingResources {\n          resource {\n            id\n            name\n          }\n        }\n        marketplaceBooking {\n          quantity\n          paymentStatus {\n            type\n            name\n          }\n          id\n        }\n      }\n    }\n  }\n  unresolved: bookings(first: $relatedBookingsFirst, where: {includeMineOnly: true, organizationCustomDomain: $organizationCustomDomain, channel: MARKETPLACE, recurringBookingIds: $recurringBookingIds, locationTimeZoneUnresolved: true}, orderBy: [{field: FROM, direction: ASCENDING}]) @include(if: $hasRecurringBookings) {\n    totalCount\n    edges {\n      node {\n        id\n        from\n        involvedLocations {\n          name\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "e3b49129b9cac9a838fede2a66c57007";
+(node as any).hash = "e914fbce7a98140bbabf70660fb9fba9";
 
 export default node;

@@ -25,7 +25,11 @@ public record BookingSearchCriteria(
     IReadOnlyList<string> TeamIds,
     IReadOnlyList<string> CustomerIds,
     IReadOnlyList<string> RecurringBookingIds,
-    string? EntitlementId);
+    string? EntitlementId)
+{
+    public bool UpcomingAtLocation { get; init; }
+    public bool LocationTimeZoneUnresolved { get; init; }
+}
 
 public record BookingAccessScope(
     IReadOnlyList<string> OrganizationIds,

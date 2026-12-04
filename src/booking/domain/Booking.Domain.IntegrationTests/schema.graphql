@@ -1308,6 +1308,8 @@ input BookingOrderInput {
 }
 
 input BookingWhereInput {
+  upcomingAtLocation: Boolean
+  locationTimeZoneUnresolved: Boolean
   fromGt: DateTime
   fromGte: DateTime
   fromLt: DateTime
