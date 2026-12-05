@@ -7,6 +7,7 @@ import { ZoneSelector } from '@/components/organization/zoneSelector';
 import type { organizationLocations_locations_availableOrganizationResources_query$key } from '@/queries/__generated__/organizationLocations_locations_availableOrganizationResources_query.graphql';
 import type { organizationLocations_locations_availableOrganizationResources_refetchableFragment } from '@/queries/__generated__/organizationLocations_locations_availableOrganizationResources_refetchableFragment.graphql';
 import type { organizationLocations_rootQuery } from '@/queries/__generated__/organizationLocations_rootQuery.graphql';
+import Button from '@mui/material/Button';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Box from '@mui/system/Box';
@@ -196,17 +197,24 @@ const OrganizationLocations = ({ queryReference, onReloadRequired, organizationC
     updateFilterUrl({ phoneStartsWith: event.target.value });
   };
 
-  if (!rootDataRefetchable.locations || !rootDataRefetchable.availableResources || !rootData.organization) {
+  if (!rootDataRefetchable.locations || !rootData.organization) {
     return null;
   }
 
-  const pageActions = <>{rootData.organization?.canModify && <NewLocationButton rootDataRelay={rootData} organizationCustomDomain={organizationCustomDomain} />}</>;
+  const pageActions = (
+    <>
+      {rootData.organization?.canModify && (
+        <NewLocationButton rootDataRelay={rootData} organizationCustomDomain={organizationCustomDomain} variant="contained" size="medium" label="Add location" />
+      )}
+    </>
+  );
 
   const pageToolbar = (
     <StackColumn spacing={1.5}>
       <GridContainer spacing={1} sx={{ alignItems: 'center' }}>
         <ZoneSelector key={`zone-${zoneId ?? 'all'}`} rootDataRelay={rootData} onChange={handleZoneTypeChanged} defaultValue={zoneId} />
         <CustomTagSelector key={`tag-${customTagId ?? 'all'}`} rootDataRelay={rootData} onChange={handleCustomTagChanged} defaultValue={customTagId} />
+        {(zoneId || customTagId) && <Button onClick={() => updateFilterUrl({ zoneId: undefined, customTagId: undefined })}>Clear filters</Button>}
       </GridContainer>
 
       {organizationCustomDomain === 'skedularpubliclocations' && (
@@ -234,7 +242,12 @@ const OrganizationLocations = ({ queryReference, onReloadRequired, organizationC
   );
 
   return (
-    <OrganizationLocationsPageShell actions={pageActions} toolbar={pageToolbar} isEmpty={locations.length === 0}>
+    <OrganizationLocationsPageShell
+      actions={pageActions}
+      toolbar={pageToolbar}
+      isEmpty={locations.length === 0}
+      emptyMessage={zoneId || customTagId ? 'No locations match the selected filters.' : 'No locations yet'}
+    >
       <Box
         sx={{
           display: 'grid',
@@ -251,8 +264,8 @@ const OrganizationLocations = ({ queryReference, onReloadRequired, organizationC
           const resourcesCount = location.resources.totalCount;
           const availableResourcesCount = rootDataRefetchable.availableResources
             ? rootDataRefetchable.availableResources.filter((resources) => resources.location?.uniqueId === location.id).length
-            : 0;
-          const availablePercentage = resourcesCount > 0 ? (availableResourcesCount / resourcesCount) * 100 : 0;
+            : null;
+          const availablePercentage = availableResourcesCount !== null && resourcesCount > 0 ? (availableResourcesCount / resourcesCount) * 100 : 0;
 
           return (
             <LocationCard
@@ -265,6 +278,7 @@ const OrganizationLocations = ({ queryReference, onReloadRequired, organizationC
               connectionIds={connectionIds}
               availableResourcesCount={availableResourcesCount}
               availablePercentage={availablePercentage}
+              availabilityFiltered={Boolean(zoneId || customTagId)}
             />
           );
         })}

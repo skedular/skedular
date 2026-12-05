@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import BookingCard from './booking-card';
 
@@ -141,17 +141,29 @@ describe('BookingCard', () => {
     expect(screen.getByText('Operations')).toBeInTheDocument();
     expect(screen.getByText('Recurring')).toBeInTheDocument();
     expect(screen.queryByText('People')).not.toBeInTheDocument();
-    expect(screen.getByText('Booking details')).toBeInTheDocument();
+    expect(screen.queryByText('Booking details')).not.toBeInTheDocument();
     expect(screen.getByText('Sam Carter, Alex Ng')).toBeInTheDocument();
-    expect(screen.getByText('Desk A1')).toBeInTheDocument();
-    expect(screen.getByText('Monitor')).toBeInTheDocument();
-    expect(screen.getByText('North Wing')).toBeInTheDocument();
+    expect(screen.getByText('Desk A1 · Zones: North Wing')).toBeInTheDocument();
+    expect(screen.queryByText('Monitor')).not.toBeInTheDocument();
     expect(screen.getByText('Needs projector access')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'View occurrence details' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'HQ Level 3 · Zones: North Wing' })).toHaveAttribute('href', '/bookings/booking-1');
     expect(screen.getByRole('button', { name: 'Remove this occurrence' })).toBeInTheDocument();
     expect(screen.queryByText('Weekly recurring booking')).not.toBeInTheDocument();
     expect(screen.queryByText('Recurring booking')).not.toBeInTheDocument();
     expect(screen.queryByText('Open booking')).not.toBeInTheDocument();
+  });
+
+  it('opens the booking from card content without intercepting actions or text selection', () => {
+    render(<BookingCard rootDataRelay={{} as never} bookingDetailsRelay={{} as never} organizationCustomDomain="acme" connectionIds={[]} canJoinBooking />);
+    fireEvent.click(screen.getByText('Sam Carter, Alex Ng'));
+    expect(pushMock).toHaveBeenCalledWith('/bookings/booking-1');
+    pushMock.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'Open booking actions' }));
+    expect(pushMock).not.toHaveBeenCalled();
+    const selection = vi.spyOn(window, 'getSelection').mockReturnValue({ toString: () => 'Sam' } as Selection);
+    fireEvent.click(screen.getByText('Sam Carter, Alex Ng'));
+    expect(pushMock).not.toHaveBeenCalled();
+    selection.mockRestore();
   });
 
   it('offers occurrence and series edit and delete actions for private recurring bookings', () => {
@@ -168,7 +180,7 @@ describe('BookingCard', () => {
 
     render(<BookingCard rootDataRelay={{} as never} bookingDetailsRelay={{} as never} organizationCustomDomain="acme" connectionIds={[]} canJoinBooking />);
 
-    expect(screen.getByRole('button', { name: 'View occurrence details' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'HQ Level 3 · Zones: North Wing' })).toHaveAttribute('href', '/bookings/booking-1');
     expect(screen.getByRole('button', { name: 'Remove this occurrence' })).toBeInTheDocument();
     expect(lastMenuOptions.map((item) => item.label)).toContain('Edit recurring booking');
     expect(lastMenuOptions.map((item) => item.label)).toContain('Remove recurring series');

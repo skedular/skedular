@@ -130,10 +130,8 @@ describe('MyBookingCard', () => {
     expect(screen.getByText('Level 2 Hot Desk')).toBeInTheDocument();
     expect(screen.getByText('Operations')).toBeInTheDocument();
     expect(screen.getByText('Recurring')).toBeInTheDocument();
-    expect(screen.getByText('Booking details')).toBeInTheDocument();
-    expect(screen.getByText('Desk A1')).toBeInTheDocument();
-    expect(screen.getByText('Monitor')).toBeInTheDocument();
-    expect(screen.getByText('North Wing')).toBeInTheDocument();
+    expect(screen.getByText('Desk A1 · Zones: North Wing')).toBeInTheDocument();
+    expect(screen.queryByText('Monitor')).not.toBeInTheDocument();
     expect(screen.getByText('Bring laptop')).toBeInTheDocument();
     expect(screen.queryByText('Weekly recurring booking')).not.toBeInTheDocument();
     expect(screen.queryByText('Recurring booking')).not.toBeInTheDocument();

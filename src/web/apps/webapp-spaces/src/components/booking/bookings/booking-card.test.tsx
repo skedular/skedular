@@ -33,8 +33,22 @@ const bookingFragmentData = {
   category: { category: 'PRIVATE', name: 'Private' },
   channel: { channel: 'MARKETPLACE', name: 'Marketplace' },
   involvedCustomers: [
-    { id: 'customer-1', givenName: 'Sam', middleName: null, familyName: 'Carter', name: 'Sam Carter', photoUrl: null },
-    { id: 'customer-2', givenName: 'Alex', middleName: null, familyName: 'Ng', name: 'Alex Ng', photoUrl: null },
+    {
+      id: 'customer-1',
+      givenName: 'Sam',
+      middleName: null,
+      familyName: 'Carter',
+      name: 'Sam Carter',
+      photoUrl: null,
+    },
+    {
+      id: 'customer-2',
+      givenName: 'Alex',
+      middleName: null,
+      familyName: 'Ng',
+      name: 'Alex Ng',
+      photoUrl: null,
+    },
   ],
   involvedOrganizations: [{ id: 'organization-1' }],
   involvedLocations: [{ uniqueId: 'location-1', name: 'HQ Level 3' }],
@@ -98,15 +112,36 @@ vi.mock('@/components/moreActionsMenu', () => ({
     return null;
   },
   moreActionsMenuAllOptions: {
+    ViewInvoice: { id: 'ViewInvoice', label: 'View invoice' },
+    ViewSubscription: { id: 'ViewSubscription', label: 'Subscription details' },
+    ViewEntitlement: { id: 'ViewEntitlement', label: 'Entitlement details' },
     EditBooking: { id: 'EditBooking', label: 'Edit Booking' },
-    EditRecurringBooking: { id: 'EditRecurringBooking', label: 'Edit recurring booking' },
+    EditRecurringBooking: {
+      id: 'EditRecurringBooking',
+      label: 'Edit recurring booking',
+    },
     DeleteBooking: { id: 'DeleteBooking', label: 'Delete Booking' },
-    DeleteRecurringBooking: { id: 'DeleteRecurringBooking', label: 'Remove recurring series' },
-    ConfirmBookingPayment: { id: 'ConfirmBookingPayment', label: 'Confirm Booking Payment' },
-    RejectBookingPayment: { id: 'RejectBookingPayment', label: 'Reject Booking Payment' },
-    MakeBookingPaymentNotRequired: { id: 'MakeBookingPaymentNotRequired', label: 'Make Booking Payment Not Required' },
+    DeleteRecurringBooking: {
+      id: 'DeleteRecurringBooking',
+      label: 'Remove recurring series',
+    },
+    ConfirmBookingPayment: {
+      id: 'ConfirmBookingPayment',
+      label: 'Confirm Booking Payment',
+    },
+    RejectBookingPayment: {
+      id: 'RejectBookingPayment',
+      label: 'Reject Booking Payment',
+    },
+    MakeBookingPaymentNotRequired: {
+      id: 'MakeBookingPaymentNotRequired',
+      label: 'Make Booking Payment Not Required',
+    },
   },
   MoreActionsMenuOptionType: {
+    ViewInvoice: 'ViewInvoice',
+    ViewSubscription: 'ViewSubscription',
+    ViewEntitlement: 'ViewEntitlement',
     EditBooking: 'EditBooking',
     EditRecurringBooking: 'EditRecurringBooking',
     DeleteBooking: 'DeleteBooking',
@@ -178,14 +213,13 @@ describe('BookingCard', () => {
     expect(screen.getByText('Confirmed')).toBeInTheDocument();
     expect(screen.getByText('Recurring')).toBeInTheDocument();
     expect(screen.queryByText('People')).not.toBeInTheDocument();
-    expect(screen.getByText('Booking details')).toBeInTheDocument();
+    expect(screen.queryByText('Booking details')).not.toBeInTheDocument();
     expect(screen.getByText('Sam Carter, Alex Ng')).toBeInTheDocument();
-    expect(screen.getByText('Desk A1')).toBeInTheDocument();
-    expect(screen.getByText('Monitor')).toBeInTheDocument();
-    expect(screen.getByText('North Wing')).toBeInTheDocument();
+    expect(screen.getByText('Desk A1 · Zones: North Wing')).toBeInTheDocument();
+    expect(screen.queryByText('Monitor')).not.toBeInTheDocument();
     expect(screen.getByText('Needs projector access')).toBeInTheDocument();
-    expect(screen.getByText('View Invoice')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'View details' })).toBeInTheDocument();
+    expect(lastMenuOptions.map((item) => item.label)).toContain('View invoice');
+    expect(screen.getByRole('link', { name: 'HQ Level 3 · Zones: North Wing' })).toHaveAttribute('href', '/bookings/booking-1');
     expect(screen.queryByText('Weekly recurring booking')).not.toBeInTheDocument();
     expect(screen.queryByText('Recurring booking')).not.toBeInTheDocument();
     expect(screen.queryByText('Open booking')).not.toBeInTheDocument();
@@ -215,7 +249,7 @@ describe('BookingCard', () => {
       />,
     );
 
-    expect(screen.getByRole('button', { name: 'View occurrence details' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'HQ Level 3 · Zones: North Wing' })).toHaveAttribute('href', '/bookings/booking-1');
     expect(screen.getByRole('button', { name: 'Remove this occurrence' })).toBeInTheDocument();
     expect(lastMenuOptions.map((item) => item.label)).toContain('Edit recurring booking');
     expect(lastMenuOptions.map((item) => item.label)).toContain('Remove recurring series');
@@ -231,9 +265,11 @@ describe('BookingCard', () => {
         organizationCustomDomain="acme"
         connectionIds={[]}
         canJoinBooking
-        recurringMarketplaceSubscriptionIds={{ 'recurring-booking-1': 'subscription-1' }}
+        recurringMarketplaceSubscriptionIds={{
+          'recurring-booking-1': 'subscription-1',
+        }}
       />,
     );
-    expect(screen.getByRole('link', { name: 'Subscription details' })).toHaveAttribute('href', '/subscriptions/subscription-1');
+    expect(lastMenuOptions).toContainEqual(expect.objectContaining({ label: 'Subscription details', href: '/subscriptions/subscription-1' }));
   });
 });

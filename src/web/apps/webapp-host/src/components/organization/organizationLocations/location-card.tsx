@@ -1,19 +1,12 @@
+import { formatLocationAddress } from '@skedular/ui';
+import { shouldNavigateCard } from '@skedular/ui';
 import { EllipseMenuIcon, LocationIcon } from '@/components/icons';
 import { getOrganizationBookingsBaseLink, getOrganizationLocationBaseLink } from '@/components/links';
 import { MoreActionsMenu, moreActionsMenuAllOptions, MoreActionsMenuItemType, MoreActionsMenuOptionType } from '@/components/moreActionsMenu';
 import { errorNotificationOptions, NotificationContent } from '@/components/notification';
 import { DialogTransition } from '@/components/transitions';
 import { getRelayErrorMessage, useIntegratedPlatform } from '@skedular/shared';
-import {
-  BodyIconTypography,
-  DefaultDialogTitle,
-  LeadIconTypography,
-  SmallIconTypography,
-  StackColumn,
-  StackRow,
-  SubtitleIconTypography,
-  TwoButtonsDialogActions,
-} from '@skedular/ui';
+import { bookingCardSx, BodyIconTypography, DefaultDialogTitle, LeadIconTypography, SmallIconTypography, StackColumn, StackRow, TwoButtonsDialogActions } from '@skedular/ui';
 
 import type { locationCard_addCustomerPreferredLocationMutation } from '@/queries/__generated__/locationCard_addCustomerPreferredLocationMutation.graphql';
 import type { locationCard_deleteLocationMutation } from '@/queries/__generated__/locationCard_deleteLocationMutation.graphql';
@@ -25,11 +18,9 @@ import CardContent from '@mui/material/CardContent';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
-import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import Link from '@mui/material/Link';
 import Tooltip from '@mui/material/Tooltip';
-import type { SxProps, Theme } from '@mui/system';
 import Box from '@mui/system/Box';
 import Image from 'next/image';
 import NextLink from 'next/link';
@@ -262,39 +253,19 @@ const LocationCard = ({ rootDataRelay, locationDetailsRelay, connectionIds }: Pr
 
   const productsCount = locationDetails.products.length;
   const primaryFeatureImage = locationDetails.featureImages[0]?.thumbnail?.url ?? locationDetails.featureImages[0]?.original?.url;
-  const fullAddressLabel = locationDetails.physicalAddress?.multilinesFormattedAddress?.trim() ?? 'No address configured';
-  const compactAddressLabel =
-    fullAddressLabel === 'No address configured'
-      ? fullAddressLabel
-      : fullAddressLabel
-          .split('\n')
-          .map((line) => line.trim())
-          .filter(Boolean)
-          .join(', ');
-
-  const sectionSx: SxProps<Theme> = {
-    border: 1,
-    borderColor: (theme) => (theme.palette.mode === 'light' ? 'rgba(15, 23, 42, 0.08)' : theme.palette.divider),
-    borderRadius: 3,
-    p: 1.25,
-    backgroundColor: (theme) => (theme.palette.mode === 'light' ? 'rgba(15, 23, 42, 0.02)' : 'transparent'),
-  };
+  const fullAddressLabel = formatLocationAddress(locationDetails.physicalAddress?.multilinesFormattedAddress) || 'No address configured';
+  const compactAddressLabel = fullAddressLabel;
 
   return (
     <>
       <Card
-        sx={{
-          width: '100%',
-          height: '100%',
-          borderRadius: 4,
-          border: 1,
-          borderColor: (theme) => (theme.palette.mode === 'light' ? 'rgba(15, 23, 42, 0.08)' : theme.palette.divider),
-          boxShadow: (theme) => (theme.palette.mode === 'light' ? '0 10px 28px rgba(15, 23, 42, 0.08)' : theme.shadows[1]),
-          backgroundColor: (theme) => (theme.palette.mode === 'light' ? 'rgba(255, 255, 255, 0.92)' : theme.palette.background.paper),
+        sx={bookingCardSx}
+        onClick={(event) => {
+          if (shouldNavigateCard(event)) router.push(editLink);
         }}
       >
-        <CardContent sx={{ p: 2, height: '100%' }}>
-          <StackColumn spacing={2} sx={{ height: '100%' }}>
+        <CardContent sx={{ p: 2.5, height: '100%', '&:last-child': { pb: 2.5 } }}>
+          <StackColumn spacing={1.75} sx={{ height: '100%' }}>
             <StackRow sx={{ alignItems: 'center', flexWrap: 'nowrap', gap: 2, minHeight: 56 }}>
               <Box
                 sx={{
@@ -322,11 +293,12 @@ const LocationCard = ({ rootDataRelay, locationDetailsRelay, connectionIds }: Pr
               </Box>
 
               <StackColumn spacing={0.75} sx={{ minWidth: 0, flexGrow: 1, justifyContent: 'center' }}>
-                <Tooltip title={locationDetails.name}>
-                  <Link component={NextLink} href={editLink} underline="none" color="inherit" sx={{ display: 'block', minWidth: 0 }}>
-                    <LeadIconTypography label={locationDetails.name} noWrap sx={{ minWidth: 0 }} />
+                <Tooltip title={`${locationDetails.name} · ${fullAddressLabel}`}>
+                  <Link component={NextLink} className="booking-card-link" href={editLink} underline="none" color="inherit" sx={{ display: 'block', minWidth: 0 }}>
+                    <LeadIconTypography label={locationDetails.name} sx={{ minWidth: 0, overflowWrap: 'anywhere' }} />
                   </Link>
                 </Tooltip>
+                <SmallIconTypography label={compactAddressLabel} sx={{ color: 'text.secondary', overflowWrap: 'anywhere' }} />
               </StackColumn>
 
               <StackRow sx={{ gap: 0.5, flexWrap: 'nowrap' }}>
@@ -338,37 +310,9 @@ const LocationCard = ({ rootDataRelay, locationDetailsRelay, connectionIds }: Pr
               </StackRow>
             </StackRow>
 
-            <Divider />
-            <StackColumn spacing={1.25} sx={{ flexGrow: 1 }}>
-              <Box sx={sectionSx}>
-                <StackColumn spacing={0.75}>
-                  <StackRow sx={{ justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
-                    <SubtitleIconTypography label="Listing setup" />
-                    <SmallIconTypography label={`${productsCount} pricing profile${productsCount === 1 ? '' : 's'}`} />
-                  </StackRow>
-                  <BodyIconTypography label="Pricing and booking settings are edited inside the location settings page." />
-                  {locationDetails.uniqueClaimCode ? <SmallIconTypography label={`Claim code ${locationDetails.uniqueClaimCode}`} /> : null}
-                </StackColumn>
-              </Box>
-
-              <Box sx={sectionSx}>
-                <StackColumn spacing={0.75}>
-                  <SubtitleIconTypography label="Address" />
-                  <Tooltip title={<Box sx={{ whiteSpace: 'pre-line' }}>{fullAddressLabel}</Box>}>
-                    <Box sx={{ minWidth: 0 }}>
-                      <SmallIconTypography
-                        label={compactAddressLabel}
-                        sx={{
-                          minWidth: 0,
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                        }}
-                      />
-                    </Box>
-                  </Tooltip>
-                </StackColumn>
-              </Box>
+            <StackColumn spacing={0.75} sx={{ flexGrow: 1 }}>
+              <BodyIconTypography label={`${productsCount} pricing profile${productsCount === 1 ? '' : 's'}`} />
+              {locationDetails.uniqueClaimCode && <SmallIconTypography label={`Claim code ${locationDetails.uniqueClaimCode}`} />}
             </StackColumn>
           </StackColumn>
         </CardContent>

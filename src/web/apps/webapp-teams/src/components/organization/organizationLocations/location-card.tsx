@@ -1,21 +1,13 @@
+import { formatLocationAddress, locationAvailabilityLabel } from '@skedular/ui';
+import { shouldNavigateCard } from '@skedular/ui';
 import { getRelayErrorMessage, useIntegratedPlatform } from '@skedular/shared';
 import { NewBookingButton } from '@/components/booking/addBooking';
-import {
-  BodyIconTypography,
-  DefaultDialogTitle,
-  LeadIconTypography,
-  SmallIconTypography,
-  StackColumn,
-  StackRow,
-  SubtitleIconTypography,
-  TwoButtonsDialogActions,
-} from '@skedular/ui';
-import { EllipseMenuIcon, FloorPlanIcon, LocationIcon, ResourceIcon } from '@/components/icons';
+import { bookingCardSx, BodyIconTypography, DefaultDialogTitle, LeadIconTypography, SmallIconTypography, StackColumn, StackRow, TwoButtonsDialogActions } from '@skedular/ui';
+import { EllipseMenuIcon, LocationIcon } from '@/components/icons';
 import { getOrganizationBookingsBaseLink, getOrganizationLocationBaseLink, getOrganizationLocationFloorPlansLink } from '@/components/links';
 import { MoreActionsMenu, moreActionsMenuAllOptions, MoreActionsMenuItemType, MoreActionsMenuOptionType } from '@/components/moreActionsMenu';
 import { errorNotificationOptions, NotificationContent } from '@/components/notification';
 import { DialogTransition } from '@/components/transitions';
-import { Zones } from '@/components/zone';
 
 import type { locationCard_addCustomerPreferredLocationMutation } from '@/queries/__generated__/locationCard_addCustomerPreferredLocationMutation.graphql';
 import type { locationCard_deleteLocationMutation } from '@/queries/__generated__/locationCard_deleteLocationMutation.graphql';
@@ -24,15 +16,14 @@ import type { locationCard_query$key } from '@/queries/__generated__/locationCar
 import type { locationCard_removeCustomerPreferredLocationMutation } from '@/queries/__generated__/locationCard_removeCustomerPreferredLocationMutation.graphql';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
+import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
-import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import LinearProgress from '@mui/material/LinearProgress';
 import Link from '@mui/material/Link';
 import Tooltip from '@mui/material/Tooltip';
-import type { SxProps, Theme } from '@mui/system';
 import Box from '@mui/system/Box';
 import { Dayjs } from 'dayjs';
 import NextLink from 'next/link';
@@ -49,7 +40,8 @@ type Props = {
   onReloadRequired: () => void;
   organizationCustomDomain: string;
   connectionIds: string[];
-  availableResourcesCount: number;
+  availableResourcesCount: number | null;
+  availabilityFiltered?: boolean;
   availablePercentage: number;
   defaultDate: Dayjs;
 };
@@ -61,6 +53,7 @@ const LocationCard = ({
   onReloadRequired,
   organizationCustomDomain,
   availableResourcesCount,
+  availabilityFiltered = false,
   availablePercentage,
   defaultDate,
 }: Props) => {
@@ -293,40 +286,22 @@ const LocationCard = ({
   const zones = locationDetails.zones.map(({ id, name, color }) => ({ id, name, color }));
   const primaryFeatureImage = locationDetails.featureImages[0]?.thumbnail?.url ?? locationDetails.featureImages[0]?.original?.url;
   const safeAvailablePercentage = Number.isFinite(availablePercentage) ? Math.max(0, Math.min(100, availablePercentage)) : 0;
-  const availableTodayLabel = `${availableResourcesCount} resource${availableResourcesCount === 1 ? '' : 's'} available today`;
-  const fullAddressLabel = locationDetails.physicalAddress?.multilinesFormattedAddress?.trim() ?? 'No address configured';
-  const compactAddressLabel =
-    fullAddressLabel === 'No address configured'
-      ? fullAddressLabel
-      : fullAddressLabel
-          .split('\n')
-          .map((line) => line.trim())
-          .filter(Boolean)
-          .join(', ');
-
-  const sectionSx: SxProps<Theme> = {
-    border: 1,
-    borderColor: (theme) => (theme.palette.mode === 'light' ? 'rgba(15, 23, 42, 0.08)' : theme.palette.divider),
-    borderRadius: 3,
-    p: 1.25,
-    backgroundColor: (theme) => (theme.palette.mode === 'light' ? 'rgba(15, 23, 42, 0.02)' : 'transparent'),
-  };
+  const availableTodayLabel = locationAvailabilityLabel(availableResourcesCount, resourcesCount, availabilityFiltered);
+  const fullAddressLabel = formatLocationAddress(locationDetails.physicalAddress?.multilinesFormattedAddress) || 'No address configured';
+  const compactAddressLabel = fullAddressLabel;
+  const zoneNames = zones.map((zone) => zone.name).filter((name): name is string => Boolean(name));
+  const zonesLabel = zoneNames.length ? `Zones: ${zoneNames.slice(0, 2).join(', ')}${zoneNames.length > 2 ? ` +${zoneNames.length - 2}` : ''}` : '';
 
   return (
     <>
       <Card
-        sx={{
-          width: '100%',
-          height: '100%',
-          borderRadius: 4,
-          border: 1,
-          borderColor: (theme) => (theme.palette.mode === 'light' ? 'rgba(15, 23, 42, 0.08)' : theme.palette.divider),
-          boxShadow: (theme) => (theme.palette.mode === 'light' ? '0 10px 28px rgba(15, 23, 42, 0.08)' : theme.shadows[1]),
-          backgroundColor: (theme) => (theme.palette.mode === 'light' ? 'rgba(255, 255, 255, 0.92)' : theme.palette.background.paper),
+        sx={bookingCardSx}
+        onClick={(event) => {
+          if (shouldNavigateCard(event)) router.push(editLink);
         }}
       >
-        <CardContent sx={{ p: 2, height: '100%' }}>
-          <StackColumn spacing={2} sx={{ height: '100%' }}>
+        <CardContent sx={{ p: 2.5, height: '100%', '&:last-child': { pb: 2.5 } }}>
+          <StackColumn spacing={1.75} sx={{ height: '100%' }}>
             <StackRow sx={{ alignItems: 'center', flexWrap: 'nowrap', gap: 2, minHeight: 56 }}>
               <Box
                 sx={{
@@ -354,22 +329,15 @@ const LocationCard = ({
               </Box>
 
               <StackColumn spacing={0.75} sx={{ minWidth: 0, flexGrow: 1, justifyContent: 'center' }}>
-                <Tooltip title={locationDetails.name}>
-                  <Link component={NextLink} href={editLink} underline="none" color="inherit" sx={{ display: 'block', minWidth: 0 }}>
-                    <LeadIconTypography label={locationDetails.name} noWrap sx={{ minWidth: 0 }} />
+                <Tooltip title={[locationDetails.name, fullAddressLabel, zoneNames.length ? `Zones: ${zoneNames.join(', ')}` : ''].filter(Boolean).join(' · ')}>
+                  <Link component={NextLink} className="booking-card-link" href={editLink} underline="none" color="inherit" sx={{ display: 'block', minWidth: 0 }}>
+                    <LeadIconTypography label={locationDetails.name} sx={{ minWidth: 0, overflowWrap: 'anywhere' }} />
                   </Link>
                 </Tooltip>
+                <SmallIconTypography label={compactAddressLabel} sx={{ color: 'text.secondary', overflowWrap: 'anywhere' }} />
               </StackColumn>
 
               <StackRow sx={{ gap: 0.5, flexWrap: 'nowrap' }}>
-                {hasFloorPlans && (
-                  <Tooltip title="View floor plan">
-                    <IconButton onClick={handleViewFloorPlanClick} aria-label="View floor plan">
-                      <FloorPlanIcon />
-                    </IconButton>
-                  </Tooltip>
-                )}
-
                 {moreActionsOption.length > 0 && (
                   <IconButton onClick={handleMoreActionsMenuClick} aria-label="Open location actions">
                     <EllipseMenuIcon />
@@ -378,47 +346,18 @@ const LocationCard = ({
               </StackRow>
             </StackRow>
 
-            <Divider />
-            <StackColumn spacing={1.25} sx={{ flexGrow: 1 }}>
-              <Box sx={sectionSx}>
-                <StackColumn spacing={0.75}>
-                  <StackRow sx={{ justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
-                    <SubtitleIconTypography label="Availability" />
-                    <SmallIconTypography label={`${availableResourcesCount}/${resourcesCount || 0} open`} />
-                  </StackRow>
-                  <LinearProgress value={safeAvailablePercentage} variant="determinate" sx={{ width: '100%', height: 8, borderRadius: 999, bgcolor: 'action.hover' }} />
-                  <BodyIconTypography label={availableTodayLabel} startElement={<ResourceIcon />} />
-                  {locationDetails.uniqueClaimCode ? <SmallIconTypography label={`Claim code ${locationDetails.uniqueClaimCode}`} /> : null}
-                </StackColumn>
-              </Box>
-
-              <Box sx={sectionSx}>
-                <StackColumn spacing={0.75}>
-                  <SubtitleIconTypography label="Address" />
-                  <Tooltip title={<Box sx={{ whiteSpace: 'pre-line' }}>{fullAddressLabel}</Box>}>
-                    <Box sx={{ minWidth: 0 }}>
-                      <SmallIconTypography
-                        label={compactAddressLabel}
-                        sx={{
-                          minWidth: 0,
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                        }}
-                      />
-                    </Box>
-                  </Tooltip>
-                </StackColumn>
-              </Box>
-
-              {zones.length > 0 && (
-                <Box sx={sectionSx}>
-                  <StackColumn spacing={0.75}>
-                    <SubtitleIconTypography label="Zones" />
-                    <Zones zones={zones} hideIcon hideNAText={false} sx={{ flexWrap: 'wrap' }} />
-                  </StackColumn>
-                </Box>
+            <StackColumn spacing={0.75} sx={{ flexGrow: 1 }}>
+              <BodyIconTypography label={availableTodayLabel} />
+              {availableResourcesCount !== null && resourcesCount > 0 && !availabilityFiltered && (
+                <LinearProgress
+                  aria-label={availableTodayLabel}
+                  value={safeAvailablePercentage}
+                  variant="determinate"
+                  sx={{ width: '100%', height: 6, borderRadius: 999, bgcolor: 'action.hover' }}
+                />
               )}
+              {zonesLabel && <SmallIconTypography label={zonesLabel} sx={{ color: 'text.secondary', overflowWrap: 'anywhere' }} />}
+              {locationDetails.uniqueClaimCode && <SmallIconTypography label={`Claim code ${locationDetails.uniqueClaimCode}`} />}
             </StackColumn>
 
             <StackRow
@@ -429,23 +368,29 @@ const LocationCard = ({
                 pt: 1.5,
                 borderTop: 1,
                 borderColor: (theme) => (theme.palette.mode === 'light' ? 'rgba(15, 23, 42, 0.08)' : theme.palette.divider),
-                justifyContent: 'flex-end',
+                justifyContent: 'space-between',
               }}
             >
+              {hasFloorPlans && (
+                <Button size="small" onClick={handleViewFloorPlanClick} sx={{ textTransform: 'none', color: 'text.primary', textDecoration: 'underline' }}>
+                  View floor plan
+                </Button>
+              )}
+              <Box sx={{ flexGrow: 1 }} />
               {locationDetails.organization?.customDomain !== 'skedularpubliclocations' && (
                 <NewBookingButton
                   onReloadRequired={onReloadRequired}
                   defaultDate={defaultDate}
                   organizationCustomDomain={organizationCustomDomain}
                   defaultLocationId={locationDetails.id}
-                  label="Book Now"
+                  label="Book"
                   hideIcon
                   variant="contained"
                   size="small"
                   invertDefaultColor
                   sx={{
                     textTransform: 'none',
-                    minWidth: 132,
+                    minWidth: 88,
                     backgroundColor: 'primary.main',
                     borderColor: 'primary.main',
                     color: 'primary.contrastText',

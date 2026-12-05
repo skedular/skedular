@@ -37,7 +37,9 @@ const OrganizationLocations = ({ queryReference, organizationCustomDomain }: Pro
   const rootData = usePreloadedQuery<organizationLocations_rootQuery>(RootQuery, queryReference);
   const locations = rootData.locations.edges.map(({ node }) => node);
   const connectionIds = [rootData.locations.__id];
-  const actions = rootData.organization?.canModify ? <NewLocationButton rootDataRelay={rootData} organizationCustomDomain={organizationCustomDomain} /> : null;
+  const actions = rootData.organization?.canModify ? (
+    <NewLocationButton rootDataRelay={rootData} organizationCustomDomain={organizationCustomDomain} variant="contained" size="medium" label="Add location" />
+  ) : null;
 
   return (
     <OrganizationLocationsPageShell actions={actions} isEmpty={locations.length === 0}>
