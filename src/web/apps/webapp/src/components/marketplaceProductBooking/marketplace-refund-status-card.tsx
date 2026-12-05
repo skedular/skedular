@@ -12,6 +12,7 @@ type Props = {
   isPaymentRequired: boolean;
   paymentStatusType?: string | null | undefined;
   hasInvoice: boolean;
+  showTimeline?: boolean;
   refund?: {
     currency?: {
       type: string;
@@ -49,7 +50,16 @@ type Props = {
 
 const toRefundStatusType = (value?: string | null | undefined) => value?.replace(/([a-z])([A-Z])/g, '$1_$2').toUpperCase() ?? '';
 
-const MarketplaceRefundStatusCard = ({ entityLabel, isCancelled, isCancelAtPeriodEnd = false, isPaymentRequired, paymentStatusType, hasInvoice, refund }: Props) => {
+const MarketplaceRefundStatusCard = ({
+  entityLabel,
+  isCancelled,
+  isCancelAtPeriodEnd = false,
+  isPaymentRequired,
+  paymentStatusType,
+  hasInvoice,
+  refund,
+  showTimeline = true,
+}: Props) => {
   const isPaidOrRecorded = paymentStatusType === 'CONFIRMED' || hasInvoice;
   const amountLabel = formatRefundAmount(refund?.refundAmount, refund?.currency?.type, refund?.currencyToDisplay);
   const refundStatusType = toRefundStatusType(refund?.status.type);
@@ -145,7 +155,7 @@ const MarketplaceRefundStatusCard = ({ entityLabel, isCancelled, isCancelAtPerio
   })();
 
   return (
-    <Card sx={{ mt: 3, borderRadius: 3, border: 1, borderColor: (theme) => theme.palette.divider, boxShadow: 'none' }}>
+    <Card sx={{ mt: 3, borderRadius: 3, border: 1, borderColor: showTimeline ? 'divider' : `${content.severity}.main`, boxShadow: 'none' }}>
       <CardContent sx={{ p: 2.5 }}>
         <CaptionIconTypography label="Refund status" sx={{ letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.68 }} />
         <SubtitleIconTypography label={content.title} sx={{ mt: 1 }} />
@@ -155,7 +165,7 @@ const MarketplaceRefundStatusCard = ({ entityLabel, isCancelled, isCancelAtPerio
         <Alert severity={content.severity} sx={{ mt: 2, borderRadius: 2 }}>
           Refund and accounting updates can take a little longer to appear than the cancellation status shown on this page.
         </Alert>
-        {refund ? <MarketplaceRefundTimeline refund={refund} /> : null}
+        {refund && showTimeline ? <MarketplaceRefundTimeline refund={refund} /> : null}
       </CardContent>
     </Card>
   );

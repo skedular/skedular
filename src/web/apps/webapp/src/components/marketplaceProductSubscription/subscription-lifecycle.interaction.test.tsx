@@ -99,4 +99,19 @@ describe('subscription lifecycle', () => {
     expect(screen.getByText('Refund completed')).toBeInTheDocument();
     expect(screen.getByText('This refund has been completed.')).toBeInTheDocument();
   });
+
+  it('can show the refund summary separately from the timeline', () => {
+    render(
+      <MarketplaceRefundStatusCard
+        entityLabel="subscription"
+        isCancelled
+        isPaymentRequired
+        hasInvoice
+        showTimeline={false}
+        refund={{ status: { type: 'FAILED', name: 'Failed' }, currencyToDisplay: 'USD' }}
+      />,
+    );
+    expect(screen.getByText('Refund update needed')).toBeInTheDocument();
+    expect(screen.queryByText('Refund timeline')).not.toBeInTheDocument();
+  });
 });

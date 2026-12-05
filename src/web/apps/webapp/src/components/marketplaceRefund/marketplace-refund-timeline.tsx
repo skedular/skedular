@@ -11,6 +11,7 @@ type RefundTimelineEvent = {
 };
 
 type Props = {
+  showHeading?: boolean;
   refund: {
     currency?: {
       type: string;
@@ -59,7 +60,7 @@ const formatTimestamp = (value?: string | null | undefined) => {
 
 const toRefundStatusType = (value?: string | null | undefined) => value?.replace(/([a-z])([A-Z])/g, '$1_$2').toUpperCase() ?? '';
 
-const MarketplaceRefundTimeline = ({ refund }: Props) => {
+const MarketplaceRefundTimeline = ({ refund, showHeading = true }: Props) => {
   const persistedEvents: RefundTimelineEvent[] =
     refund.events?.map((event) => {
       const eventAmountLabel = formatRefundAmount(event.refundAmount, refund.currency?.type, event.currencyToDisplay);
@@ -101,9 +102,9 @@ const MarketplaceRefundTimeline = ({ refund }: Props) => {
   const timelineEvents = persistedEvents;
 
   return (
-    <Box sx={{ mt: 2.5 }}>
-      <CaptionIconTypography label="Refund timeline" sx={{ letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.68 }} />
-      <StackColumn spacing={1.5} sx={{ mt: 1.25 }}>
+    <Box sx={{ mt: showHeading ? 2.5 : 0 }}>
+      {showHeading ? <CaptionIconTypography label="Refund timeline" sx={{ letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.68 }} /> : null}
+      <StackColumn spacing={1.5} sx={{ mt: showHeading ? 1.25 : 0 }}>
         {timelineEvents.length === 0 ? <BodyIconTypography label="No refund timeline events are available yet." /> : null}
         {timelineEvents.map((event, index) => (
           <StackRow key={`${event.title}-${index}`} sx={{ alignItems: 'flex-start', gap: 1.25 }}>
