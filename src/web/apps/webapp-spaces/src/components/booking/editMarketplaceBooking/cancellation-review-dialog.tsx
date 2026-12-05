@@ -11,7 +11,12 @@ type Props = {
   kind: 'booking' | 'series';
   scope: string;
   previewState: 'loading' | 'ready' | 'unavailable';
-  preview: { readonly isRefundable: boolean; readonly refundAmount: number | null; readonly refundPercentage: number; readonly currencyToDisplay: string } | null;
+  preview: {
+    readonly isRefundable: boolean;
+    readonly refundAmount: number | null;
+    readonly refundPercentage: number;
+    readonly currencyToDisplay: string;
+  } | null;
   reason: string;
   onReasonChange: (value: string) => void;
   onConfirm: () => void;

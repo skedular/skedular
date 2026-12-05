@@ -1,7 +1,7 @@
 import { getMarketplaceProductLink } from '@/components/links';
 import { BodyIconTypography } from '@skedular/ui';
 import { Loading } from '@/components/loading';
-import { RelayError, toRootError } from '@skedular/shared';
+import { RelayError, toRootError, useIntegratedPlatform } from '@skedular/shared';
 import type { marketplaceProductSubscribe_rootQuery } from '@/queries/__generated__/marketplaceProductSubscribe_rootQuery.graphql';
 import type { marketplaceProductSubscribeBreadcrumb_query$key } from '@/queries/__generated__/marketplaceProductSubscribeBreadcrumb_query.graphql';
 import Breadcrumbs from '@mui/material/Breadcrumbs';
@@ -12,7 +12,6 @@ import { useRouter } from 'next/navigation';
 import { memo, useEffect } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { graphql, PreloadedQuery, useFragment, usePreloadedQuery, useQueryLoader } from 'react-relay';
-import { useIntegratedPlatform } from '@skedular/shared';
 import MarketplaceProductSubscribeForm from './marketplace-product-subscribe-form';
 import MarketplaceProductSubscribeHero from './marketplace-product-subscribe-hero';
 import useKnownParams from '@/hooks/use-known-params';
@@ -24,11 +23,9 @@ type Props = {
 const RootQuery = graphql`
   query marketplaceProductSubscribe_rootQuery($productId: String!, $organizationCustomDomain: String!) {
     ...marketplaceProductSubscribeBreadcrumb_query @arguments(productId: $productId)
-    organization(customDomain: $organizationCustomDomain) {
-      spacesPublicBookingAvailability {
-        available
-        message
-      }
+    spacesPublicBookingAvailabilityByOrganizationCustomDomain(organizationCustomDomain: $organizationCustomDomain) {
+      available
+      message
     }
     product(id: $productId) {
       ...marketplaceProductSubscribeHero_product
@@ -91,8 +88,8 @@ const MarketplaceProductSubscribe = ({ queryReference }: Props) => {
         {rootData.product ? <MarketplaceProductSubscribeHero productRelay={rootData.product} /> : null}
         <Box sx={{ mt: 3 }}>
           <MarketplaceProductSubscribeForm
-            bookingAvailable={rootData.organization?.spacesPublicBookingAvailability.available ?? false}
-            bookingAvailabilityMessage={rootData.organization?.spacesPublicBookingAvailability.message ?? 'Bookings are currently unavailable for this workspace.'}
+            bookingAvailable={rootData.spacesPublicBookingAvailabilityByOrganizationCustomDomain.available}
+            bookingAvailabilityMessage={rootData.spacesPublicBookingAvailabilityByOrganizationCustomDomain.message}
             rootDataRelay={rootData}
           />
         </Box>

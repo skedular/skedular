@@ -53,7 +53,7 @@ public class Program
                     .AddDataLoader<EntitlementPurchaseReferenceDataLoader>()
                     .AddDataLoader<BookingCancellationAvailabilityDataLoader>()
                     .AddDataLoader<SubscriptionCancellationAvailabilityDataLoader>()
-                    .AddDataLoader<SpacesQuotaStatusDataLoader>();
+                    .AddDataLoader<PublicBookingAvailabilityDataLoader>();
             })
             .AddDomainSharedConfigurations(configuration)
             .AddRootLevelSharedServices()

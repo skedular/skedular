@@ -31,11 +31,9 @@ type Props = {
 const RootQuery = graphql`
   query marketplaceProductBooking_rootQuery($productId: String!, $organizationCustomDomain: String!) {
     ...marketplaceProductBookingBreadcrumb_query @arguments(productId: $productId)
-    organization(customDomain: $organizationCustomDomain) {
-      spacesPublicBookingAvailability {
-        available
-        message
-      }
+    spacesPublicBookingAvailabilityByOrganizationCustomDomain(organizationCustomDomain: $organizationCustomDomain) {
+      available
+      message
     }
     product(id: $productId) {
       ...marketplaceProductBookingHero_product
@@ -98,8 +96,8 @@ const MarketplaceProductBooking = ({ organizationCustomDomain, queryReference, s
         {rootData.product ? <MarketplaceProductBookingHero productRelay={rootData.product} /> : null}
         <Box sx={{ mt: 1 }}>
           <MarketplaceProductBookingForm
-            bookingAvailable={rootData.organization?.spacesPublicBookingAvailability.available ?? false}
-            bookingAvailabilityMessage={rootData.organization?.spacesPublicBookingAvailability.message ?? 'Bookings are currently unavailable for this workspace.'}
+            bookingAvailable={rootData.spacesPublicBookingAvailabilityByOrganizationCustomDomain.available}
+            bookingAvailabilityMessage={rootData.spacesPublicBookingAvailabilityByOrganizationCustomDomain.message}
             onDateChange={setSelectedDate}
             onTimeRangeChange={setTimeRange}
             rootDataRelay={rootData}

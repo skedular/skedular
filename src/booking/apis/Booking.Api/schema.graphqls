@@ -41,14 +41,15 @@ type Query {
   marketplaceRefundStatuses: [MarketplaceRefundStatusDetails!]!
   marketplaceRefundKinds: [MarketplaceRefundKindDetails!]!
   marketplaceRefundEventTypes: [MarketplaceRefundEventTypeDetails!]!
+  spacesPublicBookingAvailabilityByOrganizationCustomDomain(
+    organizationCustomDomain: String!
+  ): SpacesPublicBookingAvailabilityDetails! @cost(weight: "10")
   marketplaceBookingFailures: [MarketplaceBookingFailureDetails!]!
     @cost(weight: "10")
   bookingCategories: [BookingCategoryDetails!]!
   marketplaceBookingCategories: [BookingCategoryDetails!]!
   booking(id: String!): BookingDetails @cost(weight: "10")
   bookingSpacesQuotaStatus(organizationId: String!): BookingSpacesQuotaStatusDetails!
-    @cost(weight: "10")
-  spacesPublicBookingAvailability(organizationId: String!): SpacesPublicBookingAvailabilityDetails!
     @cost(weight: "10")
   bookingById(id: ID!): BookingDetails @lookup @internal @cost(weight: "10")
   organizationById(id: ID!): OrganizationDetails @lookup @internal
@@ -994,7 +995,7 @@ type OrganizationBookingPermissions {
 }
 
 type OrganizationDetails @key(fields: "id") @shareable {
-  spacesPublicBookingAvailability: SpacesPublicBookingAvailabilityDetails!
+  spacesPublicBookingAvailabilityByOrganizationCustomDomain: SpacesPublicBookingAvailabilityDetails!
     @cost(weight: "10")
   customDomain: String
   id: ID!

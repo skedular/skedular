@@ -1,7 +1,7 @@
 'use client';
 
 import InvoiceDownloadLinks from '@/components/booking/invoice-download-links';
-import { getOrganizationBookingBaseLink, getOrganizationRefundBaseLink } from '@/components/links';
+import { getOrganizationBookingBaseLink, getOrganizationRefundBaseLink, getOrganizationUserProfileBaseLink } from '@/components/links';
 import { Loading } from '@/components/loading';
 import {
   SupportedMarketplaceBookingSubscriptionCancellationMode,
@@ -567,6 +567,11 @@ const RootPage = ({ queryReference, onReloadRequired, organizationCustomDomain }
           title="Purchase details"
           purchaseType="Subscription"
           customer={customerLabel}
+          customerHref={
+            subscription.involvedCustomers[0]?.id
+              ? getOrganizationUserProfileBaseLink(integratedPlatform, organizationCustomDomain, subscription.involvedCustomers[0].id)
+              : undefined
+          }
           customerAvatar={<CustomerAvatar name={subscription.involvedCustomers[0]} photo={{ url: subscription.involvedCustomers[0].photoUrl }} size="small" />}
           headline={productTitle}
           status={lifecycleDisplay?.statusLabel ?? subscription.status.name}

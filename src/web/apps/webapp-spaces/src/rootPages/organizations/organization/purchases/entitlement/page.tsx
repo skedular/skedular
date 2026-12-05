@@ -1,7 +1,7 @@
 'use client';
 
 import InvoiceDownloadLinks from '@/components/booking/invoice-download-links';
-import { getOrganizationBookingBaseLink } from '@/components/links';
+import { getOrganizationBookingBaseLink, getOrganizationUserProfileBaseLink } from '@/components/links';
 import { Loading } from '@/components/loading';
 import { NotificationContent } from '@/components/notification';
 import { RootShell } from '@/components/rootShell';
@@ -19,6 +19,7 @@ import { useEffect, useRef, useState } from 'react';
 import { graphql, type PreloadedQuery, useMutation, usePreloadedQuery, useQueryLoader } from 'react-relay';
 import { toast } from 'react-toastify';
 import { v7 as uuid } from 'uuid';
+import { useIntegratedPlatform } from '@skedular/shared';
 
 dayjs.extend(utc);
 
@@ -165,6 +166,7 @@ type Props = {
 };
 
 const Detail = ({ queryReference, organizationCustomDomain }: Props) => {
+  const { integratedPlatform } = useIntegratedPlatform();
   const data = usePreloadedQuery<pageOrganizationEntitlementPurchaseDetail_rootQuery>(RootQuery, queryReference);
   const [commitConfirmPayment, isConfirmingPayment] = useMutation<pageOrganizationEntitlementPurchaseDetail_confirmEntitlementPurchaseMutation>(ConfirmPaymentMutation);
   const [commitRejectPayment, isRejectingPayment] = useMutation<pageOrganizationEntitlementPurchaseDetail_rejectEntitlementPurchaseMutation>(RejectPaymentMutation);
@@ -233,6 +235,7 @@ const Detail = ({ queryReference, organizationCustomDomain }: Props) => {
         title="Purchase details"
         purchaseType="Credit entitlement"
         customer={customerLabel}
+        customerHref={purchase.customerId ? getOrganizationUserProfileBaseLink(integratedPlatform, organizationCustomDomain, purchase.customerId) : undefined}
         customerAvatar={<CustomerAvatar name={{ name: customerLabel }} size="small" />}
         headline={`${purchase.creditQuantity} credits`}
         status={purchase.lifecycleState}

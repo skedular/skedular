@@ -354,7 +354,7 @@ const ProductEditorForm = ({
               </FormFieldLabel>
               <FormFieldLabel
                 label="Maximum redemptions per week"
-                help="The maximum number of successful credit redemptions allowed in each complete Monday-through-Sunday UTC week. Customers do not select weekdays for this limit."
+                help="The maximum number of successful credit redemptions allowed in each complete Monday-through-Sunday week. Customers do not select weekdays for this limit."
               >
                 <TextField
                   name={`pricingOptions[${index}].requiredDaysPerWeek`}

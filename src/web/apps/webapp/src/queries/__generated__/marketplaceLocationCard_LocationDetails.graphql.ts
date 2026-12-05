@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<dc3d256022e712211c894574b31c9bab>>
+ * @generated SignedSource<<c0143d9e16f0cc13786facd563cc57d7>>
  * @lightSyntaxTransform
  */
 
@@ -31,7 +31,7 @@ export type marketplaceLocationCard_LocationDetails$data = {
   readonly id: string;
   readonly name: string;
   readonly organization: {
-    readonly spacesPublicBookingAvailability: {
+    readonly spacesPublicBookingAvailabilityByOrganizationCustomDomain: {
       readonly available: boolean;
       readonly message: string;
     };
@@ -104,7 +104,7 @@ return {
           "args": null,
           "concreteType": "SpacesPublicBookingAvailabilityDetails",
           "kind": "LinkedField",
-          "name": "spacesPublicBookingAvailability",
+          "name": "spacesPublicBookingAvailabilityByOrganizationCustomDomain",
           "plural": false,
           "selections": [
             {
@@ -255,6 +255,6 @@ return {
 };
 })();
 
-(node as any).hash = "7ee4c27382d854a1bb9438f9fceeeca5";
+(node as any).hash = "5c4a3d8c81db0fb16bb3819f08d31ce8";
 
 export default node;

@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Booking.Api.UnitTests.GraphQL.Booking;
 
 [Trait(CategoryNames.Key, CategoryNames.Unit)]
-public class SpacesQuotaStatusDataLoaderShould
+public class PublicBookingAvailabilityDataLoaderShould
 {
     [Theory]
     [AutoFakeItEasyData]
@@ -25,7 +25,7 @@ public class SpacesQuotaStatusDataLoaderShould
             .AddSingleton(quotaService)
             .BuildServiceProvider();
         var scheduler = new ManualBatchScheduler();
-        var sut = new SpacesQuotaStatusDataLoader(
+        var sut = new PublicBookingAvailabilityDataLoader(
             scheduler,
             new DataLoaderOptions(),
             serviceProvider.GetRequiredService<IServiceScopeFactory>(),

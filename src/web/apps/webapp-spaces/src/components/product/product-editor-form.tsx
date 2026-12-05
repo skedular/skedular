@@ -720,7 +720,7 @@ const ProductEditorForm = ({
               label={pricingOption.fulfillmentType === 'ENTITLEMENT' ? 'Maximum redemptions per week' : 'Required selected days per week'}
               help={
                 pricingOption.fulfillmentType === 'ENTITLEMENT'
-                  ? 'This limits successful credit redemptions in each complete Monday-through-Sunday UTC week. Customers do not select weekdays for this limit.'
+                  ? 'This limits successful credit redemptions in each complete Monday-through-Sunday week. Customers do not select weekdays for this limit.'
                   : 'This requires customers to book a specific number of the selected weekdays each week. The calendar days above define the choices.'
               }
             >
@@ -1003,7 +1003,15 @@ const ProductEditorForm = ({
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
           {pricingOption.acceptedPaymentMethods.includes('CARD') ? (
             <Box>
-              <StackRow sx={{ minHeight: { md: 48 }, alignItems: 'flex-start', flexWrap: 'nowrap', gap: 0.25, mb: 1 }}>
+              <StackRow
+                sx={{
+                  minHeight: { md: 48 },
+                  alignItems: 'flex-start',
+                  flexWrap: 'nowrap',
+                  gap: 0.25,
+                  mb: 1,
+                }}
+              >
                 <BodyIconTypography label={pricingOption.fulfillmentType === 'ENTITLEMENT' ? 'Card payment window *' : 'Card payment lock window *'} />
                 <FieldHelp label={pricingOption.fulfillmentType === 'ENTITLEMENT' ? 'Card payment window' : 'Card payment lock window'}>
                   {pricingOption.fulfillmentType === 'ENTITLEMENT'
@@ -1024,7 +1032,15 @@ const ProductEditorForm = ({
           ) : null}
           {pricingOption.acceptedPaymentMethods.includes('BANK_TRANSFER') ? (
             <Box>
-              <StackRow sx={{ minHeight: { md: 48 }, alignItems: 'flex-start', flexWrap: 'nowrap', gap: 0.25, mb: 1 }}>
+              <StackRow
+                sx={{
+                  minHeight: { md: 48 },
+                  alignItems: 'flex-start',
+                  flexWrap: 'nowrap',
+                  gap: 0.25,
+                  mb: 1,
+                }}
+              >
                 <BodyIconTypography label={pricingOption.fulfillmentType === 'ENTITLEMENT' ? 'Bank transfer payment window' : 'Bank transfer lock window'} />
                 <FieldHelp label={pricingOption.fulfillmentType === 'ENTITLEMENT' ? 'Bank transfer payment window' : 'Bank transfer lock window'}>
                   {pricingOption.fulfillmentType === 'ENTITLEMENT'

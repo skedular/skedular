@@ -20,6 +20,44 @@ namespace Booking.Api.GraphQL.Booking;
 public class RootQuery(IGraphQlMapper graphQlMapper)
 {
     [UseResolverScope]
+    public async Task<SpacesPublicBookingAvailabilityDetails> SpacesPublicBookingAvailabilityByOrganizationCustomDomainAsync(
+        string organizationCustomDomain,
+        [Service]
+        ICachedOrganizationService cachedOrganizationService,
+        [Service]
+        ISpacesBookingQuotaService spacesBookingQuotaService,
+        CancellationToken cancellationToken)
+    {
+        var organization = await cachedOrganizationService.GetByIdOrCustomDomainAsync(null, organizationCustomDomain, cancellationToken);
+        if (organization is null)
+        {
+            return new SpacesPublicBookingAvailabilityDetails
+            {
+                Available = false,
+                Message = "Bookings are currently unavailable for this workspace.",
+            };
+        }
+
+        if (organization.Type == OrganizationTypeConstants.Private)
+        {
+            return new SpacesPublicBookingAvailabilityDetails
+            {
+                Available = false,
+                Message = "Bookings are currently unavailable for this workspace.",
+            };
+        }
+
+        var decision = await spacesBookingQuotaService.GetQuotaStatusAsync(organization.Id, cancellationToken);
+        return new SpacesPublicBookingAvailabilityDetails
+        {
+            Available = decision.CanCreate,
+            Message = decision.CanCreate
+                ? "Bookings are available."
+                : "Bookings are currently unavailable for this workspace.",
+        };
+    }
+
+    [UseResolverScope]
     public async Task<IReadOnlyList<MarketplaceBookingFailureDetails>> MarketplaceBookingFailuresAsync(
         [Service]
         ICachedCustomerService cachedCustomerService,
@@ -147,23 +185,6 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
                     PriceDescription = upgrade.PriceDescription,
                 }),
             ],
-        };
-    }
-
-    [UseResolverScope]
-    public async Task<SpacesPublicBookingAvailabilityDetails> SpacesPublicBookingAvailabilityAsync(
-        string organizationId,
-        [Service]
-        ISpacesBookingQuotaService spacesBookingQuotaService,
-        CancellationToken cancellationToken)
-    {
-        var decision = await spacesBookingQuotaService.GetQuotaStatusAsync(organizationId, cancellationToken);
-        return new SpacesPublicBookingAvailabilityDetails
-        {
-            Available = decision.CanCreate,
-            Message = decision.CanCreate
-                ? "Bookings are available."
-                : "Bookings are currently unavailable for this workspace.",
         };
     }
 

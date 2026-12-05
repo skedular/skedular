@@ -33,7 +33,7 @@ const locationFragmentData = {
       type: 'MARKETPLACE',
       name: 'Marketplace',
     },
-    spacesPublicBookingAvailability: null,
+    spacesPublicBookingAvailabilityByOrganizationCustomDomain: null,
   },
 };
 

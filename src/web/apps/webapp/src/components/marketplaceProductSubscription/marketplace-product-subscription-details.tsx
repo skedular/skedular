@@ -832,7 +832,7 @@ const MarketplaceProductSubscriptionDetails = ({
                   {subscription.cancellationPolicyOverridden ? (
                     <DetailsRow label="Cancellation reason" value={subscription.cancellationOverrideReason ?? 'Policy overridden'} />
                   ) : null}
-                  {weeklySelectedDaysSummary ? <DetailsRow label="Weekly selected days (UTC)" value={weeklySelectedDaysSummary} /> : null}
+                  {weeklySelectedDaysSummary ? <DetailsRow label="Weekly selected days" value={weeklySelectedDaysSummary} /> : null}
                 </StackColumn>
               </CardContent>
             </Card>
@@ -966,7 +966,7 @@ const MarketplaceProductSubscriptionDetails = ({
                   {subscription.cancellationPolicyOverridden ? (
                     <DetailsRow label="Cancellation reason" value={subscription.cancellationOverrideReason ?? 'Policy overridden'} />
                   ) : null}
-                  {weeklySelectedDaysSummary ? <DetailsRow label="Weekly selected days (UTC)" value={weeklySelectedDaysSummary} /> : null}
+                  {weeklySelectedDaysSummary ? <DetailsRow label="Weekly selected days" value={weeklySelectedDaysSummary} /> : null}
                   {productVersion ? (
                     <DetailsRow
                       label="Product"

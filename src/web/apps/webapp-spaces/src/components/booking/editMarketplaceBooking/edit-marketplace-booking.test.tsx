@@ -8,7 +8,6 @@ const backMock = vi.fn();
 const commitModifyMarketplaceBooking = vi.fn();
 const useMutationMock = vi.fn();
 const refetchBookingMock = vi.fn();
-const relayEnvironment = {};
 
 const booking = {
   id: 'booking-1',
@@ -57,8 +56,16 @@ vi.mock('@skedular/shared', () => ({
 }));
 vi.mock('react-relay', () => ({
   graphql: (strings: TemplateStringsArray) => strings.join(''),
-  useRelayEnvironment: () => relayEnvironment,
-  fetchQuery: () => ({ toPromise: () => Promise.resolve({ location: { id: 'location-1', timezone: 'Pacific/Auckland' } }) }),
+  useRelayEnvironment: () => ({}),
+  fetchQuery: () => ({
+    toPromise: () =>
+      Promise.resolve({
+        location: {
+          id: 'location-1',
+          timezone: 'Pacific/Auckland',
+        },
+      }),
+  }),
   useFragment: () => ({
     organizationBookingPermissions: { canModifyPaymentMethod: false },
     marketplaceBookingSubscriptions: { edges: [] },
@@ -135,25 +142,6 @@ describe('EditMarketplaceBooking (Spaces)', () => {
     expect(backMock).toHaveBeenCalledOnce();
   });
 
-  it('refreshes availability after a server conflict', async () => {
-    const user = userEvent.setup();
-    commitModifyMarketplaceBooking.mockImplementation(({ onCompleted }) =>
-      onCompleted({ modifyMarketplaceBooking: { availabilityError: { message: 'Resource is unavailable' } } }),
-    );
-    render(<EditMarketplaceBooking rootDataRelay={{} as never} rootDataBookingRelay={{} as never} page />);
-    await user.click(await screen.findByRole('button', { name: 'Update booking' }));
-    expect(refetchBookingMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        bookingId: 'booking-1',
-        from: '2026-08-11T09:00:00.000Z',
-        until: '2026-08-11T10:00:00.000Z',
-        locationId: 'location-1',
-      }),
-      expect.any(Object),
-    );
-    expect(backMock).not.toHaveBeenCalled();
-  });
-
   it('does not require a notification payload before reflecting a successful booking update', async () => {
     const user = userEvent.setup();
     commitModifyMarketplaceBooking.mockImplementation(({ onCompleted }) =>
@@ -164,5 +152,26 @@ describe('EditMarketplaceBooking (Spaces)', () => {
     await user.click(await screen.findByRole('button', { name: 'Update booking' }));
 
     expect(backMock).toHaveBeenCalledOnce();
+  });
+
+  it('refreshes availability for the rejected time after a server conflict', async () => {
+    const user = userEvent.setup();
+    commitModifyMarketplaceBooking.mockImplementation(({ onCompleted }) =>
+      onCompleted({ modifyMarketplaceBooking: { availabilityError: { message: 'Resource is unavailable' } } }),
+    );
+    render(<EditMarketplaceBooking rootDataRelay={{} as never} rootDataBookingRelay={{} as never} page />);
+
+    await user.click(await screen.findByRole('button', { name: 'Update booking' }));
+
+    expect(refetchBookingMock).toHaveBeenCalledWith(
+      {
+        bookingId: 'booking-1',
+        from: '2026-08-11T09:00:00.000Z',
+        until: '2026-08-11T10:00:00.000Z',
+        locationId: 'location-1',
+      },
+      expect.objectContaining({ fetchPolicy: 'network-only', onComplete: expect.any(Function) }),
+    );
+    expect(backMock).not.toHaveBeenCalled();
   });
 });

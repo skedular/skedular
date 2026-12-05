@@ -585,8 +585,8 @@ type Query
   slackVersion: Version! @fusion__field(schema: SLACK_API)
   spacesAccessReasons: [SpacesAccessReasonDetails!]!
     @fusion__field(schema: ORGANIZATION_API)
-  spacesPublicBookingAvailability(
-    organizationId: String! @fusion__inputField(schema: BOOKING_API)
+  spacesPublicBookingAvailabilityByOrganizationCustomDomain(
+    organizationCustomDomain: String! @fusion__inputField(schema: BOOKING_API)
   ): SpacesPublicBookingAvailabilityDetails!
     @cost(weight: "10")
     @fusion__cost(schema: BOOKING_API, weight: "10")
@@ -3272,7 +3272,7 @@ type OrganizationDetails
   refundNotificationEmails: [String!]! @fusion__field(schema: ORGANIZATION_API)
   resourceTypes: [OrganizationTagDetails!]!
     @fusion__field(schema: ORGANIZATION_API)
-  spacesPublicBookingAvailability: SpacesPublicBookingAvailabilityDetails!
+  spacesPublicBookingAvailabilityByOrganizationCustomDomain: SpacesPublicBookingAvailabilityDetails!
     @cost(weight: "10")
     @fusion__cost(schema: BOOKING_API, weight: "10")
     @fusion__field(schema: BOOKING_API)

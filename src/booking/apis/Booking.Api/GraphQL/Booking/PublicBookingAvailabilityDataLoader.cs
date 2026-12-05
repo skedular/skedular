@@ -6,7 +6,7 @@ using GreenDonut;
 
 namespace Booking.Api.GraphQL.Booking;
 
-public sealed class SpacesQuotaStatusDataLoader(
+public sealed class PublicBookingAvailabilityDataLoader(
     IBatchScheduler batchScheduler,
     DataLoaderOptions options,
     IServiceScopeFactory serviceScopeFactory,
@@ -20,6 +20,7 @@ public sealed class SpacesQuotaStatusDataLoader(
         var decisions =
             await ExecuteInScopeAsync<ISpacesBookingQuotaService, IReadOnlyDictionary<string, SpacesQuotaDecision>>(keys, service =>
                 service.GetQuotaStatusesAsync(keys, cancellationToken));
+
         return keys.Distinct().ToDictionary(
             organizationId => organizationId,
             organizationId =>

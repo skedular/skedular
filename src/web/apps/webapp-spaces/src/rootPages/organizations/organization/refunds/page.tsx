@@ -1,6 +1,7 @@
 import { RelayError, startOfDay, toRootError, useIntegratedPlatform, useKnownParams } from '@skedular/shared';
 import { ExternalRefundQueuePageInfo, RefundQueue } from '@/components/admin/refund/RefundQueue';
 import { DayPicker } from '@/components/datePickers';
+import CustomerProfileAvatarWithPhoto from '@/components/avatars/customer-profile-avatar';
 import { Loading } from '@/components/loading';
 import { formatRefundAmount } from '@/components/marketplaceRefund/refund-display';
 import { RootShell } from '@/components/rootShell';
@@ -280,14 +281,17 @@ const RefundManagement = ({
       renderCell: ({ row, tabIndex }) => (
         <Box sx={{ lineHeight: 1.4, overflow: 'hidden', py: 0.75 }}>
           {row.customerId && row.customer !== 'Customer unavailable' ? (
-            <Box
-              component={Link}
-              href={getOrganizationUserProfileBaseLink(integratedPlatform, data.organization?.customDomain ?? '', row.customerId)}
-              tabIndex={tabIndex}
-              sx={{ color: 'text.primary', textDecoration: 'underline' }}
-            >
-              <SmallIconTypography label={row.customer} />
-            </Box>
+            <StackRow spacing={0.75} sx={{ alignItems: 'center', minWidth: 0 }}>
+              <CustomerProfileAvatarWithPhoto customerId={row.customerId} name={row.customer} />
+              <Box
+                component={Link}
+                href={getOrganizationUserProfileBaseLink(integratedPlatform, data.organization?.customDomain ?? '', row.customerId)}
+                tabIndex={tabIndex}
+                sx={{ color: 'text.primary', textDecoration: 'underline' }}
+              >
+                <SmallIconTypography label={row.customer} />
+              </Box>
+            </StackRow>
           ) : (
             <SmallIconTypography label={row.customer} />
           )}
@@ -454,13 +458,16 @@ const RefundManagement = ({
                             <StackColumn spacing={0.5}>
                               <SubtitleIconTypography label={refund.purchaseName ?? `${getRefundTypeLabel(refund.localEntityType)} refund`} />
                               {refund.requestedByCustomerId && refund.requestedByCustomerName ? (
-                                <Box
-                                  component={Link}
-                                  href={getOrganizationUserProfileBaseLink(integratedPlatform, data.organization?.customDomain ?? '', refund.requestedByCustomerId)}
-                                  sx={{ color: 'text.primary', textDecoration: 'underline' }}
-                                >
-                                  <SmallIconTypography label={refund.requestedByCustomerName} />
-                                </Box>
+                                <StackRow spacing={0.75} sx={{ alignItems: 'center' }}>
+                                  <CustomerProfileAvatarWithPhoto customerId={refund.requestedByCustomerId} name={refund.requestedByCustomerName} />
+                                  <Box
+                                    component={Link}
+                                    href={getOrganizationUserProfileBaseLink(integratedPlatform, data.organization?.customDomain ?? '', refund.requestedByCustomerId)}
+                                    sx={{ color: 'text.primary', textDecoration: 'underline' }}
+                                  >
+                                    <SmallIconTypography label={refund.requestedByCustomerName} />
+                                  </Box>
+                                </StackRow>
                               ) : (
                                 <SmallIconTypography label={refund.requestedByCustomerName ?? 'Customer unavailable'} sx={{ opacity: 0.72 }} />
                               )}

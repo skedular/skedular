@@ -78,6 +78,7 @@ type Props = {
   title: string;
   purchaseType: string;
   customer: string;
+  customerHref?: string;
   customerAvatar?: ReactNode;
   status: string;
   statusColor?: 'default' | 'success' | 'warning' | 'error' | 'primary';
@@ -96,6 +97,7 @@ export const PurchaseDetailPage = ({
   title,
   purchaseType,
   customer,
+  customerHref,
   customerAvatar,
   status,
   statusColor = 'default',
@@ -111,6 +113,7 @@ export const PurchaseDetailPage = ({
     title={title}
     purchaseType={purchaseType}
     customer={customer}
+    customerHref={customerHref}
     status={status}
     statusColor={statusColor}
     headline={headline}
@@ -128,6 +131,7 @@ const PurchaseDetailPageContent = ({
   title,
   purchaseType,
   customer,
+  customerHref,
   customerAvatar,
   status,
   statusColor = 'default',
@@ -187,7 +191,13 @@ const PurchaseDetailPageContent = ({
                     <Chip label={purchaseType} size="small" variant="outlined" />
                     <StackRow spacing={0.75} sx={{ alignItems: 'center' }}>
                       {customerAvatar}
-                      <BodyIconTypography label={customer} />
+                      {customerHref ? (
+                        <Link href={customerHref} underline="always" color="inherit">
+                          {customer}
+                        </Link>
+                      ) : (
+                        <BodyIconTypography label={customer} />
+                      )}
                     </StackRow>
                   </StackRow>
                   {purchaseId ? <SmallIconTypography label={`Purchase reference: ${purchaseId}`} sx={{ color: 'text.secondary' }} /> : null}

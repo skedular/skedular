@@ -1,4 +1,5 @@
 import { DayPicker } from '@/components/datePickers';
+import CustomerProfileAvatarWithPhoto from '@/components/avatars/customer-profile-avatar';
 import { getOrganizationPurchaseDetailLink, getOrganizationRefundBaseLink, getOrganizationSubscriptionBaseLink, getOrganizationUserProfileBaseLink } from '@/components/links';
 import { ListGridToggle } from '@/components/listGridToggle';
 import { Loading } from '@/components/loading';
@@ -1265,7 +1266,13 @@ const RootPage = ({
                             textDecoration: 'underline',
                           }}
                         >
-                          {node.customer ? getCustomerDisplayName(node.customer) : `Customer · ${node.customerId.slice(0, 8)}`}
+                          <StackRow spacing={1} sx={{ alignItems: 'center' }}>
+                            <CustomerProfileAvatarWithPhoto
+                              customerId={node.customerId}
+                              name={node.customer ? getCustomerDisplayName(node.customer) : `Customer · ${node.customerId.slice(0, 8)}`}
+                            />
+                            {node.customer ? getCustomerDisplayName(node.customer) : `Customer · ${node.customerId.slice(0, 8)}`}
+                          </StackRow>
                         </Button>
                       ) : (
                         <SmallIconTypography label="Customer unavailable" sx={{ opacity: 0.72 }} />

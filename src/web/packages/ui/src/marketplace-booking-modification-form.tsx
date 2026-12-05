@@ -11,21 +11,21 @@ import DialogContent from '@mui/material/DialogContent';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import { createFilterOptions } from '@mui/material/useAutocomplete';
-import { TimePicker } from '@mui/x-date-pickers/TimePicker';
+import { TimeRangePicker } from '@mui/x-date-pickers-pro/TimeRangePicker';
 import type { DateRange } from '@mui/x-date-pickers-pro/models';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs, { type Dayjs } from 'dayjs';
-import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
-
-dayjs.extend(utc);
-dayjs.extend(timezone);
-import { useEffect, useMemo, useRef, useState } from 'react';
+import utc from 'dayjs/plugin/utc';
+import { useEffect, useMemo, useState } from 'react';
 import TwoButtonsDialogActions from './commons/two-buttons-dialog-actions';
 import SettingsSectionCard from './settings-section-card';
 import StackColumn from './stack-column';
 import StackRow from './stack-row';
 import { BodyIconTypography } from './typography';
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
 
 export type MarketplaceBookingResourceOption = { id: string; name: string; available: boolean };
 export type MarketplaceBookingLocationOption = { id: string; name: string; timezone?: string | null };
@@ -38,7 +38,7 @@ export type MarketplaceBookingModificationFormValues = {
 };
 
 type Props = {
-  legacyDraftKey?: string;
+  draftKey?: string;
   contextLabel?: string;
   scopeLabel?: string;
   initialFrom: string;
@@ -49,8 +49,6 @@ type Props = {
   initialTimezone?: string | null;
   requireLocationTimezone?: boolean;
   locationSettingsHref?: (locationId: string) => string | null;
-  availabilityLoading?: boolean;
-  availabilityFailed?: boolean;
   locations: ReadonlyArray<MarketplaceBookingLocationOption>;
   resources: ReadonlyArray<MarketplaceBookingResourceOption>;
   canSelectResources: boolean;
@@ -58,6 +56,9 @@ type Props = {
   isSubmitting?: boolean;
   error?: string | null;
   onWindowChange?: (values: { from: string; until: string; locationId: string | null }) => void;
+  availabilityLoading?: boolean;
+  availabilityFailed?: boolean;
+  onRetryAvailability?: (values: { from: string; until: string; locationId: string | null }) => void;
   onSubmit: (values: MarketplaceBookingModificationFormValues) => void;
   onCancel: () => void;
 };
@@ -65,7 +66,7 @@ type Props = {
 const isMidnight = (value: Dayjs) => value.hour() === 0 && value.minute() === 0 && value.second() === 0;
 
 const MarketplaceBookingModificationForm = ({
-  legacyDraftKey,
+  draftKey,
   contextLabel,
   scopeLabel,
   initialFrom,
@@ -76,8 +77,6 @@ const MarketplaceBookingModificationForm = ({
   initialTimezone,
   requireLocationTimezone = false,
   locationSettingsHref,
-  availabilityLoading = false,
-  availabilityFailed = false,
   locations,
   resources,
   canSelectResources,
@@ -85,6 +84,9 @@ const MarketplaceBookingModificationForm = ({
   isSubmitting = false,
   error = null,
   onWindowChange,
+  availabilityLoading = false,
+  availabilityFailed = false,
+  onRetryAvailability,
   onSubmit,
   onCancel,
 }: Props) => {
@@ -99,47 +101,52 @@ const MarketplaceBookingModificationForm = ({
       return false;
     }
   }, [candidateTimezone]);
-  const zone = useMemo(() => {
-    try {
-      if (candidateTimezone) {
-        Intl.DateTimeFormat(undefined, { timeZone: candidateTimezone });
-        return candidateTimezone;
-      }
-    } catch {
-      /* Fall back explicitly when the location has no valid time zone. */
-    }
-    return '';
-  }, [candidateTimezone]);
-  const safeZone = zone || 'Etc/GMT';
-  const initialStart = dayjs(initialFrom).tz(safeZone);
-  const initialEnd = dayjs(initialUntil).tz(safeZone);
+  const zone = timezoneValid ? candidateTimezone! : 'Etc/GMT';
+  const initialStart = dayjs(initialFrom).tz(zone);
+  const initialEnd = dayjs(initialUntil).tz(zone);
   const [selectedDate, setSelectedDate] = useState<Dayjs | null>(initialStart.startOf('day'));
   const [endDate, setEndDate] = useState<Dayjs | null>(initialEnd.startOf('day'));
   const [allDay, setAllDay] = useState(isMidnight(initialStart) && initialEnd.isSame(initialStart.add(1, 'day')));
   const [timeRange, setTimeRange] = useState<DateRange<Dayjs>>([initialStart, initialEnd]);
+  useEffect(() => {
+    setSelectedDate((date) => date?.tz(zone, true) ?? null);
+    setEndDate((date) => date?.tz(zone, true) ?? null);
+    setTimeRange(([start, end]) => [start?.tz(zone, true) ?? null, end?.tz(zone, true) ?? null]);
+  }, [zone]);
   const [reason, setReason] = useState('');
   const [resourceIds, setResourceIds] = useState<ReadonlyArray<string>>(currentResourceIds);
-  const errorSummaryRef = useRef<HTMLDivElement>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [showValidation, setShowValidation] = useState(false);
-  useEffect(() => {
-    if (validationError) errorSummaryRef.current?.focus();
-  }, [validationError]);
   const [dismissedError, setDismissedError] = useState<string | null>(null);
   useEffect(() => {
     if (!error) setDismissedError(null);
   }, [error]);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
-  const leavingRef = useRef(false);
-  const [availabilityRetry, setAvailabilityRetry] = useState(0);
+  const [draftReady, setDraftReady] = useState(false);
+  const [draftRestored, setDraftRestored] = useState(false);
   useEffect(() => {
-    if (!legacyDraftKey) return;
-    try {
-      sessionStorage.removeItem(legacyDraftKey);
-    } catch {
-      /* Storage may be unavailable. */
+    if (draftKey) {
+      try {
+        const saved = sessionStorage.getItem(draftKey);
+        if (saved) {
+          const draft = JSON.parse(saved);
+          if (typeof draft.reason === 'string' && typeof draft.allDay === 'boolean' && Array.isArray(draft.resourceIds)) {
+            setSelectedDate(draft.date ? dayjs(draft.date).tz(zone) : null);
+            setEndDate(draft.end ? dayjs(draft.end).tz(zone).startOf('day') : null);
+            setTimeRange([draft.start ? dayjs(draft.start).tz(zone) : null, draft.end ? dayjs(draft.end).tz(zone) : null]);
+            setAllDay(draft.allDay);
+            setReason(draft.reason);
+            setLocationId(draft.locationId ?? null);
+            setResourceIds(draft.resourceIds);
+            setDraftRestored(true);
+          }
+        }
+      } catch {
+        /* Storage may be unavailable or contain an invalid draft. */
+      }
     }
-  }, [legacyDraftKey]);
+    setDraftReady(true);
+  }, [draftKey]);
   const resourceOptions = useMemo(() => {
     const selected =
       locationId === currentLocationId
@@ -155,193 +162,168 @@ const MarketplaceBookingModificationForm = ({
   const filterLocation = createFilterOptions<MarketplaceBookingLocationOption>();
   const canSubmitResources = !canSelectResources || (resourceIds.length > 0 && resourceIds.length <= maximumResourceCount);
   const canSubmitReason = reason.trim().length > 0;
-  const bookingChanged =
+  const dirty =
+    reason.length > 0 ||
     locationId !== currentLocationId ||
     allDay !== (isMidnight(initialStart) && initialEnd.isSame(initialStart.add(1, 'day'))) ||
     !selectedDate?.isSame(initialStart, 'day') ||
-    (!allDay && !endDate?.isSame(initialEnd, 'day')) ||
+    !endDate?.isSame(initialEnd, 'day') ||
     (!allDay && (!timeRange[0]?.isSame(initialStart, 'minute') || !timeRange[1]?.isSame(initialEnd, 'minute'))) ||
     resourceIds.length !== currentResourceIds.length ||
     resourceIds.some((id) => !currentResourceIds.includes(id));
-  const dirty = reason.length > 0 || bookingChanged;
-  const proposedWindow = getWindowForPreview();
-  function getWindowForPreview() {
-    const [start, end] = timeRange;
-    if (!selectedDate?.isValid() || (!allDay && (!endDate?.isValid() || !start?.isValid() || !end?.isValid()))) return null;
-    const date = selectedDate.format('YYYY-MM-DD');
-    const from = dayjs.tz(`${date} ${allDay ? '00:00' : start!.format('HH:mm')}`, safeZone);
-    const until = allDay ? dayjs.tz(`${selectedDate.add(1, 'day').format('YYYY-MM-DD')} 00:00`, safeZone) : dayjs.tz(`${endDate!.format('YYYY-MM-DD')} ${end!.format('HH:mm')}`, safeZone);
-    const requestedStart = allDay ? '00:00' : start!.format('HH:mm');
-    const requestedEnd = allDay ? '00:00' : end!.format('HH:mm');
-    if (from.format('HH:mm') !== requestedStart || until.format('HH:mm') !== requestedEnd) return null;
-    return until.isAfter(from) ? { from, until } : null;
-  }
-  const initialZone = (() => {
-    try {
-      if (initialTimezone) {
-        Intl.DateTimeFormat(undefined, { timeZone: initialTimezone });
-        return initialTimezone;
-      }
-    } catch {
-      /* Use the display fallback. */
-    }
-    return safeZone;
-  })();
-  const changedSchedule = !proposedWindow || proposedWindow.from.valueOf() !== dayjs(initialFrom).valueOf() || proposedWindow.until.valueOf() !== dayjs(initialUntil).valueOf();
-  const changedResources = resourceIds.length !== currentResourceIds.length || resourceIds.some((id) => !currentResourceIds.includes(id));
   useEffect(() => {
-    if (!dirty || isSubmitting) return;
-    const originalUrl = window.location.href;
     const warn = (event: BeforeUnloadEvent) => {
-      if (!leavingRef.current) {
-        event.preventDefault();
-        event.returnValue = '';
-      }
-    };
-    const confirmNavigation = (event: MouseEvent) => {
-      if (leavingRef.current || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const link = event.target instanceof Element ? (event.target.closest('a[href]') as HTMLAnchorElement | null) : null;
-      if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
-      const target = new URL(link.href, window.location.href);
-      if (target.origin === window.location.origin && target.pathname === window.location.pathname && target.search === window.location.search) return;
-      if (!window.confirm('You have unsaved booking changes. Discard them and leave this page?')) {
-        event.preventDefault();
-        event.stopPropagation();
-      } else leavingRef.current = true;
-    };
-    const confirmHistoryNavigation = (event: PopStateEvent) => {
-      if (leavingRef.current) return;
-      if (!window.confirm('You have unsaved booking changes. Discard them and leave this page?')) {
-        event.stopImmediatePropagation();
-        window.history.pushState(null, '', originalUrl);
-      } else leavingRef.current = true;
+      if (dirty && !isSubmitting) event.preventDefault();
     };
     window.addEventListener('beforeunload', warn);
-    window.addEventListener('popstate', confirmHistoryNavigation, true);
-    document.addEventListener('click', confirmNavigation, true);
-    return () => {
-      window.removeEventListener('beforeunload', warn);
-      window.removeEventListener('popstate', confirmHistoryNavigation, true);
-      document.removeEventListener('click', confirmNavigation, true);
-    };
+    return () => window.removeEventListener('beforeunload', warn);
   }, [dirty, isSubmitting]);
-  const getWindow = getWindowForPreview;
+  useEffect(() => {
+    if (!draftReady || !draftKey) return;
+    try {
+      if (!dirty) sessionStorage.removeItem(draftKey);
+      else
+        sessionStorage.setItem(
+          draftKey,
+          JSON.stringify({
+            date: selectedDate?.toISOString() ?? null,
+            endDate: endDate?.toISOString() ?? null,
+            start: timeRange[0]?.toISOString() ?? null,
+            end: timeRange[1]?.toISOString() ?? null,
+            allDay,
+            reason,
+            locationId,
+            resourceIds,
+          }),
+        );
+    } catch {
+      /* The editor remains usable when session storage is unavailable. */
+    }
+  }, [draftReady, draftKey, dirty, selectedDate, endDate, timeRange, allDay, reason, locationId, resourceIds]);
+  const discard = () => {
+    if (draftKey) {
+      try {
+        sessionStorage.removeItem(draftKey);
+      } catch {
+        /* Storage can be unavailable. */
+      }
+    }
+    onCancel();
+  };
+  const getWindow = () => {
+    const [startTime, endTime] = timeRange;
+    if (!selectedDate || (!allDay && (!endDate || !startTime || !endTime)) || (requireLocationTimezone && !timezoneValid)) return null;
+    const date = selectedDate.format('YYYY-MM-DD');
+    const from = allDay ? dayjs.tz(`${date} 00:00`, zone) : dayjs.tz(`${date} ${startTime!.format('HH:mm')}`, zone);
+    const until = allDay
+      ? dayjs.tz(`${selectedDate.add(1, 'day').format('YYYY-MM-DD')} 00:00`, zone)
+      : dayjs.tz(`${endDate!.format('YYYY-MM-DD')} ${endTime!.format('HH:mm')}`, zone);
+    return until.isAfter(from) ? { from, until } : null;
+  };
   useEffect(() => {
     const window = getWindow();
-    if (window && (!requireLocationTimezone || timezoneValid)) onWindowChange?.({ from: window.from.toISOString(), until: window.until.toISOString(), locationId });
-  }, [allDay, locationId, selectedDate, timeRange, endDate, zone, availabilityRetry, requireLocationTimezone, timezoneValid]); // The callback deliberately receives only complete windows.
+    if (window) onWindowChange?.({ from: window.from.toISOString(), until: window.until.toISOString(), locationId });
+  }, [allDay, locationId, selectedDate, timeRange, zone, requireLocationTimezone, timezoneValid]); // The callback deliberately receives only complete windows.
 
   const submit = () => {
-    if (isSubmitting) {
-      setValidationError('The booking update is in progress.');
-      return;
-    }
     setDismissedError(error);
     setValidationError(null);
     setShowValidation(true);
     const window = getWindow();
+    if (!window) {
+      setValidationError('Choose an end time after the new start time.');
+      return;
+    }
+    if (!canSubmitReason) {
+      setValidationError('Provide a reason for this booking change.');
+      return;
+    }
+    if (availabilityLoading) {
+      setValidationError('Wait for the availability check to finish.');
+      return;
+    }
+    if (availabilityFailed) {
+      setValidationError('Retry the availability check before updating.');
+      return;
+    }
     const validResourceIds = resourceIds.filter((id) => resourceOptions.some((resource) => resource.id === id));
-    const errors: string[] = [];
-    if (requireLocationTimezone && !timezoneValid) errors.push('Set the location time zone in location settings before updating.');
-    if (!window) errors.push('Choose an end time after the start time.');
-    if (!bookingChanged) errors.push('Change the date, time, location, or resource before updating.');
-    if (!canSubmitReason) errors.push('Enter a message to the customer.');
-    if (!canSubmitResources || (canSelectResources && validResourceIds.length !== resourceIds.length))
-      errors.push(`Choose between 1 and ${maximumResourceCount} eligible resources.`);
-    if (availabilityLoading) errors.push('Wait for the availability check to finish.');
-    else if (availabilityFailed) errors.push('Retry the availability check before updating.');
-    else if (canSelectResources && validResourceIds.some((id) => !resourceOptions.find((resource) => resource.id === id)?.available))
-      errors.push('Choose an available resource for this time.');
-    if (errors.length || !window) {
-      setValidationError(errors.join(' '));
+    if (!canSubmitResources || validResourceIds.length !== resourceIds.length) {
+      setValidationError(`Choose between 1 and ${maximumResourceCount} eligible resources.`);
       return;
     }
     onSubmit({
       from: window.from.toISOString(),
       until: window.until.toISOString(),
       reason: reason.trim() || null,
-      resourceIds: canSelectResources ? validResourceIds : resourceIds,
+      resourceIds: validResourceIds,
       locationId,
     });
   };
 
   return (
-    <Box sx={{ width: '100%', maxWidth: 820, mx: 'auto', px: { xs: 1, sm: 2, md: 3 }, pt: { xs: 2, md: 3 }, pb: 4 }}>
+    <Box sx={{ width: '100%', maxWidth: 1200, mx: 'auto', px: { xs: 1, sm: 2, md: 3 }, pt: { xs: 2, md: 3 }, pb: 4 }}>
       <SettingsSectionCard title="Modify booking" description={scopeLabel ?? 'Choose the new booking details.'}>
         <StackColumn spacing={2} sx={{ pt: 1 }}>
-          <Box sx={{ p: 2, borderRadius: 2, bgcolor: 'action.hover' }}>
-            <BodyIconTypography label="Current booking" />
-            {contextLabel ? <BodyIconTypography label={contextLabel} /> : null}
-            <BodyIconTypography
-              label={`${dayjs(initialFrom).tz(initialZone).format('ddd, MMM D, YYYY · h:mm A')} – ${dayjs(initialUntil)
-                .tz(initialZone)
-                .format(dayjs(initialUntil).tz(initialZone).isSame(dayjs(initialFrom).tz(initialZone), 'day') ? 'h:mm A' : 'MMM D, h:mm A')}`}
-            />
-          </Box>
-          {bookingChanged ? (
-            <Alert severity="info">
-              <BodyIconTypography label="Unsaved changes" />
-              {changedSchedule ? (
-                <BodyIconTypography
-                  label={`Date and time: ${dayjs(initialFrom).tz(initialZone).format('MMM D, h:mm A')} – ${dayjs(initialUntil)
-                    .tz(initialZone)
-                    .format(
-                      dayjs(initialUntil).tz(initialZone).isSame(dayjs(initialFrom).tz(initialZone), 'day') ? 'h:mm A' : 'MMM D, h:mm A',
-                    )} → ${proposedWindow ? `${proposedWindow.from.format('MMM D, h:mm A')} – ${proposedWindow.until.format(proposedWindow.until.isSame(proposedWindow.from, 'day') ? 'h:mm A' : 'MMM D, h:mm A')}` : 'Choose a valid time'}`}
-                />
-              ) : null}
-              {locationId !== currentLocationId ? (
-                <BodyIconTypography
-                  label={`Location: ${locations.find((item) => item.id === currentLocationId)?.name ?? 'Current location'} → ${locations.find((item) => item.id === locationId)?.name ?? 'Choose a location'}`}
-                />
-              ) : null}
-              {changedResources ? (
-                <BodyIconTypography
-                  label={`Resource: ${currentResources.map((item) => item.name).join(', ') || 'None'} → ${
-                    resourceOptions
-                      .filter((item) => resourceIds.includes(item.id))
-                      .map((item) => item.name)
-                      .join(', ') || 'None'
-                  }`}
-                />
-              ) : null}
-            </Alert>
-          ) : null}
-          {dirty ? <BodyIconTypography label="These changes are not saved. Select Update booking to apply them." /> : null}
-          <BodyIconTypography label="Date and time" />
-          {validationError || (error && error !== dismissedError) ? (
-            <Alert severity="error" tabIndex={-1} ref={errorSummaryRef}>
-              {validationError ?? error}
-            </Alert>
-          ) : null}
+          {contextLabel ? <BodyIconTypography label={contextLabel} /> : null}
+          {draftRestored ? <Alert severity="info">Your unsaved changes were restored from this browser session.</Alert> : null}
+          <BodyIconTypography label="Times are shown in the location's time zone. Availability is checked for the selected date and time and checked again when you update." />
           {requireLocationTimezone && !timezoneValid ? (
-            <Alert severity="warning">
-              Set the location time zone in location settings before updating.
-              {locationId && locationSettingsHref?.(locationId) ? (
-                <Button component="a" href={locationSettingsHref(locationId) ?? undefined} target="_blank" rel="noopener noreferrer">
-                  Open location settings
-                </Button>
-              ) : null}
+            <Alert severity="error">
+              <StackColumn spacing={1}>
+                <BodyIconTypography label="Set a valid time zone for this location before modifying its booking times." />
+                {locationSettingsHref && locationId ? <Button href={locationSettingsHref(locationId) ?? undefined}>Open location settings</Button> : null}
+              </StackColumn>
             </Alert>
+          ) : null}
+          {validationError || (error && error !== dismissedError) ? <Alert severity="error">{validationError ?? error}</Alert> : null}
+          {availabilityFailed && getWindow() && onRetryAvailability ? (
+            <Button
+              onClick={() => {
+                const window = getWindow();
+                if (window)
+                  onRetryAvailability({
+                    from: window.from.toISOString(),
+                    until: window.until.toISOString(),
+                    locationId,
+                  });
+              }}
+            >
+              Retry availability check
+            </Button>
           ) : null}
           <StackColumn spacing={1.5}>
             <StackRow spacing={2} sx={{ alignItems: 'center' }}>
               <DatePicker
-                label="Start date"
-                timezone={zone}
+                label="Date"
                 format="MMM D, YYYY"
+                timezone={zone}
                 value={selectedDate}
                 onChange={(value) => {
                   setValidationError(null);
                   setDismissedError(error);
-                  const nextDate = value ? dayjs.tz(value.format('YYYY-MM-DD'), zone) : null;
-                  if (nextDate && selectedDate && endDate) setEndDate(endDate.add(nextDate.diff(selectedDate, 'day'), 'day'));
+                  const nextDate = value ? dayjs.tz(value.format('YYYY-MM-DD'), zone).startOf('day') : null;
+                  const dayDelta = nextDate && selectedDate ? nextDate.startOf('day').diff(selectedDate.startOf('day'), 'day') : 0;
                   setSelectedDate(nextDate);
+                  setEndDate((date) => (date && nextDate ? date.add(dayDelta, 'day') : nextDate));
                 }}
                 disablePast
-                slotProps={{ textField: { error: showValidation && !proposedWindow } }}
                 sx={{ width: 245 }}
               />
+              {!allDay ? (
+                <DatePicker
+                  label="End date"
+                  format="MMM D, YYYY"
+                  timezone={zone}
+                  value={endDate}
+                  onChange={(value) => {
+                    setValidationError(null);
+                    setDismissedError(error);
+                    setEndDate(value ? dayjs.tz(value.format('YYYY-MM-DD'), zone).startOf('day') : null);
+                  }}
+                  disablePast
+                  sx={{ width: 245 }}
+                />
+              ) : null}
               <FormControlLabel
                 control={
                   <Switch
@@ -353,48 +335,20 @@ const MarketplaceBookingModificationForm = ({
                     }}
                   />
                 }
-                label="All day"
+                label="All Day"
               />
             </StackRow>
-            {!allDay ? (
-              <DatePicker
-                label="End date"
-                timezone={zone}
-                format="MMM D, YYYY"
-                value={endDate}
-                onChange={(value) => {
-                  setValidationError(null);
-                  setEndDate(value ? dayjs.tz(value.format('YYYY-MM-DD'), zone) : null);
-                }}
-                slotProps={{ textField: { error: showValidation && !proposedWindow } }}
-                sx={{ width: 245 }}
-              />
-            ) : null}
-            <StackRow spacing={2} sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
-              <TimePicker
-                label="Start time"
-                timezone={zone}
-                value={timeRange[0]}
-                onChange={(value) => {
-                  setValidationError(null);
-                  setTimeRange(([, end]) => [value, end]);
-                }}
-                disabled={allDay}
-                slotProps={{ textField: { error: showValidation && !proposedWindow } }}
-              />
-              <TimePicker
-                label="End time"
-                timezone={zone}
-                value={timeRange[1]}
-                onChange={(value) => {
-                  setValidationError(null);
-                  setTimeRange(([start]) => [start, value]);
-                }}
-                disabled={allDay}
-                slotProps={{ textField: { error: showValidation && !proposedWindow } }}
-              />
-            </StackRow>
-            {!allDay && getWindow() ? <BodyIconTypography label={`Duration: ${getWindow()!.until.diff(getWindow()!.from, 'minute')} minutes`} /> : null}
+            <TimeRangePicker
+              timezone={zone}
+              value={timeRange}
+              onChange={(value) => {
+                setValidationError(null);
+                setDismissedError(error);
+                setTimeRange(value);
+              }}
+              disabled={allDay}
+              sx={{ width: 245 }}
+            />
           </StackColumn>
           {locations.length > 0 ? (
             <Autocomplete
@@ -406,15 +360,6 @@ const MarketplaceBookingModificationForm = ({
               onChange={(_, location) => {
                 setValidationError(null);
                 setDismissedError(error);
-                const nextZone = location?.timezone || '';
-                try {
-                  Intl.DateTimeFormat(undefined, { timeZone: nextZone });
-                  setSelectedDate((date) => date?.tz(nextZone, true) ?? null);
-                  setEndDate((date) => date?.tz(nextZone, true) ?? null);
-                  setTimeRange(([start, end]) => [start?.tz(nextZone, true) ?? null, end?.tz(nextZone, true) ?? null]);
-                } catch {
-                  /* The form will require valid location time data before saving. */
-                }
                 setLocationId(location?.id ?? null);
                 setResourceIds(location?.id === currentLocationId ? currentResourceIds : []);
               }}
@@ -422,48 +367,25 @@ const MarketplaceBookingModificationForm = ({
           ) : null}
           {canSelectResources ? (
             <StackColumn spacing={0.5}>
-              <BodyIconTypography label={maximumResourceCount === 1 ? 'Resource' : `Resources (${resourceIds.length}/${maximumResourceCount})`} />
+              <BodyIconTypography label={`Resources (${resourceIds.length}/${maximumResourceCount})`} />
               <BodyIconTypography
-                label={
-                  availabilityLoading
-                    ? 'Checking availability…'
-                    : availabilityFailed
-                      ? 'Availability could not be checked. Change the date or time to retry.'
-                      : 'Availability is checked for this date and time and again when you update.'
-                }
+                label={`Select up to ${maximumResourceCount} eligible resource${maximumResourceCount === 1 ? '' : 's'}. Availability is checked again when you confirm.`}
                 sx={{ opacity: 0.75 }}
               />
-              {availabilityFailed ? (
-                <Button onClick={() => setAvailabilityRetry((value) => value + 1)} sx={{ alignSelf: 'flex-start' }}>
-                  Retry availability check
-                </Button>
-              ) : null}
               {resourceOptions.length > 0 ? (
                 maximumResourceCount === 1 ? (
                   <Autocomplete
                     options={resourceOptions}
                     value={resourceOptions.find((resource) => resourceIds.includes(resource.id)) ?? null}
                     isOptionEqualToValue={(option, value) => option.id === value.id}
-                    getOptionLabel={(resource) =>
-                      availabilityLoading || availabilityFailed ? resource.name : resource.available ? `${resource.name} (available)` : `${resource.name} (unavailable)`
-                    }
+                    getOptionLabel={(resource) => (resource.available ? resource.name : `${resource.name} (unavailable)`)}
                     getOptionDisabled={(resource) => !resource.available && !resourceIds.includes(resource.id)}
                     onChange={(_, selected) => {
                       setValidationError(null);
                       setDismissedError(error);
                       setResourceIds(selected ? [selected.id] : []);
                     }}
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        label="Resource"
-                        error={
-                          showValidation &&
-                          (!canSubmitResources || availabilityFailed || resourceIds.some((id) => !resourceOptions.find((resource) => resource.id === id)?.available))
-                        }
-                        helperText="Select one available resource."
-                      />
-                    )}
+                    renderInput={(params) => <TextField {...params} label="Resources" helperText="Select one resource." />}
                   />
                 ) : (
                   <Autocomplete
@@ -471,26 +393,14 @@ const MarketplaceBookingModificationForm = ({
                     options={resourceOptions}
                     value={resourceOptions.filter((resource) => resourceIds.includes(resource.id))}
                     isOptionEqualToValue={(option, value) => option.id === value.id}
-                    getOptionLabel={(resource) =>
-                      availabilityLoading || availabilityFailed ? resource.name : resource.available ? `${resource.name} (available)` : `${resource.name} (unavailable)`
-                    }
+                    getOptionLabel={(resource) => (resource.available ? resource.name : `${resource.name} (unavailable)`)}
                     getOptionDisabled={(resource) => !resource.available && !resourceIds.includes(resource.id)}
                     onChange={(_, selected) => {
                       setValidationError(null);
                       setDismissedError(error);
                       setResourceIds(selected.map((resource) => resource.id).slice(0, maximumResourceCount));
                     }}
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        label="Resources"
-                        error={
-                          showValidation &&
-                          (!canSubmitResources || availabilityFailed || resourceIds.some((id) => !resourceOptions.find((resource) => resource.id === id)?.available))
-                        }
-                        helperText={`Select up to ${maximumResourceCount} resources.`}
-                      />
-                    )}
+                    renderInput={(params) => <TextField {...params} label="Resources" helperText={`Select up to ${maximumResourceCount} resources.`} />}
                   />
                 )
               ) : (
@@ -498,12 +408,8 @@ const MarketplaceBookingModificationForm = ({
               )}
             </StackColumn>
           ) : null}
-          {reason.trim() && !bookingChanged && !validationError ? (
-            <Alert severity="info">Change the date, time, location, or resource before updating. The reason explains that change.</Alert>
-          ) : null}
           <TextField
-            id="booking-change-reason"
-            label="Message to the customer"
+            label="Reason"
             required
             value={reason}
             onChange={(event) => {
@@ -512,24 +418,14 @@ const MarketplaceBookingModificationForm = ({
               setDismissedError(error);
             }}
             error={showValidation && !canSubmitReason}
-            helperText={
-              showValidation && !canSubmitReason
-                ? 'Enter a message to the customer. Tell the customer why you’re changing this booking.'
-                : 'Tell the customer why you’re changing this booking. This message is recorded in the booking history.'
-            }
+            helperText={showValidation && !canSubmitReason ? 'Enter a reason for the change.' : 'Required. The reason is recorded and sent to the customer.'}
             multiline
             minRows={2}
           />
-          <BodyIconTypography label="Customer notification depends on available contact details." />
-          {bookingChanged && reason.trim() ? (
-            <Alert severity="info">
-              <BodyIconTypography label="Customer message preview" />
-              <BodyIconTypography label={reason.trim()} />
-            </Alert>
-          ) : null}
           <TwoButtonsDialogActions
             primaryLabel="Update booking"
             secondaryLabel="Cancel"
+            primaryDisabled={isSubmitting}
             onPrimaryClicked={submit}
             onSecondaryClicked={() => (dirty ? setConfirmDiscard(true) : onCancel())}
           />
@@ -539,15 +435,7 @@ const MarketplaceBookingModificationForm = ({
         <DialogTitle>Discard your changes?</DialogTitle>
         <DialogContent>
           <BodyIconTypography label="Your booking changes have not been saved." />
-          <TwoButtonsDialogActions
-            primaryLabel="Discard changes"
-            secondaryLabel="Keep editing"
-            onPrimaryClicked={() => {
-              leavingRef.current = true;
-              onCancel();
-            }}
-            onSecondaryClicked={() => setConfirmDiscard(false)}
-          />
+          <TwoButtonsDialogActions primaryLabel="Discard changes" secondaryLabel="Keep editing" onPrimaryClicked={discard} onSecondaryClicked={() => setConfirmDiscard(false)} />
         </DialogContent>
       </Dialog>
     </Box>

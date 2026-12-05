@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9aec70d6831ed6b8ab07f3ce2d39d315>>
+ * @generated SignedSource<<e3303389fbbf9bd081a815b86165f755>>
  * @lightSyntaxTransform
  */
 
@@ -14,15 +14,13 @@ export type marketplaceProductSubscribe_rootQuery$variables = {
   productId: string;
 };
 export type marketplaceProductSubscribe_rootQuery$data = {
-  readonly organization: {
-    readonly spacesPublicBookingAvailability: {
-      readonly available: boolean;
-      readonly message: string;
-    };
-  } | null | undefined;
   readonly product: {
     readonly " $fragmentSpreads": FragmentRefs<"marketplaceProductSubscribeHero_product">;
   } | null | undefined;
+  readonly spacesPublicBookingAvailabilityByOrganizationCustomDomain: {
+    readonly available: boolean;
+    readonly message: string;
+  };
   readonly " $fragmentSpreads": FragmentRefs<"marketplaceProductSubscribeBreadcrumb_query" | "marketplaceProductSubscribeForm_query">;
 };
 export type marketplaceProductSubscribe_rootQuery = {
@@ -48,19 +46,18 @@ v2 = [
     "variableName": "productId"
   }
 ],
-v3 = [
-  {
-    "kind": "Variable",
-    "name": "customDomain",
-    "variableName": "organizationCustomDomain"
-  }
-],
-v4 = {
+v3 = {
   "alias": null,
-  "args": null,
+  "args": [
+    {
+      "kind": "Variable",
+      "name": "organizationCustomDomain",
+      "variableName": "organizationCustomDomain"
+    }
+  ],
   "concreteType": "SpacesPublicBookingAvailabilityDetails",
   "kind": "LinkedField",
-  "name": "spacesPublicBookingAvailability",
+  "name": "spacesPublicBookingAvailabilityByOrganizationCustomDomain",
   "plural": false,
   "selections": [
     {
@@ -80,42 +77,42 @@ v4 = {
   ],
   "storageKey": null
 },
-v5 = [
+v4 = [
   {
     "kind": "Variable",
     "name": "id",
     "variableName": "productId"
   }
 ],
-v6 = {
+v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 },
-v7 = {
+v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "title",
   "storageKey": null
 },
-v8 = {
+v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "subTitle",
   "storageKey": null
 },
-v9 = {
+v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "name",
   "storageKey": null
 },
-v10 = [
+v9 = [
   {
     "alias": null,
     "args": null,
@@ -123,7 +120,7 @@ v10 = [
     "name": "type",
     "storageKey": null
   },
-  (v9/*:: as any*/)
+  (v8/*:: as any*/)
 ];
 return {
   "fragment": {
@@ -140,21 +137,10 @@ return {
         "kind": "FragmentSpread",
         "name": "marketplaceProductSubscribeBreadcrumb_query"
       },
+      (v3/*:: as any*/),
       {
         "alias": null,
-        "args": (v3/*:: as any*/),
-        "concreteType": "OrganizationDetails",
-        "kind": "LinkedField",
-        "name": "organization",
-        "plural": false,
-        "selections": [
-          (v4/*:: as any*/)
-        ],
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": (v5/*:: as any*/),
+        "args": (v4/*:: as any*/),
         "concreteType": "ProductDetails",
         "kind": "LinkedField",
         "name": "product",
@@ -188,13 +174,13 @@ return {
     "selections": [
       {
         "alias": null,
-        "args": (v5/*:: as any*/),
+        "args": (v4/*:: as any*/),
         "concreteType": "ProductDetails",
         "kind": "LinkedField",
         "name": "product",
         "plural": false,
         "selections": [
-          (v6/*:: as any*/),
+          (v5/*:: as any*/),
           {
             "alias": null,
             "args": null,
@@ -203,8 +189,8 @@ return {
             "name": "listingMetadata",
             "plural": false,
             "selections": [
+              (v6/*:: as any*/),
               (v7/*:: as any*/),
-              (v8/*:: as any*/),
               {
                 "alias": null,
                 "args": null,
@@ -259,8 +245,8 @@ return {
             "name": "amenities",
             "plural": true,
             "selections": [
-              (v6/*:: as any*/),
-              (v9/*:: as any*/)
+              (v5/*:: as any*/),
+              (v8/*:: as any*/)
             ],
             "storageKey": null
           },
@@ -278,7 +264,7 @@ return {
             "kind": "LinkedField",
             "name": "type",
             "plural": false,
-            "selections": (v10/*:: as any*/),
+            "selections": (v9/*:: as any*/),
             "storageKey": null
           },
           {
@@ -306,7 +292,7 @@ return {
             "kind": "LinkedField",
             "name": "currency",
             "plural": false,
-            "selections": (v10/*:: as any*/),
+            "selections": (v9/*:: as any*/),
             "storageKey": null
           },
           {
@@ -317,7 +303,7 @@ return {
             "name": "pricingOptions",
             "plural": true,
             "selections": [
-              (v6/*:: as any*/),
+              (v5/*:: as any*/),
               {
                 "alias": null,
                 "args": null,
@@ -333,8 +319,8 @@ return {
                 "name": "listingMetadata",
                 "plural": false,
                 "selections": [
-                  (v7/*:: as any*/),
-                  (v8/*:: as any*/)
+                  (v6/*:: as any*/),
+                  (v7/*:: as any*/)
                 ],
                 "storageKey": null
               },
@@ -453,19 +439,7 @@ return {
         ],
         "storageKey": null
       },
-      {
-        "alias": null,
-        "args": (v3/*:: as any*/),
-        "concreteType": "OrganizationDetails",
-        "kind": "LinkedField",
-        "name": "organization",
-        "plural": false,
-        "selections": [
-          (v4/*:: as any*/),
-          (v6/*:: as any*/)
-        ],
-        "storageKey": null
-      },
+      (v3/*:: as any*/),
       {
         "alias": null,
         "args": null,
@@ -474,7 +448,7 @@ return {
         "name": "me",
         "plural": false,
         "selections": [
-          (v6/*:: as any*/),
+          (v5/*:: as any*/),
           {
             "alias": null,
             "args": null,
@@ -492,7 +466,7 @@ return {
         "kind": "LinkedField",
         "name": "currencies",
         "plural": true,
-        "selections": (v10/*:: as any*/),
+        "selections": (v9/*:: as any*/),
         "storageKey": null
       },
       {
@@ -502,22 +476,22 @@ return {
         "kind": "LinkedField",
         "name": "paymentMethodTypes",
         "plural": true,
-        "selections": (v10/*:: as any*/),
+        "selections": (v9/*:: as any*/),
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "85c4001047d39e6feac3d4791d5661bf",
+    "cacheID": "8977faff9f363cb37562ef7a2f8e8f6f",
     "id": null,
     "metadata": {},
     "name": "marketplaceProductSubscribe_rootQuery",
     "operationKind": "query",
-    "text": "query marketplaceProductSubscribe_rootQuery(\n  $productId: String!\n  $organizationCustomDomain: String!\n) {\n  ...marketplaceProductSubscribeBreadcrumb_query_2SWcqy\n  organization(customDomain: $organizationCustomDomain) {\n    spacesPublicBookingAvailability {\n      available\n      message\n    }\n    id\n  }\n  product(id: $productId) {\n    ...marketplaceProductSubscribeHero_product\n    id\n  }\n  ...marketplaceProductSubscribeForm_query_2SWcqy\n}\n\nfragment marketplaceProductSubscribeBreadcrumb_query_2SWcqy on Query {\n  product(id: $productId) {\n    id\n    listingMetadata {\n      title\n    }\n  }\n}\n\nfragment marketplaceProductSubscribeForm_query_2SWcqy on Query {\n  me {\n    id\n    emails\n  }\n  currencies {\n    type\n    name\n  }\n  paymentMethodTypes {\n    type\n    name\n  }\n  product(id: $productId) {\n    id\n    latestProductVersionId\n    type {\n      type\n      name\n    }\n    organization {\n      customerFacingTermsAndConditionsUrl\n    }\n    listingMetadata {\n      title\n    }\n    currency {\n      type\n      name\n    }\n    pricingOptions {\n      id\n      index\n      listingMetadata {\n        title\n        subTitle\n      }\n      membershipTerm\n      minDurationMinutes\n      maxDurationMinutes\n      price\n      isTaxInclusive\n      supportsSubscriptionAutoRenewal\n      billingMode\n      acceptedPaymentMethods\n      availableDays\n      requiredDaysPerWeek\n      numberOfResourcesToBook\n      cancellationPolicyType\n      cancellationRefundRules {\n        minutesBefore\n        refundPercentage\n      }\n    }\n  }\n}\n\nfragment marketplaceProductSubscribeHero_product on ProductDetails {\n  listingMetadata {\n    title\n    subTitle\n    about\n    includedFeatures\n  }\n  featureImages {\n    original {\n      url\n    }\n  }\n  amenities {\n    id\n    name\n  }\n}\n"
+    "text": "query marketplaceProductSubscribe_rootQuery(\n  $productId: String!\n  $organizationCustomDomain: String!\n) {\n  ...marketplaceProductSubscribeBreadcrumb_query_2SWcqy\n  spacesPublicBookingAvailabilityByOrganizationCustomDomain(organizationCustomDomain: $organizationCustomDomain) {\n    available\n    message\n  }\n  product(id: $productId) {\n    ...marketplaceProductSubscribeHero_product\n    id\n  }\n  ...marketplaceProductSubscribeForm_query_2SWcqy\n}\n\nfragment marketplaceProductSubscribeBreadcrumb_query_2SWcqy on Query {\n  product(id: $productId) {\n    id\n    listingMetadata {\n      title\n    }\n  }\n}\n\nfragment marketplaceProductSubscribeForm_query_2SWcqy on Query {\n  me {\n    id\n    emails\n  }\n  currencies {\n    type\n    name\n  }\n  paymentMethodTypes {\n    type\n    name\n  }\n  product(id: $productId) {\n    id\n    latestProductVersionId\n    type {\n      type\n      name\n    }\n    organization {\n      customerFacingTermsAndConditionsUrl\n    }\n    listingMetadata {\n      title\n    }\n    currency {\n      type\n      name\n    }\n    pricingOptions {\n      id\n      index\n      listingMetadata {\n        title\n        subTitle\n      }\n      membershipTerm\n      minDurationMinutes\n      maxDurationMinutes\n      price\n      isTaxInclusive\n      supportsSubscriptionAutoRenewal\n      billingMode\n      acceptedPaymentMethods\n      availableDays\n      requiredDaysPerWeek\n      numberOfResourcesToBook\n      cancellationPolicyType\n      cancellationRefundRules {\n        minutesBefore\n        refundPercentage\n      }\n    }\n  }\n}\n\nfragment marketplaceProductSubscribeHero_product on ProductDetails {\n  listingMetadata {\n    title\n    subTitle\n    about\n    includedFeatures\n  }\n  featureImages {\n    original {\n      url\n    }\n  }\n  amenities {\n    id\n    name\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "b5f40ccffca92883b6e9a249a82402b4";
+(node as any).hash = "31682cc6ea2af171a8fa2cacfb822539";
 
 export default node;

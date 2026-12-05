@@ -17,11 +17,11 @@ public class OrganizationDetails(string id, string customDomain) : Node(id)
 [ObjectType<OrganizationDetails>]
 public static partial class OrganizationDetailsType
 {
-    public static async Task<SpacesPublicBookingAvailabilityDetails> GetSpacesPublicBookingAvailabilityAsync(
+    public static async Task<SpacesPublicBookingAvailabilityDetails> GetSpacesPublicBookingAvailabilityByOrganizationCustomDomainAsync(
         [Parent]
         OrganizationDetails organization,
         [Service]
-        SpacesQuotaStatusDataLoader dataLoader,
+        PublicBookingAvailabilityDataLoader dataLoader,
         CancellationToken cancellationToken) =>
         await dataLoader.LoadAsync(organization.Id, cancellationToken) ?? new SpacesPublicBookingAvailabilityDetails
         {

@@ -16,7 +16,18 @@ describe('CancellationReviewDialog', () => {
   it('prevents cancellation until the refund estimate has loaded', () => {
     const { rerender } = render(<CancellationReviewDialog {...props} previewState="loading" />);
     expect(screen.getByRole('button', { name: 'Cancel series' })).toBeDisabled();
-    rerender(<CancellationReviewDialog {...props} previewState="ready" preview={{ isRefundable: true, refundAmount: 50, refundPercentage: 50, currencyToDisplay: 'NZD' }} />);
+    rerender(
+      <CancellationReviewDialog
+        {...props}
+        previewState="ready"
+        preview={{
+          isRefundable: true,
+          refundAmount: 50,
+          refundPercentage: 50,
+          currencyToDisplay: 'NZD',
+        }}
+      />,
+    );
     expect(screen.getByText(/Estimated refund: NZD 50/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Cancel series' })).toBeEnabled();
   });

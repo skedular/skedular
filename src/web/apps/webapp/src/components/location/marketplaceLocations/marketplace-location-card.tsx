@@ -2,9 +2,7 @@ import { AreaIcon, CloseIcon, FavouriteIcon, LocationIcon, NotFavouriteIcon, Per
 import { getMarketplaceLocationLink, getSignInLink } from '@/components/links';
 import { errorNotificationOptions, NotificationContent } from '@/components/notification';
 import { getRelayErrorMessage, PaletteModeContext, useIntegratedPlatform } from '@skedular/shared';
-import { BodyIconTypography, LeadIconTypography, SmallIconTypography, StackColumn, StackRow, TwoButtonsDialogActions } from '@skedular/ui';
-
-import { emerald } from '@skedular/ui';
+import { BodyIconTypography, emerald, LeadIconTypography, SmallIconTypography, StackColumn, StackRow, TwoButtonsDialogActions } from '@skedular/ui';
 
 import type { marketplaceLocationCard_addCustomerFavouriteLocationMutation } from '@/queries/__generated__/marketplaceLocationCard_addCustomerFavouriteLocationMutation.graphql';
 import type { marketplaceLocationCard_LocationDetails$key } from '@/queries/__generated__/marketplaceLocationCard_LocationDetails.graphql';
@@ -123,7 +121,7 @@ const MarketplaceLocationCard = ({ favouriteLocationIds = new Set<string>(), loc
             type
             name
           }
-          spacesPublicBookingAvailability {
+          spacesPublicBookingAvailabilityByOrganizationCustomDomain {
             available
             message
           }
@@ -198,7 +196,7 @@ const MarketplaceLocationCard = ({ favouriteLocationIds = new Set<string>(), loc
   );
   const canShare = typeof navigator !== 'undefined' && typeof navigator.canShare === 'function' && navigator.canShare({ url: shareUrl });
   const isPopupCard = Boolean(onClose);
-  const bookingAvailability = locationDetails.organization?.spacesPublicBookingAvailability;
+  const bookingAvailability = locationDetails.organization?.spacesPublicBookingAvailabilityByOrganizationCustomDomain;
 
   const capacity = useMemo(() => {
     if (!locationDetails.extraMetadata?.peopleCapacity) {

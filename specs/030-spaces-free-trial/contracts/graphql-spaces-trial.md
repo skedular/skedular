@@ -60,7 +60,8 @@ Authorization remains organization-member/support scoped.
 
 ## Explicit paid upgrade
 
-Keep existing supported offering/subscription mutations but route them through one transition service. The response includes evaluated status and billing boundary so clients can render the bridge accurately.
+Keep existing supported offering/subscription mutations but route them through one transition service. The response
+includes evaluated status and billing boundary so clients can render the bridge accurately.
 
 ```graphql
 input UpdateOrganizationSpacesSubscriptionInput {
@@ -86,7 +87,9 @@ Rules:
 
 ## Public booking availability
 
-Booking owns this decision and exposes only neutral availability on the public Organization/storefront surface. The field is implemented by the Booking subgraph as an extension of the federated `Organization` type, using Booking's locally replicated Organization offering state.
+Booking owns this decision and exposes only neutral availability on the public Organization/storefront surface. The
+field is implemented by the Booking subgraph as an extension of the federated `Organization` type, using Booking's
+locally replicated Organization offering state.
 
 ```graphql
 enum SpacesPublicAvailabilityCode {
@@ -100,14 +103,23 @@ type SpacesPublicBookingAvailability {
   message: String!
 }
 
-extend type Organization {
-  spacesPublicBookingAvailability: SpacesPublicBookingAvailability!
+extend type Query {
+  spacesPublicBookingAvailabilityByOrganizationCustomDomain(
+    organizationCustomDomain: String!
+  ): SpacesPublicBookingAvailability!
+}
+
+extend type OrganizationDetails {
+  spacesPublicBookingAvailabilityByOrganizationCustomDomain: SpacesPublicBookingAvailability!
 }
 ```
 
 This public type must not include plan code, trial dates, remaining days, payment state, or internal denial reasons.
 
-The Booking resolver MUST NOT synchronously call Organization API or another domain API. Organization remains the source of trial/subscription data and propagates durable inputs through its event/outbox path; Booking processor subscribers update the local projection. This field is a customer UI hint, not an authorization substitute. Every booking mutation re-evaluates access locally using authoritative server time before creating or accepting a booking.
+The Booking resolver MUST NOT synchronously call Organization API or another domain API. Organization remains the source
+of trial/subscription data and propagates durable inputs through its event/outbox path; Booking processor subscribers
+update the local projection. This field is a customer UI hint, not an authorization substitute. Every booking mutation
+re-evaluates access locally using authoritative server time before creating or accepting a booking.
 
 ## Booking status and mutation errors
 
@@ -139,7 +151,8 @@ type BookingPayload {
 }
 ```
 
-- Free active/expiring trial returns `quotaApplicable = true` and retains the existing 100-booking-instance monthly quota.
+- Free active/expiring trial returns `quotaApplicable = true` and retains the existing 100-booking-instance monthly
+  quota.
 - Paid plans keep the existing `quotaError` behavior.
 - Expired trial returns `accessError`, never a quota-exceeded error.
 - Customer UI maps `accessError` to neutral temporary-unavailability copy.
