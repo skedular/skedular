@@ -1,4 +1,4 @@
-import { BodyIconTypography, CaptionIconTypography, MediumHeadingIconTypography, StackRow, SubtitleIconTypography } from '@skedular/ui';
+import { CaptionIconTypography, StackRow, SubtitleIconTypography } from '@skedular/ui';
 import { getMarketplaceLocationFloorPlansLink, getMarketplaceLocationLink } from '@/components/links';
 import { useIntegratedPlatform } from '@skedular/shared';
 import type { guestStoreFrontLocationsStrip_query$data, guestStoreFrontLocationsStrip_query$key } from '@/queries/__generated__/guestStoreFrontLocationsStrip_query.graphql';
@@ -205,14 +205,14 @@ const GuestStoreFrontLocationsStrip = ({ rootDataRelay, onLocationChange }: Prop
     : null;
 
   return (
-    <Box sx={{ mb: { xs: 3, md: 4 }, minWidth: 0 }}>
-      <MediumHeadingIconTypography label="Locations" sx={{ mb: 0.75 }} />
-      <BodyIconTypography label="Filter products by location." sx={{ opacity: 0.8, mb: 1.5 }} />
+    <Box sx={{ mb: 3, minWidth: 0 }}>
+      <CaptionIconTypography label="Filter by location" sx={{ display: 'block', color: 'text.secondary', fontWeight: 600, mb: 1 }} />
 
       <StackRow sx={{ overflowX: 'auto', pb: 0.5, flexWrap: 'nowrap', alignItems: 'center', gap: 1, scrollbarWidth: 'thin' }}>
         <Box
           component="button"
           type="button"
+          aria-pressed={!selectedLocationId}
           onClick={() => setSelectedLocationId('')}
           sx={{
             border: 1,
@@ -224,9 +224,23 @@ const GuestStoreFrontLocationsStrip = ({ rootDataRelay, onLocationChange }: Prop
             cursor: 'pointer',
             flex: '0 0 auto',
             color: 'text.primary',
+            fontWeight: !selectedLocationId ? 700 : 400,
+            '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 2 },
           }}
         >
-          <SubtitleIconTypography label="All locations" />
+          <SubtitleIconTypography
+            label={
+              <>
+                {!selectedLocationId && (
+                  <Box component="span" aria-hidden="true">
+                    ✓{' '}
+                  </Box>
+                )}
+                All locations
+              </>
+            }
+            fontWeight={!selectedLocationId ? 700 : 400}
+          />
         </Box>
 
         {locations.map((location) => {
@@ -239,6 +253,7 @@ const GuestStoreFrontLocationsStrip = ({ rootDataRelay, onLocationChange }: Prop
               key={location.id}
               component="button"
               type="button"
+              aria-pressed={isActive}
               onClick={() => setSelectedLocationId((current) => (current === location.id ? '' : location.id))}
               sx={{
                 border: 1,
@@ -250,10 +265,24 @@ const GuestStoreFrontLocationsStrip = ({ rootDataRelay, onLocationChange }: Prop
                 cursor: 'pointer',
                 flex: '0 0 auto',
                 color: 'text.primary',
+                fontWeight: isActive ? 700 : 400,
+                '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 2 },
               }}
             >
               <StackRow spacing={1} sx={{ flexWrap: 'nowrap', alignItems: 'center' }}>
-                <SubtitleIconTypography label={location.name} />
+                <SubtitleIconTypography
+                  label={
+                    <>
+                      {isActive && (
+                        <Box component="span" aria-hidden="true">
+                          ✓{' '}
+                        </Box>
+                      )}
+                      {location.name}
+                    </>
+                  }
+                  fontWeight={isActive ? 700 : 400}
+                />
                 <Chip
                   size="small"
                   label={openState.isOpenNow ? 'Open' : 'Closed'}
@@ -273,14 +302,16 @@ const GuestStoreFrontLocationsStrip = ({ rootDataRelay, onLocationChange }: Prop
             p: 1.5,
             border: 1,
             borderColor: (theme) => theme.palette.divider,
+            borderLeft: 4,
+            borderLeftColor: 'primary.main',
             borderRadius: 2,
             bgcolor: (theme) => theme.palette.background.paper,
           }}
         >
-          <StackRow sx={{ justifyContent: 'space-between', gap: 1.5, alignItems: 'center' }}>
+          <StackRow sx={{ justifyContent: 'space-between', gap: 1.5, alignItems: 'center', flexWrap: 'wrap' }}>
             <Box sx={{ minWidth: 0 }}>
-              <CaptionIconTypography label={selectedLocation.physicalAddress?.formattedAddress ?? 'Address not available'} sx={{ opacity: 0.8 }} />
-              <CaptionIconTypography label={selectedLocationOpenState.label} sx={{ opacity: 0.9, mt: 0.25 }} />
+              <CaptionIconTypography label={selectedLocation.physicalAddress?.formattedAddress ?? 'Address not available'} sx={{ opacity: 0.8, display: 'block' }} />
+              <CaptionIconTypography label={selectedLocationOpenState.label} sx={{ opacity: 0.9, mt: 0.25, display: 'block' }} />
             </Box>
             <StackRow spacing={1} sx={{ flexWrap: 'nowrap' }}>
               {selectedLocation.floorPlanCount > 0 ? (
@@ -297,7 +328,7 @@ const GuestStoreFrontLocationsStrip = ({ rootDataRelay, onLocationChange }: Prop
                 variant="outlined"
                 size="small"
                 onClick={() => router.push(getMarketplaceLocationLink(integratedPlatform, selectedLocation.id))}
-                sx={{ textTransform: 'none', borderRadius: 2, whiteSpace: 'nowrap' }}
+                sx={{ textTransform: 'none', borderRadius: 2, whiteSpace: 'nowrap', color: 'text.primary', borderColor: 'divider' }}
               >
                 Details
               </Button>

@@ -102,4 +102,22 @@ describe('GuestStoreFrontLocationsStrip', () => {
 
     expect(screen.getByRole('button', { name: 'Floor plan' })).toBeInTheDocument();
   });
+
+  it('keeps accessible names stable while updating the selected location', () => {
+    useFragmentMock.mockReturnValue(createRootData(1));
+    renderComponent();
+
+    const allLocations = screen.getByRole('button', { name: 'All locations' });
+    const location = screen.getByRole('button', { name: 'Harbour Workspace Open' });
+    expect(allLocations).toHaveAttribute('aria-pressed', 'true');
+    expect(location).toHaveAttribute('aria-pressed', 'false');
+
+    fireEvent.click(location);
+    expect(screen.getByRole('button', { name: 'Harbour Workspace Open' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'All locations' })).toHaveAttribute('aria-pressed', 'false');
+
+    fireEvent.click(allLocations);
+    expect(allLocations).toHaveAttribute('aria-pressed', 'true');
+    expect(location).toHaveAttribute('aria-pressed', 'false');
+  });
 });
