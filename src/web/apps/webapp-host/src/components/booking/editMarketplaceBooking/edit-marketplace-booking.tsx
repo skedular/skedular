@@ -1,10 +1,11 @@
 import { CustomerAvatar } from '@/components/avatars';
-import { getOrganizationBookingModificationLink } from '@/components/links';
+import { getOrganizationBookingModificationLink, getOrganizationLocationSetupBaseLink } from '@/components/links';
 import InvoiceDownloadLinks from '@/components/booking/invoice-download-links';
 import RecurringBookingDeleteConfirmationDialog from '@/components/booking/recurring-booking-delete-confirmation-dialog';
 import MarketplaceRefundAdminPanel from '@/components/marketplaceRefund/marketplace-refund-admin-panel';
 import { getResourceAssignmentPendingMessage } from '@/components/booking/editMarketplaceBooking/resource-assignment-status';
 import { errorNotificationOptions, NotificationContent } from '@/components/notification';
+import type { editMarketplaceBooking_locationTimezoneQuery } from '@/queries/__generated__/editMarketplaceBooking_locationTimezoneQuery.graphql';
 import type { editMarketplaceBooking_booking_query$key } from '@/queries/__generated__/editMarketplaceBooking_booking_query.graphql';
 import type { editMarketplaceBooking_booking_refetchableFragment } from '@/queries/__generated__/editMarketplaceBooking_booking_refetchableFragment.graphql';
 import type { editMarketplaceBooking_confirmBookingPaymentMutation } from '@/queries/__generated__/editMarketplaceBooking_confirmBookingPaymentMutation.graphql';
@@ -47,10 +48,19 @@ import {
 } from '@skedular/ui';
 import { Dayjs } from 'dayjs';
 import { useRouter } from 'next/navigation';
-import { memo, useCallback, useContext, useMemo, useState } from 'react';
-import { graphql, useFragment, useMutation, useRefetchableFragment } from 'react-relay';
+import { memo, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { fetchQuery, graphql, useFragment, useMutation, useRefetchableFragment, useRelayEnvironment } from 'react-relay';
 import { toast } from 'react-toastify';
 import { v7 as uuid } from 'uuid';
+
+const locationTimezoneQuery = graphql`
+  query editMarketplaceBooking_locationTimezoneQuery($locationId: String!) {
+    location(id: $locationId) {
+      id
+      timezone
+    }
+  }
+`;
 
 type Props = {
   rootDataRelay: editMarketplaceBooking_query$key;
@@ -115,6 +125,7 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
             name
           }
           involvedLocations {
+            uniqueId
             name
           }
           involvedTeams {
@@ -285,6 +296,20 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
       modifyMarketplaceBooking(input: $input) {
         booking {
           id
+          from
+          until
+          entityFrameworkVersion
+          involvedLocations {
+            uniqueId
+            name
+          }
+          bookingResources {
+            resource {
+              id
+              name
+              color
+            }
+          }
         }
         modification {
           id
@@ -306,6 +331,31 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
   `);
 
   const router = useRouter();
+  const relayEnvironment = useRelayEnvironment();
+  const [timezoneResult, setTimezoneResult] = useState<{ key: string; timezone: string | null; failed: boolean } | null>(null);
+  const [timezoneRetry, setTimezoneRetry] = useState(0);
+  const locationId = rootDataBooking.booking?.involvedLocations[0]?.uniqueId;
+  const timezoneKey = `${locationId ?? ''}:${timezoneRetry}`;
+  const locationTimezone = timezoneResult?.key === timezoneKey ? timezoneResult.timezone : undefined;
+  const timezoneLoadFailed = timezoneResult?.key === timezoneKey && timezoneResult.failed;
+  useEffect(() => {
+    if (!page) return;
+    let active = true;
+    const load = locationId
+      ? fetchQuery<editMarketplaceBooking_locationTimezoneQuery>(relayEnvironment, locationTimezoneQuery, { locationId }, { fetchPolicy: 'network-only' }).toPromise()
+      : Promise.resolve({ location: null });
+    load
+      .then((result) => {
+        if (!result) throw new Error('Location could not be loaded');
+        if (active) setTimezoneResult({ key: timezoneKey, timezone: result.location?.timezone ?? null, failed: false });
+      })
+      .catch(() => {
+        if (active) setTimezoneResult({ key: timezoneKey, timezone: null, failed: true });
+      });
+    return () => {
+      active = false;
+    };
+  }, [locationId, page, relayEnvironment, timezoneKey]);
   const paletteMode = useContext(PaletteModeContext);
   const themedToast = paletteMode === 'dark' ? toast.dark : toast;
   const [pendingRecurringSeriesCancellation, setPendingRecurringSeriesCancellation] = useState(false);
@@ -397,11 +447,17 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
         }
 
         if (page) {
+          const displayDate = new Intl.DateTimeFormat('en-US', {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+            timeZone: locationTimezone ?? undefined,
+          }).format(from);
+          themedToast(<NotificationContent content={`Booking updated: ${displayDate}. Customer notification may require follow-up.`} />);
           router.back();
           return;
         }
         setIsModifyDialogOpen(false);
-        themedToast(<NotificationContent content="Booking updated. The customer has been notified." />);
+        themedToast(<NotificationContent content="Booking updated. Customer notification may require follow-up." />);
         onReloadRequired?.();
       },
       onError: (error) => {
@@ -673,13 +729,29 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
 
   const booking = rootDataBooking.booking;
   if (page) {
+    if (timezoneLoadFailed)
+      return (
+        <Box sx={{ p: 3 }}>
+          <BodyIconTypography label="Could not load location settings." />
+          <Button onClick={() => setTimezoneRetry((value) => value + 1)}>Retry</Button>
+        </Box>
+      );
+    if (locationTimezone === undefined)
+      return (
+        <Box sx={{ p: 3 }}>
+          <BodyIconTypography label="Loading booking details…" />
+        </Box>
+      );
     return (
       <MarketplaceBookingModificationForm
         initialFrom={booking.from}
         initialUntil={booking.until}
         currentResourceIds={[]}
         currentResources={[]}
-        currentLocationId={null}
+        currentLocationId={locationId ?? null}
+        initialTimezone={locationTimezone}
+        requireLocationTimezone
+        locationSettingsHref={(id) => (organizationCustomDomain ? getOrganizationLocationSetupBaseLink(undefined, organizationCustomDomain, id) : null)}
         locations={[]}
         resources={[]}
         canSelectResources={false}

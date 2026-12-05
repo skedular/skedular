@@ -7,6 +7,8 @@ import EditMarketplaceBooking from './edit-marketplace-booking';
 const backMock = vi.fn();
 const commitModifyMarketplaceBooking = vi.fn();
 const useMutationMock = vi.fn();
+const refetchBookingMock = vi.fn();
+const relayEnvironment = {};
 
 const booking = {
   id: 'booking-1',
@@ -55,21 +57,23 @@ vi.mock('@skedular/shared', () => ({
 }));
 vi.mock('react-relay', () => ({
   graphql: (strings: TemplateStringsArray) => strings.join(''),
-  useRelayEnvironment: () => ({}),
+  useRelayEnvironment: () => relayEnvironment,
+  fetchQuery: () => ({ toPromise: () => Promise.resolve({ location: { id: 'location-1', timezone: 'Pacific/Auckland' } }) }),
   useFragment: () => ({
     organizationBookingPermissions: { canModifyPaymentMethod: false },
     marketplaceBookingSubscriptions: { edges: [] },
     paymentStatuses: [],
   }),
-  useRefetchableFragment: () => [{ booking }],
+  useRefetchableFragment: () => [{ booking }, refetchBookingMock],
   useMutation: (...args: unknown[]) => useMutationMock(...args),
 }));
 vi.mock('@skedular/ui', () => ({
+  BodyIconTypography: ({ label }: { label: string }) => <span>{label}</span>,
   MarketplaceBookingModificationForm: (props: {
     canSelectResources: boolean;
     maximumResourceCount: number;
     resources: Array<{ id: string }>;
-    onSubmit: (values: { from: string; until: string; reason: string; resourceIds: string[] }) => void;
+    onSubmit: (values: { from: string; until: string; reason: string; resourceIds: string[]; locationId: string }) => void;
   }) => (
     <div>
       <span>{props.canSelectResources ? `Resource picker (${props.maximumResourceCount})` : 'No resource picker'}</span>
@@ -81,6 +85,7 @@ vi.mock('@skedular/ui', () => ({
             until: '2026-08-11T10:00:00.000Z',
             reason: 'Customer asked to move',
             resourceIds: ['resource-2'],
+            locationId: 'location-1',
           })
         }
       >
@@ -94,14 +99,15 @@ describe('EditMarketplaceBooking (Spaces)', () => {
   beforeEach(() => {
     backMock.mockReset();
     commitModifyMarketplaceBooking.mockReset();
+    refetchBookingMock.mockReset();
     useMutationMock.mockReset();
     useMutationMock.mockReturnValue([commitModifyMarketplaceBooking, false]);
   });
 
-  it('provides an authorized operator with eligible replacement resources up to the purchased limit', () => {
+  it('provides an authorized operator with eligible replacement resources up to the purchased limit', async () => {
     render(<EditMarketplaceBooking rootDataRelay={{} as never} rootDataBookingRelay={{} as never} page />);
 
-    expect(screen.getByText('Resource picker (2)')).toBeInTheDocument();
+    expect(await screen.findByText('Resource picker (2)')).toBeInTheDocument();
     expect(screen.getByText('resource-1,resource-2')).toBeInTheDocument();
   });
 
@@ -112,7 +118,7 @@ describe('EditMarketplaceBooking (Spaces)', () => {
     );
     render(<EditMarketplaceBooking rootDataRelay={{} as never} rootDataBookingRelay={{} as never} page />);
 
-    await user.click(screen.getByRole('button', { name: 'Update booking' }));
+    await user.click(await screen.findByRole('button', { name: 'Update booking' }));
 
     expect(commitModifyMarketplaceBooking).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -129,6 +135,25 @@ describe('EditMarketplaceBooking (Spaces)', () => {
     expect(backMock).toHaveBeenCalledOnce();
   });
 
+  it('refreshes availability after a server conflict', async () => {
+    const user = userEvent.setup();
+    commitModifyMarketplaceBooking.mockImplementation(({ onCompleted }) =>
+      onCompleted({ modifyMarketplaceBooking: { availabilityError: { message: 'Resource is unavailable' } } }),
+    );
+    render(<EditMarketplaceBooking rootDataRelay={{} as never} rootDataBookingRelay={{} as never} page />);
+    await user.click(await screen.findByRole('button', { name: 'Update booking' }));
+    expect(refetchBookingMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        bookingId: 'booking-1',
+        from: '2026-08-11T09:00:00.000Z',
+        until: '2026-08-11T10:00:00.000Z',
+        locationId: 'location-1',
+      }),
+      expect.any(Object),
+    );
+    expect(backMock).not.toHaveBeenCalled();
+  });
+
   it('does not require a notification payload before reflecting a successful booking update', async () => {
     const user = userEvent.setup();
     commitModifyMarketplaceBooking.mockImplementation(({ onCompleted }) =>
@@ -136,7 +161,7 @@ describe('EditMarketplaceBooking (Spaces)', () => {
     );
     render(<EditMarketplaceBooking rootDataRelay={{} as never} rootDataBookingRelay={{} as never} page />);
 
-    await user.click(screen.getByRole('button', { name: 'Update booking' }));
+    await user.click(await screen.findByRole('button', { name: 'Update booking' }));
 
     expect(backMock).toHaveBeenCalledOnce();
   });

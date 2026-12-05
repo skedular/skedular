@@ -1,4 +1,4 @@
-import { getOrganizationBookingModificationLink, getOrganizationUserProfileBaseLink } from '@/components/links';
+import { getOrganizationBookingModificationLink, getOrganizationLocationSetupBaseLink, getOrganizationUserProfileBaseLink } from '@/components/links';
 import InvoiceDownloadLinks from '@/components/booking/invoice-download-links';
 import CancellationReviewDialog from './cancellation-review-dialog';
 import RecurringBookingDeleteConfirmationDialog from '@/components/booking/recurring-booking-delete-confirmation-dialog';
@@ -49,13 +49,22 @@ import {
 } from '@skedular/ui';
 import { Dayjs } from 'dayjs';
 import { useRouter } from 'next/navigation';
-import { memo, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchQuery, graphql, useFragment, useMutation, useRefetchableFragment, useRelayEnvironment } from 'react-relay';
+import type { editMarketplaceBooking_locationTimezoneQuery } from '@/queries/__generated__/editMarketplaceBooking_locationTimezoneQuery.graphql';
 import type { editMarketplaceBooking_bookingRefundPreviewQuery } from '@/queries/__generated__/editMarketplaceBooking_bookingRefundPreviewQuery.graphql';
 import type { editMarketplaceBooking_subscriptionRefundPreviewQuery } from '@/queries/__generated__/editMarketplaceBooking_subscriptionRefundPreviewQuery.graphql';
 import { toast } from 'react-toastify';
 import { v7 as uuid } from 'uuid';
 
+const locationTimezoneQuery = graphql`
+  query editMarketplaceBooking_locationTimezoneQuery($locationId: String!) {
+    location(id: $locationId) {
+      id
+      timezone
+    }
+  }
+`;
 const bookingRefundPreviewQuery = graphql`
   query editMarketplaceBooking_bookingRefundPreviewQuery($bookingId: String!) {
     marketplaceBookingRefundPreview(bookingId: $bookingId) {
@@ -356,6 +365,20 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
       modifyMarketplaceBooking(input: $input) {
         booking {
           id
+          from
+          until
+          entityFrameworkVersion
+          involvedLocations {
+            uniqueId
+            name
+          }
+          bookingResources {
+            resource {
+              id
+              name
+              color
+            }
+          }
         }
         modification {
           id
@@ -378,6 +401,47 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
 
   const router = useRouter();
   const relayEnvironment = useRelayEnvironment();
+  const [locationZonesResult, setLocationZonesResult] = useState<{ key: string; zones: Record<string, string | null> | null; failed: boolean } | null>(null);
+  const [locationZonesRetry, setLocationZonesRetry] = useState(0);
+  const currentLocation = rootDataBooking.booking?.involvedLocations[0]?.uniqueId;
+  const eligibleLocationKey = [
+    ...new Set([
+      ...(rootDataBooking.booking?.marketplaceBookingResourceSelection?.eligibleLocations.map((location) => location.uniqueId) ?? []),
+      ...(currentLocation ? [currentLocation] : []),
+    ]),
+  ]
+    .sort()
+    .join('|');
+  const locationZonesKey = `${eligibleLocationKey}:${locationZonesRetry}`;
+  const locationZones = locationZonesResult?.zones ?? null;
+  const locationZonesFailed = locationZonesResult?.key === locationZonesKey && locationZonesResult.failed;
+  useEffect(() => {
+    if (!page) return;
+    let active = true;
+    const ids = eligibleLocationKey ? eligibleLocationKey.split('|') : [];
+    Promise.all(
+      ids.map(async (locationId) => {
+        const result = await fetchQuery<editMarketplaceBooking_locationTimezoneQuery>(
+          relayEnvironment,
+          locationTimezoneQuery,
+          { locationId },
+          { fetchPolicy: 'network-only' },
+        ).toPromise();
+        if (!result) throw new Error('Location could not be loaded');
+        return [locationId, result.location?.timezone ?? null] as const;
+      }),
+    )
+      .then((entries) => {
+        if (active) setLocationZonesResult({ key: locationZonesKey, zones: Object.fromEntries(entries), failed: false });
+      })
+      .catch(() => {
+        if (active) setLocationZonesResult((previous) => ({ key: locationZonesKey, zones: previous?.zones ?? null, failed: true }));
+      });
+    return () => {
+      active = false;
+    };
+  }, [eligibleLocationKey, locationZonesKey, page, relayEnvironment]);
+
   const [refundPreview, setRefundPreview] = useState<RefundPreview | null>(null);
   const previewRequest = useRef(0);
   const [previewState, setPreviewState] = useState<'loading' | 'ready' | 'unavailable'>('loading');
@@ -428,6 +492,9 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
   const [modificationUntil, setModificationUntil] = useState('');
   const [modificationReason, setModificationReason] = useState('');
   const [modificationError, setModificationError] = useState<string | null>(null);
+  const [availabilityLoading, setAvailabilityLoading] = useState(false);
+  const [availabilityFailed, setAvailabilityFailed] = useState(false);
+  const availabilityRequest = useRef(0);
   const [actionsAnchor, setActionsAnchor] = useState<HTMLElement | null>(null);
   const [selectedResourceIds, setSelectedResourceIds] = useState<ReadonlyArray<string>>([]);
   const allDay = useMemo<boolean>(
@@ -469,6 +536,32 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
     setModificationReason('');
     setSelectedResourceIds(booking.bookingResources.map(({ resource }) => resource.id));
     setIsModifyDialogOpen(true);
+  };
+
+  const refreshAvailability = (windowValues: { from: string; until: string; locationId: string | null }) => {
+    const bookingId = rootDataBooking.booking?.id;
+    if (!bookingId) return;
+    const request = ++availabilityRequest.current;
+    setAvailabilityLoading(true);
+    setAvailabilityFailed(false);
+    const timeout = window.setTimeout(() => {
+      if (request !== availabilityRequest.current) return;
+      setAvailabilityLoading(false);
+      setAvailabilityFailed(true);
+    }, 15000);
+    refetchBooking(
+      { bookingId, ...windowValues },
+      {
+        fetchPolicy: 'network-only',
+        onComplete: (error) => {
+          window.clearTimeout(timeout);
+          if (request !== availabilityRequest.current) return;
+          setAvailabilityLoading(false);
+          setAvailabilityFailed(Boolean(error));
+          if (error) setModificationError('Could not check availability. Retry the availability check.');
+        },
+      },
+    );
   };
 
   const handleModifyMarketplaceBooking = (values?: MarketplaceBookingModificationFormValues) => {
@@ -518,7 +611,8 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
         const result = data?.modifyMarketplaceBooking;
         const modificationError = result?.eligibilityError ?? result?.availabilityError ?? result?.conflictError ?? result?.accessError;
         if (modificationError) {
-          setModificationError(modificationError.message);
+          if (result?.availabilityError && values) refreshAvailability({ from: values.from, until: values.until, locationId: values.locationId });
+          setModificationError(result?.availabilityError ? `${modificationError.message} Choose another available resource or time.` : modificationError.message);
           themedToast(<NotificationContent content={modificationError.message} />, errorNotificationOptions);
           return;
         }
@@ -529,16 +623,26 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
         }
 
         if (page) {
-          try {
-            sessionStorage.removeItem(`marketplace-booking-modification:${booking.id}`);
-          } catch {
-            /* Storage can be unavailable. */
-          }
+          const selectedLocation = resourceSelection?.eligibleLocations.find((location) => location.uniqueId === values?.locationId);
+          const savedResources = resourceSelection?.eligibleResources
+            .filter(({ resource }) => proposedResourceIds.includes(resource.id))
+            .map(({ resource }) => resource.name)
+            .join(', ');
+          const displayDate = new Intl.DateTimeFormat('en-US', {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+            timeZone: locationZones?.[values?.locationId ?? currentLocation ?? ''] ?? undefined,
+          }).format(from);
+          themedToast(
+            <NotificationContent
+              content={`Booking updated: ${displayDate}${selectedLocation ? ` · ${selectedLocation.name}` : ''}${savedResources ? ` · ${savedResources}` : ''}. Customer notification may require follow-up.`}
+            />,
+          );
           router.back();
           return;
         }
         setIsModifyDialogOpen(false);
-        themedToast(<NotificationContent content="Booking updated. The customer has been notified." />);
+        themedToast(<NotificationContent content="Booking updated. Customer notification may require follow-up." />);
         onReloadRequired?.();
       },
       onError: (error) => {
@@ -826,45 +930,62 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
 
   const booking = rootDataBooking.booking;
   if (page) {
+    if (locationZonesFailed && !locationZones)
+      return (
+        <Box sx={{ p: 3 }}>
+          <BodyIconTypography label="Could not load location settings." />
+          <Button onClick={() => setLocationZonesRetry((value) => value + 1)}>Retry</Button>
+        </Box>
+      );
+    if (!locationZones)
+      return (
+        <Box sx={{ p: 3 }}>
+          <BodyIconTypography label="Loading booking details…" />
+        </Box>
+      );
     const resourceSelection = getMarketplaceBookingResourceSelection(booking);
     return (
-      <MarketplaceBookingModificationForm
-        draftKey={`marketplace-booking-modification:${booking.id}`}
-        initialFrom={booking.from}
-        initialUntil={booking.until}
-        currentResourceIds={booking.bookingResources.map(({ resource }) => resource.id)}
-        currentResources={booking.bookingResources.map(({ resource }) => resource)}
-        currentLocationId={booking.involvedLocations[0]?.uniqueId ?? null}
-        locations={
-          resourceSelection?.eligibleLocations.map((location) => ({
-            id: location.uniqueId,
-            name: location.name,
-          })) ?? []
-        }
-        resources={(resourceSelection?.eligibleResources ?? []).map(({ resource }) => ({
-          ...resource,
-          available: resourceSelection?.availableResourceIds.includes(resource.id) ?? true,
-        }))}
-        canSelectResources={resourceSelection?.canSelectResources === true}
-        maximumResourceCount={resourceSelection?.maximumResourceCount ?? 0}
-        isSubmitting={isModifyMarketplaceBookingInFlight}
-        error={modificationError}
-        contextLabel={`${getCustomerFullName(booking.involvedCustomers[0])} · ${toShortDate(booking.from)} · ${booking.involvedLocations[0]?.name ?? 'Location not specified'} · ${booking.bookingResources.map(({ resource }) => resource.name).join(', ') || 'No resource assigned'}`}
-        scopeLabel={booking.recurringBooking ? 'Changes apply only to this occurrence, not the recurring series.' : 'Changes apply to this booking.'}
-        onWindowChange={({ from, until, locationId }) =>
-          refetchBooking(
-            {
-              bookingId: booking.id,
-              from,
-              until,
-              locationId,
-            },
-            { fetchPolicy: 'network-only' },
-          )
-        }
-        onSubmit={handleModifyMarketplaceBooking}
-        onCancel={() => router.back()}
-      />
+      <>
+        {locationZonesFailed ? (
+          <Box sx={{ p: 2 }}>
+            <BodyIconTypography label="Some location settings could not be loaded." />
+            <Button onClick={() => setLocationZonesRetry((value) => value + 1)}>Retry</Button>
+          </Box>
+        ) : null}
+        <MarketplaceBookingModificationForm
+          legacyDraftKey={`marketplace-booking-modification:${booking.id}`}
+          initialFrom={booking.from}
+          initialUntil={booking.until}
+          currentResourceIds={booking.bookingResources.map(({ resource }) => resource.id)}
+          currentResources={booking.bookingResources.map(({ resource }) => resource)}
+          currentLocationId={booking.involvedLocations[0]?.uniqueId ?? null}
+          initialTimezone={locationZones[booking.involvedLocations[0]?.uniqueId ?? ''] ?? null}
+          requireLocationTimezone
+          locationSettingsHref={(id) => (organizationCustomDomain ? getOrganizationLocationSetupBaseLink(undefined, organizationCustomDomain, id) : null)}
+          locations={
+            resourceSelection?.eligibleLocations.map((location) => ({
+              id: location.uniqueId,
+              name: location.name,
+              timezone: locationZones[location.uniqueId] ?? null,
+            })) ?? []
+          }
+          resources={(resourceSelection?.eligibleResources ?? []).map(({ resource }) => ({
+            ...resource,
+            available: resourceSelection?.availableResourceIds.includes(resource.id) ?? true,
+          }))}
+          canSelectResources={resourceSelection?.canSelectResources === true}
+          maximumResourceCount={resourceSelection?.maximumResourceCount ?? 0}
+          isSubmitting={isModifyMarketplaceBookingInFlight}
+          availabilityLoading={availabilityLoading}
+          availabilityFailed={availabilityFailed}
+          error={modificationError}
+          contextLabel={`${getCustomerFullName(booking.involvedCustomers[0])} · ${booking.involvedLocations[0]?.name ?? 'Location not specified'} · ${booking.bookingResources.map(({ resource }) => resource.name).join(', ') || 'No resource assigned'}`}
+          scopeLabel={booking.recurringBooking ? 'Changes apply only to this occurrence, not the recurring series.' : 'Changes apply to this booking.'}
+          onWindowChange={refreshAvailability}
+          onSubmit={handleModifyMarketplaceBooking}
+          onCancel={() => router.back()}
+        />
+      </>
     );
   }
   const pageTitle = 'Booking details';

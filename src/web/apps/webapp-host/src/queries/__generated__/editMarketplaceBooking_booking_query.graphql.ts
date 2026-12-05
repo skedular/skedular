@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d2dd8ec960b3f46386866afcf630af9c>>
+ * @generated SignedSource<<7c236e9290e899d129723621ea2b80e6>>
  * @lightSyntaxTransform
  */
 
@@ -57,6 +57,7 @@ export type editMarketplaceBooking_booking_query$data = {
     }>;
     readonly involvedLocations: ReadonlyArray<{
       readonly name: string;
+      readonly uniqueId: string;
     }>;
     readonly involvedOrganizations: ReadonlyArray<{
       readonly id: string;
@@ -150,22 +151,19 @@ v2 = [
   (v0/*:: as any*/),
   (v1/*:: as any*/)
 ],
-v3 = [
-  (v1/*:: as any*/)
-],
-v4 = {
+v3 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "color",
   "storageKey": null
 },
-v5 = [
+v4 = [
   (v0/*:: as any*/),
   (v1/*:: as any*/),
-  (v4/*:: as any*/)
+  (v3/*:: as any*/)
 ],
-v6 = [
+v5 = [
   {
     "alias": null,
     "args": null,
@@ -175,14 +173,14 @@ v6 = [
   },
   (v1/*:: as any*/)
 ],
-v7 = {
+v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "invoiceUrl",
   "storageKey": null
 },
-v8 = {
+v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -339,7 +337,16 @@ return {
           "kind": "LinkedField",
           "name": "involvedLocations",
           "plural": true,
-          "selections": (v3/*:: as any*/),
+          "selections": [
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "uniqueId",
+              "storageKey": null
+            },
+            (v1/*:: as any*/)
+          ],
           "storageKey": null
         },
         {
@@ -370,7 +377,7 @@ return {
               "selections": [
                 (v0/*:: as any*/),
                 (v1/*:: as any*/),
-                (v4/*:: as any*/),
+                (v3/*:: as any*/),
                 {
                   "alias": null,
                   "args": null,
@@ -378,7 +385,7 @@ return {
                   "kind": "LinkedField",
                   "name": "customTags",
                   "plural": true,
-                  "selections": (v5/*:: as any*/),
+                  "selections": (v4/*:: as any*/),
                   "storageKey": null
                 },
                 {
@@ -388,7 +395,7 @@ return {
                   "kind": "LinkedField",
                   "name": "zones",
                   "plural": true,
-                  "selections": (v5/*:: as any*/),
+                  "selections": (v4/*:: as any*/),
                   "storageKey": null
                 }
               ],
@@ -427,10 +434,10 @@ return {
               "kind": "LinkedField",
               "name": "paymentStatus",
               "plural": false,
-              "selections": (v6/*:: as any*/),
+              "selections": (v5/*:: as any*/),
               "storageKey": null
             },
-            (v7/*:: as any*/),
+            (v6/*:: as any*/),
             {
               "alias": null,
               "args": null,
@@ -447,7 +454,7 @@ return {
                   "kind": "LinkedField",
                   "name": "currency",
                   "plural": false,
-                  "selections": (v6/*:: as any*/),
+                  "selections": (v5/*:: as any*/),
                   "storageKey": null
                 },
                 {
@@ -457,7 +464,7 @@ return {
                   "kind": "LinkedField",
                   "name": "status",
                   "plural": false,
-                  "selections": (v6/*:: as any*/),
+                  "selections": (v5/*:: as any*/),
                   "storageKey": null
                 },
                 {
@@ -495,7 +502,7 @@ return {
                   "name": "currencyToDisplay",
                   "storageKey": null
                 },
-                (v8/*:: as any*/),
+                (v7/*:: as any*/),
                 {
                   "alias": null,
                   "args": null,
@@ -560,7 +567,7 @@ return {
               "name": "actorKind",
               "storageKey": null
             },
-            (v8/*:: as any*/),
+            (v7/*:: as any*/),
             {
               "alias": null,
               "args": null,
@@ -622,7 +629,9 @@ return {
               "kind": "LinkedField",
               "name": "frequency",
               "plural": false,
-              "selections": (v3/*:: as any*/),
+              "selections": [
+                (v1/*:: as any*/)
+              ],
               "storageKey": null
             },
             {
@@ -655,7 +664,7 @@ return {
               "name": "invoiceNumber",
               "storageKey": null
             },
-            (v7/*:: as any*/),
+            (v6/*:: as any*/),
             {
               "alias": null,
               "args": null,
@@ -682,6 +691,6 @@ return {
 };
 })();
 
-(node as any).hash = "bd9b46c466a87b59494da7488fc5fe60";
+(node as any).hash = "7087d144d8bdc330c60e86abce478876";
 
 export default node;
