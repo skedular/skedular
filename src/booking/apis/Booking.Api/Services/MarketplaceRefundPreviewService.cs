@@ -43,9 +43,26 @@ public class MarketplaceRefundPreviewService(
                            throw new MarketplaceBookingSubscriptionNotFound();
         ArgumentNullException.ThrowIfNull(subscription.MarketplaceBooking);
 
-        await EnsureAuthorizedAsync(ResolveOrganizationId(subscription.MarketplaceBooking), cancellationToken);
+        await EnsureSubscriptionPreviewAuthorizedAsync(subscription, cancellationToken);
         var result = MapTo(await marketplaceRefundService.GetImmediateSubscriptionCancellationPreviewAsync(subscription, cancellationToken));
         return result;
+    }
+
+    private async Task EnsureSubscriptionPreviewAuthorizedAsync(
+        Booking.Shared.Database.Entities.MarketplaceBookingSubscription subscription,
+        CancellationToken cancellationToken)
+    {
+        var customerId = await cachedCustomerService.GetIdAsync(cancellationToken);
+        if (subscription.InvolvedCustomers.Any(customer => customer.Id == customerId))
+        {
+            return;
+        }
+
+        if (!await organizationAuthorizationService.CanModifyPaymentMethodAsync(
+                ResolveOrganizationId(subscription.MarketplaceBooking), customerId, cancellationToken))
+        {
+            throw new UnauthorizedAccessException();
+        }
     }
 
     private async Task EnsureAuthorizedAsync(string organizationId, CancellationToken cancellationToken)

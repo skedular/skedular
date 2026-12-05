@@ -60,6 +60,89 @@ public class GetByMarketplaceBookingSubscriptionIdAsyncShould
         result.RefundAmount.ShouldBe(60m);
     }
 
+    [Theory]
+    [AutoFakeItEasyData]
+    public async Task Allow_Involved_Customer_To_View_Preview_Without_Organization_Permissions(
+        [Frozen]
+        IRepositoryFactory repositoryFactory,
+        [Frozen]
+        IMarketplaceBookingSubscriptionRepository marketplaceBookingSubscriptionRepository,
+        [Frozen]
+        IMarketplaceRefundService marketplaceRefundService,
+        [Frozen]
+        ICachedCustomerService cachedCustomerService,
+        [Frozen]
+        IOrganizationAuthorizationService organizationAuthorizationService,
+        MarketplaceRefundPreviewService sut,
+        CancellationToken cancellationToken)
+    {
+        var subscription = CreateSubscription();
+        subscription.InvolvedCustomers =
+        [
+            new Booking.Shared.Database.Entities.Customer
+            {
+                Id = "customer-1",
+            },
+        ];
+        var preview = new MarketplaceRefundPreview(
+            "org-1",
+            MarketplaceRefundEntityTypeConstants.MarketplaceBookingSubscription,
+            subscription.Id,
+            new DateTimeOffset(2026, 4, 7, 9, 0, 0, TimeSpan.Zero),
+            subscription.NextRenewalAt!.Value,
+            true,
+            75,
+            1440,
+            80m,
+            60m,
+            CurrencyConstants.Nzd);
+
+        A.CallTo(() => repositoryFactory.MarketplaceBookingSubscriptionRepository).Returns(marketplaceBookingSubscriptionRepository);
+        A.CallTo(() => marketplaceBookingSubscriptionRepository.GetByIdAsync(subscription.Id, cancellationToken)).Returns(subscription);
+        A.CallTo(() => cachedCustomerService.GetIdAsync(cancellationToken)).Returns("customer-1");
+        A.CallTo(() => marketplaceRefundService.GetImmediateSubscriptionCancellationPreviewAsync(subscription, cancellationToken))
+            .Returns(preview);
+
+        var result = await sut.GetByMarketplaceBookingSubscriptionIdAsync(subscription.Id, cancellationToken);
+
+        result.RefundAmount.ShouldBe(60m);
+        A.CallTo(() => organizationAuthorizationService.CanModifyPaymentMethodAsync(A<string>._, A<string>._, cancellationToken))
+            .MustNotHaveHappened();
+    }
+
+    [Theory]
+    [AutoFakeItEasyData]
+    public async Task Reject_Customer_Without_Subscription_Access_Or_Organization_Permissions(
+        [Frozen]
+        IRepositoryFactory repositoryFactory,
+        [Frozen]
+        IMarketplaceBookingSubscriptionRepository marketplaceBookingSubscriptionRepository,
+        [Frozen]
+        ICachedCustomerService cachedCustomerService,
+        [Frozen]
+        IOrganizationAuthorizationService organizationAuthorizationService,
+        MarketplaceRefundPreviewService sut,
+        CancellationToken cancellationToken)
+    {
+        var subscription = CreateSubscription();
+        subscription.InvolvedCustomers =
+        [
+            new Booking.Shared.Database.Entities.Customer
+            {
+                Id = "customer-owner",
+            },
+        ];
+
+        A.CallTo(() => repositoryFactory.MarketplaceBookingSubscriptionRepository).Returns(marketplaceBookingSubscriptionRepository);
+        A.CallTo(() => marketplaceBookingSubscriptionRepository.GetByIdAsync(subscription.Id, cancellationToken)).Returns(subscription);
+        A.CallTo(() => cachedCustomerService.GetIdAsync(cancellationToken)).Returns("unrelated-customer");
+        A.CallTo(() => organizationAuthorizationService.CanModifyPaymentMethodAsync("org-1", "unrelated-customer", cancellationToken))
+            .Returns(false);
+
+        await Should.ThrowAsync<UnauthorizedAccessException>(
+            () => sut.GetByMarketplaceBookingSubscriptionIdAsync(subscription.Id, cancellationToken));
+    }
+
     private static MarketplaceBookingSubscriptionEntity CreateSubscription() =>
         new()
         {
