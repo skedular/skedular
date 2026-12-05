@@ -120,11 +120,10 @@ describe('LocationCard', () => {
       />,
     );
 
-    expect(screen.getByText('Availability')).toBeInTheDocument();
-    expect(screen.getByText('2 resources available today')).toBeInTheDocument();
-    expect(screen.getByText('Address')).toBeInTheDocument();
+    expect(screen.getByText('2 of 4 resources available all day')).toBeInTheDocument();
+    expect(screen.getByText('10 Main St, Melbourne VIC 3000')).toBeInTheDocument();
     expect(screen.queryByText('Shared With')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Book Now' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Book' })).toBeInTheDocument();
   });
 
   it('hides the view floor plan action when the location has no floor plans', () => {
@@ -157,5 +156,62 @@ describe('LocationCard', () => {
     );
 
     expect(screen.queryByRole('button', { name: 'View floor plan' })).not.toBeInTheDocument();
+  });
+  it('shows filtered availability without comparing it to the unfiltered total', () => {
+    render(
+      <LocationCard
+        rootDataRelay={{} as never}
+        locationDetailsRelay={{} as never}
+        onReloadRequired={vi.fn()}
+        organizationCustomDomain="acme"
+        connectionIds={[]}
+        availableResourcesCount={2}
+        availablePercentage={50}
+        availabilityFiltered
+        defaultDate={{} as never}
+      />,
+    );
+    expect(screen.getByText('2 matching resources available all day')).toBeInTheDocument();
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+  });
+
+  it('does not present missing availability as zero', () => {
+    render(
+      <LocationCard
+        rootDataRelay={{} as never}
+        locationDetailsRelay={{} as never}
+        onReloadRequired={vi.fn()}
+        organizationCustomDomain="acme"
+        connectionIds={[]}
+        availableResourcesCount={null}
+        availablePercentage={0}
+        defaultDate={{} as never}
+      />,
+    );
+    expect(screen.getByText('Availability unavailable')).toBeInTheDocument();
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+  });
+  it('keeps the complete address visible when it has many lines', () => {
+    useFragmentMock.mockImplementation((fragment: string) =>
+      fragment.includes('fragment locationCard_query')
+        ? rootFragmentData
+        : {
+            ...locationFragmentData,
+            physicalAddress: { multilinesFormattedAddress: 'Suite 2\n10 Main St\nDistrict\nMelbourne\nVIC\nAustralia' },
+          },
+    );
+    render(
+      <LocationCard
+        rootDataRelay={{} as never}
+        locationDetailsRelay={{} as never}
+        onReloadRequired={vi.fn()}
+        organizationCustomDomain="acme"
+        connectionIds={[]}
+        availableResourcesCount={2}
+        availablePercentage={50}
+        defaultDate={{} as never}
+      />,
+    );
+    expect(screen.getByText('Suite 2, 10 Main St, District, Melbourne, VIC, Australia')).toBeInTheDocument();
   });
 });

@@ -12,6 +12,9 @@ type Props = {
 };
 
 export enum MoreActionsMenuOptionType {
+  ViewInvoice,
+  ViewSubscription,
+  ViewEntitlement,
   EditBooking,
   EditRecurringBooking,
   DeleteBooking,
@@ -66,9 +69,14 @@ export type MoreActionsMenuItemType = {
   id: MoreActionsMenuOptionType;
   label: string;
   icon?: JSX.Element;
+  href?: string;
+  newTab?: boolean;
 };
 
 export const moreActionsMenuAllOptions: Record<MoreActionsMenuOptionType, MoreActionsMenuItemType> = {
+  [MoreActionsMenuOptionType.ViewInvoice]: { id: MoreActionsMenuOptionType.ViewInvoice, label: 'View invoice' },
+  [MoreActionsMenuOptionType.ViewSubscription]: { id: MoreActionsMenuOptionType.ViewSubscription, label: 'Subscription details' },
+  [MoreActionsMenuOptionType.ViewEntitlement]: { id: MoreActionsMenuOptionType.ViewEntitlement, label: 'Entitlement details' },
   [MoreActionsMenuOptionType.EditBooking]: {
     id: MoreActionsMenuOptionType.EditBooking,
     label: 'Edit Booking',
@@ -303,7 +311,20 @@ export const moreActionsMenuAllOptions: Record<MoreActionsMenuOptionType, MoreAc
 const MoreActionsMenu = ({ anchorEl: moreActionsAnchorEl, open, onMenuItemClick, options }: Props) => (
   <Menu anchorEl={moreActionsAnchorEl} open={open} onClose={onMenuItemClick}>
     {options.map((option) => (
-      <MenuItem key={option.id} onClick={() => onMenuItemClick(option.id)}>
+      <MenuItem
+        key={option.id}
+        component={option.href ? 'a' : 'li'}
+        href={option.href}
+        target={option.newTab ? '_blank' : undefined}
+        rel={option.newTab ? 'noopener noreferrer' : undefined}
+        onClick={() => {
+          if (option.href) {
+            window.setTimeout(() => onMenuItemClick(option.id), 0);
+          } else {
+            onMenuItemClick(option.id);
+          }
+        }}
+      >
         <SmallIconTypography label={option.label} startElement={option.icon} />
       </MenuItem>
     ))}

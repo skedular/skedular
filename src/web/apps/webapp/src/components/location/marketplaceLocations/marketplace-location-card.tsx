@@ -1,3 +1,4 @@
+import { formatLocationAddress } from '@skedular/ui';
 import { AreaIcon, CloseIcon, FavouriteIcon, LocationIcon, NotFavouriteIcon, PersonIcon, ShareIcon } from '@/components/icons';
 import { getMarketplaceLocationLink, getSignInLink } from '@/components/links';
 import { errorNotificationOptions, NotificationContent } from '@/components/notification';
@@ -191,7 +192,7 @@ const MarketplaceLocationCard = ({ favouriteLocationIds = new Set<string>(), loc
   );
   const imageUrl = useMemo(() => locationDetails.featureImages.find((item) => !!item.thumbnail?.url)?.thumbnail?.url ?? null, [locationDetails.featureImages]);
   const addressLabel = useMemo(
-    () => locationDetails.physicalAddress?.multilinesFormattedAddress?.replace(/\s*\n\s*/g, ', ').trim() ?? '',
+    () => formatLocationAddress(locationDetails.physicalAddress?.multilinesFormattedAddress),
     [locationDetails.physicalAddress?.multilinesFormattedAddress],
   );
   const canShare = typeof navigator !== 'undefined' && typeof navigator.canShare === 'function' && navigator.canShare({ url: shareUrl });
@@ -428,15 +429,7 @@ const MarketplaceLocationCard = ({ favouriteLocationIds = new Set<string>(), loc
           <StackColumn spacing={isPopupCard ? 0.5 : 0.75}>
             <StackRow sx={{ alignItems: 'flex-start', justifyContent: 'space-between', gap: 1 }}>
               <Box title={locationDetails.name} sx={{ minWidth: 0, flex: 1 }}>
-                <LeadIconTypography
-                  label={locationDetails.name}
-                  noWrap
-                  sx={{
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                  }}
-                />
+                <LeadIconTypography label={locationDetails.name} sx={{ overflowWrap: 'anywhere' }} />
                 {isHost ? <SmallIconTypography label="Hosted place" sx={{ color: 'primary.main', fontWeight: 700 }} /> : null}
               </Box>
 
@@ -471,16 +464,8 @@ const MarketplaceLocationCard = ({ favouriteLocationIds = new Set<string>(), loc
             </StackRow>
 
             {addressLabel ? (
-              <Box title={addressLabel}>
-                <SmallIconTypography
-                  label={addressLabel}
-                  noWrap
-                  sx={{
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                  }}
-                />
+              <Box title={locationDetails.physicalAddress?.multilinesFormattedAddress ?? addressLabel}>
+                <SmallIconTypography label={addressLabel} sx={{ overflowWrap: 'anywhere' }} />
               </Box>
             ) : null}
             {bookingAvailability?.available === false ? <SmallIconTypography label={bookingAvailability.message} sx={{ color: 'text.secondary' }} /> : null}

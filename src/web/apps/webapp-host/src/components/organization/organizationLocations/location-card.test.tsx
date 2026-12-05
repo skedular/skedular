@@ -99,10 +99,8 @@ describe('LocationCard', () => {
   it('routes editing through location settings without exposing booking resources', () => {
     render(<LocationCard rootDataRelay={{} as never} locationDetailsRelay={{} as never} connectionIds={[]} />);
 
-    expect(screen.getByText('Listing setup')).toBeInTheDocument();
     expect(screen.getByText('2 pricing profiles')).toBeInTheDocument();
-    expect(screen.getByText('Pricing and booking settings are edited inside the location settings page.')).toBeInTheDocument();
-    expect(screen.getByText('Address')).toBeInTheDocument();
+    expect(screen.getByText('10 Main St, Melbourne VIC 3000')).toBeInTheDocument();
     expect(screen.queryByText('Shared With')).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Manage location' })).not.toBeInTheDocument();
   });

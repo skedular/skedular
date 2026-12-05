@@ -1,12 +1,10 @@
+import { shouldNavigateCard } from '@skedular/ui';
 import { CustomerAvatar } from '@/components/avatars';
 import RecurringBookingDeleteConfirmationDialog from '@/components/booking/recurring-booking-delete-confirmation-dialog';
-import { CustomTags } from '@/components/customTag';
 import { CalendarIcon, EllipseMenuIcon, NotesIcon, TeamIcon } from '@/components/icons';
 import { getOrganizationBookingBaseLink } from '@/components/links';
 import { MoreActionsMenu, moreActionsMenuAllOptions, MoreActionsMenuItemType, MoreActionsMenuOptionType } from '@/components/moreActionsMenu';
 import { errorNotificationOptions, NotificationContent } from '@/components/notification';
-import Resources from '@/components/resource/resources';
-import { Zones } from '@/components/zone';
 import type { myBookingCard_BookingDetails$key } from '@/queries/__generated__/myBookingCard_BookingDetails.graphql';
 import type { myBookingCard_deletePrivateBookingMutation } from '@/queries/__generated__/myBookingCard_deletePrivateBookingMutation.graphql';
 import type { myBookingCard_deletePrivateRecurringBookingMutation } from '@/queries/__generated__/myBookingCard_deletePrivateRecurringBookingMutation.graphql';
@@ -14,14 +12,12 @@ import AvatarGroup from '@mui/material/AvatarGroup';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Chip from '@mui/material/Chip';
-import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import Link from '@mui/material/Link';
 import Tooltip from '@mui/material/Tooltip';
-import type { SxProps, Theme } from '@mui/system';
 import Box from '@mui/system/Box';
 import { dateRangeToShortDateWithAdditionalDayInfo, getCustomerFullName, getRelayErrorMessage, PaletteModeContext, toShortDate, useIntegratedPlatform } from '@skedular/shared';
-import { CaptionIconTypography, coal, LeadIconTypography, SmallIconTypography, StackColumn, StackRow, SubtitleIconTypography } from '@skedular/ui';
+import { bookingCardSx, CaptionIconTypography, coal, LeadIconTypography, SmallIconTypography, StackColumn, StackRow } from '@skedular/ui';
 import dayjs from 'dayjs';
 import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -35,12 +31,6 @@ type Props = {
   organizationCustomDomain: string;
   connectionIds: string[];
   otherTeammates: CustomerDetails[];
-};
-
-type CustomTagDetails = {
-  id: string;
-  name: string | null | undefined;
-  color?: string | null | undefined;
 };
 
 type ZoneDetails = {
@@ -58,14 +48,6 @@ type CustomerDetails = {
   familyName?: string | null | undefined;
   name?: string | null | undefined;
   photoUrl?: string | null | undefined;
-};
-
-const sectionSx: SxProps<Theme> = {
-  border: 1,
-  borderColor: (theme) => (theme.palette.mode === 'light' ? 'rgba(15, 23, 42, 0.08)' : theme.palette.divider),
-  borderRadius: 3,
-  p: 1.25,
-  backgroundColor: (theme) => (theme.palette.mode === 'light' ? 'rgba(15, 23, 42, 0.02)' : 'transparent'),
 };
 
 const MyBookingCard = ({ bookingDetailsRelay, organizationCustomDomain, otherTeammates, connectionIds }: Props) => {
@@ -323,15 +305,6 @@ const MyBookingCard = ({ bookingDetailsRelay, organizationCustomDomain, otherTea
     });
   };
 
-  const customTags = bookingDetails.bookingResources
-    .flatMap(({ resource }) => resource.customTags)
-    .reduce((acc: CustomTagDetails[], customTag) => {
-      if (!acc.some((item) => item.id === customTag.id)) {
-        acc.push(customTag);
-      }
-
-      return acc;
-    }, []);
   const zones = bookingDetails.bookingResources
     .flatMap(({ resource }) => resource.zones)
     .reduce((acc: ZoneDetails[], zone) => {
@@ -341,6 +314,9 @@ const MyBookingCard = ({ bookingDetailsRelay, organizationCustomDomain, otherTea
 
       return acc;
     }, []);
+
+  const zoneNames = zones.map((zone) => zone.name).filter((name): name is string => Boolean(name));
+  const zoneLabel = zoneNames.length ? `Zones: ${zoneNames.slice(0, 2).join(', ')}${zoneNames.length > 2 ? ` +${zoneNames.length - 2}` : ''}` : '';
 
   const locationName =
     bookingDetails.involvedLocations
@@ -352,23 +328,19 @@ const MyBookingCard = ({ bookingDetailsRelay, organizationCustomDomain, otherTea
   return (
     <>
       <Card
-        sx={{
-          width: '100%',
-          height: '100%',
-          borderRadius: 4,
-          border: 1,
-          borderColor: (theme) => (theme.palette.mode === 'light' ? 'rgba(15, 23, 42, 0.08)' : theme.palette.divider),
-          boxShadow: (theme) => (theme.palette.mode === 'light' ? '0 10px 28px rgba(15, 23, 42, 0.08)' : theme.shadows[1]),
-          backgroundColor: (theme) => (theme.palette.mode === 'light' ? 'rgba(255, 255, 255, 0.92)' : theme.palette.background.paper),
+        sx={bookingCardSx}
+        onClick={(event) => {
+          if (shouldNavigateCard(event)) router.push(getOrganizationBookingBaseLink(integratedPlatform, organizationCustomDomain, bookingDetails.id));
         }}
       >
-        <CardContent sx={{ p: 2, height: '100%' }}>
-          <StackColumn spacing={1.75} sx={{ height: '100%' }}>
+        <CardContent sx={{ p: 2.5, height: '100%', '&:last-child': { pb: 2.5 } }}>
+          <StackColumn spacing={1.5} sx={{ height: '100%' }}>
             <StackRow sx={{ alignItems: 'flex-start', flexWrap: 'nowrap', gap: 2 }}>
-              <StackColumn spacing={0.75} sx={{ minWidth: 0, flexGrow: 1 }}>
-                <Tooltip title={locationName}>
+              <StackColumn spacing={0.25} sx={{ minWidth: 0, flexGrow: 1 }}>
+                <Tooltip title={[locationName, zoneNames.length ? `Zones: ${zoneNames.join(', ')}` : ''].filter(Boolean).join(' · ')}>
                   <Link
                     component={NextLink}
+                    className="booking-card-link"
                     href={getOrganizationBookingBaseLink(integratedPlatform, organizationCustomDomain, bookingDetails.id)}
                     underline="none"
                     color="inherit"
@@ -377,9 +349,15 @@ const MyBookingCard = ({ bookingDetailsRelay, organizationCustomDomain, otherTea
                     <LeadIconTypography label={locationName} noWrap sx={{ minWidth: 0, maxWidth: '100%' }} />
                   </Link>
                 </Tooltip>
+                {bookingDetails.bookingResources.length > 0 ? (
+                  <SmallIconTypography
+                    label={[bookingDetails.bookingResources.map(({ resource }) => resource.name).join(', '), zoneLabel].filter(Boolean).join(' · ')}
+                    sx={{ color: 'text.secondary', fontWeight: 600, overflowWrap: 'anywhere' }}
+                  />
+                ) : null}
                 <StackColumn spacing={0.1} sx={{ minWidth: 0 }}>
-                  <SmallIconTypography startElement={<CalendarIcon />} label={bookingDateRange.primaryLine} noWrap />
-                  {bookingDateRange.secondaryLine ? <SmallIconTypography label={bookingDateRange.secondaryLine} noWrap sx={{ pl: 3.5 }} /> : null}
+                  <SmallIconTypography startElement={<CalendarIcon />} label={bookingDateRange.primaryLine} />
+                  {bookingDateRange.secondaryLine ? <SmallIconTypography label={bookingDateRange.secondaryLine} sx={{ pl: 3.5 }} /> : null}
                 </StackColumn>
               </StackColumn>
 
@@ -390,28 +368,17 @@ const MyBookingCard = ({ bookingDetailsRelay, organizationCustomDomain, otherTea
               ) : null}
             </StackRow>
 
-            <Divider />
-
             <StackRow sx={{ gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
               {teamName ? <Chip label={teamName} size="small" icon={<TeamIcon />} /> : null}
               {recurringSeriesLabel ? (
                 <Tooltip title={`${recurringSeriesLabel}. ${recurringSeriesDateLabel ?? ''}`.trim()}>
-                  <Chip label="Recurring" size="small" variant="outlined" />
+                  <SmallIconTypography label="Recurring" sx={{ color: 'text.secondary' }} />
                 </Tooltip>
               ) : null}
             </StackRow>
 
-            <Box sx={sectionSx}>
-              <StackColumn spacing={1}>
-                <SubtitleIconTypography label="Booking details" />
-                <Resources resources={bookingDetails.bookingResources.map((item) => ({ id: item.resource.id, name: item.resource.name, color: item.resource.color }))} hideNAText />
-                <CustomTags customTags={customTags.map((customTag) => ({ id: customTag.id, name: customTag.name, color: customTag.color }))} hideNAText />
-                <Zones zones={zones.map((zone) => ({ id: zone.id, name: zone.name, color: zone.color }))} hideNAText />
-              </StackColumn>
-            </Box>
-
             {bookingDetails.notes || otherTeammates.length > 0 ? (
-              <Box sx={sectionSx}>
+              <Box>
                 <StackColumn spacing={1}>
                   {bookingDetails.notes ? <CaptionIconTypography startElement={<NotesIcon />} label={bookingDetails.notes} /> : null}
                   {otherTeammates.length > 0 ? (

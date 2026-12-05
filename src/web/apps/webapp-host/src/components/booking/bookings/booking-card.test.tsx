@@ -97,6 +97,9 @@ vi.mock('@/components/moreActionsMenu', () => ({
     return null;
   },
   moreActionsMenuAllOptions: {
+    ViewInvoice: { id: 'ViewInvoice', label: 'View invoice' },
+    ViewSubscription: { id: 'ViewSubscription', label: 'Subscription details' },
+    ViewEntitlement: { id: 'ViewEntitlement', label: 'Entitlement details' },
     EditBooking: { id: 'EditBooking', label: 'Edit Booking' },
     EditRecurringBooking: { id: 'EditRecurringBooking', label: 'Edit recurring booking' },
     DeleteBooking: { id: 'DeleteBooking', label: 'Delete Booking' },
@@ -106,6 +109,9 @@ vi.mock('@/components/moreActionsMenu', () => ({
     MakeBookingPaymentNotRequired: { id: 'MakeBookingPaymentNotRequired', label: 'Make Booking Payment Not Required' },
   },
   MoreActionsMenuOptionType: {
+    ViewInvoice: 'ViewInvoice',
+    ViewSubscription: 'ViewSubscription',
+    ViewEntitlement: 'ViewEntitlement',
     EditBooking: 'EditBooking',
     EditRecurringBooking: 'EditRecurringBooking',
     DeleteBooking: 'DeleteBooking',
@@ -177,15 +183,15 @@ describe('BookingCard', () => {
     expect(screen.getByText('Confirmed')).toBeInTheDocument();
     expect(screen.getByText('Recurring')).toBeInTheDocument();
     expect(screen.queryByText('People')).not.toBeInTheDocument();
-    expect(screen.getByText('Booking details')).toBeInTheDocument();
+    expect(screen.queryByText('Booking details')).not.toBeInTheDocument();
     expect(screen.getByText('Sam Carter, Alex Ng')).toBeInTheDocument();
     expect(screen.queryByText('Desk A1')).not.toBeInTheDocument();
     expect(screen.queryByText('Monitor')).not.toBeInTheDocument();
     expect(screen.queryByText('North Wing')).not.toBeInTheDocument();
-    expect(screen.getByText('This booking reserves the entire place.')).toBeInTheDocument();
+    expect(screen.getByText('Entire place')).toBeInTheDocument();
     expect(screen.getByText('Needs projector access')).toBeInTheDocument();
-    expect(screen.getByText('View Invoice')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'View details' })).toBeInTheDocument();
+    expect(lastMenuOptions.map((item) => item.label)).toContain('View invoice');
+    expect(screen.getByRole('link', { name: 'HQ Level 3' })).toHaveAttribute('href', '/bookings/booking-1');
     expect(screen.queryByText('Weekly recurring booking')).not.toBeInTheDocument();
     expect(screen.queryByText('Recurring booking')).not.toBeInTheDocument();
     expect(screen.queryByText('Open booking')).not.toBeInTheDocument();
@@ -215,7 +221,7 @@ describe('BookingCard', () => {
       />,
     );
 
-    expect(screen.getByRole('button', { name: 'View occurrence details' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'HQ Level 3' })).toHaveAttribute('href', '/bookings/booking-1');
     expect(screen.getByRole('button', { name: 'Remove this occurrence' })).toBeInTheDocument();
     expect(lastMenuOptions.map((item) => item.label)).toContain('Edit recurring booking');
     expect(lastMenuOptions.map((item) => item.label)).toContain('Remove recurring series');

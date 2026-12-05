@@ -1,3 +1,5 @@
+import { shouldNavigateCard } from '@skedular/ui';
+import { bookingCardSx } from '@skedular/ui';
 import { PaletteModeContext, dateRangeToShortDateWithAdditionalDayInfo, getCustomerFullName, getRelayErrorMessage, toShortDate, useIntegratedPlatform } from '@skedular/shared';
 import { CustomerAvatar } from '@/components/avatars';
 import RecurringBookingDeleteConfirmationDialog from '@/components/booking/recurring-booking-delete-confirmation-dialog';
@@ -9,10 +11,9 @@ import {
   SmallIconTypography,
   StackColumn,
   StackRow,
-  SubtitleIconTypography,
   TwoButtonsDialogActions,
 } from '@skedular/ui';
-import { CalendarIcon, EllipseMenuIcon, JoinIcon, NotesIcon, PaymentStatusIcon, PdfIcon } from '@/components/icons';
+import { CalendarIcon, EllipseMenuIcon, JoinIcon, NotesIcon, PaymentStatusIcon } from '@/components/icons';
 import { getOrganizationBookingBaseLink, getOrganizationBookingModificationLink } from '@/components/links';
 import MarketplaceRefundAdminPanel from '@/components/marketplaceRefund/marketplace-refund-admin-panel';
 import { getCreditOutcomeMessage } from '@/components/marketplaceEntitlement/credit-outcome';
@@ -38,7 +39,6 @@ import CardContent from '@mui/material/CardContent';
 import Chip from '@mui/material/Chip';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
-import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import Link from '@mui/material/Link';
 import TextField from '@mui/material/TextField';
@@ -403,7 +403,6 @@ const BookingCard = ({ rootDataRelay, bookingDetailsRelay, organizationCustomDom
       : bookingDetails.channel.channel === 'MARKETPLACE'
         ? 'Cancel booking'
         : 'Remove booking';
-  const visibleViewDetailsLabel = canEditRecurringSeries ? 'View occurrence details' : 'View details';
   const visibleRemoveBookingLabel =
     recurringOccurrenceActionLabel ?? (!recurringBooking ? (bookingDetails.channel.channel === 'MARKETPLACE' ? 'Cancel booking' : 'Remove booking') : null);
   const canModifyMarketplaceBooking =
@@ -414,6 +413,9 @@ const BookingCard = ({ rootDataRelay, bookingDetailsRelay, organizationCustomDom
     new Date(bookingDetails.from) > new Date();
 
   const moreActionsOption: MoreActionsMenuItemType[] = [];
+  if (bookingDetails.marketplaceBooking?.invoiceUrl) {
+    moreActionsOption.push({ ...moreActionsMenuAllOptions[MoreActionsMenuOptionType.ViewInvoice], href: bookingDetails.marketplaceBooking.invoiceUrl, newTab: true });
+  }
 
   if (canEditRecurringSeries) {
     moreActionsOption.push(moreActionsMenuAllOptions[MoreActionsMenuOptionType.EditRecurringBooking]);
@@ -448,10 +450,6 @@ const BookingCard = ({ rootDataRelay, bookingDetailsRelay, organizationCustomDom
 
   const handleMoreActionsMenuClick = (event: React.MouseEvent<HTMLElement>) => {
     setMoreActionsAnchorEl(event.currentTarget);
-  };
-
-  const handleViewBookingDetailsClick = () => {
-    router.push(getOrganizationBookingBaseLink(integratedPlatform, organizationCustomDomain, bookingDetails.id));
   };
 
   const handleMoreActionsMenuItemClick = (id: MoreActionsMenuOptionType) => {
@@ -837,23 +835,19 @@ const BookingCard = ({ rootDataRelay, bookingDetailsRelay, organizationCustomDom
   return (
     <>
       <Card
-        sx={{
-          width: '100%',
-          height: '100%',
-          borderRadius: 4,
-          border: 1,
-          borderColor: (theme) => (theme.palette.mode === 'light' ? 'rgba(15, 23, 42, 0.08)' : theme.palette.divider),
-          boxShadow: (theme) => (theme.palette.mode === 'light' ? '0 10px 28px rgba(15, 23, 42, 0.08)' : theme.shadows[1]),
-          backgroundColor: (theme) => (theme.palette.mode === 'light' ? 'rgba(255, 255, 255, 0.92)' : theme.palette.background.paper),
+        sx={bookingCardSx}
+        onClick={(event) => {
+          if (shouldNavigateCard(event)) router.push(getOrganizationBookingBaseLink(integratedPlatform, organizationCustomDomain, bookingDetails.id));
         }}
       >
-        <CardContent sx={{ p: 2, height: '100%' }}>
-          <StackColumn spacing={1.25} sx={{ height: '100%' }}>
+        <CardContent sx={{ p: 2.5, height: '100%', '&:last-child': { pb: 2.5 } }}>
+          <StackColumn spacing={1.5} sx={{ height: '100%' }}>
             <StackRow sx={{ alignItems: 'flex-start', flexWrap: 'nowrap', gap: 1 }}>
               <StackColumn spacing={0.25} sx={{ minWidth: 0, flexGrow: 1 }}>
                 <Tooltip title={locationName}>
                   <Link
                     component={NextLink}
+                    className="booking-card-link"
                     href={getOrganizationBookingBaseLink(integratedPlatform, organizationCustomDomain, bookingDetails.id)}
                     underline="none"
                     color="inherit"
@@ -862,9 +856,10 @@ const BookingCard = ({ rootDataRelay, bookingDetailsRelay, organizationCustomDom
                     <LeadIconTypography label={locationName} noWrap sx={{ minWidth: 0, maxWidth: '100%' }} />
                   </Link>
                 </Tooltip>
+                <SmallIconTypography label="Entire place" sx={{ color: 'text.secondary', fontWeight: 600 }} />
                 <StackColumn spacing={0.1} sx={{ minWidth: 0 }}>
-                  <SmallIconTypography startElement={<CalendarIcon />} label={bookingDateRange.primaryLine} noWrap />
-                  {bookingDateRange.secondaryLine ? <SmallIconTypography label={bookingDateRange.secondaryLine} noWrap sx={{ pl: 3.5 }} /> : null}
+                  <SmallIconTypography startElement={<CalendarIcon />} label={bookingDateRange.primaryLine} />
+                  {bookingDateRange.secondaryLine ? <SmallIconTypography label={bookingDateRange.secondaryLine} sx={{ pl: 3.5 }} /> : null}
                 </StackColumn>
               </StackColumn>
 
@@ -884,7 +879,7 @@ const BookingCard = ({ rootDataRelay, bookingDetailsRelay, organizationCustomDom
             <StackRow sx={{ gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
               {recurringSeriesLabel ? (
                 <Tooltip title={`${recurringSeriesLabel}. ${recurringSeriesDateLabel ?? ''}`.trim()}>
-                  <Chip label="Recurring" size="small" variant="outlined" />
+                  <SmallIconTypography label="Recurring" sx={{ color: 'text.secondary' }} />
                 </Tooltip>
               ) : null}
               {bookingDetails.marketplaceBooking?.isPaymentRequired ? (
@@ -906,11 +901,6 @@ const BookingCard = ({ rootDataRelay, bookingDetailsRelay, organizationCustomDom
                   }
                 />
               ) : null}
-              {bookingDetails.marketplaceBooking?.invoiceUrl ? (
-                <Link component={NextLink} href={bookingDetails.marketplaceBooking.invoiceUrl} target="_blank" rel="noopener noreferrer" underline="none">
-                  <Chip label="View Invoice" size="small" icon={<PdfIcon />} clickable />
-                </Link>
-              ) : null}
             </StackRow>
 
             <StackRow sx={{ alignItems: 'center', gap: 1, minWidth: 0 }}>
@@ -926,39 +916,32 @@ const BookingCard = ({ rootDataRelay, bookingDetailsRelay, organizationCustomDom
               </Tooltip>
             </StackRow>
 
-            <StackRow sx={{ gap: 1, flexWrap: 'wrap' }}>
-              <Button variant="contained" size="small" onClick={handleViewBookingDetailsClick} sx={{ textTransform: 'none' }}>
-                {visibleViewDetailsLabel}
-              </Button>
-              {visibleRemoveBookingLabel ? (
-                <Button variant="outlined" color="error" size="small" onClick={handleRemoveBookingClick} sx={{ textTransform: 'none' }}>
-                  {visibleRemoveBookingLabel}
-                </Button>
-              ) : null}
-            </StackRow>
-
             {canManageRefund && refund ? (
               <Box sx={sectionSx}>
                 <MarketplaceRefundAdminPanel entityLabel={refundEntityLabel} refund={refund} />
               </Box>
             ) : null}
 
-            <Divider />
-
-            <Box sx={sectionSx}>
-              <StackColumn spacing={1}>
-                <SubtitleIconTypography label="Booking details" />
+            <Box>
+              <StackColumn spacing={0.5}>
                 {getCreditOutcomeMessage(bookingDetails.cancellationAvailability?.isCreditFunded, bookingDetails.cancellationAvailability?.creditOutcome) ? (
                   <CaptionIconTypography
                     label={getCreditOutcomeMessage(bookingDetails.cancellationAvailability?.isCreditFunded, bookingDetails.cancellationAvailability?.creditOutcome)!}
                   />
                 ) : null}
-                <SmallIconTypography label="This booking reserves the entire place." />
                 {bookingDetails.notes ? <CaptionIconTypography startElement={<NotesIcon />} label={bookingDetails.notes} /> : null}
               </StackColumn>
             </Box>
 
             <Box sx={{ flexGrow: 1 }} />
+
+            <StackRow sx={{ gap: 1, flexWrap: 'wrap' }}>
+              {visibleRemoveBookingLabel ? (
+                <Button variant="outlined" color="error" size="small" onClick={handleRemoveBookingClick} sx={{ textTransform: 'none' }}>
+                  {visibleRemoveBookingLabel}
+                </Button>
+              ) : null}
+            </StackRow>
           </StackColumn>
         </CardContent>
       </Card>
