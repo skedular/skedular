@@ -1,4 +1,4 @@
-﻿using Api.Shared.Services;
+using Api.Shared.Services;
 using Booking.Shared.Database;
 using Booking.Shared.Database.Entities;
 using Booking.Shared.Models;
@@ -82,9 +82,13 @@ public interface IMarketplaceRefundRepository : IRepository<MarketplaceRefund>
         IReadOnlyList<MarketplaceRefund> refunds,
         CancellationToken cancellationToken);
 
+    Task<IReadOnlyDictionary<string, string>> GetPurchaseNamesByRefundsAsync(
+        IReadOnlyList<MarketplaceRefund> refunds, CancellationToken cancellationToken);
+
     Task<(PaginatedInfo, IReadOnlyList<Edge<MarketplaceRefund>>, int)> GetPaginatedByOrganizationIdAsync(
         string organizationId,
         IReadOnlyList<string>? statuses,
+        string? search,
         DateTimeOffset? requestedAtFrom,
         DateTimeOffset? requestedAtTo,
         PaginationInputParam paginationInputParam,
@@ -183,6 +187,56 @@ public class MarketplaceRefundRepository(BookingDbContext dbContext, TimeProvide
                 .Select(item => new CustomerNameParts(item.Id, item.Customer.Name, item.Customer.GivenName,
                     item.Customer.MiddleName, item.Customer.FamilyName)).ToListAsync(cancellationToken);
             AddNames(names, MarketplaceRefundEntityTypeConstants.EntitlementPurchase, customers);
+        }
+
+        return names;
+    }
+
+    public async Task<IReadOnlyDictionary<string, string>> GetPurchaseNamesByRefundsAsync(
+        IReadOnlyList<MarketplaceRefund> refunds, CancellationToken cancellationToken)
+    {
+        var names = new Dictionary<string, string>();
+        var ids = refunds.Select(item => item.LocalEntityId).Distinct().ToList();
+        var bookings = await DbContext.MarketplaceBooking.AsNoTracking().Where(item => ids.Contains(item.Id))
+            .Select(item => new
+            {
+                item.Id,
+                item.ProductVersion.ListingMetadata,
+            }).ToListAsync(cancellationToken);
+        var subscriptions = await DbContext.MarketplaceBookingSubscription.AsNoTracking().Where(item => ids.Contains(item.Id))
+            .Select(item => new
+            {
+                item.Id,
+                item.ProductVersion.ListingMetadata,
+            }).ToListAsync(cancellationToken);
+        var purchases = await DbContext.EntitlementPurchase.AsNoTracking().Where(item => ids.Contains(item.Id))
+            .Select(item => new
+            {
+                item.Id,
+                item.ProductVersion.ListingMetadata,
+            }).ToListAsync(cancellationToken);
+        foreach (var item in bookings)
+        {
+            if (item.ListingMetadata?.Title is { Length: > 0 } title)
+            {
+                names[$"{MarketplaceRefundEntityTypeConstants.MarketplaceBooking}:{item.Id}"] = title;
+            }
+        }
+
+        foreach (var item in subscriptions)
+        {
+            if (item.ListingMetadata?.Title is { Length: > 0 } title)
+            {
+                names[$"{MarketplaceRefundEntityTypeConstants.MarketplaceBookingSubscription}:{item.Id}"] = title;
+            }
+        }
+
+        foreach (var item in purchases)
+        {
+            if (item.ListingMetadata?.Title is { Length: > 0 } title)
+            {
+                names[$"{MarketplaceRefundEntityTypeConstants.EntitlementPurchase}:{item.Id}"] = title;
+            }
         }
 
         return names;
@@ -537,6 +591,7 @@ public class MarketplaceRefundRepository(BookingDbContext dbContext, TimeProvide
     public async Task<(PaginatedInfo, IReadOnlyList<Edge<MarketplaceRefund>>, int)> GetPaginatedByOrganizationIdAsync(
         string organizationId,
         IReadOnlyList<string>? statuses,
+        string? search,
         DateTimeOffset? requestedAtFrom,
         DateTimeOffset? requestedAtTo,
         PaginationInputParam paginationInputParam,
@@ -547,6 +602,32 @@ public class MarketplaceRefundRepository(BookingDbContext dbContext, TimeProvide
         if (statuses is { Count: > 0 })
         {
             query = query.Where(item => statuses.Contains(item.Status));
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLower();
+            query = query.Where(item => item.Id.ToLower().Contains(term) || item.LocalEntityId.ToLower().Contains(term) ||
+                                        (item.RequestedByCustomer != null &&
+                                         ((item.RequestedByCustomer.Name ?? "") + " " + (item.RequestedByCustomer.GivenName ?? "") + " " +
+                                          (item.RequestedByCustomer.FamilyName ?? "")).ToLower().Contains(term)) ||
+                                        DbContext.MarketplaceBooking.Any(booking =>
+                                            item.LocalEntityType == MarketplaceRefundEntityTypeConstants.MarketplaceBooking &&
+                                            booking.Id == item.LocalEntityId && booking.PaidByCustomer != null &&
+                                            ((booking.PaidByCustomer.Name ?? "") + " " + (booking.PaidByCustomer.GivenName ?? "") + " " +
+                                             (booking.PaidByCustomer.FamilyName ?? "")).ToLower().Contains(term)) ||
+                                        DbContext.MarketplaceBookingSubscription.Any(subscription =>
+                                            item.LocalEntityType == MarketplaceRefundEntityTypeConstants.MarketplaceBookingSubscription &&
+                                            subscription.Id == item.LocalEntityId && subscription.MarketplaceBooking != null &&
+                                            subscription.MarketplaceBooking.PaidByCustomer != null &&
+                                            ((subscription.MarketplaceBooking.PaidByCustomer.Name ?? "") + " " +
+                                             (subscription.MarketplaceBooking.PaidByCustomer.GivenName ?? "") + " " +
+                                             (subscription.MarketplaceBooking.PaidByCustomer.FamilyName ?? "")).ToLower().Contains(term)) ||
+                                        DbContext.EntitlementPurchase.Any(purchase =>
+                                            item.LocalEntityType == MarketplaceRefundEntityTypeConstants.EntitlementPurchase &&
+                                            purchase.Id == item.LocalEntityId &&
+                                            ((purchase.Customer.Name ?? "") + " " + (purchase.Customer.GivenName ?? "") + " " +
+                                             (purchase.Customer.FamilyName ?? "")).ToLower().Contains(term)));
         }
 
         if (requestedAtFrom is not null)

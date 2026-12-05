@@ -187,6 +187,20 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
               requestedByCustomerName
               canProcessInXero
               xeroProcessingBlockedReason
+              events {
+                id
+                eventType {
+                  type
+                  name
+                }
+                occurredAt
+                refundAmount
+                currencyToDisplay
+                reason
+                lastError
+                externalRefundNumber
+                actorName
+              }
             }
           }
           marketplaceBookingModifications {

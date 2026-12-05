@@ -487,8 +487,9 @@ const RootPage = ({ queryReference, onReloadRequired, organizationCustomDomain }
   const productTitle = subscription?.marketplaceBooking.productVersion.listingMetadata.title ?? 'Subscription';
   const customerLabel =
     subscription?.involvedCustomers.length && subscription.involvedCustomers.length > 0 ? getCustomerDisplayName(subscription.involvedCustomers[0]) : 'Customer unavailable';
-  const pendingCycle = sortedRecurringBookings.find((cycle) => cycle.marketplaceBooking?.paymentStatus.type === 'PENDING') ?? sortedRecurringBookings[0];
+  const pendingCycle = sortedRecurringBookings.find((cycle) => cycle.marketplaceBooking?.paymentStatus.type === 'PENDING');
   const billingPeriods = [...sortedRecurringBookings].reverse();
+  const hasBillingActions = billingPeriods.some((cycle) => cycle.marketplaceBooking?.paymentStatus.type === 'PENDING');
   const retainedBillingPeriod = billingPeriods.find((period) => period.marketplaceBooking?.totalAmountToDisplay || period.marketplaceBooking?.invoiceUrl);
   const rootSubscriptionAmount = subscription?.marketplaceBooking.totalAmountToDisplay;
   const retainedPeriodAmount = retainedBillingPeriod?.marketplaceBooking?.totalAmountToDisplay;
@@ -499,6 +500,7 @@ const RootPage = ({ queryReference, onReloadRequired, organizationCustomDomain }
         ? retainedPeriodAmount
         : 'Not available';
   const subscriptionInvoiceUrl = subscription?.marketplaceBooking.invoiceUrl ?? retainedBillingPeriod?.marketplaceBooking?.invoiceUrl;
+  const nextRenewalTimestamp = subscription?.nextRenewalAt ? new Date(subscription.nextRenewalAt).getTime() : undefined;
   const purchaseActions: PurchaseDetailAction[] =
     subscription?.status.type === 'ACTIVE'
       ? [
@@ -517,8 +519,9 @@ const RootPage = ({ queryReference, onReloadRequired, organizationCustomDomain }
                 {
                   label: 'Cancel at period end',
                   tone: 'destructive' as const,
-                  onClick: () =>
-                    atPeriodEndCancellationMode ? handleDeleteMarketplaceBookingSubscriptionClick(subscription.id, productTitle, atPeriodEndCancellationMode.type) : undefined,
+                  onClick: () => {
+                    if (atPeriodEndCancellationMode) setPendingCancellationConfirmation({ mode: atPeriodEndCancellationMode, productTitle });
+                  },
                 },
               ]
             : []),
@@ -574,7 +577,7 @@ const RootPage = ({ queryReference, onReloadRequired, organizationCustomDomain }
             { label: 'Next renewal', value: subscription.nextRenewalAt ? toStoredDate(subscription.nextRenewalAt) : 'Not scheduled' },
             { label: 'Payment', value: subscription.marketplaceBooking.paymentStatus.name },
             { label: 'Method', value: subscription.marketplaceBooking.paymentMethod.name ?? 'Not set' },
-            { label: 'Amount', value: subscriptionAmount },
+            { label: 'Purchase amount', value: subscriptionAmount },
             { label: 'Quantity', value: `${subscription.marketplaceBooking.quantity}` },
             {
               label: 'Invoice',
@@ -588,14 +591,16 @@ const RootPage = ({ queryReference, onReloadRequired, organizationCustomDomain }
           payment={
             billingPeriods.length ? (
               <TableContainer component={Box} sx={{ overflowX: 'auto' }}>
-                <Table size="small" sx={{ minWidth: 700 }} aria-label="Subscription billing periods">
+                <Table size="small" sx={{ minWidth: hasBillingActions ? 900 : 720 }} aria-label="Subscription billing periods">
                   <TableHead>
                     <TableRow
                       sx={{ '& th': { fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'text.primary', borderBottom: 1, borderColor: 'divider' } }}
                     >
                       <TableCell>Period</TableCell>
                       <TableCell>Payment status</TableCell>
-                      <TableCell align="right">Actions</TableCell>
+                      <TableCell align="right">Amount</TableCell>
+                      <TableCell>Invoice</TableCell>
+                      {hasBillingActions ? <TableCell align="right">Actions</TableCell> : null}
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -603,50 +608,60 @@ const RootPage = ({ queryReference, onReloadRequired, organizationCustomDomain }
                       <TableRow key={cycle.id} hover sx={{ '& td': { py: 1.25, borderBottom: 1, borderColor: 'divider' } }}>
                         <TableCell>{`${toStoredDate(cycle.startDate)} – ${cycle.endDate ? toStoredDate(cycle.endDate) : 'Open ended'}`}</TableCell>
                         <TableCell>{cycle.marketplaceBooking?.paymentStatus.name ?? 'Not set'}</TableCell>
-                        <TableCell align="right">
-                          {cycle.marketplaceBooking?.paymentStatus.type === 'PENDING' ? (
-                            <StackRow sx={{ justifyContent: 'flex-end', gap: 1, flexWrap: 'wrap' }}>
-                              <Button
-                                size="small"
-                                variant="contained"
-                                onClick={() =>
-                                  handleConfirmRecurringBookingPaymentClick(
-                                    cycle.id,
-                                    `${toStoredDate(cycle.startDate)} - ${cycle.endDate ? toStoredDate(cycle.endDate) : 'Open ended'}`,
-                                  )
-                                }
-                              >
-                                Confirm
-                              </Button>
-                              <Button
-                                size="small"
-                                variant="outlined"
-                                onClick={() =>
-                                  handleRejectRecurringBookingPaymentClick(
-                                    cycle.id,
-                                    `${toStoredDate(cycle.startDate)} - ${cycle.endDate ? toStoredDate(cycle.endDate) : 'Open ended'}`,
-                                  )
-                                }
-                              >
-                                Reject
-                              </Button>
-                              <Button
-                                size="small"
-                                variant="text"
-                                onClick={() =>
-                                  handleMakeRecurringBookingPaymentNotRequiredClick(
-                                    cycle.id,
-                                    `${toStoredDate(cycle.startDate)} - ${cycle.endDate ? toStoredDate(cycle.endDate) : 'Open ended'}`,
-                                  )
-                                }
-                              >
-                                Not required
-                              </Button>
-                            </StackRow>
+                        <TableCell align="right">{cycle.marketplaceBooking?.totalAmountToDisplay ?? 'Not available'}</TableCell>
+                        <TableCell>
+                          {cycle.marketplaceBooking?.invoiceUrl ? (
+                            <InvoiceDownloadLinks invoices={[]} legacyInvoiceUrl={cycle.marketplaceBooking.invoiceUrl} linkLabel="View invoice" size="small" />
                           ) : (
                             '—'
                           )}
                         </TableCell>
+                        {hasBillingActions ? (
+                          <TableCell align="right">
+                            {cycle.marketplaceBooking?.paymentStatus.type === 'PENDING' ? (
+                              <StackRow sx={{ justifyContent: 'flex-end', gap: 1, flexWrap: 'wrap' }}>
+                                <Button
+                                  size="small"
+                                  variant="contained"
+                                  onClick={() =>
+                                    handleConfirmRecurringBookingPaymentClick(
+                                      cycle.id,
+                                      `${toStoredDate(cycle.startDate)} - ${cycle.endDate ? toStoredDate(cycle.endDate) : 'Open ended'}`,
+                                    )
+                                  }
+                                >
+                                  Confirm
+                                </Button>
+                                <Button
+                                  size="small"
+                                  variant="outlined"
+                                  onClick={() =>
+                                    handleRejectRecurringBookingPaymentClick(
+                                      cycle.id,
+                                      `${toStoredDate(cycle.startDate)} - ${cycle.endDate ? toStoredDate(cycle.endDate) : 'Open ended'}`,
+                                    )
+                                  }
+                                >
+                                  Reject
+                                </Button>
+                                <Button
+                                  size="small"
+                                  variant="text"
+                                  onClick={() =>
+                                    handleMakeRecurringBookingPaymentNotRequiredClick(
+                                      cycle.id,
+                                      `${toStoredDate(cycle.startDate)} - ${cycle.endDate ? toStoredDate(cycle.endDate) : 'Open ended'}`,
+                                    )
+                                  }
+                                >
+                                  Not required
+                                </Button>
+                              </StackRow>
+                            ) : (
+                              '—'
+                            )}
+                          </TableCell>
+                        ) : null}
                       </TableRow>
                     ))}
                   </TableBody>
@@ -675,40 +690,53 @@ const RootPage = ({ queryReference, onReloadRequired, organizationCustomDomain }
             meta: `${node.involvedLocations.map((location) => location.name).join(', ') || 'Location pending'} · ${node.bookingResources.map((item) => item.resource.name).join(', ') || 'Resources pending'}`,
             href: getOrganizationBookingBaseLink(integratedPlatform, organizationCustomDomain, node.id),
           }))}
-          history={subscription.history.edges.map(({ node }) => ({
-            title: node.name,
-            meta: new Date(node.occurredAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }),
-            details: formatPurchaseHistoryEventDetails(node),
-          }))}
+          history={subscription.history.edges.map(({ node }) => {
+            const isUpcoming = node.type === 'SUBSCRIPTION_RENEWED' && nextRenewalTimestamp !== undefined && new Date(node.occurredAt).getTime() >= nextRenewalTimestamp;
+            return {
+              title:
+                node.type === 'PAYMENT_STATE_CHANGED' && node.paymentStatus && node.paymentStatus !== 'NOT_SET'
+                  ? `Payment ${node.paymentStatus.toLowerCase().replaceAll('_', ' ')}`
+                  : node.name,
+              meta: new Date(node.occurredAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }),
+              details: formatPurchaseHistoryEventDetails(node.type === 'PAYMENT_STATE_CHANGED' ? { ...node, paymentStatus: null } : node, isUpcoming),
+              isUpcoming,
+            };
+          })}
         />
         <Dialog open={pendingCancellationConfirmation !== null} onClose={() => setPendingCancellationConfirmation(null)}>
-          <DefaultDialogTitle title="Cancel subscription now" />
+          <DefaultDialogTitle title={pendingCancellationConfirmation?.mode.type === 'AT_PERIOD_END' ? 'Cancel at period end' : 'Cancel subscription now'} />
           <DialogContent>
-            <DialogContentText>Cancel this subscription now? Future billing will stop immediately.</DialogContentText>
-            <TextField
-              label="Cancellation reason"
-              value={cancellationOverrideReason}
-              onChange={(event) => setCancellationOverrideReason(event.target.value)}
-              required
-              multiline
-              minRows={2}
-              fullWidth
-              helperText="Required when the cancellation policy would block this cancellation."
-              sx={{ mt: 2 }}
-            />
+            <DialogContentText>
+              {pendingCancellationConfirmation?.mode.type === 'AT_PERIOD_END'
+                ? `The current cycle stays active${subscription.nextRenewalAt ? ` until ${toStoredDate(subscription.nextRenewalAt)}` : ' until the end of the current billing period'}. Renewal will stop, and future bookings after the current cycle will not be created. Refund eligibility is handled separately.`
+                : 'The subscription ends immediately. Future billing stops and future bookings are canceled. Refund eligibility is assessed separately and cancellation does not guarantee a refund.'}
+            </DialogContentText>
+            {pendingCancellationConfirmation?.mode.type !== 'AT_PERIOD_END' ? (
+              <TextField
+                label="Cancellation reason"
+                value={cancellationOverrideReason}
+                onChange={(event) => setCancellationOverrideReason(event.target.value)}
+                required
+                multiline
+                minRows={2}
+                fullWidth
+                helperText="A reason is required to cancel now and may be used to override the cancellation policy."
+                sx={{ mt: 2 }}
+              />
+            ) : null}
             <TwoButtonsDialogActions
               onPrimaryClicked={() => {
-                if (!pendingCancellationConfirmation || cancellationOverrideReason.trim() === '') return;
+                if (!pendingCancellationConfirmation || (pendingCancellationConfirmation.mode.type !== 'AT_PERIOD_END' && cancellationOverrideReason.trim() === '')) return;
                 handleDeleteMarketplaceBookingSubscriptionClick(
                   subscription.id,
                   pendingCancellationConfirmation.productTitle,
                   pendingCancellationConfirmation.mode.type,
-                  cancellationOverrideReason.trim(),
+                  pendingCancellationConfirmation.mode.type === 'AT_PERIOD_END' ? undefined : cancellationOverrideReason.trim(),
                 );
                 setPendingCancellationConfirmation(null);
               }}
               onSecondaryClicked={() => setPendingCancellationConfirmation(null)}
-              primaryLabel="Cancel now"
+              primaryLabel={pendingCancellationConfirmation?.mode.type === 'AT_PERIOD_END' ? 'Cancel at period end' : 'Cancel now'}
               secondaryLabel="Keep subscription"
             />
           </DialogContent>

@@ -1,4 +1,4 @@
-﻿using Api.Shared.Services;
+using Api.Shared.Services;
 using Api.Shared.Services.Models;
 using Booking.Api.Services.Authorization;
 using Booking.Shared.Database.Entities;
@@ -27,6 +27,7 @@ public interface IMarketplaceRefundReadService
     Task<(PaginatedInfo, IReadOnlyList<(MarketplaceRefundReadModel Node, string Cursor)>, int)> GetPaginatedByOrganizationCustomDomainAsync(
         string organizationCustomDomain,
         IReadOnlyList<string>? statuses,
+        string? search,
         DateTimeOffset? requestedAtFrom,
         DateTimeOffset? requestedAtTo,
         PaginationInputParam paginationInputParam,
@@ -134,6 +135,7 @@ public class MarketplaceRefundReadService(
             .ToDictionary(item => item.Key, item => (IReadOnlyList<MarketplaceRefundEvent>)[.. item]);
         var actorsById = await GetActorsByIdAsync(refunds, refundEvents, cancellationToken);
         var customerNames = await repositoryFactory.MarketplaceRefundRepository.GetCustomerNamesByRefundsAsync(refunds, cancellationToken);
+        var purchaseNames = await repositoryFactory.MarketplaceRefundRepository.GetPurchaseNamesByRefundsAsync(refunds, cancellationToken);
         var availabilities = new Dictionary<string, XeroRefundProcessingAvailability>(refunds.Count);
         foreach (var refund in refunds)
         {
@@ -148,7 +150,8 @@ public class MarketplaceRefundReadService(
                 refundEventsByRefundId.TryGetValue(refund.Id, out var events) ? events : [],
                 actorsById,
                 availabilities[refund.Id],
-                customerNames.GetValueOrDefault($"{refund.LocalEntityType}:{refund.LocalEntityId}")));
+                customerNames.GetValueOrDefault($"{refund.LocalEntityType}:{refund.LocalEntityId}"),
+                purchaseNames.GetValueOrDefault($"{refund.LocalEntityType}:{refund.LocalEntityId}")));
         }
 
         return results;
@@ -158,6 +161,7 @@ public class MarketplaceRefundReadService(
         GetPaginatedByOrganizationCustomDomainAsync(
             string organizationCustomDomain,
             IReadOnlyList<string>? statuses,
+            string? search,
             DateTimeOffset? requestedAtFrom,
             DateTimeOffset? requestedAtTo,
             PaginationInputParam paginationInputParam,
@@ -172,7 +176,8 @@ public class MarketplaceRefundReadService(
         }
 
         var (pageInfo, refundEdges, totalCount) = await repositoryFactory.MarketplaceRefundRepository
-            .GetPaginatedByOrganizationIdAsync(organization.Id, statuses, requestedAtFrom, requestedAtTo, paginationInputParam, cancellationToken);
+            .GetPaginatedByOrganizationIdAsync(organization.Id, statuses, search, requestedAtFrom, requestedAtTo, paginationInputParam,
+                cancellationToken);
         var refunds = refundEdges.Select(edge => edge.Node).ToList();
         if (refunds.Count == 0)
         {
@@ -187,6 +192,7 @@ public class MarketplaceRefundReadService(
             .ToDictionary(item => item.Key, item => (IReadOnlyList<MarketplaceRefundEvent>)[.. item]);
         var actorsById = await GetActorsByIdAsync(refunds, refundEvents, cancellationToken);
         var customerNames = await repositoryFactory.MarketplaceRefundRepository.GetCustomerNamesByRefundsAsync(refunds, cancellationToken);
+        var purchaseNames = await repositoryFactory.MarketplaceRefundRepository.GetPurchaseNamesByRefundsAsync(refunds, cancellationToken);
         var availabilities = new Dictionary<string, XeroRefundProcessingAvailability>(refunds.Count);
         foreach (var refund in refunds)
         {
@@ -202,7 +208,8 @@ public class MarketplaceRefundReadService(
                     refundEventsByRefundId.TryGetValue(edge.Node.Id, out var events) ? events : [],
                     actorsById,
                     availabilities[edge.Node.Id],
-                    customerNames.GetValueOrDefault($"{edge.Node.LocalEntityType}:{edge.Node.LocalEntityId}")),
+                    customerNames.GetValueOrDefault($"{edge.Node.LocalEntityType}:{edge.Node.LocalEntityId}"),
+                    purchaseNames.GetValueOrDefault($"{edge.Node.LocalEntityType}:{edge.Node.LocalEntityId}")),
                 edge.Cursor));
         }
 
@@ -289,8 +296,10 @@ public class MarketplaceRefundReadService(
         var availability = await xeroRefundService.GetProcessingAvailabilityAsync(refund, cancellationToken);
         var actorsById = await GetActorsByIdAsync([refund], refundEvents, cancellationToken);
         var customerNames = await repositoryFactory.MarketplaceRefundRepository.GetCustomerNamesByRefundsAsync([refund], cancellationToken);
+        var purchaseNames = await repositoryFactory.MarketplaceRefundRepository.GetPurchaseNamesByRefundsAsync([refund], cancellationToken);
         return MapToDetails(refund, refundEvents, actorsById, availability,
-            customerNames.GetValueOrDefault($"{refund.LocalEntityType}:{refund.LocalEntityId}"));
+            customerNames.GetValueOrDefault($"{refund.LocalEntityType}:{refund.LocalEntityId}"),
+            purchaseNames.GetValueOrDefault($"{refund.LocalEntityType}:{refund.LocalEntityId}"));
     }
 
     private async Task<MarketplaceRefundReadModel> MapWithAccessControlAsync(MarketplaceRefund refund, CancellationToken cancellationToken)
@@ -317,7 +326,8 @@ public class MarketplaceRefundReadService(
         IReadOnlyList<MarketplaceRefundEvent> refundEvents,
         IReadOnlyDictionary<string, string> actorsById,
         XeroRefundProcessingAvailability availability,
-        string? fallbackCustomerName)
+        string? fallbackCustomerName,
+        string? purchaseName = null)
     {
         var result = MapToModel(refund);
         foreach (var refundEvent in refundEvents)
@@ -340,6 +350,7 @@ public class MarketplaceRefundReadService(
                                          actorsById.TryGetValue(refund.RequestedByCustomerId, out var requestedByCustomerName)
             ? requestedByCustomerName
             : fallbackCustomerName;
+        result.PurchaseName = purchaseName;
         result.CanProcessInXero = availability.CanProcessInXero;
         result.XeroProcessingBlockedReason = availability.BlockedReason;
         return result;

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<279ea680defa7ed5174f98489b57a8ab>>
+ * @generated SignedSource<<27d8f1c33c45cc330190722ea0d91c6f>>
  * @lightSyntaxTransform
  */
 
@@ -11,6 +11,7 @@ import { ReaderFragment } from 'relay-runtime';
 export type BookingCategory = "ANNUAL_LEAVE" | "CLIENT_OFFICE" | "NON_WORKING_DAY" | "SICK_LEAVE" | "TRAVELING_FOR_WORK" | "VACATION" | "WELLBEING_LEAVE" | "WORKING_FROM_COWORKING_SPACE" | "WORKING_FROM_HOME" | "WORKING_FROM_OFFICE" | "%future added value";
 export type BookingChannel = "MARKETPLACE" | "PRIVATE" | "%future added value";
 export type Currency = "NZD" | "USD" | "%future added value";
+export type MarketplaceRefundEventType = "ACCOUNTING_PROJECTED" | "ACCOUNTING_PROJECTION_REQUIRED" | "APPROVED" | "CANCELLED" | "COMPLETED" | "FAILED" | "PROCESSING" | "PROVIDER_PENDING" | "RECONCILIATION_REQUIRED" | "REJECTED" | "REQUESTED" | "SENT_TO_XERO" | "UNDER_REVIEW" | "%future added value";
 export type MarketplaceRefundStatus = "APPROVED" | "CANCELLED" | "COMPLETED" | "FAILED" | "PROCESSING" | "PROVIDER_PENDING" | "RECONCILIATION_REQUIRED" | "REJECTED" | "REQUESTED" | "UNDER_REVIEW" | "%future added value";
 export type PaymentStatus = "CONFIRMED" | "EXPIRED" | "NOT_SET" | "NO_PAYMENT_REQUIRED" | "PENDING" | "RECORD_NEVER_CREATED" | "REJECTED" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
@@ -83,6 +84,20 @@ export type bookingCard_BookingDetails$data = {
         readonly type: Currency;
       } | null | undefined;
       readonly currencyToDisplay: string;
+      readonly events: ReadonlyArray<{
+        readonly actorName: string | null | undefined;
+        readonly currencyToDisplay: string;
+        readonly eventType: {
+          readonly name: string;
+          readonly type: MarketplaceRefundEventType;
+        };
+        readonly externalRefundNumber: string | null | undefined;
+        readonly id: string;
+        readonly lastError: string | null | undefined;
+        readonly occurredAt: any;
+        readonly reason: string | null | undefined;
+        readonly refundAmount: any | null | undefined;
+      }>;
       readonly externalRefundNumber: string | null | undefined;
       readonly id: string;
       readonly lastError: string | null | undefined;
@@ -158,7 +173,42 @@ v5 = [
     "storageKey": null
   },
   (v1/*:: as any*/)
-];
+],
+v6 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "refundAmount",
+  "storageKey": null
+},
+v7 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "currencyToDisplay",
+  "storageKey": null
+},
+v8 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "reason",
+  "storageKey": null
+},
+v9 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "lastError",
+  "storageKey": null
+},
+v10 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "externalRefundNumber",
+  "storageKey": null
+};
 return {
   "argumentDefinitions": [],
   "kind": "Fragment",
@@ -475,13 +525,7 @@ return {
               "name": "lastProcessedAt",
               "storageKey": null
             },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "refundAmount",
-              "storageKey": null
-            },
+            (v6/*:: as any*/),
             {
               "alias": null,
               "args": null,
@@ -489,34 +533,10 @@ return {
               "name": "refundPercentage",
               "storageKey": null
             },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "currencyToDisplay",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "reason",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "lastError",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "externalRefundNumber",
-              "storageKey": null
-            },
+            (v7/*:: as any*/),
+            (v8/*:: as any*/),
+            (v9/*:: as any*/),
+            (v10/*:: as any*/),
             {
               "alias": null,
               "args": null,
@@ -536,6 +556,47 @@ return {
               "args": null,
               "kind": "ScalarField",
               "name": "xeroProcessingBlockedReason",
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "MarketplaceRefundEventDetails",
+              "kind": "LinkedField",
+              "name": "events",
+              "plural": true,
+              "selections": [
+                (v0/*:: as any*/),
+                {
+                  "alias": null,
+                  "args": null,
+                  "concreteType": "MarketplaceRefundEventTypeDetails",
+                  "kind": "LinkedField",
+                  "name": "eventType",
+                  "plural": false,
+                  "selections": (v5/*:: as any*/),
+                  "storageKey": null
+                },
+                {
+                  "alias": null,
+                  "args": null,
+                  "kind": "ScalarField",
+                  "name": "occurredAt",
+                  "storageKey": null
+                },
+                (v6/*:: as any*/),
+                (v7/*:: as any*/),
+                (v8/*:: as any*/),
+                (v9/*:: as any*/),
+                (v10/*:: as any*/),
+                {
+                  "alias": null,
+                  "args": null,
+                  "kind": "ScalarField",
+                  "name": "actorName",
+                  "storageKey": null
+                }
+              ],
               "storageKey": null
             }
           ],
@@ -598,6 +659,6 @@ return {
 };
 })();
 
-(node as any).hash = "e5db05fa44c99607c611e7d9b47585c7";
+(node as any).hash = "fd60131c8bf09f274aef43e6a48ac7ec";
 
 export default node;

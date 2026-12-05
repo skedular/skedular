@@ -13,7 +13,8 @@ import TextField from '@mui/material/TextField';
 import { getRelayErrorMessage, PaletteModeContext } from '@skedular/shared';
 import { DefaultDialogTitle, StackRow, TwoButtonsDialogActions } from '@skedular/ui';
 import { useContext, useState } from 'react';
-import { graphql, useMutation } from 'react-relay';
+import { fetchQuery, graphql, useMutation, useRelayEnvironment } from 'react-relay';
+import type { marketplaceRefundAdminPanel_refreshQuery } from '@/queries/__generated__/marketplaceRefundAdminPanel_refreshQuery.graphql';
 import type { PayloadError } from 'relay-runtime';
 import { toast } from 'react-toastify';
 import { v7 as uuid } from 'uuid';
@@ -22,10 +23,13 @@ import { formatRefundAmount } from './refund-display';
 
 type Props = {
   entityLabel: string;
+  summaryVisible?: boolean;
   refund: {
     id: string;
     currency?: { type: string; name: string } | null;
     status: { type: string; name: string };
+    requestedAt?: string | null;
+    lastProcessedAt?: string | null;
     refundAmount?: number | null | undefined;
     currencyToDisplay: string;
     reason?: string | null | undefined;
@@ -55,7 +59,8 @@ const toRefundErrorMessage = (value?: string | null | undefined) =>
     ? 'Xero created the credit note, but could not apply it to the invoice because the invoice is not authorized. Manual accounting follow-up is required.'
     : value;
 
-const MarketplaceRefundAdminPanel = ({ refund }: Props) => {
+const MarketplaceRefundAdminPanel = ({ refund, summaryVisible = false }: Props) => {
+  const environment = useRelayEnvironment();
   const paletteMode = useContext(PaletteModeContext);
   const themedToast = paletteMode === 'dark' ? toast.dark : toast;
   const [dialogMode, setDialogMode] = useState<DialogMode>(null);
@@ -151,6 +156,50 @@ const MarketplaceRefundAdminPanel = ({ refund }: Props) => {
           return;
         }
         setDialogMode(null);
+        fetchQuery<marketplaceRefundAdminPanel_refreshQuery>(
+          environment,
+          graphql`
+            query marketplaceRefundAdminPanel_refreshQuery($refundId: String!) {
+              marketplaceRefund(id: $refundId) {
+                id
+                status {
+                  type
+                  name
+                }
+                refundAmount
+                baseAmount
+                paymentProvider
+                paymentRefundStatus
+                lastProcessedAt
+                lastError
+                reason
+                externalRefundNumber
+                events {
+                  id
+                  eventType {
+                    type
+                    name
+                  }
+                  occurredAt
+                  refundAmount
+                  currencyToDisplay
+                  reason
+                  lastError
+                  externalRefundNumber
+                  actorName
+                }
+              }
+            }
+          `,
+          { refundId: refund.id },
+          { fetchPolicy: 'network-only' },
+        ).subscribe({
+          error: () =>
+            themedToast(
+              <NotificationContent content="Refund updated, but the activity could not be refreshed. Reopen the refund to see the latest details." />,
+              errorNotificationOptions,
+            ),
+        });
         themedToast(<NotificationContent content={successMessage} />, successNotificationOptions);
       },
       (error) => themedToast(<NotificationContent content={`We couldn't update this refund. ${getRelayErrorMessage(error)}`} />, errorNotificationOptions),
@@ -164,9 +213,37 @@ const MarketplaceRefundAdminPanel = ({ refund }: Props) => {
     }
 
     if (dialogMode === 'REJECT') {
-      run((onCompleted, onError) => reject({ variables: { input: { clientMutationId: uuid(), id: refund.id, reason: trimmedReason } }, onCompleted, onError }), 'Refund rejected.');
+      run(
+        (onCompleted, onError) =>
+          reject({
+            variables: {
+              input: {
+                clientMutationId: uuid(),
+                id: refund.id,
+                reason: trimmedReason,
+              },
+            },
+            onCompleted,
+            onError,
+          }),
+        'Refund rejected.',
+      );
     } else if (dialogMode === 'CANCEL') {
-      run((onCompleted, onError) => cancel({ variables: { input: { clientMutationId: uuid(), id: refund.id, reason: trimmedReason } }, onCompleted, onError }), 'Refund canceled.');
+      run(
+        (onCompleted, onError) =>
+          cancel({
+            variables: {
+              input: {
+                clientMutationId: uuid(),
+                id: refund.id,
+                reason: trimmedReason,
+              },
+            },
+            onCompleted,
+            onError,
+          }),
+        'Refund canceled.',
+      );
     } else if (dialogMode === 'RESOLVE_COMPLETE' || dialogMode === 'RESOLVE_FAILED') {
       run(
         (onCompleted, onError) =>
@@ -199,15 +276,41 @@ const MarketplaceRefundAdminPanel = ({ refund }: Props) => {
 
   return (
     <>
-      <Alert severity={severity} sx={{ mb: 1, borderRadius: 2 }}>
-        Refund status: {refund.status.name}
-        {amountLabel ? `, amount ${amountLabel}.` : '.'}
-        {refund.externalRefundNumber ? ` Reference ${refund.externalRefundNumber}.` : ''}
-        {toRefundErrorMessage(refund.lastError) ? ` ${toRefundErrorMessage(refund.lastError)}` : ''}
-      </Alert>
-      {refund.requestedByCustomerName ? (
+      {!summaryVisible ? (
+        <Alert severity={severity} sx={{ mb: 1, borderRadius: 2 }}>
+          Refund status: {refund.status.name}
+          {amountLabel ? `, amount ${amountLabel}.` : '.'}
+          {refund.externalRefundNumber ? ` Reference ${refund.externalRefundNumber}.` : ''}
+          {toRefundErrorMessage(refund.lastError) ? ` ${toRefundErrorMessage(refund.lastError)}` : ''}
+        </Alert>
+      ) : refund.lastError ? (
+        <Alert severity="warning" sx={{ mt: 2 }}>
+          {toRefundErrorMessage(refund.lastError)}
+        </Alert>
+      ) : null}
+      {!summaryVisible && refund.requestedByCustomerName ? (
         <Alert severity="info" sx={{ mb: 1, borderRadius: 2 }}>
           Requested by {refund.requestedByCustomerName}
+        </Alert>
+      ) : null}
+      {status === 'FAILED' ? (
+        <Alert severity="warning" sx={{ mb: 1 }}>
+          Review the error above, then retry the refund if the issue has been resolved.
+        </Alert>
+      ) : null}
+      {status === 'RECONCILIATION_REQUIRED' ? (
+        <Alert severity="warning" sx={{ mb: 1 }}>
+          Check the payment provider outcome before recording a resolution.
+        </Alert>
+      ) : null}
+      {status === 'UNDER_REVIEW' ? (
+        <Alert severity="info" sx={{ mb: 1 }}>
+          Review the request and approve or reject it.
+        </Alert>
+      ) : null}
+      {status === 'PROVIDER_PENDING' ? (
+        <Alert severity="info" sx={{ mb: 1 }}>
+          Waiting for the payment provider to report the outcome.
         </Alert>
       ) : null}
       <StackRow sx={{ mb: 1, rowGap: 1 }}>
@@ -217,7 +320,17 @@ const MarketplaceRefundAdminPanel = ({ refund }: Props) => {
               size="small"
               variant="outlined"
               onClick={() =>
-                run((onCompleted, onError) => approve({ variables: { input: { clientMutationId: uuid(), id: refund.id } }, onCompleted, onError }), 'Refund approved.')
+                run(
+                  (onCompleted, onError) =>
+                    approve({
+                      variables: {
+                        input: { clientMutationId: uuid(), id: refund.id },
+                      },
+                      onCompleted,
+                      onError,
+                    }),
+                  'Refund approved.',
+                )
               }
             >
               Approve
@@ -239,7 +352,17 @@ const MarketplaceRefundAdminPanel = ({ refund }: Props) => {
             size="small"
             variant="outlined"
             onClick={() =>
-              run((onCompleted, onError) => retry({ variables: { input: { clientMutationId: uuid(), id: refund.id } }, onCompleted, onError }), 'Refund retry queued.')
+              run(
+                (onCompleted, onError) =>
+                  retry({
+                    variables: {
+                      input: { clientMutationId: uuid(), id: refund.id },
+                    },
+                    onCompleted,
+                    onError,
+                  }),
+                'Refund retry queued.',
+              )
             }
           >
             Retry refund

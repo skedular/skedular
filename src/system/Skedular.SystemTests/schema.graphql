@@ -2890,6 +2890,7 @@ type MarketplaceRefundDetails @fusion__type(schema: BOOKING_API) {
   paymentRefundLastProcessedAt: DateTime @fusion__field(schema: BOOKING_API)
   paymentRefundStatus: String @fusion__field(schema: BOOKING_API)
   policySnapshotJson: String @fusion__field(schema: BOOKING_API)
+  purchaseName: String @fusion__field(schema: BOOKING_API)
   reason: String @fusion__field(schema: BOOKING_API)
   reconciledAt: DateTime @fusion__field(schema: BOOKING_API)
   reconciliationStatus: String @fusion__field(schema: BOOKING_API)
@@ -5407,6 +5408,7 @@ input MarketplaceRefundWhereInput @fusion__type(schema: BOOKING_API) {
   organizationCustomDomain: String @fusion__inputField(schema: BOOKING_API)
   requestedAtGte: DateTime @fusion__inputField(schema: BOOKING_API)
   requestedAtLte: DateTime @fusion__inputField(schema: BOOKING_API)
+  search: String @fusion__inputField(schema: BOOKING_API)
   statuses: [String!] @fusion__inputField(schema: BOOKING_API)
 }
 

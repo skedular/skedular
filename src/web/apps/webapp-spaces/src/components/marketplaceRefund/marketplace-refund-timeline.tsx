@@ -53,7 +53,7 @@ const formatTimestamp = (value?: string | null | undefined) => {
   }
 
   const parsed = dayjs(value);
-  return parsed.isValid() ? parsed.format('D MMM YYYY, h:mm A') : null;
+  return parsed.isValid() ? parsed.format('D MMM YYYY, h:mm:ss A') : null;
 };
 
 const toRefundStatusType = (value?: string | null | undefined) => value?.replace(/([a-z])([A-Z])/g, '$1_$2').toUpperCase() ?? '';
@@ -68,6 +68,14 @@ const MarketplaceRefundTimeline = ({ refund }: Props) => {
             return eventAmountLabel
               ? `The refund entered review for ${eventAmountLabel}${refund.refundPercentage != null ? ` at ${refund.refundPercentage}% of the policy amount` : ''}.`
               : 'The refund entered review and is waiting for policy/accounting follow-up.';
+          case 'PROCESSING':
+            return 'Refund processing started.';
+          case 'UNDER_REVIEW':
+            return 'The refund is being reviewed.';
+          case 'APPROVED':
+            return 'The refund was approved for processing.';
+          case 'PROVIDER_PENDING':
+            return 'The refund is awaiting an update from the payment provider.';
           case 'PENDING_ACCOUNTING':
             return eventAmountLabel
               ? `The refund was approved locally for ${eventAmountLabel} and is waiting for accounting/provider completion.`
@@ -79,13 +87,11 @@ const MarketplaceRefundTimeline = ({ refund }: Props) => {
           case 'MANUAL_COMPLETED':
             return eventAmountLabel ? `The refund was completed manually for ${eventAmountLabel}.` : 'The refund was completed manually.';
           case 'COMPLETED':
-            return eventAmountLabel
-              ? `Refund completed for ${eventAmountLabel}${event.externalRefundNumber ? ` under reference ${event.externalRefundNumber}` : ''}.`
-              : 'Refund completed.';
+            return eventAmountLabel ? `Refund completed for ${eventAmountLabel}.` : 'Refund completed.';
           case 'FAILED':
             return event.lastError || event.reason || 'Refund processing failed and requires follow-up.';
           default:
-            return event.reason || 'Refund timeline event recorded.';
+            return event.lastError || event.reason || `Status changed to ${event.eventType.name.toLowerCase()}.`;
         }
       })();
 
@@ -96,43 +102,28 @@ const MarketplaceRefundTimeline = ({ refund }: Props) => {
       };
     }) ?? [];
 
-  const amountLabel = formatRefundAmount(refund.refundAmount, refund.currency?.type, refund.currencyToDisplay);
-  const timelineEvents =
-    persistedEvents.length > 0
-      ? persistedEvents
-      : [
-          {
-            title: 'Refund requested',
-            timestamp: formatTimestamp(refund.requestedAt),
-            description: amountLabel
-              ? `The refund entered review for ${amountLabel}${refund.refundPercentage != null ? ` at ${refund.refundPercentage}% of the policy amount` : ''}.`
-              : 'The refund entered review and is waiting for policy/accounting follow-up.',
-          },
-          {
-            title: refund.status.name,
-            timestamp: formatTimestamp(refund.lastProcessedAt),
-            description:
-              toRefundStatusType(refund.status.type) === 'COMPLETED'
-                ? amountLabel
-                  ? `Refund completed for ${amountLabel}${refund.externalRefundNumber ? ` under reference ${refund.externalRefundNumber}` : ''}.`
-                  : 'Refund completed.'
-                : toRefundStatusType(refund.status.type) === 'MANUAL_COMPLETED'
-                  ? amountLabel
-                    ? `Refund completed manually for ${amountLabel}.`
-                    : 'Refund completed manually.'
-                  : toRefundStatusType(refund.status.type) === 'FAILED'
-                    ? refund.lastError || 'Refund processing failed and requires follow-up.'
-                    : toRefundStatusType(refund.status.type) === 'MANUAL_REQUIRED'
-                      ? refund.lastError || 'Refund requires manual follow-up.'
-                      : toRefundStatusType(refund.status.type) === 'PENDING_ACCOUNTING'
-                        ? 'Refund has been approved locally and is waiting for accounting/provider completion.'
-                        : 'Refund is waiting for admin review.',
-          },
-        ];
+  const timelineEvents = persistedEvents;
+  const completionMissing =
+    refund.events != null &&
+    ['COMPLETED', 'MANUAL_COMPLETED'].includes(toRefundStatusType(refund.status.type)) &&
+    !refund.events?.some((event) => ['COMPLETED', 'MANUAL_COMPLETED'].includes(toRefundStatusType(event.eventType.type)));
 
   return (
     <Box sx={{ mt: 2.5 }}>
-      <CaptionIconTypography label="Refund timeline" sx={{ letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.68 }} />
+      <CaptionIconTypography
+        label="Refund timeline"
+        sx={{
+          letterSpacing: '0.08em',
+          textTransform: 'uppercase',
+          opacity: 0.68,
+        }}
+      />
+      {completionMissing ? <SmallIconTypography label="Completion details are not available in the activity history." sx={{ mt: 1, color: 'text.secondary' }} /> : null}
+      {refund.events == null ? (
+        <SmallIconTypography label="Activity history is unavailable." sx={{ mt: 1 }} />
+      ) : timelineEvents.length === 0 ? (
+        <SmallIconTypography label="No recorded activity is available." sx={{ mt: 1 }} />
+      ) : null}
       <StackColumn spacing={1.5} sx={{ mt: 1.25 }}>
         {timelineEvents.map((event, index) => (
           <StackRow key={`${event.title}-${index}`} sx={{ alignItems: 'flex-start', gap: 1.25 }}>
@@ -143,7 +134,7 @@ const MarketplaceRefundTimeline = ({ refund }: Props) => {
                 width: 10,
                 height: 10,
                 borderRadius: '50%',
-                bgcolor: index === timelineEvents.length - 1 ? 'primary.main' : 'divider',
+                bgcolor: 'text.secondary',
                 flexShrink: 0,
               }}
             />
@@ -156,7 +147,7 @@ const MarketplaceRefundTimeline = ({ refund }: Props) => {
             </StackColumn>
           </StackRow>
         ))}
-        {refund.reason ? <SmallIconTypography label={`Admin note: ${refund.reason}`} sx={{ opacity: 0.72 }} /> : null}
+        {refund.reason ? <SmallIconTypography label={`Refund note: ${refund.reason}`} sx={{ opacity: 0.72 }} /> : null}
       </StackColumn>
     </Box>
   );

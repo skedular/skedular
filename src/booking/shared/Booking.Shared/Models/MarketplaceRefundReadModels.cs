@@ -1,4 +1,4 @@
-﻿using Api.Shared.Services.Models;
+using Api.Shared.Services.Models;
 using Enterprise.Shared.Models;
 
 namespace Booking.Shared.Models;
@@ -44,6 +44,7 @@ public sealed class MarketplaceRefundReadModel : ModelBase
     public IReadOnlyList<MarketplaceRefundEventModel> Events { get; set; } = [];
     public string? RequestedByCustomerId { get; set; }
     public string? RequestedByCustomerName { get; set; }
+    public string? PurchaseName { get; set; }
     public string? XeroProcessingBlockedReason { get; set; }
     public MarketplaceRefundKind RefundKind { get; set; }
     public string IdempotencyKey { get; set; } = string.Empty;

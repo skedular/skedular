@@ -1,4 +1,4 @@
-﻿using Api.Shared.Services;
+using Api.Shared.Services;
 using Booking.Api.Mappers;
 using Booking.Api.Services;
 using Booking.Api.Services.Authorization;
@@ -76,6 +76,7 @@ public class MarketplaceRefundRootQuery
             .GetPaginatedByOrganizationCustomDomainAsync(
                 where.OrganizationCustomDomain ?? throw new ArgumentException("Organization custom domain is required.", nameof(where)),
                 where.Statuses?.ToList(),
+                where.Search,
                 where.RequestedAtGte,
                 where.RequestedAtLte,
                 new PaginationInputParam(after, first, before, last),

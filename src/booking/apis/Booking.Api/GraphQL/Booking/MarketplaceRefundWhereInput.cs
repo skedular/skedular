@@ -1,4 +1,4 @@
-﻿using HotChocolate;
+using HotChocolate;
 
 namespace Booking.Api.GraphQL.Booking;
 
@@ -7,6 +7,9 @@ public sealed class MarketplaceRefundWhereInput
 {
     [GraphQLName("organizationCustomDomain")]
     public string? OrganizationCustomDomain { get; set; }
+
+    [GraphQLName("search")]
+    public string? Search { get; set; }
 
     [GraphQLName("statuses")]
     public IEnumerable<string>? Statuses { get; set; }

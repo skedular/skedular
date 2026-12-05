@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d732dbe6af9cf467f9a773e30bb1efd5>>
+ * @generated SignedSource<<a54edaaa0a205ed395c9695e0150f24d>>
  * @lightSyntaxTransform
  */
 
@@ -25,6 +25,7 @@ export type pageOrganizationRefunds_rootQuery$variables = {
   refundLast?: number | null | undefined;
   refundRequestedAtFrom?: any | null | undefined;
   refundRequestedAtTo?: any | null | undefined;
+  refundSearch?: string | null | undefined;
   refundStatuses?: ReadonlyArray<string> | null | undefined;
 };
 export type pageOrganizationRefunds_rootQuery$data = {
@@ -75,9 +76,11 @@ export type pageOrganizationRefunds_rootQuery$data = {
         readonly localEntityId: string;
         readonly localEntityType: string;
         readonly paymentProvider: string | null | undefined;
+        readonly purchaseName: string | null | undefined;
         readonly reason: string | null | undefined;
         readonly refundAmount: any | null | undefined;
         readonly requestedAt: any;
+        readonly requestedByCustomerId: string | null | undefined;
         readonly requestedByCustomerName: string | null | undefined;
         readonly status: {
           readonly name: string;
@@ -176,23 +179,28 @@ v12 = {
 v13 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "refundStatuses"
+  "name": "refundSearch"
 },
 v14 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "refundStatuses"
+},
+v15 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 },
-v15 = {
+v16 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "name",
   "storageKey": null
 },
-v16 = [
+v17 = [
   {
     "alias": null,
     "args": null,
@@ -200,14 +208,14 @@ v16 = [
     "name": "type",
     "storageKey": null
   },
-  (v15/*:: as any*/)
+  (v16/*:: as any*/)
 ],
-v17 = {
+v18 = {
   "kind": "Variable",
   "name": "organizationCustomDomain",
   "variableName": "organizationCustomDomain"
 },
-v18 = {
+v19 = {
   "alias": null,
   "args": null,
   "concreteType": "PageInfo",
@@ -246,42 +254,42 @@ v18 = {
   ],
   "storageKey": null
 },
-v19 = {
+v20 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "refundAmount",
   "storageKey": null
 },
-v20 = {
+v21 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "currencyToDisplay",
   "storageKey": null
 },
-v21 = {
+v22 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "reason",
   "storageKey": null
 },
-v22 = {
+v23 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "lastError",
   "storageKey": null
 },
-v23 = {
+v24 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "externalRefundNumber",
   "storageKey": null
 },
-v24 = [
+v25 = [
   {
     "alias": null,
     "args": [
@@ -296,8 +304,8 @@ v24 = [
     "name": "organization",
     "plural": false,
     "selections": [
-      (v14/*:: as any*/),
       (v15/*:: as any*/),
+      (v16/*:: as any*/),
       {
         "alias": null,
         "args": null,
@@ -315,7 +323,7 @@ v24 = [
     "kind": "LinkedField",
     "name": "marketplaceRefundStatuses",
     "plural": true,
-    "selections": (v16/*:: as any*/),
+    "selections": (v17/*:: as any*/),
     "storageKey": null
   },
   {
@@ -343,7 +351,7 @@ v24 = [
       },
       {
         "fields": [
-          (v17/*:: as any*/),
+          (v18/*:: as any*/),
           {
             "kind": "Variable",
             "name": "requestedAtGte",
@@ -353,6 +361,11 @@ v24 = [
             "kind": "Variable",
             "name": "requestedAtLte",
             "variableName": "refundRequestedAtTo"
+          },
+          {
+            "kind": "Variable",
+            "name": "search",
+            "variableName": "refundSearch"
           },
           {
             "kind": "Variable",
@@ -369,7 +382,7 @@ v24 = [
     "name": "marketplaceRefundQueue",
     "plural": false,
     "selections": [
-      (v18/*:: as any*/),
+      (v19/*:: as any*/),
       {
         "alias": null,
         "args": null,
@@ -386,7 +399,7 @@ v24 = [
             "name": "node",
             "plural": false,
             "selections": [
-              (v14/*:: as any*/),
+              (v15/*:: as any*/),
               {
                 "alias": null,
                 "args": null,
@@ -404,11 +417,18 @@ v24 = [
               {
                 "alias": null,
                 "args": null,
+                "kind": "ScalarField",
+                "name": "purchaseName",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
                 "concreteType": "CurrencyDetails",
                 "kind": "LinkedField",
                 "name": "currency",
                 "plural": false,
-                "selections": (v16/*:: as any*/),
+                "selections": (v17/*:: as any*/),
                 "storageKey": null
               },
               {
@@ -418,7 +438,7 @@ v24 = [
                 "kind": "LinkedField",
                 "name": "status",
                 "plural": false,
-                "selections": (v16/*:: as any*/),
+                "selections": (v17/*:: as any*/),
                 "storageKey": null
               },
               {
@@ -428,8 +448,8 @@ v24 = [
                 "name": "requestedAt",
                 "storageKey": null
               },
-              (v19/*:: as any*/),
               (v20/*:: as any*/),
+              (v21/*:: as any*/),
               {
                 "alias": null,
                 "args": null,
@@ -441,12 +461,19 @@ v24 = [
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
+                "name": "requestedByCustomerId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
                 "name": "paymentProvider",
                 "storageKey": null
               },
-              (v21/*:: as any*/),
               (v22/*:: as any*/),
               (v23/*:: as any*/),
+              (v24/*:: as any*/),
               {
                 "alias": null,
                 "args": null,
@@ -455,7 +482,7 @@ v24 = [
                 "name": "events",
                 "plural": true,
                 "selections": [
-                  (v14/*:: as any*/),
+                  (v15/*:: as any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -463,7 +490,7 @@ v24 = [
                     "kind": "LinkedField",
                     "name": "eventType",
                     "plural": false,
-                    "selections": (v16/*:: as any*/),
+                    "selections": (v17/*:: as any*/),
                     "storageKey": null
                   },
                   {
@@ -473,11 +500,11 @@ v24 = [
                     "name": "occurredAt",
                     "storageKey": null
                   },
-                  (v19/*:: as any*/),
                   (v20/*:: as any*/),
                   (v21/*:: as any*/),
                   (v22/*:: as any*/),
                   (v23/*:: as any*/),
+                  (v24/*:: as any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -520,7 +547,7 @@ v24 = [
         "name": "last",
         "variableName": "externalLast"
       },
-      (v17/*:: as any*/),
+      (v18/*:: as any*/),
       {
         "kind": "Variable",
         "name": "provider",
@@ -537,7 +564,7 @@ v24 = [
     "name": "marketplaceExternalRefundReconciliations",
     "plural": false,
     "selections": [
-      (v18/*:: as any*/),
+      (v19/*:: as any*/),
       {
         "alias": null,
         "args": null,
@@ -629,12 +656,13 @@ return {
       (v10/*:: as any*/),
       (v11/*:: as any*/),
       (v12/*:: as any*/),
-      (v13/*:: as any*/)
+      (v13/*:: as any*/),
+      (v14/*:: as any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
     "name": "pageOrganizationRefunds_rootQuery",
-    "selections": (v24/*:: as any*/),
+    "selections": (v25/*:: as any*/),
     "type": "Query",
     "abstractKey": null
   },
@@ -654,23 +682,24 @@ return {
       (v10/*:: as any*/),
       (v11/*:: as any*/),
       (v12/*:: as any*/),
+      (v14/*:: as any*/),
       (v13/*:: as any*/)
     ],
     "kind": "Operation",
     "name": "pageOrganizationRefunds_rootQuery",
-    "selections": (v24/*:: as any*/)
+    "selections": (v25/*:: as any*/)
   },
   "params": {
-    "cacheID": "7490a22e137b65f47deeb79447a9f666",
+    "cacheID": "563b964e4a20c57b4116796aa926b465",
     "id": null,
     "metadata": {},
     "name": "pageOrganizationRefunds_rootQuery",
     "operationKind": "query",
-    "text": "query pageOrganizationRefunds_rootQuery(\n  $organizationCustomDomain: String!\n  $externalAfter: String\n  $externalFirst: Int\n  $externalBefore: String\n  $externalLast: Int\n  $externalProvider: String\n  $externalStatus: String\n  $refundAfter: String\n  $refundFirst: Int\n  $refundBefore: String\n  $refundLast: Int\n  $refundRequestedAtFrom: DateTime\n  $refundRequestedAtTo: DateTime\n  $refundStatuses: [String!]\n) {\n  organization(customDomain: $organizationCustomDomain) {\n    id\n    name\n    customDomain\n  }\n  marketplaceRefundStatuses {\n    type\n    name\n  }\n  marketplaceRefundQueue(after: $refundAfter, first: $refundFirst, before: $refundBefore, last: $refundLast, where: {organizationCustomDomain: $organizationCustomDomain, requestedAtGte: $refundRequestedAtFrom, requestedAtLte: $refundRequestedAtTo, statuses: $refundStatuses}) {\n    pageInfo {\n      hasNextPage\n      hasPreviousPage\n      startCursor\n      endCursor\n    }\n    edges {\n      node {\n        id\n        localEntityType\n        localEntityId\n        currency {\n          type\n          name\n        }\n        status {\n          type\n          name\n        }\n        requestedAt\n        refundAmount\n        currencyToDisplay\n        requestedByCustomerName\n        paymentProvider\n        reason\n        lastError\n        externalRefundNumber\n        events {\n          id\n          eventType {\n            type\n            name\n          }\n          occurredAt\n          refundAmount\n          currencyToDisplay\n          reason\n          lastError\n          externalRefundNumber\n          actorName\n        }\n      }\n    }\n  }\n  marketplaceExternalRefundReconciliations(organizationCustomDomain: $organizationCustomDomain, after: $externalAfter, first: $externalFirst, before: $externalBefore, last: $externalLast, provider: $externalProvider, status: $externalStatus) {\n    pageInfo {\n      hasNextPage\n      hasPreviousPage\n      startCursor\n      endCursor\n    }\n    edges {\n      node {\n        provider\n        externalRefundId\n        amount\n        currency\n        status\n        lastSeenAt\n        resolutionReason\n      }\n    }\n  }\n}\n"
+    "text": "query pageOrganizationRefunds_rootQuery(\n  $organizationCustomDomain: String!\n  $externalAfter: String\n  $externalFirst: Int\n  $externalBefore: String\n  $externalLast: Int\n  $externalProvider: String\n  $externalStatus: String\n  $refundAfter: String\n  $refundFirst: Int\n  $refundBefore: String\n  $refundLast: Int\n  $refundRequestedAtFrom: DateTime\n  $refundRequestedAtTo: DateTime\n  $refundStatuses: [String!]\n  $refundSearch: String\n) {\n  organization(customDomain: $organizationCustomDomain) {\n    id\n    name\n    customDomain\n  }\n  marketplaceRefundStatuses {\n    type\n    name\n  }\n  marketplaceRefundQueue(after: $refundAfter, first: $refundFirst, before: $refundBefore, last: $refundLast, where: {organizationCustomDomain: $organizationCustomDomain, requestedAtGte: $refundRequestedAtFrom, requestedAtLte: $refundRequestedAtTo, statuses: $refundStatuses, search: $refundSearch}) {\n    pageInfo {\n      hasNextPage\n      hasPreviousPage\n      startCursor\n      endCursor\n    }\n    edges {\n      node {\n        id\n        localEntityType\n        localEntityId\n        purchaseName\n        currency {\n          type\n          name\n        }\n        status {\n          type\n          name\n        }\n        requestedAt\n        refundAmount\n        currencyToDisplay\n        requestedByCustomerName\n        requestedByCustomerId\n        paymentProvider\n        reason\n        lastError\n        externalRefundNumber\n        events {\n          id\n          eventType {\n            type\n            name\n          }\n          occurredAt\n          refundAmount\n          currencyToDisplay\n          reason\n          lastError\n          externalRefundNumber\n          actorName\n        }\n      }\n    }\n  }\n  marketplaceExternalRefundReconciliations(organizationCustomDomain: $organizationCustomDomain, after: $externalAfter, first: $externalFirst, before: $externalBefore, last: $externalLast, provider: $externalProvider, status: $externalStatus) {\n    pageInfo {\n      hasNextPage\n      hasPreviousPage\n      startCursor\n      endCursor\n    }\n    edges {\n      node {\n        provider\n        externalRefundId\n        amount\n        currency\n        status\n        lastSeenAt\n        resolutionReason\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "2d5a570fd81a0709ecff82ab18f7659d";
+(node as any).hash = "2fc147a6e1284b0e2168704b4710e200";
 
 export default node;

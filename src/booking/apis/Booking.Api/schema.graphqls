@@ -842,6 +842,7 @@ type MarketplacePurchaseHistoryEventEdge {
 type MarketplaceRefundDetails {
   id: String!
   localEntityType: String!
+  purchaseName: String
   localEntityId: String!
   status: MarketplaceRefundStatusDetails!
   requestedAt: DateTime!
@@ -1493,6 +1494,7 @@ input MarketplacePurchaseHistoryWhereInput {
 
 input MarketplaceRefundWhereInput {
   organizationCustomDomain: String
+  search: String
   statuses: [String!]
   requestedAtGte: DateTime
   requestedAtLte: DateTime

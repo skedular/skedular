@@ -208,6 +208,20 @@ const BookingCard = ({ rootDataRelay, bookingDetailsRelay, organizationCustomDom
             requestedByCustomerName
             canProcessInXero
             xeroProcessingBlockedReason
+            events {
+              id
+              eventType {
+                type
+                name
+              }
+              occurredAt
+              refundAmount
+              currencyToDisplay
+              reason
+              lastError
+              externalRefundNumber
+              actorName
+            }
           }
         }
         recurringBooking {

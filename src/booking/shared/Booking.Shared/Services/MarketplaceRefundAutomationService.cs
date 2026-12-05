@@ -85,9 +85,11 @@ public class MarketplaceRefundAutomationService(
             refund = await stripeHostRefundService.ProcessAsync(refund, cancellationToken);
             if (refund.Status != beforeStripe)
             {
+                var nextStatus = refund.Status;
+                refund.Status = beforeStripe;
                 refund = await transitionService.TransitionAsync(
                     refund,
-                    refund.Status,
+                    nextStatus,
                     refund.LastError,
                     actorCustomerId,
                     null,
@@ -188,9 +190,11 @@ public class MarketplaceRefundAutomationService(
         {
             if (refund.Status != beforeXero)
             {
+                var nextStatus = refund.Status;
+                refund.Status = beforeXero;
                 refund = await transitionService.TransitionAsync(
                     refund,
-                    refund.Status,
+                    nextStatus,
                     refund.LastError,
                     actorCustomerId,
                     correlationId,

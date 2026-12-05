@@ -1,4 +1,4 @@
-﻿using Booking.Shared.Models;
+using Booking.Shared.Models;
 using HotChocolate;
 
 namespace Booking.Api.GraphQL.Booking;
@@ -21,6 +21,9 @@ public class MarketplaceRefundDetails
 
     [GraphQLName("localEntityType")]
     public string LocalEntityType { get; set; } = string.Empty;
+
+    [GraphQLName("purchaseName")]
+    public string? PurchaseName { get; set; }
 
     [GraphQLName("localEntityId")]
     public string LocalEntityId { get; set; } = string.Empty;

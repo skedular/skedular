@@ -1,4 +1,4 @@
-﻿using Booking.Shared.Database.Entities;
+using Booking.Shared.Database.Entities;
 using Booking.Shared.Models;
 using Booking.Shared.Repositories;
 using Booking.Shared.Services;
@@ -48,6 +48,11 @@ public class ProcessAfterRequestAsyncShould
             .ReturnsLazily(call =>
             {
                 var value = call.GetArgument<MarketplaceRefund>(0)!;
+                if (call.GetArgument<string>(1) == MarketplaceRefundStatusConstants.Completed)
+                {
+                    value.Status.ShouldBe(MarketplaceRefundStatusConstants.Processing);
+                }
+
                 value.Status = call.GetArgument<string>(1)!;
                 value.LastError = call.GetArgument<string?>(2);
                 return Task.FromResult(value);
@@ -92,6 +97,11 @@ public class ProcessAfterRequestAsyncShould
             .ReturnsLazily(call =>
             {
                 var value = call.GetArgument<MarketplaceRefund>(0)!;
+                if (call.GetArgument<string>(1) == MarketplaceRefundStatusConstants.Completed)
+                {
+                    value.Status.ShouldBe(MarketplaceRefundStatusConstants.Processing);
+                }
+
                 value.Status = call.GetArgument<string>(1)!;
                 value.LastError = call.GetArgument<string?>(2);
                 return Task.FromResult(value);
@@ -143,6 +153,11 @@ public class ProcessAfterRequestAsyncShould
             .ReturnsLazily(call =>
             {
                 var value = call.GetArgument<MarketplaceRefund>(0)!;
+                if (call.GetArgument<string>(1) == MarketplaceRefundStatusConstants.Completed)
+                {
+                    value.Status.ShouldBe(MarketplaceRefundStatusConstants.Processing);
+                }
+
                 value.Status = call.GetArgument<string>(1)!;
                 value.LastError = call.GetArgument<string?>(2);
                 return Task.FromResult(value);

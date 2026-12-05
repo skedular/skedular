@@ -1,4 +1,4 @@
-﻿using Api.Shared.Services;
+using Api.Shared.Services;
 using Api.Shared.Services.Models;
 using Booking.Api.GraphQL.Booking;
 using Booking.Api.GraphQL.Entitlement;
@@ -271,6 +271,7 @@ public class GraphQlMapper(IEntityMapper sharedEntityMapper) : IGraphQlMapper
     {
         Id = src.Id,
         LocalEntityType = src.LocalEntityType.ToMarketplaceRefundEntityTypeValue(),
+        PurchaseName = src.PurchaseName,
         LocalEntityId = src.LocalEntityId,
         Status = new MarketplaceRefundStatusDetails
         {

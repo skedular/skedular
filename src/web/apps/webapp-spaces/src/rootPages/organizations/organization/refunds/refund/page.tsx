@@ -1,5 +1,5 @@
 import { RelayError, toRootError, useIntegratedPlatform, useKnownParams } from '@skedular/shared';
-import { getOrganizationRefundsBaseLink, getOrganizationSubscriptionBaseLink } from '@/components/links';
+import { getOrganizationRefundsBaseLink, getOrganizationSubscriptionBaseLink, getOrganizationUserProfileBaseLink } from '@/components/links';
 import { Loading } from '@/components/loading';
 import MarketplaceRefundAdminPanel from '@/components/marketplaceRefund/marketplace-refund-admin-panel';
 import { RootShell } from '@/components/rootShell';
@@ -7,8 +7,12 @@ import type { pageOrganizationRefundDetail_rootQuery } from '@/queries/__generat
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
-import { PageHeaderPanel, SmallIconTypography, StackColumn } from '@skedular/ui';
+import Box from '@mui/material/Box';
+import Chip from '@mui/material/Chip';
+import { formatRefundAmount } from '@/components/marketplaceRefund/refund-display';
+import { PageHeaderPanel, SmallIconTypography, LeadIconTypography, SubtitleIconTypography, StackColumn } from '@skedular/ui';
 import Link from 'next/link';
+import dayjs from 'dayjs';
 import { useParams } from 'next/navigation';
 import { memo, useEffect } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -20,6 +24,7 @@ const RootQuery = graphql`
       id
       localEntityType
       localEntityId
+      purchaseName
       currency {
         type
         name
@@ -28,8 +33,14 @@ const RootQuery = graphql`
         type
         name
       }
+      requestedByCustomerId
       requestedByCustomerName
+      requestedAt
+      lastProcessedAt
       refundAmount
+      baseAmount
+      paymentProvider
+      paymentRefundStatus
       currencyToDisplay
       reason
       lastError
@@ -66,29 +77,71 @@ const Content = ({
         <PageHeaderPanel title="Refund not found" description="This refund may no longer be available." />
       </RootShell>
     );
+  const refund = data.marketplaceRefund;
+  const purchaseType = refund.localEntityType === 'MarketplaceBookingSubscription' ? 'Subscription' : refund.localEntityType === 'EntitlementPurchase' ? 'Entitlement' : 'Booking';
+  const amount = formatRefundAmount(refund.refundAmount, refund.currency?.type, refund.currencyToDisplay) ?? 'Amount unavailable';
+  const completed = ['COMPLETED', 'MANUAL_COMPLETED'].includes(refund.status.type.replace(/([a-z])([A-Z])/g, '$1_$2').toUpperCase());
+  const fields = [
+    ['Purchase', refund.purchaseName || purchaseType],
+    ['Purchase type', purchaseType],
+    ['Requested by', refund.requestedByCustomerName || 'Unavailable'],
+    ['Requested', refund.requestedAt ? dayjs(refund.requestedAt).format('D MMM YYYY, h:mm A') : 'Unavailable'],
+    ...(refund.baseAmount != null ? [['Original amount', formatRefundAmount(refund.baseAmount, refund.currency?.type, refund.currencyToDisplay) ?? 'Unavailable']] : []),
+    ...(refund.paymentProvider ? [['Payment provider', refund.paymentProvider]] : []),
+    ...(refund.paymentRefundStatus ? [['Payment refund status', refund.paymentRefundStatus]] : []),
+  ];
   return (
     <RootShell>
-      <StackColumn spacing={2} sx={{ maxWidth: 1200, mx: 'auto', width: '100%' }}>
-        <Button component={Link} href={getOrganizationRefundsBaseLink(integratedPlatform, organizationCustomDomain)} sx={{ alignSelf: 'flex-start' }}>
-          Back to refunds
+      <StackColumn spacing={2} sx={{ maxWidth: 1000, mx: 'auto', width: '100%' }}>
+        <Button component={Link} href={getOrganizationRefundsBaseLink(integratedPlatform, organizationCustomDomain)} sx={{ alignSelf: 'flex-start', color: 'text.primary' }}>
+          ← Back to refunds
         </Button>
-        <PageHeaderPanel title="Refund details" description="Review the full timeline and take the next permitted action." />
-        {data.marketplaceRefund.localEntityType === 'MarketplaceBookingSubscription' ? (
-          <Button
-            component={Link}
-            href={getOrganizationSubscriptionBaseLink(integratedPlatform, organizationCustomDomain, data.marketplaceRefund.localEntityId)}
-            sx={{ alignSelf: 'flex-start' }}
-          >
-            View subscription
-          </Button>
-        ) : null}
         <Card variant="outlined" sx={{ borderRadius: 3 }}>
-          <CardContent>
-            {data.marketplaceRefund.reason ? <SmallIconTypography label={`Cancellation reason: ${data.marketplaceRefund.reason}`} sx={{ mb: 2 }} /> : null}
-            <MarketplaceRefundAdminPanel
-              entityLabel={data.marketplaceRefund.localEntityType === 'MarketplaceBookingSubscription' ? 'subscription' : 'booking'}
-              refund={data.marketplaceRefund}
+          <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+            <SmallIconTypography label="Refund details" sx={{ color: 'text.secondary' }} />
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', mt: 1 }}>
+              <LeadIconTypography label={amount} />
+              <Chip label={refund.status.name} color={completed ? 'success' : 'default'} size="small" />
+            </Box>
+            <SmallIconTypography
+              label={completed ? 'This refund is marked completed. See the activity below for recorded details.' : 'Review the refund status and any next steps below.'}
+              sx={{ mt: 1, color: 'text.secondary' }}
             />
+            <Box sx={{ borderTop: 1, borderColor: 'divider', mt: 3, pt: 3 }}>
+              <SubtitleIconTypography label="Refund summary" />
+              <Box component="dl" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 2, m: 0, mt: 2 }}>
+                {fields.map(([label, value]) => (
+                  <Box key={label} sx={{ minWidth: 0 }}>
+                    <Box component="dt">
+                      <SmallIconTypography label={label} sx={{ color: 'text.secondary' }} />
+                    </Box>
+                    <Box component="dd" sx={{ m: 0, mt: 0.5, overflowWrap: 'anywhere' }}>
+                      {label === 'Requested by' && refund.requestedByCustomerId && refund.requestedByCustomerName ? (
+                        <Box
+                          component={Link}
+                          href={getOrganizationUserProfileBaseLink(integratedPlatform, organizationCustomDomain, refund.requestedByCustomerId)}
+                          sx={{ color: 'text.primary', textDecoration: 'underline' }}
+                        >
+                          <SubtitleIconTypography label={value} />
+                        </Box>
+                      ) : (
+                        <SubtitleIconTypography label={value} />
+                      )}
+                    </Box>
+                  </Box>
+                ))}
+              </Box>
+              {refund.localEntityType === 'MarketplaceBookingSubscription' ? (
+                <Button
+                  component={Link}
+                  href={getOrganizationSubscriptionBaseLink(integratedPlatform, organizationCustomDomain, refund.localEntityId)}
+                  sx={{ mt: 1.5, px: 0, color: 'text.primary', textDecoration: 'underline' }}
+                >
+                  View subscription →
+                </Button>
+              ) : null}
+            </Box>
+            <MarketplaceRefundAdminPanel entityLabel={purchaseType.toLowerCase()} refund={refund} summaryVisible />
           </CardContent>
         </Card>
       </StackColumn>

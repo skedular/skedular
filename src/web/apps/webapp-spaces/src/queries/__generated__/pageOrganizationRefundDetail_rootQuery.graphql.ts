@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<753153cf9acde71dcaf030c091867475>>
+ * @generated SignedSource<<6f26e66885d39e22d761fb81b1065bcd>>
  * @lightSyntaxTransform
  */
 
@@ -16,6 +16,7 @@ export type pageOrganizationRefundDetail_rootQuery$variables = {
 };
 export type pageOrganizationRefundDetail_rootQuery$data = {
   readonly marketplaceRefund: {
+    readonly baseAmount: any | null | undefined;
     readonly currency: {
       readonly name: string;
       readonly type: Currency;
@@ -38,10 +39,16 @@ export type pageOrganizationRefundDetail_rootQuery$data = {
     readonly externalRefundNumber: string | null | undefined;
     readonly id: string;
     readonly lastError: string | null | undefined;
+    readonly lastProcessedAt: any | null | undefined;
     readonly localEntityId: string;
     readonly localEntityType: string;
+    readonly paymentProvider: string | null | undefined;
+    readonly paymentRefundStatus: string | null | undefined;
+    readonly purchaseName: string | null | undefined;
     readonly reason: string | null | undefined;
     readonly refundAmount: any | null | undefined;
+    readonly requestedAt: any;
+    readonly requestedByCustomerId: string | null | undefined;
     readonly requestedByCustomerName: string | null | undefined;
     readonly status: {
       readonly name: string;
@@ -153,6 +160,13 @@ v8 = [
       {
         "alias": null,
         "args": null,
+        "kind": "ScalarField",
+        "name": "purchaseName",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
         "concreteType": "CurrencyDetails",
         "kind": "LinkedField",
         "name": "currency",
@@ -174,10 +188,52 @@ v8 = [
         "alias": null,
         "args": null,
         "kind": "ScalarField",
+        "name": "requestedByCustomerId",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
         "name": "requestedByCustomerName",
         "storageKey": null
       },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "requestedAt",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "lastProcessedAt",
+        "storageKey": null
+      },
       (v3/*:: as any*/),
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "baseAmount",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "paymentProvider",
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "paymentRefundStatus",
+        "storageKey": null
+      },
       (v4/*:: as any*/),
       (v5/*:: as any*/),
       (v6/*:: as any*/),
@@ -245,16 +301,16 @@ return {
     "selections": (v8/*:: as any*/)
   },
   "params": {
-    "cacheID": "e7a95536c9a8ddd8b13a485cb74ff33d",
+    "cacheID": "184d6813e32f7d1c23d6998b3cfa5a02",
     "id": null,
     "metadata": {},
     "name": "pageOrganizationRefundDetail_rootQuery",
     "operationKind": "query",
-    "text": "query pageOrganizationRefundDetail_rootQuery(\n  $refundId: String!\n) {\n  marketplaceRefund(id: $refundId) {\n    id\n    localEntityType\n    localEntityId\n    currency {\n      type\n      name\n    }\n    status {\n      type\n      name\n    }\n    requestedByCustomerName\n    refundAmount\n    currencyToDisplay\n    reason\n    lastError\n    externalRefundNumber\n    events {\n      id\n      eventType {\n        type\n        name\n      }\n      occurredAt\n      refundAmount\n      currencyToDisplay\n      reason\n      lastError\n      externalRefundNumber\n      actorName\n    }\n  }\n}\n"
+    "text": "query pageOrganizationRefundDetail_rootQuery(\n  $refundId: String!\n) {\n  marketplaceRefund(id: $refundId) {\n    id\n    localEntityType\n    localEntityId\n    purchaseName\n    currency {\n      type\n      name\n    }\n    status {\n      type\n      name\n    }\n    requestedByCustomerId\n    requestedByCustomerName\n    requestedAt\n    lastProcessedAt\n    refundAmount\n    baseAmount\n    paymentProvider\n    paymentRefundStatus\n    currencyToDisplay\n    reason\n    lastError\n    externalRefundNumber\n    events {\n      id\n      eventType {\n        type\n        name\n      }\n      occurredAt\n      refundAmount\n      currencyToDisplay\n      reason\n      lastError\n      externalRefundNumber\n      actorName\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "7118adb1c3a5e2e53a20f31c3df657ee";
+(node as any).hash = "0c5919fec7b3835705f579b1e4be75f1";
 
 export default node;
