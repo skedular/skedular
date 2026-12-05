@@ -361,6 +361,22 @@ const MarketplaceProductSubscribeForm = ({ bookingAvailable, bookingAvailability
   }
 
   const productLink = getMarketplaceProductLink(integratedPlatform, isCustomDomain, organizationCustomDomain, rootData.product.id, selectedResourceIds);
+  const weeklySelectionIncomplete = !isWeeklySelectionComplete(weeklySelectionRequired, weeklySelectedDays, requiredDaysPerWeek);
+  const termsNotAccepted = !!rootData.product.organization.customerFacingTermsAndConditionsUrl && !hasAcceptedTermsAndConditions;
+  const orderSummary = (
+    <MarketplaceProductSubscribeSummary
+      amountLabel={totalLabel}
+      autoRenew={selectedPricingOption?.supportsSubscriptionAutoRenewal ? autoRenew : false}
+      billingModeLabel={billingModeLabel}
+      cancellationPolicyType={selectedPricingOption?.cancellationPolicyType}
+      cancellationRefundRules={selectedPricingOption?.cancellationRefundRules}
+      productType={rootData.product.type.type}
+      quantity={quantity}
+      startsOnLabel={toShortDate(startedAt.toISOString())}
+      taxLabel={selectedPricingOption?.isTaxInclusive ? 'Tax included' : 'Tax added at invoice'}
+      title={selectedPricingOption?.listingMetadata.title ?? rootData.product.listingMetadata.title ?? ''}
+    />
+  );
 
   return (
     <Box
@@ -384,10 +400,12 @@ const MarketplaceProductSubscribeForm = ({ bookingAvailable, bookingAvailability
             sx={{ mt: 1, opacity: 0.82 }}
           />
 
-          <StackColumn spacing={2.25} sx={{ mt: 3, maxWidth: 720 }}>
+          <StackColumn spacing={2.25} sx={{ mt: 3 }}>
             <LeadIconTypography label="Plan and schedule" sx={{ fontWeight: 700 }} />
             <TextField
               select
+              fullWidth
+              sx={{ maxWidth: 'none' }}
               label="Plan"
               value={effectiveSelectedPricingId}
               onChange={(event) => {
@@ -403,23 +421,29 @@ const MarketplaceProductSubscribeForm = ({ bookingAvailable, bookingAvailability
               ))}
             </TextField>
 
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+            <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ alignItems: 'flex-start' }}>
               <DatePicker
                 label="Start date"
                 format="MMM D, YYYY"
                 value={startedAt}
                 onChange={(value) => value && setStartedAt(value)}
                 shouldDisableDate={(date) => !isDateAvailableForPrice(date, selectedPricingOption?.availableDays)}
-                slotProps={{ textField: { helperText: getAvailableDaysGuidance(selectedPricingOption?.availableDays) } }}
-                sx={{ flex: 1 }}
+                slotProps={{ textField: { fullWidth: true, helperText: getAvailableDaysGuidance(selectedPricingOption?.availableDays) } }}
+                sx={{ flex: 1, width: '100%', minWidth: 0, maxWidth: 'none' }}
               />
-              <TimeRangePicker label="Access time" minutesStep={1} value={timeRange} onChange={(value) => setTimeRange(value)} sx={{ flex: 1 }} />
+              <TimeRangePicker
+                label="Access time"
+                minutesStep={1}
+                value={timeRange}
+                onChange={(value) => setTimeRange(value)}
+                sx={{ flex: 1, width: '100%', minWidth: 0, maxWidth: 'none' }}
+              />
             </Stack>
 
             {weeklySelectionRequired ? (
               <Box>
                 <BodyIconTypography label={weeklySelectionGuidance ?? ''} sx={{ mb: 1 }} />
-                <StackRow spacing={1} sx={{ flexWrap: 'wrap' }}>
+                <StackRow spacing={0} sx={{ gap: 1 }}>
                   {eligibleSelectedDays.map((day) => {
                     const selected = weeklySelectedDays.includes(day);
                     const atMaximum = weeklySelectedDays.length >= requiredDaysPerWeek;
@@ -454,7 +478,14 @@ const MarketplaceProductSubscribeForm = ({ bookingAvailable, bookingAvailability
               <Divider sx={{ mb: 3 }} />
               <LeadIconTypography label="Payment" sx={{ fontWeight: 700 }} />
             </Box>
-            <TextField select label="Payment method" value={effectivePaymentMethod} onChange={(event) => setPaymentMethod(event.target.value as PaymentMethod)}>
+            <TextField
+              fullWidth
+              select
+              label="Payment method"
+              value={effectivePaymentMethod}
+              onChange={(event) => setPaymentMethod(event.target.value as PaymentMethod)}
+              sx={{ maxWidth: 'none' }}
+            >
               {availablePaymentMethods.map((method) => (
                 <MenuItem key={method.type} value={method.type}>
                   {method.name}
@@ -463,12 +494,13 @@ const MarketplaceProductSubscribeForm = ({ bookingAvailable, bookingAvailability
             </TextField>
 
             <Autocomplete
+              fullWidth
               multiple
               freeSolo
               options={rootData.me?.emails ?? []}
               value={invoiceEmailList}
               onChange={(_, value) => setInvoiceEmailList(value)}
-              renderInput={(params) => <TextField {...params} label="Invoice emails" helperText="We'll send invoice updates to these addresses." />}
+              renderInput={(params) => <TextField {...params} label="Invoice emails" helperText="We'll send invoice updates to these addresses." sx={{ maxWidth: 'none' }} />}
             />
 
             {selectedPricingOption?.supportsSubscriptionAutoRenewal ? (
@@ -476,7 +508,10 @@ const MarketplaceProductSubscribeForm = ({ bookingAvailable, bookingAvailability
                 <Divider sx={{ mb: 3 }} />
                 <LeadIconTypography label="Renewal" sx={{ fontWeight: 700, mb: 1 }} />
                 <FormControlLabel control={<Switch checked={autoRenew} onChange={(event) => setAutoRenew(event.target.checked)} />} label="Automatically renew this plan" />
-                <BodyIconTypography label="Your subscription renews automatically at the end of each term." sx={{ opacity: 0.75, ml: 4 }} />
+                <BodyIconTypography
+                  label={autoRenew ? 'Your subscription renews automatically at the end of each term.' : 'Your plan ends after the current term and will not renew.'}
+                  sx={{ opacity: 0.75, ml: 4 }}
+                />
               </Box>
             ) : null}
 
@@ -486,6 +521,17 @@ const MarketplaceProductSubscribeForm = ({ bookingAvailable, bookingAvailability
               termsAndConditionsUrl={rootData.product.organization.customerFacingTermsAndConditionsUrl}
             />
 
+            <Box sx={{ display: { xs: 'block', lg: 'none' } }}>{orderSummary}</Box>
+
+            {weeklySelectionIncomplete || termsNotAccepted ? (
+              <Alert severity="info">
+                {[weeklySelectionIncomplete ? weeklySelectionGuidance : null, termsNotAccepted ? 'Accept the space terms and conditions to continue.' : null]
+                  .filter(Boolean)
+                  .join(' ')}
+              </Alert>
+            ) : null}
+            {!bookingAvailable ? <Alert severity="info">{bookingAvailabilityMessage}</Alert> : null}
+
             <Box
               sx={{
                 display: 'flex',
@@ -493,7 +539,9 @@ const MarketplaceProductSubscribeForm = ({ bookingAvailable, bookingAvailability
                 gap: 1.25,
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                mt: 1,
+                pt: 3,
+                borderTop: 1,
+                borderColor: 'divider',
               }}
             >
               <Box>
@@ -503,43 +551,25 @@ const MarketplaceProductSubscribeForm = ({ bookingAvailable, bookingAvailability
                   sx={{ opacity: 0.72 }}
                 />
               </Box>
-              <StackRow spacing={1.25}>
+              <Stack direction={{ xs: 'column-reverse', sm: 'row' }} spacing={1.25} sx={{ width: { xs: '100%', sm: 'auto' }, ml: 'auto' }}>
                 <Button variant="text" onClick={() => router.push(productLink)} sx={{ textTransform: 'none' }}>
                   Back to product
                 </Button>
                 <Button
                   variant="contained"
                   onClick={handleSubmit}
-                  disabled={
-                    !bookingAvailable ||
-                    isInFlight ||
-                    !selectedPricingOption ||
-                    !isWeeklySelectionComplete(weeklySelectionRequired, weeklySelectedDays, requiredDaysPerWeek) ||
-                    (!!rootData.product.organization.customerFacingTermsAndConditionsUrl && !hasAcceptedTermsAndConditions)
-                  }
+                  disabled={!bookingAvailable || isInFlight || !selectedPricingOption || weeklySelectionIncomplete || termsNotAccepted}
                   sx={{ textTransform: 'none', px: 3, py: 1.25 }}
                 >
                   Start plan
                 </Button>
-              </StackRow>
+              </Stack>
             </Box>
-            {!bookingAvailable ? <Alert severity="info">{bookingAvailabilityMessage}</Alert> : null}
           </StackColumn>
         </CardContent>
       </Card>
 
-      <MarketplaceProductSubscribeSummary
-        amountLabel={totalLabel}
-        autoRenew={selectedPricingOption?.supportsSubscriptionAutoRenewal ? autoRenew : false}
-        billingModeLabel={billingModeLabel}
-        cancellationPolicyType={selectedPricingOption?.cancellationPolicyType}
-        cancellationRefundRules={selectedPricingOption?.cancellationRefundRules}
-        productType={rootData.product.type.type}
-        quantity={quantity}
-        startsOnLabel={toShortDate(startedAt.toISOString())}
-        taxLabel={selectedPricingOption?.isTaxInclusive ? 'Tax included' : 'Tax added at invoice'}
-        title={selectedPricingOption?.listingMetadata.title ?? rootData.product.listingMetadata.title ?? ''}
-      />
+      <Box sx={{ display: { xs: 'none', lg: 'block' }, position: 'sticky', top: 96 }}>{orderSummary}</Box>
     </Box>
   );
 };

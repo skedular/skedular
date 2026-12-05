@@ -915,7 +915,11 @@ const MarketplaceProductSubscriptionDetails = ({
                 {hideUpcomingBookings ? (
                   <Link
                     component={NextLink}
-                    href={organizationCustomDomain ? getMarketplaceBookingsLink(integratedPlatform, isCustomDomain, organizationCustomDomain) : getCustomerMarketplaceBookingsLink(integratedPlatform)}
+                    href={
+                      organizationCustomDomain
+                        ? getMarketplaceBookingsLink(integratedPlatform, isCustomDomain, organizationCustomDomain)
+                        : getCustomerMarketplaceBookingsLink(integratedPlatform)
+                    }
                     sx={{ display: 'inline-flex', mt: 2 }}
                   >
                     View recent bookings
