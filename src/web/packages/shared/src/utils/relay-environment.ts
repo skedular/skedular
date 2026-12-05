@@ -27,6 +27,15 @@ const sleep = async (milliseconds: number) => {
 
 const getGraphqlErrors = (payload: GraphQLResponse) => ('errors' in payload && Array.isArray(payload.errors) ? payload.errors : undefined);
 
+const isAuthorizationError = (errors: NonNullable<ReturnType<typeof getGraphqlErrors>>) =>
+  errors.some((error) => {
+    const extensions = 'extensions' in error && typeof error.extensions === 'object' && error.extensions !== null ? error.extensions : undefined;
+    const code = extensions && 'code' in extensions ? extensions.code : undefined;
+    const message = typeof error.message === 'string' ? error.message : '';
+
+    return code === 'UNAUTHENTICATED' || code === 'FORBIDDEN' || /unauthori[sz]ed|unauthenticated|forbidden/i.test(message);
+  });
+
 export function createNetwork(endpoint: string, token?: string | null | undefined) {
   const buildHeaders = () => {
     const headers: { [key: string]: string } = {
@@ -83,15 +92,13 @@ export function createNetwork(endpoint: string, token?: string | null | undefine
       ) {
         return payload;
       }
-      if (isQueryOperation && hasGraphqlErrors && graphqlErrorAttempts < GRAPHQL_ERROR_RETRY_ATTEMPTS) {
+      if (isQueryOperation && hasGraphqlErrors && !isAuthorizationError(errors) && graphqlErrorAttempts < GRAPHQL_ERROR_RETRY_ATTEMPTS) {
         graphqlErrorAttempts += 1;
         await sleep(HTTP_RETRY_DELAY_MS);
         continue;
       }
 
-      if (!hasGraphqlErrors || !isQueryOperation) {
-        return payload;
-      }
+      return payload;
     }
 
     throw new Error('GraphQL request retries exhausted.');
