@@ -13,7 +13,15 @@ const booking = {
   entityFrameworkVersion: 4,
   from: '2026-08-10T09:00:00.000Z',
   until: '2026-08-10T10:00:00.000Z',
-  involvedCustomers: [{ id: 'customer-1', name: 'Sam Carter', givenName: 'Sam', middleName: null, familyName: 'Carter' }],
+  involvedCustomers: [
+    {
+      id: 'customer-1',
+      name: 'Sam Carter',
+      givenName: 'Sam',
+      middleName: null,
+      familyName: 'Carter',
+    },
+  ],
   involvedLocations: [{ uniqueId: 'location-1', name: 'Main office' }],
   bookingResources: [{ resource: { id: 'resource-1', name: 'Desk one' } }],
   marketplaceBookingResourceSelection: {
@@ -21,7 +29,15 @@ const booking = {
     maximumResourceCount: 2,
     availableResourceIds: ['resource-1', 'resource-2'],
     eligibleLocations: [{ uniqueId: 'location-1', name: 'Main office' }],
-    eligibleResources: [{ resource: { id: 'resource-1', name: 'Desk one' } }, { resource: { id: 'resource-2', name: 'Desk two' } }],
+    eligibleResources: [
+      { resource: { id: 'resource-1', name: 'Desk one' } },
+      {
+        resource: {
+          id: 'resource-2',
+          name: 'Desk two',
+        },
+      },
+    ],
   },
 };
 
@@ -39,7 +55,12 @@ vi.mock('@skedular/shared', () => ({
 }));
 vi.mock('react-relay', () => ({
   graphql: (strings: TemplateStringsArray) => strings.join(''),
-  useFragment: () => ({ organizationBookingPermissions: { canModifyPaymentMethod: false }, marketplaceBookingSubscriptions: { edges: [] }, paymentStatuses: [] }),
+  useRelayEnvironment: () => ({}),
+  useFragment: () => ({
+    organizationBookingPermissions: { canModifyPaymentMethod: false },
+    marketplaceBookingSubscriptions: { edges: [] },
+    paymentStatuses: [],
+  }),
   useRefetchableFragment: () => [{ booking }],
   useMutation: (...args: unknown[]) => useMutationMock(...args),
 }));
@@ -54,7 +75,14 @@ vi.mock('@skedular/ui', () => ({
       <span>{props.canSelectResources ? `Resource picker (${props.maximumResourceCount})` : 'No resource picker'}</span>
       <span>{props.resources.map((resource) => resource.id).join(',')}</span>
       <button
-        onClick={() => props.onSubmit({ from: '2026-08-11T09:00:00.000Z', until: '2026-08-11T10:00:00.000Z', reason: 'Customer asked to move', resourceIds: ['resource-2'] })}
+        onClick={() =>
+          props.onSubmit({
+            from: '2026-08-11T09:00:00.000Z',
+            until: '2026-08-11T10:00:00.000Z',
+            reason: 'Customer asked to move',
+            resourceIds: ['resource-2'],
+          })
+        }
       >
         Update booking
       </button>
@@ -89,7 +117,12 @@ describe('EditMarketplaceBooking (Spaces)', () => {
     expect(commitModifyMarketplaceBooking).toHaveBeenCalledWith(
       expect.objectContaining({
         variables: {
-          input: expect.objectContaining({ bookingId: 'booking-1', actorKind: 'ORGANIZATION_OPERATOR', reason: 'Customer asked to move', resourceIds: ['resource-2'] }),
+          input: expect.objectContaining({
+            bookingId: 'booking-1',
+            actorKind: 'ORGANIZATION_OPERATOR',
+            reason: 'Customer asked to move',
+            resourceIds: ['resource-2'],
+          }),
         },
       }),
     );

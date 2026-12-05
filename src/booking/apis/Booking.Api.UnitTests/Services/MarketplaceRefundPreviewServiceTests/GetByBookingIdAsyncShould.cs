@@ -49,7 +49,7 @@ public class GetByBookingIdAsyncShould
         A.CallTo(() => bookingRepository.GetByIdAsync("booking-1", cancellationToken)).Returns(booking);
         A.CallTo(() => cachedCustomerService.GetIdAsync(cancellationToken)).Returns("customer-1");
         A.CallTo(() => organizationAuthorizationService.CanModifyPaymentMethodAsync("org-1", "customer-1", cancellationToken)).Returns(true);
-        A.CallTo(() => marketplaceRefundService.GetBookingCancellationPreviewAsync(booking, cancellationToken)).Returns(preview);
+        A.CallTo(() => marketplaceRefundService.GetOperatorBookingCancellationPreviewAsync(booking, false, cancellationToken)).Returns(preview);
 
         var result = await sut.GetByBookingIdAsync("booking-1", cancellationToken);
 

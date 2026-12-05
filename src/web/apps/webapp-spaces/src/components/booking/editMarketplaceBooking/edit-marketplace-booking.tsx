@@ -1,6 +1,6 @@
-import { CustomerAvatar } from '@/components/avatars';
-import { getOrganizationBookingModificationLink } from '@/components/links';
+import { getOrganizationBookingModificationLink, getOrganizationUserProfileBaseLink } from '@/components/links';
 import InvoiceDownloadLinks from '@/components/booking/invoice-download-links';
+import CancellationReviewDialog from './cancellation-review-dialog';
 import RecurringBookingDeleteConfirmationDialog from '@/components/booking/recurring-booking-delete-confirmation-dialog';
 import MarketplaceRefundAdminPanel from '@/components/marketplaceRefund/marketplace-refund-admin-panel';
 import { errorNotificationOptions, NotificationContent } from '@/components/notification';
@@ -13,13 +13,16 @@ import type { editMarketplaceBooking_makeBookingPaymentNotRequiredMutation } fro
 import type { editMarketplaceBooking_modifyMarketplaceBookingMutation } from '@/queries/__generated__/editMarketplaceBooking_modifyMarketplaceBookingMutation.graphql';
 import type { editMarketplaceBooking_query$key } from '@/queries/__generated__/editMarketplaceBooking_query.graphql';
 import type { editMarketplaceBooking_rejectBookingPaymentMutation } from '@/queries/__generated__/editMarketplaceBooking_rejectBookingPaymentMutation.graphql';
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Checkbox from '@mui/material/Checkbox';
 import Chip from '@mui/material/Chip';
-import Dialog from '@mui/material/Dialog';
-import DialogContent from '@mui/material/DialogContent';
 import FormControlLabel from '@mui/material/FormControlLabel';
+import Link from '@mui/material/Link';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import NextLink from 'next/link';
 import TextField from '@mui/material/TextField';
 import { DateRange } from '@mui/x-date-pickers-pro/models';
 import {
@@ -34,7 +37,6 @@ import {
 } from '@skedular/shared';
 import {
   BodyIconTypography,
-  DefaultDialogTitle,
   defaultPadding,
   MarketplaceBookingModificationForm,
   type MarketplaceBookingModificationFormValues,
@@ -44,14 +46,42 @@ import {
   StackColumn,
   StackRow,
   SubtitleIconTypography,
-  TwoButtonsDialogActions,
 } from '@skedular/ui';
 import { Dayjs } from 'dayjs';
 import { useRouter } from 'next/navigation';
-import { memo, useCallback, useContext, useMemo, useState } from 'react';
-import { graphql, useFragment, useMutation, useRefetchableFragment } from 'react-relay';
+import { memo, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { fetchQuery, graphql, useFragment, useMutation, useRefetchableFragment, useRelayEnvironment } from 'react-relay';
+import type { editMarketplaceBooking_bookingRefundPreviewQuery } from '@/queries/__generated__/editMarketplaceBooking_bookingRefundPreviewQuery.graphql';
+import type { editMarketplaceBooking_subscriptionRefundPreviewQuery } from '@/queries/__generated__/editMarketplaceBooking_subscriptionRefundPreviewQuery.graphql';
 import { toast } from 'react-toastify';
 import { v7 as uuid } from 'uuid';
+
+const bookingRefundPreviewQuery = graphql`
+  query editMarketplaceBooking_bookingRefundPreviewQuery($bookingId: String!) {
+    marketplaceBookingRefundPreview(bookingId: $bookingId) {
+      isRefundable
+      refundAmount
+      refundPercentage
+      currencyToDisplay
+    }
+  }
+`;
+const subscriptionRefundPreviewQuery = graphql`
+  query editMarketplaceBooking_subscriptionRefundPreviewQuery($subscriptionId: String!) {
+    marketplaceBookingSubscriptionRefundPreview(subscriptionId: $subscriptionId) {
+      isRefundable
+      refundAmount
+      refundPercentage
+      currencyToDisplay
+    }
+  }
+`;
+type RefundPreview = {
+  readonly isRefundable: boolean;
+  readonly refundAmount: number | null;
+  readonly refundPercentage: number;
+  readonly currencyToDisplay: string;
+};
 
 type Props = {
   rootDataRelay: editMarketplaceBooking_query$key;
@@ -347,6 +377,47 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
   `);
 
   const router = useRouter();
+  const relayEnvironment = useRelayEnvironment();
+  const [refundPreview, setRefundPreview] = useState<RefundPreview | null>(null);
+  const previewRequest = useRef(0);
+  const [previewState, setPreviewState] = useState<'loading' | 'ready' | 'unavailable'>('loading');
+  const loadRefundPreview = async (kind: 'booking' | 'series') => {
+    const booking = rootDataBooking.booking;
+    if (!booking) return;
+    const request = ++previewRequest.current;
+    setRefundPreview(null);
+    setPreviewState('loading');
+    try {
+      if (kind === 'series') {
+        const subscription = rootData.marketplaceBookingSubscriptions.edges
+          .map(({ node }) => node)
+          .find((item) => item.recurringBookings.some((recurring) => recurring.id === booking.recurringBooking?.id));
+        if (!subscription) throw new Error('Subscription not found');
+        const result = await fetchQuery<editMarketplaceBooking_subscriptionRefundPreviewQuery>(
+          relayEnvironment,
+          subscriptionRefundPreviewQuery,
+          { subscriptionId: subscription.id },
+          { fetchPolicy: 'network-only' },
+        ).toPromise();
+        if (!result) throw new Error('Preview unavailable');
+        if (request !== previewRequest.current) return;
+        setRefundPreview(result.marketplaceBookingSubscriptionRefundPreview);
+      } else {
+        const result = await fetchQuery<editMarketplaceBooking_bookingRefundPreviewQuery>(
+          relayEnvironment,
+          bookingRefundPreviewQuery,
+          { bookingId: booking.id },
+          { fetchPolicy: 'network-only' },
+        ).toPromise();
+        if (!result) throw new Error('Preview unavailable');
+        if (request !== previewRequest.current) return;
+        setRefundPreview(result.marketplaceBookingRefundPreview);
+      }
+      setPreviewState('ready');
+    } catch {
+      if (request === previewRequest.current) setPreviewState('unavailable');
+    }
+  };
   const paletteMode = useContext(PaletteModeContext);
   const themedToast = paletteMode === 'dark' ? toast.dark : toast;
   const [pendingRecurringSeriesCancellation, setPendingRecurringSeriesCancellation] = useState(false);
@@ -356,6 +427,8 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
   const [modificationFrom, setModificationFrom] = useState('');
   const [modificationUntil, setModificationUntil] = useState('');
   const [modificationReason, setModificationReason] = useState('');
+  const [modificationError, setModificationError] = useState<string | null>(null);
+  const [actionsAnchor, setActionsAnchor] = useState<HTMLElement | null>(null);
   const [selectedResourceIds, setSelectedResourceIds] = useState<ReadonlyArray<string>>([]);
   const allDay = useMemo<boolean>(
     () => isMidnight(rootDataBooking.booking?.from) && isMidnight(rootDataBooking.booking?.until),
@@ -426,6 +499,7 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
       return;
     }
 
+    setModificationError(null);
     commitModifyMarketplaceBooking({
       variables: {
         input: {
@@ -444,15 +518,22 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
         const result = data?.modifyMarketplaceBooking;
         const modificationError = result?.eligibilityError ?? result?.availabilityError ?? result?.conflictError ?? result?.accessError;
         if (modificationError) {
+          setModificationError(modificationError.message);
           themedToast(<NotificationContent content={modificationError.message} />, errorNotificationOptions);
           return;
         }
         if (errors?.length) {
+          setModificationError(getRelayErrorMessage(errors));
           themedToast(<NotificationContent content={`We couldn't update booking ${getBookingDetailsInfo()}. ${getRelayErrorMessage(errors)}`} />, errorNotificationOptions);
           return;
         }
 
         if (page) {
+          try {
+            sessionStorage.removeItem(`marketplace-booking-modification:${booking.id}`);
+          } catch {
+            /* Storage can be unavailable. */
+          }
           router.back();
           return;
         }
@@ -461,6 +542,7 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
         onReloadRequired?.();
       },
       onError: (error) => {
+        setModificationError(getRelayErrorMessage(error));
         themedToast(<NotificationContent content={`We couldn't update booking ${getBookingDetailsInfo()}. ${getRelayErrorMessage(error)}`} />, errorNotificationOptions);
       },
     });
@@ -474,6 +556,7 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
 
     setCancellationReason('');
     setPendingCancellationReason('booking');
+    void loadRefundPreview('booking');
   };
 
   const cancelBooking = (cancellationOverrideReason: string) => {
@@ -511,6 +594,7 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
 
   const handleRemoveRecurringSeriesClick = () => {
     setPendingRecurringSeriesCancellation(true);
+    void loadRefundPreview('series');
   };
 
   const handleCancelRecurringSeriesCancellationClick = () => {
@@ -745,12 +829,18 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
     const resourceSelection = getMarketplaceBookingResourceSelection(booking);
     return (
       <MarketplaceBookingModificationForm
+        draftKey={`marketplace-booking-modification:${booking.id}`}
         initialFrom={booking.from}
         initialUntil={booking.until}
         currentResourceIds={booking.bookingResources.map(({ resource }) => resource.id)}
         currentResources={booking.bookingResources.map(({ resource }) => resource)}
         currentLocationId={booking.involvedLocations[0]?.uniqueId ?? null}
-        locations={resourceSelection?.eligibleLocations.map((location) => ({ id: location.uniqueId, name: location.name })) ?? []}
+        locations={
+          resourceSelection?.eligibleLocations.map((location) => ({
+            id: location.uniqueId,
+            name: location.name,
+          })) ?? []
+        }
         resources={(resourceSelection?.eligibleResources ?? []).map(({ resource }) => ({
           ...resource,
           available: resourceSelection?.availableResourceIds.includes(resource.id) ?? true,
@@ -758,13 +848,26 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
         canSelectResources={resourceSelection?.canSelectResources === true}
         maximumResourceCount={resourceSelection?.maximumResourceCount ?? 0}
         isSubmitting={isModifyMarketplaceBookingInFlight}
-        onWindowChange={({ from, until, locationId }) => refetchBooking({ bookingId: booking.id, from, until, locationId }, { fetchPolicy: 'network-only' })}
+        error={modificationError}
+        contextLabel={`${getCustomerFullName(booking.involvedCustomers[0])} · ${toShortDate(booking.from)} · ${booking.involvedLocations[0]?.name ?? 'Location not specified'} · ${booking.bookingResources.map(({ resource }) => resource.name).join(', ') || 'No resource assigned'}`}
+        scopeLabel={booking.recurringBooking ? 'Changes apply only to this occurrence, not the recurring series.' : 'Changes apply to this booking.'}
+        onWindowChange={({ from, until, locationId }) =>
+          refetchBooking(
+            {
+              bookingId: booking.id,
+              from,
+              until,
+              locationId,
+            },
+            { fetchPolicy: 'network-only' },
+          )
+        }
         onSubmit={handleModifyMarketplaceBooking}
         onCancel={() => router.back()}
       />
     );
   }
-  const pageTitle = booking.involvedCustomers.length > 0 ? `Edit Booking - ${getCustomerFullName(booking.involvedCustomers[0])}` : 'Edit Booking';
+  const pageTitle = 'Booking details';
   const recurringBooking = booking.recurringBooking;
   const recurringSeriesLabel = recurringBooking ? `${recurringBooking.frequency.name} recurring booking` : null;
   const recurringSeriesDateLabel = recurringBooking
@@ -806,85 +909,289 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
   const isResourceAssignmentPending = !!recurringBooking && booking.bookingResources.length === 0;
 
   return (
-    <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center', px: { xs: 0, sm: 1, md: 2 }, pt: { xs: 2, md: 3 }, pb: defaultPadding }}>
+    <Box
+      sx={{
+        width: '100%',
+        display: 'flex',
+        justifyContent: 'center',
+        px: { xs: 0, sm: 1, md: 2 },
+        pt: { xs: 2, md: 3 },
+        pb: defaultPadding,
+      }}
+    >
       <StackColumn sx={{ width: '100%', maxWidth: 1200, mx: 'auto', backgroundColor: 'transparent', gap: 2 }}>
         <PageHeaderPanel
           eyebrow="Marketplace Booking"
           title={pageTitle}
-          description="Update booking details and manage marketplace payment, invoice, cancellation, and refund actions from one place."
-          actions={recurringSeriesLabel ? <Chip label="Recurring" variant="outlined" size="small" /> : undefined}
-        />
-
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) 360px' }, gap: 2, alignItems: 'start' }}>
-          <StackColumn spacing={2} sx={{ minWidth: 0 }}>
-            <SettingsSectionCard title="Customer Details" description="The customer on a marketplace booking is kept read-only from this admin view.">
-              {primaryCustomer ? (
-                <StackRow spacing={1.5} sx={{ alignItems: 'center', flexWrap: 'nowrap', minWidth: 0 }}>
-                  <CustomerAvatar name={primaryCustomer} photo={{ url: primaryCustomer.photoUrl }} size="medium" />
-                  <StackColumn spacing={0.25} sx={{ minWidth: 0 }}>
-                    <SubtitleIconTypography label={getCustomerFullName(primaryCustomer)} sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} />
-                    <SmallIconTypography label="Marketplace customer" sx={{ opacity: 0.72 }} />
+          description={
+            primaryCustomer && organizationCustomDomain ? (
+              <Link component={NextLink} href={getOrganizationUserProfileBaseLink(undefined, organizationCustomDomain, primaryCustomer.id)} underline="always">
+                {getCustomerFullName(primaryCustomer)}
+              </Link>
+            ) : primaryCustomer ? (
+              getCustomerFullName(primaryCustomer)
+            ) : (
+              'Marketplace booking'
+            )
+          }
+          actions={
+            <>
+              {recurringSeriesLabel ? <Chip label="Recurring" variant="outlined" size="small" /> : null}
+              <Button
+                variant="contained"
+                endIcon={<ArrowDropDownIcon />}
+                aria-haspopup="menu"
+                aria-expanded={Boolean(actionsAnchor)}
+                aria-controls={actionsAnchor ? 'booking-actions-menu' : undefined}
+                onClick={(event) => setActionsAnchor(event.currentTarget)}
+              >
+                Actions
+              </Button>
+              <Menu
+                id="booking-actions-menu"
+                anchorEl={actionsAnchor}
+                open={Boolean(actionsAnchor)}
+                onClose={() => setActionsAnchor(null)}
+                slotProps={{
+                  paper: {
+                    sx: {
+                      maxWidth: 360,
+                      '& .MuiMenuItem-root': { whiteSpace: 'normal' },
+                    },
+                  },
+                }}
+              >
+                <MenuItem
+                  disabled={!canModifyBooking}
+                  onClick={() => {
+                    setActionsAnchor(null);
+                    handleOpenModifyDialog();
+                  }}
+                >
+                  <StackColumn spacing={0.25}>
+                    <BodyIconTypography label={recurringBooking ? 'Modify this occurrence' : 'Modify booking'} />
+                    <SmallIconTypography
+                      label={
+                        !canModifyBooking
+                          ? 'This booking is not eligible to be modified.'
+                          : recurringBooking
+                            ? 'Changes only this occurrence; the customer receives your reason.'
+                            : 'Change the schedule, location, or resource; the customer receives your reason.'
+                      }
+                    />
                   </StackColumn>
+                </MenuItem>
+                {canManagePayment
+                  ? [
+                      <MenuItem
+                        key="confirm"
+                        onClick={() => {
+                          setActionsAnchor(null);
+                          handleConfirmPaymentClick();
+                        }}
+                      >
+                        Confirm payment
+                      </MenuItem>,
+                      <MenuItem
+                        key="reject"
+                        onClick={() => {
+                          setActionsAnchor(null);
+                          handleRejectPaymentClick();
+                        }}
+                      >
+                        Reject payment
+                      </MenuItem>,
+                      <MenuItem
+                        key="not-required"
+                        onClick={() => {
+                          setActionsAnchor(null);
+                          handleMakePaymentNotRequiredClick();
+                        }}
+                      >
+                        Make payment not required
+                      </MenuItem>,
+                    ]
+                  : null}
+                <MenuItem
+                  disabled={Boolean(booking.cancellationOverrideReason)}
+                  onClick={() => {
+                    setActionsAnchor(null);
+                    if (recurringBooking?.marketplaceBooking && !isResourceAssignmentPending) handleRemoveRecurringSeriesClick();
+                    else handleRemoveBookingClick();
+                  }}
+                >
+                  <StackColumn spacing={0.25}>
+                    <BodyIconTypography
+                      label={recurringBooking?.marketplaceBooking && !isResourceAssignmentPending ? 'Cancel series' : 'Cancel booking'}
+                      sx={{ color: 'error.main' }}
+                    />
+                    <SmallIconTypography
+                      label={
+                        booking.cancellationOverrideReason
+                          ? `Cancellation reason: ${booking.cancellationOverrideReason}`
+                          : recurringBooking?.marketplaceBooking && !isResourceAssignmentPending
+                            ? 'Affects the full series; review billing and refund details before confirming.'
+                            : 'Review billing and refund details before confirming.'
+                      }
+                    />
+                  </StackColumn>
+                </MenuItem>
+              </Menu>
+            </>
+          }
+        >
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: '1fr',
+                sm: 'repeat(2, minmax(0, 1fr))',
+                lg: 'repeat(4, minmax(0, 1fr))',
+              },
+              gap: 2,
+            }}
+          >
+            <StackColumn spacing={0.4}>
+              <SmallIconTypography
+                label="Date/Time"
+                sx={{
+                  opacity: 0.68,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
+                }}
+              />
+              <StackRow>
+                <SubtitleIconTypography label={`${toShortDate(booking.from)}, `} />
+                {allDay && <SubtitleIconTypography label="All day" />}
+                {!allDay && <SubtitleIconTypography label={`${toShortTime(timeRange[0])} - ${toShortTime(timeRange[1])}`} />}
+              </StackRow>
+            </StackColumn>
+
+            {recurringSeriesLabel ? (
+              <StackColumn spacing={0.4}>
+                <SmallIconTypography
+                  label="Recurring Series"
+                  sx={{
+                    opacity: 0.68,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.06em',
+                  }}
+                />
+                <SubtitleIconTypography label={recurringSeriesLabel} />
+                {recurringSeriesDateLabel ? <BodyIconTypography label={recurringSeriesDateLabel} sx={{ opacity: 0.78 }} /> : null}
+              </StackColumn>
+            ) : null}
+
+            {isResourceAssignmentPending ? (
+              <StackColumn spacing={0.4}>
+                <SmallIconTypography
+                  label="Resource Assignment"
+                  sx={{
+                    opacity: 0.68,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.06em',
+                  }}
+                />
+                <Chip label="Awaiting resource assignment" color="warning" size="small" sx={{ alignSelf: 'flex-start' }} />
+                <BodyIconTypography
+                  label={
+                    booking.hasRecurringInstanceOverrides
+                      ? 'This individual booking was updated by an operator and will not be changed automatically.'
+                      : 'Skedular will keep trying to assign a compatible resource on this booking date.'
+                  }
+                  sx={{ opacity: 0.78 }}
+                />
+              </StackColumn>
+            ) : null}
+
+            <StackColumn spacing={0.4}>
+              <SmallIconTypography
+                label="Location"
+                sx={{
+                  opacity: 0.68,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
+                }}
+              />
+              <BodyIconTypography label={booking.involvedLocations.map((location) => location.name).join(', ') || 'Not specified'} />
+            </StackColumn>
+
+            <StackColumn spacing={0.6}>
+              <SmallIconTypography
+                label="Resources Booked"
+                sx={{
+                  opacity: 0.68,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
+                }}
+              />
+              {booking.bookingResources.length > 0 ? (
+                <StackRow spacing={0.75} sx={{ flexWrap: 'wrap' }}>
+                  {booking.bookingResources.map(({ resource }) => (
+                    <Chip
+                      key={resource.id}
+                      label={resource.name}
+                      size="small"
+                      variant="outlined"
+                      sx={{
+                        maxWidth: '100%',
+                        borderColor: resource.color ?? undefined,
+                        '& .MuiChip-label': {
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        },
+                      }}
+                    />
+                  ))}
                 </StackRow>
               ) : (
-                <BodyIconTypography label="No customer is assigned to this booking." />
+                <BodyIconTypography label="No resources are booked for this marketplace booking." sx={{ opacity: 0.78 }} />
               )}
-            </SettingsSectionCard>
+            </StackColumn>
 
-            <SettingsSectionCard title="Payment Actions" description="Payment and cancellation controls match the marketplace booking card.">
-              <StackColumn spacing={1.25}>
-                {canManagePayment ? (
-                  <StackColumn spacing={1}>
-                    <SubtitleIconTypography label="Payment" />
-                    <StackRow spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-                      <Button variant="contained" onClick={handleConfirmPaymentClick}>
-                        Confirm Payment
-                      </Button>
-                      <Button variant="outlined" onClick={handleRejectPaymentClick}>
-                        Reject Payment
-                      </Button>
-                      <Button variant="outlined" onClick={handleMakePaymentNotRequiredClick}>
-                        Make Payment Not Required
-                      </Button>
-                    </StackRow>
-                  </StackColumn>
-                ) : (
-                  <BodyIconTypography label="No payment action is currently available for this booking." sx={{ opacity: 0.78 }} />
-                )}
+            <StackColumn spacing={0.4}>
+              {booking.marketplaceBooking?.entitlementId ? (
+                <BodyIconTypography
+                  label="Credit-funded booking: this booking uses one customer entitlement credit. Date and resource changes keep the credit consumed; cancellation restores or forfeits it according to the product policy."
+                  sx={{ opacity: 0.78 }}
+                />
+              ) : null}
+              <SmallIconTypography
+                label="Payment Status"
+                sx={{
+                  opacity: 0.68,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
+                }}
+              />
+              <StackRow>
+                {booking.marketplaceBooking?.paymentStatus.name ? <Chip label={booking.marketplaceBooking.paymentStatus.name} color={paymentStatusColor} size="small" /> : null}
+              </StackRow>
+            </StackColumn>
 
-                <StackColumn spacing={1}>
-                  <SubtitleIconTypography label="Cancellation" />
-                  {booking.cancellationOverrideReason ? <BodyIconTypography label={`Cancellation reason: ${booking.cancellationOverrideReason}`} sx={{ opacity: 0.78 }} /> : null}
-                  {booking.cancellationOverrideReason ? null : recurringBooking?.marketplaceBooking && !isResourceAssignmentPending ? (
-                    <Button color="error" variant="outlined" onClick={handleRemoveRecurringSeriesClick} sx={{ alignSelf: 'flex-start' }}>
-                      Cancel Series
-                    </Button>
-                  ) : (
-                    <Button color="error" variant="outlined" onClick={handleRemoveBookingClick} sx={{ alignSelf: 'flex-start' }}>
-                      Cancel Booking
-                    </Button>
-                  )}
-                </StackColumn>
-              </StackColumn>
-            </SettingsSectionCard>
+            <StackColumn spacing={0.4}>
+              <SmallIconTypography
+                label="Invoice"
+                sx={{
+                  opacity: 0.68,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
+                }}
+              />
+              <InvoiceDownloadLinks invoices={booking.arrearsInvoices ?? []} legacyInvoiceUrl={booking.marketplaceBooking?.invoiceUrl ?? null} />
+            </StackColumn>
+          </Box>
+        </PageHeaderPanel>
 
-            <SettingsSectionCard title="Modify Booking" description="Change this booking's date or time. Your reason is recorded and sent to the customer.">
-              {canModifyBooking ? (
-                <Button variant="contained" onClick={handleOpenModifyDialog} sx={{ alignSelf: 'flex-start' }}>
-                  Modify Booking
-                </Button>
-              ) : (
-                <BodyIconTypography label="This booking is not eligible to be modified." sx={{ opacity: 0.78 }} />
-              )}
-            </SettingsSectionCard>
-
-            <SettingsSectionCard title="Change History" description="Recorded schedule changes for this booking." sx={{ order: 99 }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: '1fr', gap: 2, alignItems: 'start' }}>
+          <StackColumn spacing={2} sx={{ minWidth: 0 }}>
+            <SettingsSectionCard title="Change history">
               {booking.marketplaceBookingModifications.length > 0 ? (
                 booking.marketplaceBookingModifications.map((modification) => (
                   <StackColumn key={modification.id} spacing={0.25} sx={{ mb: 1.5 }}>
                     <BodyIconTypography label={`${toShortDate(modification.originalFrom)} → ${toShortDate(modification.resultFrom)}`} />
                     <SmallIconTypography
-                      label={`${toShortDate(modification.occurredAt)} · ${modification.actorKind === 'ORGANIZATION_OPERATOR' ? 'Organization settingsistrator' : 'Customer'}`}
+                      label={`${toShortDate(modification.occurredAt)} · ${modification.actorKind === 'ORGANIZATION_OPERATOR' ? 'Organization administrator' : 'Customer'}`}
                       sx={{ opacity: 0.72 }}
                     />
                     {modification.reason ? <SmallIconTypography label={modification.reason} sx={{ opacity: 0.82 }} /> : null}
@@ -897,88 +1204,6 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
               ) : (
                 <BodyIconTypography label="No booking changes have been recorded." sx={{ opacity: 0.78 }} />
               )}
-            </SettingsSectionCard>
-          </StackColumn>
-
-          <StackColumn spacing={2} sx={{ minWidth: 0 }}>
-            <SettingsSectionCard title="Booking Summary" description="Current marketplace booking status and billing links.">
-              <StackColumn spacing={1.5}>
-                <StackColumn spacing={0.4}>
-                  <SmallIconTypography label="Date/Time" sx={{ opacity: 0.68, textTransform: 'uppercase', letterSpacing: '0.06em' }} />
-                  <StackRow>
-                    <SubtitleIconTypography label={`${toShortDate(booking.from)}, `} />
-                    {allDay && <SubtitleIconTypography label="All day" />}
-                    {!allDay && <SubtitleIconTypography label={`${toShortTime(timeRange[0])} - ${toShortTime(timeRange[1])}`} />}
-                  </StackRow>
-                </StackColumn>
-
-                {recurringSeriesLabel ? (
-                  <StackColumn spacing={0.4}>
-                    <SmallIconTypography label="Recurring Series" sx={{ opacity: 0.68, textTransform: 'uppercase', letterSpacing: '0.06em' }} />
-                    <SubtitleIconTypography label={recurringSeriesLabel} />
-                    {recurringSeriesDateLabel ? <BodyIconTypography label={recurringSeriesDateLabel} sx={{ opacity: 0.78 }} /> : null}
-                  </StackColumn>
-                ) : null}
-
-                {isResourceAssignmentPending ? (
-                  <StackColumn spacing={0.4}>
-                    <SmallIconTypography label="Resource Assignment" sx={{ opacity: 0.68, textTransform: 'uppercase', letterSpacing: '0.06em' }} />
-                    <Chip label="Awaiting resource assignment" color="warning" size="small" sx={{ alignSelf: 'flex-start' }} />
-                    <BodyIconTypography
-                      label={
-                        booking.hasRecurringInstanceOverrides
-                          ? 'This individual booking was updated by an operator and will not be changed automatically.'
-                          : 'Skedular will keep trying to assign a compatible resource on this booking date.'
-                      }
-                      sx={{ opacity: 0.78 }}
-                    />
-                  </StackColumn>
-                ) : null}
-
-                <StackColumn spacing={0.6}>
-                  <SmallIconTypography label="Resources Booked" sx={{ opacity: 0.68, textTransform: 'uppercase', letterSpacing: '0.06em' }} />
-                  {booking.bookingResources.length > 0 ? (
-                    <StackRow spacing={0.75} sx={{ flexWrap: 'wrap' }}>
-                      {booking.bookingResources.map(({ resource }) => (
-                        <Chip
-                          key={resource.id}
-                          label={resource.name}
-                          size="small"
-                          variant="outlined"
-                          sx={{
-                            maxWidth: '100%',
-                            borderColor: resource.color ?? undefined,
-                            '& .MuiChip-label': {
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                            },
-                          }}
-                        />
-                      ))}
-                    </StackRow>
-                  ) : (
-                    <BodyIconTypography label="No resources are booked for this marketplace booking." sx={{ opacity: 0.78 }} />
-                  )}
-                </StackColumn>
-
-                <StackColumn spacing={0.4}>
-                  {booking.marketplaceBooking?.entitlementId ? (
-                    <BodyIconTypography
-                      label="Credit-funded booking: this booking uses one customer entitlement credit. Date and resource changes keep the credit consumed; cancellation restores or forfeits it according to the product policy."
-                      sx={{ opacity: 0.78 }}
-                    />
-                  ) : null}
-                  <SmallIconTypography label="Payment Status" sx={{ opacity: 0.68, textTransform: 'uppercase', letterSpacing: '0.06em' }} />
-                  <StackRow>
-                    {booking.marketplaceBooking?.paymentStatus.name ? <Chip label={booking.marketplaceBooking.paymentStatus.name} color={paymentStatusColor} size="small" /> : null}
-                  </StackRow>
-                </StackColumn>
-
-                <StackColumn spacing={0.4}>
-                  <SmallIconTypography label="Invoice" sx={{ opacity: 0.68, textTransform: 'uppercase', letterSpacing: '0.06em' }} />
-                  <InvoiceDownloadLinks invoices={booking.arrearsInvoices ?? []} legacyInvoiceUrl={booking.marketplaceBooking?.invoiceUrl ?? null} />
-                </StackColumn>
-              </StackColumn>
             </SettingsSectionCard>
 
             {canManageRefund && booking.marketplaceBooking?.refund ? (
@@ -993,38 +1218,29 @@ const EditMarketplaceBooking = ({ rootDataRelay, rootDataBookingRelay, onReloadR
       <RecurringBookingDeleteConfirmationDialog
         open={pendingRecurringSeriesCancellation}
         title="Cancel Recurring Series"
-        description="This booking is part of a marketplace recurring series. If you continue, the full recurring series will be cancelled, not just this booking."
+        description={`This cancels the full recurring series (${recurringSeriesDateLabel ?? 'dates unavailable'}), not just this occurrence. Future bookings and billing will stop. Refund eligibility and amount depend on the product policy and confirmed payment; a refund may require review. Existing invoices are not automatically retracted. Customer notification and any accounting follow-up depend on the cancellation outcome.`}
+        cancelLabel="Keep series"
         confirmLabel="Cancel series"
-        onConfirm={handleConfirmRecurringSeriesCancellationClick}
+        onConfirm={() => handleConfirmRecurringSeriesCancellationClick()}
         onCancel={handleCancelRecurringSeriesCancellationClick}
       />
 
-      <Dialog open={pendingCancellationReason !== null} onClose={() => setPendingCancellationReason(null)} fullWidth maxWidth="sm">
-        <DefaultDialogTitle title={pendingCancellationReason === 'series' ? 'Cancel recurring series' : 'Cancel booking'} />
-        <DialogContent sx={{ marginTop: 2 }}>
-          <StackColumn spacing={1.5}>
-            <BodyIconTypography label="Review the cancellation before confirming this booking action." />
-            <TextField
-              label="Cancellation reason"
-              value={cancellationReason}
-              onChange={(event) => setCancellationReason(event.target.value)}
-              required
-              multiline
-              minRows={2}
-              helperText="Required when the cancellation policy would block this cancellation."
-              fullWidth
-              autoFocus
-            />
-            <TwoButtonsDialogActions
-              primaryLabel={pendingCancellationReason === 'series' ? 'Cancel series' : 'Cancel booking'}
-              primaryDisabled={!cancellationReason.trim()}
-              secondaryLabel="Keep booking"
-              onPrimaryClicked={confirmCancellationReason}
-              onSecondaryClicked={() => setPendingCancellationReason(null)}
-            />
-          </StackColumn>
-        </DialogContent>
-      </Dialog>
+      {pendingCancellationReason ? (
+        <CancellationReviewDialog
+          kind={pendingCancellationReason}
+          scope={
+            pendingCancellationReason === 'series'
+              ? `Cancel the full series: ${recurringSeriesDateLabel ?? 'dates unavailable'}. Future bookings and billing will stop.`
+              : `Cancel the booking on ${toShortDate(booking.from)}.`
+          }
+          previewState={previewState}
+          preview={refundPreview}
+          reason={cancellationReason}
+          onReasonChange={setCancellationReason}
+          onConfirm={confirmCancellationReason}
+          onClose={() => setPendingCancellationReason(null)}
+        />
+      ) : null}
 
       {isModifyDialogOpen ? (
         <Box sx={{ width: '100%', maxWidth: 1200, mx: 'auto', px: { xs: 1, sm: 2, md: 3 }, pb: 4 }}>

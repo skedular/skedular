@@ -27,7 +27,11 @@ public class MarketplaceRefundPreviewService(
         ArgumentNullException.ThrowIfNull(booking.MarketplaceBooking);
 
         await EnsureAuthorizedAsync(ResolveOrganizationId(booking.MarketplaceBooking), cancellationToken);
-        var result = MapTo(await marketplaceRefundService.GetBookingCancellationPreviewAsync(booking, cancellationToken));
+        var customerId = await cachedCustomerService.GetIdAsync(cancellationToken);
+        var canOverride =
+            await organizationAuthorizationService.CanOverrideCancellationPolicyAsync(ResolveOrganizationId(booking.MarketplaceBooking), customerId,
+                cancellationToken);
+        var result = MapTo(await marketplaceRefundService.GetOperatorBookingCancellationPreviewAsync(booking, canOverride, cancellationToken));
         return result;
     }
 

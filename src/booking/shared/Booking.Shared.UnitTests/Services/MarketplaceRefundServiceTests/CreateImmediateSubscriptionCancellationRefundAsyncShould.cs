@@ -163,8 +163,12 @@ public class CreateImmediateSubscriptionCancellationRefundAsyncShould
             .ReturnsLazily((MarketplaceRefundPaymentAllocation allocation) => allocation);
         A.CallTo(() => randomHelper.Generate()).Returns("refund-1");
 
-        await sut.CreateImmediateSubscriptionCancellationRefundAsync(subscription, null, cancellationToken);
+        var preview = await sut.GetImmediateSubscriptionCancellationPreviewAsync(subscription, cancellationToken);
+        var refund = await sut.CreateImmediateSubscriptionCancellationRefundAsync(subscription, null, cancellationToken);
 
+        refund.ShouldNotBeNull();
+        refund.RefundAmount.ShouldBe(preview.RefundAmount);
+        refund.RefundPercentage.ShouldBe(preview.RefundPercentage);
         A.CallTo(() => marketplaceRefundRepository.AddAllocation(A<MarketplaceRefundPaymentAllocation>.That.Matches(allocation =>
                 allocation.IsSourcePayment &&
                 allocation.SourcePaymentProvider == "BANK_TRANSFER" &&

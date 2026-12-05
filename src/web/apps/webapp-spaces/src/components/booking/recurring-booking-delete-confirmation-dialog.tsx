@@ -10,16 +10,17 @@ type Props = {
   title: string;
   description: string;
   confirmLabel: string;
+  cancelLabel?: string;
   onConfirm: () => void;
   onCancel: () => void;
 };
 
-const RecurringBookingDeleteConfirmationDialog = ({ open, title, description, confirmLabel, onConfirm, onCancel }: Props) => (
+const RecurringBookingDeleteConfirmationDialog = ({ open, title, description, confirmLabel, cancelLabel = 'Cancel', onConfirm, onCancel }: Props) => (
   <Dialog slots={{ transition: DialogTransition }} open={open} onClose={onCancel} fullWidth maxWidth="xs">
     <DefaultDialogTitle title={title} />
     <DialogContent sx={{ marginTop: 2 }}>
       <DialogContentText>{description}</DialogContentText>
-      <TwoButtonsDialogActions onPrimaryClicked={onConfirm} onSecondaryClicked={onCancel} primaryLabel={confirmLabel} secondaryLabel="Cancel" />
+      <TwoButtonsDialogActions onPrimaryClicked={onConfirm} onSecondaryClicked={onCancel} primaryLabel={confirmLabel} secondaryLabel={cancelLabel} />
     </DialogContent>
   </Dialog>
 );

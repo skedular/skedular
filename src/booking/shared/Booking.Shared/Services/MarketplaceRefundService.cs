@@ -17,12 +17,15 @@ namespace Booking.Shared.Services;
 
 public interface IMarketplaceRefundService
 {
-    Task<MarketplaceRefundPreview> GetBookingCancellationPreviewAsync(
-        BookingEntity booking,
-        CancellationToken cancellationToken);
+    Task<MarketplaceRefundPreview> GetBookingCancellationPreviewAsync(BookingEntity booking, CancellationToken cancellationToken);
 
     Task<MarketplaceRefundPreview> GetImmediateSubscriptionCancellationPreviewAsync(
         MarketplaceBookingSubscriptionEntity subscription,
+        CancellationToken cancellationToken);
+
+    Task<MarketplaceRefundPreview> GetOperatorBookingCancellationPreviewAsync(
+        BookingEntity booking,
+        bool forceFullRefund,
         CancellationToken cancellationToken);
 
     Task<MarketplaceRefund?> CreateBookingCancellationRefundAsync(
@@ -56,9 +59,7 @@ public interface IMarketplaceRefundService
         int unusedCreditQuantity,
         CancellationToken cancellationToken);
 
-    Task<bool> HasConfirmedPaymentAsync(
-        MarketplaceRefund refund,
-        CancellationToken cancellationToken);
+    Task<bool> HasConfirmedPaymentAsync(MarketplaceRefund refund, CancellationToken cancellationToken);
 }
 
 public class MarketplaceRefundService(
@@ -70,9 +71,7 @@ public class MarketplaceRefundService(
     TimeProvider timeProvider,
     ILogger<MarketplaceRefundService> logger) : IMarketplaceRefundService
 {
-    public Task<MarketplaceRefundPreview> GetBookingCancellationPreviewAsync(
-        BookingEntity booking,
-        CancellationToken cancellationToken)
+    public Task<MarketplaceRefundPreview> GetBookingCancellationPreviewAsync(BookingEntity booking, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(booking.MarketplaceBooking);
         var organizationId = ResolveOrganizationId(booking);
@@ -102,6 +101,26 @@ public class MarketplaceRefundService(
             recurringBooking,
             requestedAt,
             hasConfirmedPayment));
+    }
+
+    public async Task<MarketplaceRefundPreview> GetOperatorBookingCancellationPreviewAsync(
+        BookingEntity booking,
+        bool forceFullRefund,
+        CancellationToken cancellationToken)
+    {
+        var preview = await GetBookingCancellationPreviewAsync(booking, cancellationToken);
+        ArgumentNullException.ThrowIfNull(booking.MarketplaceBooking);
+        if (!string.IsNullOrWhiteSpace(booking.MarketplaceBooking.EntitlementId))
+        {
+            return preview with
+            {
+                IsRefundable = false,
+                RefundPercentage = 0,
+                RefundAmount = null,
+            };
+        }
+
+        return ApplyFullRefundOverride(preview, booking.MarketplaceBooking, forceFullRefund && HasConfirmedPayment(booking.MarketplaceBooking));
     }
 
     public async Task<MarketplaceRefund?> CreateBookingCancellationRefundAsync(
@@ -160,7 +179,11 @@ public class MarketplaceRefundService(
     }
 
     public async Task<MarketplaceRefund?> CreateModificationRefundAsync(
-        BookingEntity booking, decimal originalAmount, decimal newAmount, CustomerEntity? requestedByCustomer, CancellationToken cancellationToken)
+        BookingEntity booking,
+        decimal originalAmount,
+        decimal newAmount,
+        CustomerEntity? requestedByCustomer,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(booking.MarketplaceBooking);
         if (newAmount >= originalAmount)
@@ -241,9 +264,7 @@ public class MarketplaceRefundService(
             timeProvider.GetUtcNow(),
             cancellationToken);
 
-    public async Task<bool> HasConfirmedPaymentAsync(
-        MarketplaceRefund refund,
-        CancellationToken cancellationToken)
+    public async Task<bool> HasConfirmedPaymentAsync(MarketplaceRefund refund, CancellationToken cancellationToken)
     {
         // The refund allocation is a durable snapshot of the payment that funded this
         // refund. It must remain authoritative after subscription cancellation, because
@@ -299,6 +320,27 @@ public class MarketplaceRefundService(
             default:
                 return false;
         }
+    }
+
+    private static MarketplaceRefundPreview ApplyFullRefundOverride(
+        MarketplaceRefundPreview preview,
+        MarketplaceBookingEntity booking,
+        bool forceFullRefund)
+    {
+        if (!forceFullRefund)
+        {
+            return preview;
+        }
+
+        var amount = ResolveBaseAmount(booking);
+        return preview with
+        {
+            IsRefundable = true,
+            RefundPercentage = 100,
+            AppliedRuleMinutesBefore = null,
+            BaseAmount = amount,
+            RefundAmount = amount,
+        };
     }
 
     private async Task<MarketplaceRefund?> CreateEntitlementUnusedCreditRefundAsync(
@@ -407,19 +449,7 @@ public class MarketplaceRefundService(
             hasConfirmedPayment,
             cancellationToken);
 
-        // Operator-initiated cancellation always produces a full refund regardless of policy
-        if (forceFullRefund && hasConfirmedPayment)
-        {
-            var baseAmount = ResolveBaseAmount(marketplaceBooking);
-            preview = preview with
-            {
-                IsRefundable = true,
-                RefundPercentage = 100,
-                AppliedRuleMinutesBefore = null,
-                BaseAmount = baseAmount,
-                RefundAmount = baseAmount,
-            };
-        }
+        preview = ApplyFullRefundOverride(preview, marketplaceBooking, forceFullRefund && hasConfirmedPayment);
 
         if (!preview.IsRefundable)
         {

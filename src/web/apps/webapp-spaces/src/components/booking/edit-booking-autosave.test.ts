@@ -15,8 +15,8 @@ describe('booking edit autosave', () => {
   it('keeps marketplace booking customer details read-only', () => {
     const source = readEditor('./editMarketplaceBooking/edit-marketplace-booking.tsx');
 
-    expect(source).toContain('Customer Details');
-    expect(source).toContain('read-only');
+    expect(source).toContain('getOrganizationUserProfileBaseLink');
+    expect(source).toContain('getCustomerFullName(primaryCustomer)');
     expect(source).not.toContain('debouncedBookingDetailUpdate');
     expect(source).not.toContain('updateMarketplaceBooking');
     expect(source).not.toContain('type="submit"');

@@ -50,7 +50,8 @@ public class GetByMarketplaceBookingSubscriptionIdAsyncShould
         A.CallTo(() => marketplaceBookingSubscriptionRepository.GetByIdAsync("subscription-1", cancellationToken)).Returns(subscription);
         A.CallTo(() => cachedCustomerService.GetIdAsync(cancellationToken)).Returns("customer-1");
         A.CallTo(() => organizationAuthorizationService.CanModifyPaymentMethodAsync("org-1", "customer-1", cancellationToken)).Returns(true);
-        A.CallTo(() => marketplaceRefundService.GetImmediateSubscriptionCancellationPreviewAsync(subscription, cancellationToken)).Returns(preview);
+        A.CallTo(() => marketplaceRefundService.GetImmediateSubscriptionCancellationPreviewAsync(subscription, cancellationToken))
+            .Returns(preview);
 
         var result = await sut.GetByMarketplaceBookingSubscriptionIdAsync("subscription-1", cancellationToken);
 

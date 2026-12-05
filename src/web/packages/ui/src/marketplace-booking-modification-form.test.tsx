@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
@@ -27,14 +27,40 @@ const baseProps = {
 describe('MarketplaceBookingModificationForm', () => {
   it('renders the operator/customer shared modification foundation with required reason', () => {
     render(<MarketplaceBookingModificationForm {...baseProps} />);
-    expect(screen.getByText('Schedule')).toBeInTheDocument();
+    expect(screen.getByText('Modify booking')).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Reason' })).toBeRequired();
-    expect(screen.getByRole('button', { name: 'Update booking' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Update booking' }));
+    expect(screen.getByText('Enter a reason for the change.')).toBeInTheDocument();
+    expect(baseProps.onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('replaces stale server errors with current validation and clears errors after correction', () => {
+    render(<MarketplaceBookingModificationForm {...baseProps} error="Resource conflict" />);
+    expect(screen.getByText('Resource conflict')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Update booking' }));
+    expect(screen.getByText('Provide a reason for this booking change.')).toBeInTheDocument();
+    expect(screen.queryByText('Resource conflict')).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Reason' }), { target: { value: 'Rescheduled' } });
+    expect(screen.queryByText('Provide a reason for this booking change.')).not.toBeInTheDocument();
   });
 
   it('shows the resource entitlement limit', () => {
     render(<MarketplaceBookingModificationForm {...baseProps} maximumResourceCount={2} />);
     expect(screen.getByText('Resources (1/2)')).toBeInTheDocument();
     expect(screen.getByText('Select up to 2 resources.')).toBeInTheDocument();
+  });
+  it('restores an unsaved draft after navigation and removes it when discarded', () => {
+    const draftKey = 'test-booking-draft';
+    sessionStorage.removeItem(draftKey);
+    const { unmount } = render(<MarketplaceBookingModificationForm {...baseProps} draftKey={draftKey} />);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Reason' }), { target: { value: 'Customer requested a change' } });
+    unmount();
+
+    render(<MarketplaceBookingModificationForm {...baseProps} draftKey={draftKey} />);
+    expect(screen.getByRole('textbox', { name: 'Reason' })).toHaveValue('Customer requested a change');
+    expect(screen.getByText('Your unsaved changes were restored from this browser session.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }));
+    expect(sessionStorage.getItem(draftKey)).toBeNull();
   });
 });
