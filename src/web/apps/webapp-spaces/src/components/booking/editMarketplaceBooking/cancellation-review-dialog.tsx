@@ -1,3 +1,4 @@
+import { formatAmount } from '@/components/marketplaceRefund/refund-display';
 import Alert from '@mui/material/Alert';
 import Checkbox from '@mui/material/Checkbox';
 import Dialog from '@mui/material/Dialog';
@@ -31,7 +32,7 @@ const CancellationReviewDialog = ({ kind, scope, previewState, preview, reason, 
       : previewState === 'unavailable'
         ? 'Refund estimate unavailable. The refund outcome will be determined by the cancellation policy and payment status.'
         : preview?.isRefundable && preview.refundAmount != null
-          ? `Estimated refund: ${preview.currencyToDisplay} ${preview.refundAmount} (${preview.refundPercentage}% of the eligible amount). The final outcome may require review.`
+          ? `Estimated refund: ${formatAmount(preview.refundAmount, preview.currencyToDisplay)} (${preview.refundPercentage}% of the eligible amount). The final outcome may require review.`
           : preview?.isRefundable
             ? 'A refund may be eligible, but the amount is unavailable. Review the refund after cancellation.'
             : 'No refund is currently estimated under the policy and payment status.';

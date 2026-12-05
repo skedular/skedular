@@ -1,5 +1,7 @@
 'use client';
 
+import { formatRefundAmount } from '@/components/marketplaceRefund/refund-display';
+
 import InvoiceDownloadLinks from '@/components/booking/invoice-download-links';
 import { getOrganizationBookingBaseLink, getOrganizationRefundBaseLink, getOrganizationUserProfileBaseLink } from '@/components/links';
 import { Loading } from '@/components/loading';
@@ -680,7 +682,7 @@ const RootPage = ({ queryReference, onReloadRequired, organizationCustomDomain }
             subscription.refund ? (
               <StackColumn spacing={1} sx={{ mt: 2 }}>
                 <BodyIconTypography label={`Status: ${subscription.refund.status.name}`} />
-                <BodyIconTypography label={`Amount: ${subscription.refund.currencyToDisplay}`} />
+                <BodyIconTypography label={`Amount: ${formatRefundAmount(subscription.refund.refundAmount, undefined, subscription.refund.currencyToDisplay)}`} />
                 <SmallIconTypography label={subscription.refund.reason ?? 'No reason provided'} />
                 <Link href={getOrganizationRefundBaseLink(integratedPlatform, organizationCustomDomain, subscription.refund.id)} sx={{ alignSelf: 'flex-start' }}>
                   View refund details

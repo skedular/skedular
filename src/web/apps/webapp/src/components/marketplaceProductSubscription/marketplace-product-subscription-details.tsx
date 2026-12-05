@@ -1,3 +1,4 @@
+import { formatRefundAmount } from '@/components/marketplaceRefund/refund-display';
 import { customerInvoiceUrl } from '@/components/booking/invoice-url';
 import { ArrowLeftIcon, PaymentStatusIcon } from '@/components/icons';
 import { getMarketplaceBookingDetailsLink, getMarketplaceProductLink } from '@/components/links';
@@ -1364,7 +1365,12 @@ const MarketplaceProductSubscriptionDetails = ({
           ) : null}
           {pendingCancellationConfirmation?.type === 'IMMEDIATE' && hasConfirmedCurrentCyclePayment && rootData.marketplaceBookingSubscriptionRefundPreview.isRefundable ? (
             <Alert severity="info" sx={{ mt: 1.5 }}>
-              Estimated refund: {rootData.marketplaceBookingSubscriptionRefundPreview.refundAmount ?? 0} {rootData.marketplaceBookingSubscriptionRefundPreview.currencyToDisplay}
+              Estimated refund:{' '}
+              {formatRefundAmount(
+                rootData.marketplaceBookingSubscriptionRefundPreview.refundAmount ?? 0,
+                undefined,
+                rootData.marketplaceBookingSubscriptionRefundPreview.currencyToDisplay,
+              )}
               {rootData.marketplaceBookingSubscriptionRefundPreview.refundPercentage != null
                 ? ` (${rootData.marketplaceBookingSubscriptionRefundPreview.refundPercentage}% of the eligible amount)`
                 : ''}

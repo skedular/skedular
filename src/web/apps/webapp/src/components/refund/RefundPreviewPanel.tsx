@@ -1,5 +1,7 @@
 'use client';
 
+import { formatAmount } from '@/components/marketplaceRefund/refund-display';
+
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Stack from '@mui/material/Stack';
@@ -50,8 +52,8 @@ export function RefundPreviewPanel({ query: queryRef }: RefundPreviewPanelProps)
       <CardContent>
         <Stack spacing={1.5}>
           <LeadIconTypography label="Refund preview" />
-          <BodyIconTypography label={`Refundable: ${finalRefundableAmount} ${currency}`} />
-          <CaptionIconTypography label={`Non-refundable: ${nonRefundableAmount} ${currency}`} />
+          <BodyIconTypography label={`Refundable: ${formatAmount(finalRefundableAmount, currency)}`} />
+          <CaptionIconTypography label={`Non-refundable: ${formatAmount(nonRefundableAmount, currency)}`} />
           <CaptionIconTypography label={calculationReason} />
         </Stack>
       </CardContent>

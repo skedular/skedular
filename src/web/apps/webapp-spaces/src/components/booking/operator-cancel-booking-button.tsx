@@ -1,3 +1,4 @@
+import { formatAmount } from '@/components/marketplaceRefund/refund-display';
 import { BodyIconTypography, DefaultDialogTitle, StackColumn, TwoButtonsDialogActions } from '@skedular/ui';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
@@ -69,9 +70,9 @@ const OperatorCancelBookingButton = ({ bookingId, label, onConfirm }: Props) => 
               helperText="Required when the cancellation policy would block this cancellation."
               fullWidth
             />
-            <BodyIconTypography label={`Refund amount: ${preview.currencyToDisplay} ${preview.refundAmount ?? 0}`} />
+            <BodyIconTypography label={`Refund amount: ${formatAmount(preview.refundAmount ?? 0, preview.currencyToDisplay)}`} />
             {preview.baseAmount && preview.refundAmount !== null && preview.baseAmount > preview.refundAmount ? (
-              <BodyIconTypography label={`Non-refundable amount: ${preview.currencyToDisplay} ${preview.baseAmount - (preview.refundAmount ?? 0)}`} />
+              <BodyIconTypography label={`Non-refundable amount: ${formatAmount(preview.baseAmount - (preview.refundAmount ?? 0), preview.currencyToDisplay)}`} />
             ) : null}
           </StackColumn>
           <TwoButtonsDialogActions

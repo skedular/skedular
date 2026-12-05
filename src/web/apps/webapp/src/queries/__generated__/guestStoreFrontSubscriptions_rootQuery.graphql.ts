@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a97fda008a96b2fc5b34e0c203c6db8c>>
+ * @generated SignedSource<<0251b91081fae09f375412f1d0914638>>
  * @lightSyntaxTransform
  */
 
@@ -8,11 +8,7 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type Currency = "NZD" | "USD" | "%future added value";
-export type MarketplaceBookingSubscriptionCancellationMode = "AT_PERIOD_END" | "IMMEDIATE" | "%future added value";
-export type MarketplaceBookingSubscriptionStatus = "ACTIVE" | "CANCELLED" | "EXPIRED" | "PAUSED" | "RENEWAL_FAILED" | "%future added value";
-export type MarketplacePurchaseSourceType = "BOOKING" | "ENTITLEMENT" | "SUBSCRIPTION" | "%future added value";
-export type PaymentStatus = "CONFIRMED" | "EXPIRED" | "NOT_SET" | "NO_PAYMENT_REQUIRED" | "PENDING" | "RECORD_NEVER_CREATED" | "REJECTED" | "%future added value";
+import { FragmentRefs } from "relay-runtime";
 export type guestStoreFrontSubscriptions_rootQuery$variables = {
   organizationCustomDomain: string;
 };
@@ -28,83 +24,10 @@ export type guestStoreFrontSubscriptions_rootQuery$data = {
     readonly paymentMethod: string;
     readonly paymentStatus: string;
   }>;
-  readonly marketplaceBookingSubscriptionCancellationModes: ReadonlyArray<{
-    readonly name: string;
-    readonly type: MarketplaceBookingSubscriptionCancellationMode;
-  }>;
-  readonly marketplaceBookingSubscriptions: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly autoRenew: boolean;
-        readonly cancelAtPeriodEnd: boolean;
-        readonly id: string;
-        readonly marketplaceBooking: {
-          readonly paymentMethod: {
-            readonly name: string;
-          };
-          readonly paymentStatus: {
-            readonly name: string;
-            readonly type: PaymentStatus;
-          };
-          readonly productVersion: {
-            readonly listingMetadata: {
-              readonly subTitle: string | null | undefined;
-              readonly title: string | null | undefined;
-            };
-          };
-          readonly quantity: number;
-        };
-        readonly nextRenewalAt: any | null | undefined;
-        readonly recurringBookings: ReadonlyArray<{
-          readonly endDate: any | null | undefined;
-          readonly id: string;
-          readonly startDate: any;
-        }>;
-        readonly startedAt: any;
-        readonly status: {
-          readonly name: string;
-          readonly type: MarketplaceBookingSubscriptionStatus;
-        };
-      };
-    }>;
-    readonly totalCount: number;
-  };
-  readonly marketplacePurchases: {
-    readonly edges: ReadonlyArray<{
-      readonly node: {
-        readonly activityAt: any;
-        readonly bookingFrom: any | null | undefined;
-        readonly bookingId: string | null | undefined;
-        readonly bookingUntil: any | null | undefined;
-        readonly creditQuantity: number;
-        readonly currency: Currency | null | undefined;
-        readonly id: string;
-        readonly isDeleted: boolean;
-        readonly lifecycleStateName: string;
-        readonly paymentStatus: PaymentStatus;
-        readonly productTitle: string | null | undefined;
-        readonly refund: {
-          readonly currencyToDisplay: string;
-          readonly refundAmount: any | null | undefined;
-          readonly status: {
-            readonly name: string;
-          };
-        } | null | undefined;
-        readonly renewalStateName: string;
-        readonly sourceId: string;
-        readonly sourceType: MarketplacePurchaseSourceType;
-        readonly sourceTypeName: string;
-        readonly totalAmount: any | null | undefined;
-      };
-    }>;
-  };
   readonly organizationPublic: {
-    readonly marketplaceListingMetadata: {
-      readonly subTitle: string | null | undefined;
-      readonly title: string | null | undefined;
-    };
     readonly name: string;
   } | null | undefined;
+  readonly " $fragmentSpreads": FragmentRefs<"guestStoreFrontSubscriptions_currentPlans_query" | "guestStoreFrontSubscriptions_history_query">;
 };
 export type guestStoreFrontSubscriptions_rootQuery = {
   response: guestStoreFrontSubscriptions_rootQuery$data;
@@ -120,280 +43,24 @@ var v0 = [
   }
 ],
 v1 = {
-  "kind": "Literal",
-  "name": "includeMineOnly",
-  "value": true
-},
-v2 = {
   "kind": "Variable",
   "name": "organizationCustomDomain",
   "variableName": "organizationCustomDomain"
 },
+v2 = [
+  (v1/*:: as any*/)
+],
 v3 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "id",
-  "storageKey": null
-},
-v4 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "currency",
-  "storageKey": null
-},
-v5 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "creditQuantity",
-  "storageKey": null
-},
-v6 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "paymentStatus",
-  "storageKey": null
-},
-v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "name",
   "storageKey": null
 },
-v8 = [
-  (v7/*:: as any*/)
+v4 = [
+  (v3/*:: as any*/)
 ],
-v9 = {
-  "alias": null,
-  "args": [
-    {
-      "kind": "Literal",
-      "name": "first",
-      "value": 48
-    },
-    {
-      "kind": "Literal",
-      "name": "orderBy",
-      "value": [
-        {
-          "direction": "DESCENDING",
-          "field": "ACTIVITY_AT"
-        }
-      ]
-    },
-    {
-      "fields": [
-        (v1/*:: as any*/),
-        {
-          "kind": "Literal",
-          "name": "lifecycleStates",
-          "value": [
-            "CANCELLED",
-            "DELETED",
-            "EXPIRED",
-            "PAYMENT_FAILED"
-          ]
-        },
-        (v2/*:: as any*/)
-      ],
-      "kind": "ObjectValue",
-      "name": "where"
-    }
-  ],
-  "concreteType": "ConnectionOfMarketplacePurchaseHistoryEdge",
-  "kind": "LinkedField",
-  "name": "marketplacePurchases",
-  "plural": false,
-  "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "MarketplacePurchaseHistoryEdge",
-      "kind": "LinkedField",
-      "name": "edges",
-      "plural": true,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "MarketplacePurchaseHistoryDetails",
-          "kind": "LinkedField",
-          "name": "node",
-          "plural": false,
-          "selections": [
-            (v3/*:: as any*/),
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "sourceId",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "sourceType",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "sourceTypeName",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "lifecycleStateName",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "renewalStateName",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "activityAt",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "bookingFrom",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "bookingUntil",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "productTitle",
-              "storageKey": null
-            },
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "totalAmount",
-              "storageKey": null
-            },
-            (v4/*:: as any*/),
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "bookingId",
-              "storageKey": null
-            },
-            (v5/*:: as any*/),
-            {
-              "alias": null,
-              "args": null,
-              "kind": "ScalarField",
-              "name": "isDeleted",
-              "storageKey": null
-            },
-            (v6/*:: as any*/),
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "MarketplaceRefundDetails",
-              "kind": "LinkedField",
-              "name": "refund",
-              "plural": false,
-              "selections": [
-                {
-                  "alias": null,
-                  "args": null,
-                  "concreteType": "MarketplaceRefundStatusDetails",
-                  "kind": "LinkedField",
-                  "name": "status",
-                  "plural": false,
-                  "selections": (v8/*:: as any*/),
-                  "storageKey": null
-                },
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "refundAmount",
-                  "storageKey": null
-                },
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "currencyToDisplay",
-                  "storageKey": null
-                }
-              ],
-              "storageKey": null
-            }
-          ],
-          "storageKey": null
-        }
-      ],
-      "storageKey": null
-    }
-  ],
-  "storageKey": null
-},
-v10 = [
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "type",
-    "storageKey": null
-  },
-  (v7/*:: as any*/)
-],
-v11 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "MarketplaceBookingSubscriptionCancellationModeDetails",
-  "kind": "LinkedField",
-  "name": "marketplaceBookingSubscriptionCancellationModes",
-  "plural": true,
-  "selections": (v10/*:: as any*/),
-  "storageKey": null
-},
-v12 = [
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "title",
-    "storageKey": null
-  },
-  {
-    "alias": null,
-    "args": null,
-    "kind": "ScalarField",
-    "name": "subTitle",
-    "storageKey": null
-  }
-],
-v13 = {
+v5 = {
   "alias": null,
   "args": [
     {
@@ -406,155 +73,38 @@ v13 = {
   "kind": "LinkedField",
   "name": "organizationPublic",
   "plural": false,
-  "selections": [
-    (v7/*:: as any*/),
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "ListingMetadata",
-      "kind": "LinkedField",
-      "name": "marketplaceListingMetadata",
-      "plural": false,
-      "selections": (v12/*:: as any*/),
-      "storageKey": null
-    }
-  ],
+  "selections": (v4/*:: as any*/),
   "storageKey": null
 },
-v14 = [
-  {
-    "kind": "Literal",
-    "name": "first",
-    "value": 24
-  },
-  {
-    "kind": "Literal",
-    "name": "orderBy",
-    "value": [
-      {
-        "direction": "ASCENDING",
-        "field": "NEXT_RENEWAL_AT"
-      }
-    ]
-  },
-  {
-    "fields": [
-      (v1/*:: as any*/),
-      (v2/*:: as any*/)
-    ],
-    "kind": "ObjectValue",
-    "name": "where"
-  }
-],
-v15 = {
+v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "totalCount",
+  "name": "id",
   "storageKey": null
 },
-v16 = {
+v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "startedAt",
-  "storageKey": null
-},
-v17 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "nextRenewalAt",
-  "storageKey": null
-},
-v18 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "autoRenew",
-  "storageKey": null
-},
-v19 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "cancelAtPeriodEnd",
-  "storageKey": null
-},
-v20 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "MarketplaceBookingSubscriptionStatusDetails",
-  "kind": "LinkedField",
-  "name": "status",
-  "plural": false,
-  "selections": (v10/*:: as any*/),
-  "storageKey": null
-},
-v21 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "quantity",
-  "storageKey": null
-},
-v22 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "PaymentStatusDetails",
-  "kind": "LinkedField",
   "name": "paymentStatus",
-  "plural": false,
-  "selections": (v10/*:: as any*/),
   "storageKey": null
 },
-v23 = {
+v8 = {
   "alias": null,
   "args": null,
-  "concreteType": "PaymentMethodTypeDetails",
-  "kind": "LinkedField",
-  "name": "paymentMethod",
-  "plural": false,
-  "selections": (v8/*:: as any*/),
+  "kind": "ScalarField",
+  "name": "currency",
   "storageKey": null
 },
-v24 = {
+v9 = {
   "alias": null,
   "args": null,
-  "concreteType": "ListingMetadata",
-  "kind": "LinkedField",
-  "name": "listingMetadata",
-  "plural": false,
-  "selections": (v12/*:: as any*/),
+  "kind": "ScalarField",
+  "name": "creditQuantity",
   "storageKey": null
 },
-v25 = {
-  "alias": null,
-  "args": null,
-  "concreteType": "RecurringBookingDetails",
-  "kind": "LinkedField",
-  "name": "recurringBookings",
-  "plural": true,
-  "selections": [
-    (v3/*:: as any*/),
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "startDate",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "endDate",
-      "storageKey": null
-    }
-  ],
-  "storageKey": null
-},
-v26 = {
+v10 = {
   "alias": null,
   "args": null,
   "concreteType": "EntitlementPurchaseDetails",
@@ -562,8 +112,8 @@ v26 = {
   "name": "entitlementPurchases",
   "plural": true,
   "selections": [
-    (v3/*:: as any*/),
     (v6/*:: as any*/),
+    (v7/*:: as any*/),
     {
       "alias": null,
       "args": null,
@@ -578,8 +128,8 @@ v26 = {
       "name": "amount",
       "storageKey": null
     },
-    (v4/*:: as any*/),
-    (v5/*:: as any*/),
+    (v8/*:: as any*/),
+    (v9/*:: as any*/),
     {
       "alias": null,
       "args": null,
@@ -603,7 +153,144 @@ v26 = {
     }
   ],
   "storageKey": null
-};
+},
+v11 = {
+  "kind": "Literal",
+  "name": "includeMineOnly",
+  "value": true
+},
+v12 = [
+  {
+    "kind": "Literal",
+    "name": "first",
+    "value": 24
+  },
+  {
+    "kind": "Literal",
+    "name": "orderBy",
+    "value": [
+      {
+        "direction": "ASCENDING",
+        "field": "NEXT_RENEWAL_AT"
+      }
+    ]
+  },
+  {
+    "fields": [
+      (v11/*:: as any*/),
+      (v1/*:: as any*/),
+      {
+        "kind": "Literal",
+        "name": "statuses",
+        "value": [
+          "ACTIVE",
+          "PAUSED",
+          "RENEWAL_FAILED"
+        ]
+      }
+    ],
+    "kind": "ObjectValue",
+    "name": "where"
+  }
+],
+v13 = {
+  "alias": null,
+  "args": null,
+  "concreteType": "PageInfo",
+  "kind": "LinkedField",
+  "name": "pageInfo",
+  "plural": false,
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "hasNextPage",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "endCursor",
+      "storageKey": null
+    }
+  ],
+  "storageKey": null
+},
+v14 = [
+  {
+    "alias": null,
+    "args": null,
+    "kind": "ScalarField",
+    "name": "type",
+    "storageKey": null
+  },
+  (v3/*:: as any*/)
+],
+v15 = {
+  "alias": null,
+  "args": null,
+  "concreteType": "PaymentStatusDetails",
+  "kind": "LinkedField",
+  "name": "paymentStatus",
+  "plural": false,
+  "selections": (v14/*:: as any*/),
+  "storageKey": null
+},
+v16 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "__typename",
+  "storageKey": null
+},
+v17 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "cursor",
+  "storageKey": null
+},
+v18 = [
+  "where",
+  "orderBy"
+],
+v19 = [
+  {
+    "kind": "Literal",
+    "name": "first",
+    "value": 48
+  },
+  {
+    "kind": "Literal",
+    "name": "orderBy",
+    "value": [
+      {
+        "direction": "DESCENDING",
+        "field": "ACTIVITY_AT"
+      }
+    ]
+  },
+  {
+    "fields": [
+      (v11/*:: as any*/),
+      {
+        "kind": "Literal",
+        "name": "lifecycleStates",
+        "value": [
+          "CANCELLED",
+          "DELETED",
+          "EXPIRED",
+          "PAYMENT_FAILED"
+        ]
+      },
+      (v1/*:: as any*/)
+    ],
+    "kind": "ObjectValue",
+    "name": "where"
+  }
+];
 return {
   "fragment": {
     "argumentDefinitions": (v0/*:: as any*/),
@@ -611,77 +298,18 @@ return {
     "metadata": null,
     "name": "guestStoreFrontSubscriptions_rootQuery",
     "selections": [
-      (v9/*:: as any*/),
-      (v11/*:: as any*/),
-      (v13/*:: as any*/),
       {
-        "alias": null,
-        "args": (v14/*:: as any*/),
-        "concreteType": "ConnectionOfMarketplaceBookingSubscriptionEdge",
-        "kind": "LinkedField",
-        "name": "marketplaceBookingSubscriptions",
-        "plural": false,
-        "selections": [
-          (v15/*:: as any*/),
-          {
-            "alias": null,
-            "args": null,
-            "concreteType": "MarketplaceBookingSubscriptionEdge",
-            "kind": "LinkedField",
-            "name": "edges",
-            "plural": true,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "MarketplaceBookingSubscriptionDetails",
-                "kind": "LinkedField",
-                "name": "node",
-                "plural": false,
-                "selections": [
-                  (v3/*:: as any*/),
-                  (v16/*:: as any*/),
-                  (v17/*:: as any*/),
-                  (v18/*:: as any*/),
-                  (v19/*:: as any*/),
-                  (v20/*:: as any*/),
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "MarketplaceBookingDetails",
-                    "kind": "LinkedField",
-                    "name": "marketplaceBooking",
-                    "plural": false,
-                    "selections": [
-                      (v21/*:: as any*/),
-                      (v22/*:: as any*/),
-                      (v23/*:: as any*/),
-                      {
-                        "alias": null,
-                        "args": null,
-                        "concreteType": "ProductVersionDetails",
-                        "kind": "LinkedField",
-                        "name": "productVersion",
-                        "plural": false,
-                        "selections": [
-                          (v24/*:: as any*/)
-                        ],
-                        "storageKey": null
-                      }
-                    ],
-                    "storageKey": null
-                  },
-                  (v25/*:: as any*/)
-                ],
-                "storageKey": null
-              }
-            ],
-            "storageKey": null
-          }
-        ],
-        "storageKey": null
+        "args": (v2/*:: as any*/),
+        "kind": "FragmentSpread",
+        "name": "guestStoreFrontSubscriptions_currentPlans_query"
       },
-      (v26/*:: as any*/)
+      {
+        "args": (v2/*:: as any*/),
+        "kind": "FragmentSpread",
+        "name": "guestStoreFrontSubscriptions_history_query"
+      },
+      (v5/*:: as any*/),
+      (v10/*:: as any*/)
     ],
     "type": "Query",
     "abstractKey": null
@@ -692,18 +320,22 @@ return {
     "kind": "Operation",
     "name": "guestStoreFrontSubscriptions_rootQuery",
     "selections": [
-      (v9/*:: as any*/),
-      (v11/*:: as any*/),
-      (v13/*:: as any*/),
       {
         "alias": null,
-        "args": (v14/*:: as any*/),
+        "args": (v12/*:: as any*/),
         "concreteType": "ConnectionOfMarketplaceBookingSubscriptionEdge",
         "kind": "LinkedField",
         "name": "marketplaceBookingSubscriptions",
         "plural": false,
         "selections": [
-          (v15/*:: as any*/),
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "totalCount",
+            "storageKey": null
+          },
+          (v13/*:: as any*/),
           {
             "alias": null,
             "args": null,
@@ -720,12 +352,45 @@ return {
                 "name": "node",
                 "plural": false,
                 "selections": [
-                  (v3/*:: as any*/),
-                  (v16/*:: as any*/),
-                  (v17/*:: as any*/),
-                  (v18/*:: as any*/),
-                  (v19/*:: as any*/),
-                  (v20/*:: as any*/),
+                  (v6/*:: as any*/),
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "startedAt",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "nextRenewalAt",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "autoRenew",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "cancelAtPeriodEnd",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "MarketplaceBookingSubscriptionStatusDetails",
+                    "kind": "LinkedField",
+                    "name": "status",
+                    "plural": false,
+                    "selections": (v14/*:: as any*/),
+                    "storageKey": null
+                  },
                   {
                     "alias": null,
                     "args": null,
@@ -734,9 +399,14 @@ return {
                     "name": "marketplaceBooking",
                     "plural": false,
                     "selections": [
-                      (v21/*:: as any*/),
-                      (v22/*:: as any*/),
-                      (v23/*:: as any*/),
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "quantity",
+                        "storageKey": null
+                      },
+                      (v15/*:: as any*/),
                       {
                         "alias": null,
                         "args": null,
@@ -745,39 +415,267 @@ return {
                         "name": "productVersion",
                         "plural": false,
                         "selections": [
-                          (v24/*:: as any*/),
-                          (v3/*:: as any*/)
+                          {
+                            "alias": null,
+                            "args": null,
+                            "concreteType": "ListingMetadata",
+                            "kind": "LinkedField",
+                            "name": "listingMetadata",
+                            "plural": false,
+                            "selections": [
+                              {
+                                "alias": null,
+                                "args": null,
+                                "kind": "ScalarField",
+                                "name": "title",
+                                "storageKey": null
+                              },
+                              {
+                                "alias": null,
+                                "args": null,
+                                "kind": "ScalarField",
+                                "name": "subTitle",
+                                "storageKey": null
+                              }
+                            ],
+                            "storageKey": null
+                          },
+                          (v6/*:: as any*/)
                         ],
                         "storageKey": null
                       },
-                      (v3/*:: as any*/)
+                      (v6/*:: as any*/)
                     ],
                     "storageKey": null
                   },
-                  (v25/*:: as any*/)
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "RecurringBookingDetails",
+                    "kind": "LinkedField",
+                    "name": "recurringBookings",
+                    "plural": true,
+                    "selections": [
+                      (v6/*:: as any*/),
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "startDate",
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "endDate",
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "MarketplaceBookingDetails",
+                        "kind": "LinkedField",
+                        "name": "marketplaceBooking",
+                        "plural": false,
+                        "selections": [
+                          (v15/*:: as any*/),
+                          (v6/*:: as any*/)
+                        ],
+                        "storageKey": null
+                      }
+                    ],
+                    "storageKey": null
+                  },
+                  (v16/*:: as any*/)
                 ],
                 "storageKey": null
-              }
+              },
+              (v17/*:: as any*/)
             ],
             "storageKey": null
           }
         ],
         "storageKey": null
       },
-      (v26/*:: as any*/)
+      {
+        "alias": null,
+        "args": (v12/*:: as any*/),
+        "filters": (v18/*:: as any*/),
+        "handle": "connection",
+        "key": "guestStoreFrontSubscriptions_currentPlans_marketplaceBookingSubscriptions",
+        "kind": "LinkedHandle",
+        "name": "marketplaceBookingSubscriptions"
+      },
+      {
+        "alias": null,
+        "args": (v19/*:: as any*/),
+        "concreteType": "ConnectionOfMarketplacePurchaseHistoryEdge",
+        "kind": "LinkedField",
+        "name": "marketplacePurchases",
+        "plural": false,
+        "selections": [
+          (v13/*:: as any*/),
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "MarketplacePurchaseHistoryEdge",
+            "kind": "LinkedField",
+            "name": "edges",
+            "plural": true,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "MarketplacePurchaseHistoryDetails",
+                "kind": "LinkedField",
+                "name": "node",
+                "plural": false,
+                "selections": [
+                  (v6/*:: as any*/),
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "sourceId",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "sourceType",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "sourceTypeName",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "lifecycleState",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "lifecycleStateName",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "activityAt",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "bookingFrom",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "productTitle",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "totalAmount",
+                    "storageKey": null
+                  },
+                  (v8/*:: as any*/),
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "bookingId",
+                    "storageKey": null
+                  },
+                  (v9/*:: as any*/),
+                  (v7/*:: as any*/),
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "MarketplaceRefundDetails",
+                    "kind": "LinkedField",
+                    "name": "refund",
+                    "plural": false,
+                    "selections": [
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "MarketplaceRefundStatusDetails",
+                        "kind": "LinkedField",
+                        "name": "status",
+                        "plural": false,
+                        "selections": (v4/*:: as any*/),
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "refundAmount",
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "currencyToDisplay",
+                        "storageKey": null
+                      }
+                    ],
+                    "storageKey": null
+                  },
+                  (v16/*:: as any*/)
+                ],
+                "storageKey": null
+              },
+              (v17/*:: as any*/)
+            ],
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      },
+      {
+        "alias": null,
+        "args": (v19/*:: as any*/),
+        "filters": (v18/*:: as any*/),
+        "handle": "connection",
+        "key": "guestStoreFrontSubscriptions_history_marketplacePurchases",
+        "kind": "LinkedHandle",
+        "name": "marketplacePurchases"
+      },
+      (v5/*:: as any*/),
+      (v10/*:: as any*/)
     ]
   },
   "params": {
-    "cacheID": "5e62870ea5c203962fe119be1d2c3778",
+    "cacheID": "ef85fa133dc9b5d584eb71de890ba89f",
     "id": null,
     "metadata": {},
     "name": "guestStoreFrontSubscriptions_rootQuery",
     "operationKind": "query",
-    "text": "query guestStoreFrontSubscriptions_rootQuery(\n  $organizationCustomDomain: String!\n) {\n  marketplacePurchases(first: 48, where: {organizationCustomDomain: $organizationCustomDomain, includeMineOnly: true, lifecycleStates: [CANCELLED, DELETED, EXPIRED, PAYMENT_FAILED]}, orderBy: [{field: ACTIVITY_AT, direction: DESCENDING}]) {\n    edges {\n      node {\n        id\n        sourceId\n        sourceType\n        sourceTypeName\n        lifecycleStateName\n        renewalStateName\n        activityAt\n        bookingFrom\n        bookingUntil\n        productTitle\n        totalAmount\n        currency\n        bookingId\n        creditQuantity\n        isDeleted\n        paymentStatus\n        refund {\n          status {\n            name\n          }\n          refundAmount\n          currencyToDisplay\n        }\n      }\n    }\n  }\n  marketplaceBookingSubscriptionCancellationModes {\n    type\n    name\n  }\n  organizationPublic(customDomain: $organizationCustomDomain) {\n    name\n    marketplaceListingMetadata {\n      title\n      subTitle\n    }\n  }\n  marketplaceBookingSubscriptions(first: 24, where: {includeMineOnly: true, organizationCustomDomain: $organizationCustomDomain}, orderBy: [{field: NEXT_RENEWAL_AT, direction: ASCENDING}]) {\n    totalCount\n    edges {\n      node {\n        id\n        startedAt\n        nextRenewalAt\n        autoRenew\n        cancelAtPeriodEnd\n        status {\n          type\n          name\n        }\n        marketplaceBooking {\n          quantity\n          paymentStatus {\n            type\n            name\n          }\n          paymentMethod {\n            name\n          }\n          productVersion {\n            listingMetadata {\n              title\n              subTitle\n            }\n            id\n          }\n          id\n        }\n        recurringBookings {\n          id\n          startDate\n          endDate\n        }\n      }\n    }\n  }\n  entitlementPurchases {\n    id\n    paymentStatus\n    paymentMethod\n    amount\n    currency\n    creditQuantity\n    paymentExpiry\n    invoiceNumber\n    invoiceUrl\n  }\n}\n"
+    "text": "query guestStoreFrontSubscriptions_rootQuery(\n  $organizationCustomDomain: String!\n) {\n  ...guestStoreFrontSubscriptions_currentPlans_query_VqntA\n  ...guestStoreFrontSubscriptions_history_query_VqntA\n  organizationPublic(customDomain: $organizationCustomDomain) {\n    name\n  }\n  entitlementPurchases {\n    id\n    paymentStatus\n    paymentMethod\n    amount\n    currency\n    creditQuantity\n    paymentExpiry\n    invoiceNumber\n    invoiceUrl\n  }\n}\n\nfragment guestStoreFrontSubscriptions_currentPlans_query_VqntA on Query {\n  marketplaceBookingSubscriptions(first: 24, where: {includeMineOnly: true, organizationCustomDomain: $organizationCustomDomain, statuses: [ACTIVE, PAUSED, RENEWAL_FAILED]}, orderBy: [{field: NEXT_RENEWAL_AT, direction: ASCENDING}]) {\n    totalCount\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n    edges {\n      node {\n        id\n        startedAt\n        nextRenewalAt\n        autoRenew\n        cancelAtPeriodEnd\n        status {\n          type\n          name\n        }\n        marketplaceBooking {\n          quantity\n          paymentStatus {\n            type\n            name\n          }\n          productVersion {\n            listingMetadata {\n              title\n              subTitle\n            }\n            id\n          }\n          id\n        }\n        recurringBookings {\n          id\n          startDate\n          endDate\n          marketplaceBooking {\n            paymentStatus {\n              type\n              name\n            }\n            id\n          }\n        }\n        __typename\n      }\n      cursor\n    }\n  }\n}\n\nfragment guestStoreFrontSubscriptions_history_query_VqntA on Query {\n  marketplacePurchases(first: 48, where: {organizationCustomDomain: $organizationCustomDomain, includeMineOnly: true, lifecycleStates: [CANCELLED, DELETED, EXPIRED, PAYMENT_FAILED]}, orderBy: [{field: ACTIVITY_AT, direction: DESCENDING}]) {\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n    edges {\n      node {\n        id\n        sourceId\n        sourceType\n        sourceTypeName\n        lifecycleState\n        lifecycleStateName\n        activityAt\n        bookingFrom\n        productTitle\n        totalAmount\n        currency\n        bookingId\n        creditQuantity\n        paymentStatus\n        refund {\n          status {\n            name\n          }\n          refundAmount\n          currencyToDisplay\n        }\n        __typename\n      }\n      cursor\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "933882bc57eb5f183980531ccb004014";
+(node as any).hash = "52c99d569279550c1b552d4414592bec";
 
 export default node;

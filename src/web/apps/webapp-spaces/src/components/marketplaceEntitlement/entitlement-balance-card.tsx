@@ -1,3 +1,4 @@
+import { formatRefundAmount } from '@/components/marketplaceRefund/refund-display';
 import { BodyIconTypography, CaptionIconTypography, DefaultDialogTitle, StackColumn, TwoButtonsDialogActions } from '@skedular/ui';
 import Box from '@mui/material/Box';
 import LinearProgress from '@mui/material/LinearProgress';
@@ -70,7 +71,7 @@ const EntitlementBalanceCard = ({
         <BodyIconTypography label={`${availableQuantity} credits remaining`} sx={{ fontWeight: 700 }} />
         <LinearProgress variant="determinate" value={progress} aria-label="Remaining booking credits" />
         <BodyIconTypography label={`Expires ${new Date(expiresAt).toLocaleDateString()}`} />
-        {refundAmount != null && <BodyIconTypography label={`Refund amount: ${refundAmount} ${currency ?? ''}`} />}
+        {refundAmount != null && <BodyIconTypography label={`Refund amount: ${formatRefundAmount(refundAmount, undefined, currency)}`} />}
         {restrictions?.availableDays.length ? <BodyIconTypography label={`Available days: ${restrictions.availableDays.join(', ')}`} /> : null}
         {restrictions?.minDurationMinutes != null && <BodyIconTypography label={`Minimum booking duration: ${restrictions.minDurationMinutes} minutes`} />}
         {restrictions?.maxDurationMinutes != null && <BodyIconTypography label={`Maximum booking duration: ${restrictions.maxDurationMinutes} minutes`} />}

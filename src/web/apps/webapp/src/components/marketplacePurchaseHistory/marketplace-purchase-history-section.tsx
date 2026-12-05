@@ -1,5 +1,6 @@
 import { getMarketplaceBookingDetailsLink, getMarketplaceEntitlementPurchaseDetailsLink, getMarketplaceSubscriptionDetailsLink } from '@/components/links';
 import { PaymentStatusIcon } from '@/components/icons';
+import { formatAmount } from '@/components/marketplaceRefund/refund-display';
 import { RefundStatusBadge } from '@/components/refund/RefundStatusBadge';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { BodyIconTypography, CaptionIconTypography, SmallIconTypography, StackColumn, StackRow, SubtitleIconTypography } from '@skedular/ui';
@@ -16,16 +17,13 @@ export type MarketplacePurchaseHistoryItem = {
   readonly sourceType: string;
   readonly sourceTypeName: string;
   readonly lifecycleStateName: string;
-  readonly renewalStateName: string;
   readonly activityAt: string;
   readonly bookingFrom: string | null;
-  readonly bookingUntil: string | null;
   readonly productTitle?: string | null;
   readonly totalAmount: number | null;
   readonly currency?: string | null;
   readonly bookingId?: string | null;
   readonly creditQuantity: number;
-  readonly isDeleted: boolean;
   readonly paymentStatus: string;
   readonly refund?: { readonly status: { readonly name: string }; readonly refundAmount: number | null; readonly currencyToDisplay: string } | null;
 };
@@ -45,9 +43,9 @@ const MarketplacePurchaseHistorySection = ({ items, integratedPlatform, isCustom
   return (
     <Box sx={{ mt: 4 }}>
       <CaptionIconTypography label="History" sx={{ textTransform: 'uppercase', opacity: 0.66 }} />
-      <SubtitleIconTypography label="Cancelled and past purchases" sx={{ mt: 0.5 }} />
+      <SubtitleIconTypography label="Canceled and past purchases" sx={{ mt: 0.5 }} />
       <BodyIconTypography
-        label="Your cancelled bookings, subscriptions, and credit purchases stay here so you can revisit their details and invoices."
+        label="Your canceled bookings, subscriptions, and credit purchases stay here so you can revisit their details and invoices."
         sx={{ mt: 0.5, opacity: 0.8 }}
       />
       <Box sx={{ mt: 2, display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))', xl: 'repeat(3, minmax(0, 1fr))' } }}>
@@ -59,6 +57,8 @@ const MarketplacePurchaseHistorySection = ({ items, integratedPlatform, isCustom
                 ? getMarketplaceSubscriptionDetailsLink(integratedPlatform, isCustomDomain, organizationCustomDomain, item.sourceId)
                 : getMarketplaceEntitlementPurchaseDetailsLink(integratedPlatform, isCustomDomain, organizationCustomDomain, item.sourceId);
           const title = item.productTitle ?? item.sourceTypeName;
+          const purchaseAmount = formatAmount(item.totalAmount, item.currency);
+          const refundAmount = formatAmount(item.refund?.refundAmount, item.refund?.currencyToDisplay);
           const date = item.bookingFrom
             ? new Date(item.bookingFrom).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
             : new Date(item.activityAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
@@ -85,12 +85,13 @@ const MarketplacePurchaseHistorySection = ({ items, integratedPlatform, isCustom
                     {item.refund ? <RefundStatusBadge status={item.refund.status.name} /> : null}
                   </StackRow>
                   <StackColumn spacing={0.8} sx={{ mt: 1.5 }}>
-                    <SmallIconTypography label={item.sourceType === 'SUBSCRIPTION' ? item.renewalStateName : date} sx={{ opacity: 0.72 }} />
+                    <SmallIconTypography
+                      label={`${item.bookingFrom ? (item.sourceType === 'SUBSCRIPTION' ? 'Started' : 'Booking') : 'Last activity'}: ${date}`}
+                      sx={{ opacity: 0.72 }}
+                    />
                     {item.sourceType === 'ENTITLEMENT' ? <SmallIconTypography label={`${item.creditQuantity} credits`} sx={{ opacity: 0.72 }} /> : null}
-                    {item.totalAmount !== null && item.currency ? <SmallIconTypography label={`${item.totalAmount} ${item.currency}`} sx={{ opacity: 0.72 }} /> : null}
-                    {item.refund?.refundAmount !== null && item.refund?.refundAmount !== undefined ? (
-                      <SmallIconTypography label={`Refund: ${item.refund.refundAmount} ${item.refund.currencyToDisplay}`} sx={{ opacity: 0.72 }} />
-                    ) : null}
+                    {purchaseAmount !== null ? <SmallIconTypography label={`Purchase: ${purchaseAmount}`} sx={{ opacity: 0.72 }} /> : null}
+                    {refundAmount !== null ? <SmallIconTypography label={`Refund: ${refundAmount}`} sx={{ opacity: 0.72 }} /> : null}
                   </StackColumn>
                   <StackRow sx={{ mt: 2, justifyContent: 'space-between' }}>
                     <BodyIconTypography label="Open purchase details" sx={{ color: 'primary.main', fontWeight: 600 }} />
