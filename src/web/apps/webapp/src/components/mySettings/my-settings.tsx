@@ -1,7 +1,10 @@
-import { PaletteModeContext, RelayError, getCustomerFullName, getRelayErrorMessage, toRootError } from '@skedular/shared';
+'use client';
+
+import { getCustomerFullName, getRelayErrorMessage, PaletteModeContext, RelayError, toRootError } from '@skedular/shared';
 import { CustomerAvatar } from '@/components/avatars';
 import { SingleChoinceTimezone } from '@/components/forms';
 import { Loading } from '@/components/loading';
+import CustomerApiKeysPanel from '@/components/customerApiKeys/customer-api-keys';
 import { errorNotificationOptions, NotificationContent } from '@/components/notification';
 
 import { SingleChoiceUserPersonalInformationVisibility } from '@/components/user';
@@ -30,6 +33,10 @@ import { memo, useCallback, useContext, useEffect, useMemo, useRef, useState, us
 import { ErrorBoundary } from 'react-error-boundary';
 import { Form } from 'react-final-form';
 import { graphql, PreloadedQuery, useMutation, usePreloadedQuery, useQueryLoader } from 'react-relay';
+import Tab from '@mui/material/Tab';
+import Tabs from '@mui/material/Tabs';
+import NextLink from 'next/link';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { toast } from 'react-toastify';
 import { useDebounceCallback } from 'usehooks-ts';
 import { v7 as uuid } from 'uuid';
@@ -58,6 +65,13 @@ const RootQuery = graphql`
         type
         name
       }
+    }
+    myApiKeys {
+      id
+      label
+      createdAt
+      expiresAt
+      revokedAt
     }
     ...singleChoiceUserPersonalInformationVisibility_query
   }
@@ -126,6 +140,9 @@ const getValidProfilePatchFields = (fieldsToUpdate: CustomerDetailsPatchField[],
 
 const MySettings = ({ queryReference }: Props) => {
   const rootData = usePreloadedQuery<mySettings_rootQuery>(RootQuery, queryReference);
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const activeSection = searchParams.get('section') === 'api-keys' ? 'api-keys' : 'profile';
 
   const [commitUpdateCustomerDetails] = useMutation<mySettings_updateCustomerDetailsMutation>(graphql`
     mutation mySettings_updateCustomerDetailsMutation($input: UpdateCustomerDetailsInput!) @raw_response_type {
@@ -226,7 +243,16 @@ const MySettings = ({ queryReference }: Props) => {
   const debouncedCommitProfilePatch = useDebounceCallback(commitProfilePatch, inlinePatchDebounceTimeout);
 
   return (
-    <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center', px: { xs: 0, sm: 1, md: 2 }, pt: { xs: 1, sm: 1, md: 2 }, pb: defaultPadding }}>
+    <Box
+      sx={{
+        width: '100%',
+        display: 'flex',
+        justifyContent: 'center',
+        px: { xs: 0, sm: 1, md: 2 },
+        pt: { xs: 1, sm: 1, md: 2 },
+        pb: defaultPadding,
+      }}
+    >
       <StackColumn
         sx={{
           width: '100%',
@@ -244,85 +270,103 @@ const MySettings = ({ queryReference }: Props) => {
               <CaptionIconTypography label={me.email} />
             </StackColumn>
           </StackRow>
+          <Tabs
+            value={activeSection}
+            variant="scrollable"
+            scrollButtons="auto"
+            aria-label="Customer settings sections"
+            sx={{
+              mb: -2,
+              borderTop: 1,
+              borderColor: 'divider',
+              '& .MuiTab-root': { textTransform: 'none' },
+            }}
+          >
+            <Tab value="profile" component={NextLink} href={`${pathname}?section=profile`} label="Profile" disableRipple />
+            <Tab value="api-keys" component={NextLink} href={`${pathname}?section=api-keys`} label="API keys" disableRipple />
+          </Tabs>
         </PageHeaderPanel>
 
-        <Box
-          sx={{
-            borderRadius: 4,
-            border: 1,
-            borderColor: (theme) => (theme.palette.mode === 'light' ? 'rgba(15, 23, 42, 0.08)' : 'divider'),
-            bgcolor: (theme) => (theme.palette.mode === 'light' ? 'common.white' : theme.palette.background.paper),
-            boxShadow: (theme) => (theme.palette.mode === 'light' ? '0 12px 32px rgba(15, 23, 42, 0.08)' : theme.shadows[1]),
-            overflow: 'hidden',
-          }}
-        >
-          <Form
-            onSubmit={() => undefined}
-            initialValues={initialProfileValues}
-            validate={validateProfileDetails}
-            render={({ handleSubmit, values }) => {
-              const formValues = values as ProfileDetailsDetails;
-              const changedFields = getChangedProfileFields(draftProfileValues.current, formValues);
-              if (changedFields.length > 0) {
-                draftProfileValues.current = formValues;
-                debouncedCommitProfilePatch(changedFields, formValues);
-              }
-
-              return (
-                <FormStackColumn onSubmit={handleSubmit} sx={{ p: defaultPadding, ...formColumnSx }}>
-                  <StackColumn spacing={2}>
-                    <StackColumn spacing={0.5}>
-                      <LeadIconTypography label="Profile" />
-                      <SmallIconTypography label="Edit the details shown across your account and organizations." />
-                    </StackColumn>
-
-                    <Divider />
-
-                    <FormFieldLabel label="Designation">
-                      <TextField name="designation" required={requiredProfileDetailsFields.designation} />
-                    </FormFieldLabel>
-
-                    <FormFieldLabel label="Title">
-                      <TextField name="title" required={requiredProfileDetailsFields.title} />
-                    </FormFieldLabel>
-
-                    <FormFieldLabel label="Name">
-                      <TextField name="name" required={requiredProfileDetailsFields.name} />
-                    </FormFieldLabel>
-
-                    <FormFieldLabel label="Given Name">
-                      <TextField name="givenName" required={requiredProfileDetailsFields.givenName} />
-                    </FormFieldLabel>
-
-                    <FormFieldLabel label="Middle Name">
-                      <TextField name="middleName" required={requiredProfileDetailsFields.middleName} />
-                    </FormFieldLabel>
-
-                    <FormFieldLabel label="Family Name">
-                      <TextField name="familyName" required={requiredProfileDetailsFields.familyName} />
-                    </FormFieldLabel>
-
-                    <FormFieldLabel label="Timezone">
-                      <SingleChoinceTimezone name="timezone" required={requiredProfileDetailsFields.timezone} />
-                    </FormFieldLabel>
-
-                    <FormFieldLabel label="Phone Number">
-                      <TextField name="phoneNumber" required={requiredProfileDetailsFields.phoneNumber} />
-                    </FormFieldLabel>
-
-                    <FormFieldLabel label="Personal Information Visibility" required={requiredProfileDetailsFields.personalInformationVisibility}>
-                      <SingleChoiceUserPersonalInformationVisibility
-                        rootDataRelay={rootData}
-                        name="personalInformationVisibility"
-                        required={requiredProfileDetailsFields.personalInformationVisibility}
-                      />
-                    </FormFieldLabel>
-                  </StackColumn>
-                </FormStackColumn>
-              );
+        {activeSection === 'profile' && (
+          <Box
+            sx={{
+              borderRadius: 4,
+              border: 1,
+              borderColor: (theme) => (theme.palette.mode === 'light' ? 'rgba(15, 23, 42, 0.08)' : 'divider'),
+              bgcolor: (theme) => (theme.palette.mode === 'light' ? 'common.white' : theme.palette.background.paper),
+              boxShadow: (theme) => (theme.palette.mode === 'light' ? '0 12px 32px rgba(15, 23, 42, 0.08)' : theme.shadows[1]),
+              overflow: 'hidden',
             }}
-          />
-        </Box>
+          >
+            <Form
+              onSubmit={() => undefined}
+              initialValues={initialProfileValues}
+              validate={validateProfileDetails}
+              render={({ handleSubmit, values }) => {
+                const formValues = values as ProfileDetailsDetails;
+                const changedFields = getChangedProfileFields(draftProfileValues.current, formValues);
+                if (changedFields.length > 0) {
+                  draftProfileValues.current = formValues;
+                  debouncedCommitProfilePatch(changedFields, formValues);
+                }
+
+                return (
+                  <FormStackColumn onSubmit={handleSubmit} sx={{ p: defaultPadding, ...formColumnSx }}>
+                    <StackColumn spacing={2}>
+                      <StackColumn spacing={0.5}>
+                        <LeadIconTypography label="Profile" />
+                        <SmallIconTypography label="Edit the details shown across your account and organizations." />
+                      </StackColumn>
+
+                      <Divider />
+
+                      <FormFieldLabel label="Designation">
+                        <TextField name="designation" required={requiredProfileDetailsFields.designation} />
+                      </FormFieldLabel>
+
+                      <FormFieldLabel label="Title">
+                        <TextField name="title" required={requiredProfileDetailsFields.title} />
+                      </FormFieldLabel>
+
+                      <FormFieldLabel label="Name">
+                        <TextField name="name" required={requiredProfileDetailsFields.name} />
+                      </FormFieldLabel>
+
+                      <FormFieldLabel label="Given Name">
+                        <TextField name="givenName" required={requiredProfileDetailsFields.givenName} />
+                      </FormFieldLabel>
+
+                      <FormFieldLabel label="Middle Name">
+                        <TextField name="middleName" required={requiredProfileDetailsFields.middleName} />
+                      </FormFieldLabel>
+
+                      <FormFieldLabel label="Family Name">
+                        <TextField name="familyName" required={requiredProfileDetailsFields.familyName} />
+                      </FormFieldLabel>
+
+                      <FormFieldLabel label="Timezone">
+                        <SingleChoinceTimezone name="timezone" required={requiredProfileDetailsFields.timezone} />
+                      </FormFieldLabel>
+
+                      <FormFieldLabel label="Phone Number">
+                        <TextField name="phoneNumber" required={requiredProfileDetailsFields.phoneNumber} />
+                      </FormFieldLabel>
+
+                      <FormFieldLabel label="Personal Information Visibility" required={requiredProfileDetailsFields.personalInformationVisibility}>
+                        <SingleChoiceUserPersonalInformationVisibility
+                          rootDataRelay={rootData}
+                          name="personalInformationVisibility"
+                          required={requiredProfileDetailsFields.personalInformationVisibility}
+                        />
+                      </FormFieldLabel>
+                    </StackColumn>
+                  </FormStackColumn>
+                );
+              }}
+            />
+          </Box>
+        )}
+        {activeSection === 'api-keys' && <CustomerApiKeysPanel keys={Array.from(rootData.myApiKeys)} />}
       </StackColumn>
     </Box>
   );

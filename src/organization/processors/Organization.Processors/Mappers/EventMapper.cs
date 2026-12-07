@@ -1,4 +1,4 @@
-﻿using Api.Shared.Services.Models;
+using Api.Shared.Services.Models;
 using Enterprise.Shared;
 using Organization.Shared.Models;
 using Stripe;
@@ -6,9 +6,11 @@ using Customer = Organization.Shared.Models.Customer;
 using CustomerType = Api.Shared.Clients.Events.Skedular.Customer.V1.CustomerType;
 using Event = Api.Shared.Clients.Events.Skedular.Customer.V1.Event;
 using Identity = Organization.Shared.Models.Identity;
+using IdentityKind = Api.Shared.Clients.Events.Skedular.Customer.V1.IdentityKind;
 using OrganizationMember = Organization.Shared.Database.Entities.OrganizationMember;
 using OrganizationOffering = Organization.Shared.Database.Entities.OrganizationOffering;
 using OrganizationStripeConnectAccount = Organization.Shared.Database.Entities.OrganizationStripeConnectAccount;
+
 
 namespace Organization.Processors.Mappers;
 
@@ -72,6 +74,17 @@ public class EventMapper : IEventMapper
                         Id = item.Id,
                         Email = item.Email.ToSafeString(),
                         EmailVerified = item.EmailVerified,
+                        Kind = item.Kind == IdentityKind.ApiKey
+                            ? Shared.Models.IdentityKind.ApiKey
+                            : Shared.Models.IdentityKind.Provider,
+                        ApiKeyCredential = item.Kind == IdentityKind.ApiKey && item.ApiKeyCredential is not null
+                            ? new ApiKeyCredential
+                            {
+                                PublicKeyId = item.ApiKeyCredential.PublicKeyId,
+                                Verifier = item.ApiKeyCredential.Verifier,
+                                ExpiresAt = item.ApiKeyCredential.ExpiresAt?.ToDateTimeOffset(),
+                            }
+                            : null,
                     }),
             ],
         };
@@ -111,6 +124,24 @@ public class EventMapper : IEventMapper
         dest.Id = src.Id;
         dest.Email = src.Email;
         dest.EmailVerified = src.EmailVerified;
+        dest.Kind = src.Kind.ToIdentityKindValue();
+        if (src.ApiKeyCredential is null)
+        {
+            dest.ApiKeyCredential = null;
+        }
+        else
+        {
+            var credential = dest.ApiKeyCredential ?? new Shared.Database.Entities.ApiKeyCredential
+            {
+                IdentityId = src.Id,
+                Identity = dest,
+            };
+            credential.PublicKeyId = src.ApiKeyCredential.PublicKeyId;
+            credential.Verifier = src.ApiKeyCredential.Verifier;
+            credential.ExpiresAt = src.ApiKeyCredential.ExpiresAt;
+            dest.ApiKeyCredential = credential;
+        }
+
         if (customer is not null)
         {
             dest.Customer = customer;
@@ -416,32 +447,32 @@ public class EventMapper : IEventMapper
     private static Shared.Models.OrganizationStripeConnectAccount MapTo(
         OrganizationStripeConnectAccount src,
         Shared.Models.Organization organization) => new()
-        {
-            Id = src.Id,
-            CreatedAt = src.CreatedAt,
-            ModifiedAt = src.ModifiedAt,
-            DeletedAt = src.DeletedAt,
-            IsDefault = src.IsDefault,
-            StripeAccountId = src.StripeAccountId,
-            Name = src.Name,
-            ChargesEnabled = src.ChargesEnabled,
-            PayoutsEnabled = src.PayoutsEnabled,
-            Type = src.Type,
-            Country = src.Country,
-            DefaultCurrency = src.DefaultCurrency,
-            BusinessType = src.BusinessType,
-            Url = src.Url,
-            SupportUrl = src.SupportUrl,
-            CompanyName = src.CompanyName,
-            ContactEmail = src.ContactEmail,
-            ContactPhone = src.ContactPhone,
-            DetailsSubmitted = src.DetailsSubmitted,
-            CapabilitiesCardPayments = src.CapabilitiesCardPayments,
-            CapabilitiesTransfers = src.CapabilitiesTransfers,
-            OnboardingUrl = src.OnboardingUrl,
-            Organization = organization,
-            OrganizationStripeConnectAccountAuthorization = MapTo(src.OrganizationStripeConnectAccountAuthorization),
-        };
+    {
+        Id = src.Id,
+        CreatedAt = src.CreatedAt,
+        ModifiedAt = src.ModifiedAt,
+        DeletedAt = src.DeletedAt,
+        IsDefault = src.IsDefault,
+        StripeAccountId = src.StripeAccountId,
+        Name = src.Name,
+        ChargesEnabled = src.ChargesEnabled,
+        PayoutsEnabled = src.PayoutsEnabled,
+        Type = src.Type,
+        Country = src.Country,
+        DefaultCurrency = src.DefaultCurrency,
+        BusinessType = src.BusinessType,
+        Url = src.Url,
+        SupportUrl = src.SupportUrl,
+        CompanyName = src.CompanyName,
+        ContactEmail = src.ContactEmail,
+        ContactPhone = src.ContactPhone,
+        DetailsSubmitted = src.DetailsSubmitted,
+        CapabilitiesCardPayments = src.CapabilitiesCardPayments,
+        CapabilitiesTransfers = src.CapabilitiesTransfers,
+        OnboardingUrl = src.OnboardingUrl,
+        Organization = organization,
+        OrganizationStripeConnectAccountAuthorization = MapTo(src.OrganizationStripeConnectAccountAuthorization),
+    };
 
     private static OrganizationStripeConnectAccountAuthorization? MapTo(
         Shared.Database.Entities.OrganizationStripeConnectAccountAuthorization? src) =>

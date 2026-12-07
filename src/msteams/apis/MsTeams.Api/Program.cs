@@ -1,4 +1,5 @@
-﻿using Api.Shared.Services;
+using Api.Shared.Services;
+using Api.Shared.Services.Security.ApiKey;
 using Enterprise.Shared;
 using Enterprise.Shared.Cache;
 using Enterprise.Shared.Database.PostgreSql;
@@ -10,6 +11,7 @@ using Enterprise.Shared.Temporal;
 using MsTeams.Api.Grpc;
 using MsTeams.Shared;
 using MsTeams.Shared.Database;
+using MsTeams.Shared.Services.Cache;
 
 namespace MsTeams.Api;
 
@@ -34,6 +36,7 @@ public class Program
             .AddDomainSharedConfigurations(configuration)
             .AddRootLevelSharedServices()
             .AddDomainSharedServices()
+            .AddCustomerApiKeyAuthentication<ICachedCustomerService>()
             .AddDomainSharedMappers()
             .AddMappers()
             .AddRepositoryFactory()
@@ -45,11 +48,12 @@ public class Program
             .AddTemporalClient(configuration, "temporal")
             .AddGrpc();
 
+
         var app = builder
             .Build()
             .UseWebApplicationDefaults<Program>()
-            .UseSso()
-            .UseSecurity();
+            .UseSecurity()
+            .UseSso();
 
         app.MapGrpcService<MsTeamsGrpcService>();
         app.MapGrpcService<MsTeamsGraphqlGrpcService>();

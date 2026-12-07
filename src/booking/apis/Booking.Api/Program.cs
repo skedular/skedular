@@ -1,10 +1,12 @@
 ﻿using Api.Shared.Services;
+using Api.Shared.Services.Security.ApiKey;
 using Booking.Api.GraphQL.Booking;
 using Booking.Api.GraphQL.MarketplaceBookingSubscription;
 using Booking.Api.Grpc;
 using Booking.Api.Services;
 using Booking.Shared;
 using Booking.Shared.Database;
+using Booking.Shared.Services.Cache;
 using Enterprise.Shared;
 using Enterprise.Shared.Accounting;
 using Enterprise.Shared.Cache;
@@ -59,6 +61,7 @@ public class Program
             .AddRootLevelSharedServices()
             .AddXeroServices(configuration)
             .AddDomainSharedServices()
+            .AddCustomerApiKeyAuthentication<ICachedCustomerService>()
             .AddDomainSharedMappers()
             .AddMappers()
             .AddRepositories()
@@ -80,11 +83,12 @@ public class Program
                 [new FakeTokenService(sp.GetRequiredService<IContext>())]);
         }
 
+
         var app = builder
             .Build()
             .UseWebApplicationDefaults<Program>()
-            .UseSso()
-            .UseSecurity();
+            .UseSecurity()
+            .UseSso();
 
         app.MapGrpcService<BookingGrpcService>();
         app.MapGrpcService<BookingGraphqlGrpcService>();

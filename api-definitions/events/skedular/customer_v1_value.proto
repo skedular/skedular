@@ -60,9 +60,23 @@ message Customer {
 }
 
 message Identity {
-  string id            = 1;
-  string email         = 2;
-  bool   emailVerified = 3;
+  string           id               = 1;
+  string           email            = 2;
+  bool             emailVerified    = 3;
+  IdentityKind     kind             = 4;
+  ApiKeyCredential apiKeyCredential = 5;
+}
+
+enum IdentityKind {
+  IdentityKind_Provider = 0;
+  IdentityKind_ApiKey   = 1;
+}
+
+message ApiKeyCredential {
+  string                    publicKeyId = 1;
+  string                    verifier    = 2;
+  google.protobuf.Timestamp expiresAt   = 3;
+  string                    identityId  = 4;
 }
 
 message Settings {

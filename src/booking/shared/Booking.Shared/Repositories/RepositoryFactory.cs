@@ -17,6 +17,7 @@ public interface IRepositoryFactory
     IMarketplacePurchaseHistoryRepository MarketplacePurchaseHistoryRepository { get; }
     ICustomerRepository CustomerRepository { get; }
     IIdentityRepository IdentityRepository { get; }
+    IApiKeyCredentialRepository ApiKeyCredentialRepository { get; }
     IOrganizationRepository OrganizationRepository { get; }
     IOrganizationMemberRepository OrganizationMemberRepository { get; }
     ILocationRepository LocationRepository { get; }
@@ -67,6 +68,7 @@ public class RepositoryFactory : RepositoryFactoryBase<BookingDbContext>, IRepos
         MarketplacePurchaseHistoryRepository = new MarketplacePurchaseHistoryRepository(_dbContext, timeProvider, randomHelper);
         CustomerRepository = new CustomerRepository(_dbContext, timeProvider);
         IdentityRepository = new IdentityRepository(_dbContext, timeProvider);
+        ApiKeyCredentialRepository = new ApiKeyCredentialRepository(_dbContext, timeProvider, randomHelper);
         OrganizationRepository = new OrganizationRepository(_dbContext, timeProvider);
         OrganizationMemberRepository = new OrganizationMemberRepository(_dbContext, timeProvider);
         LocationRepository = new LocationRepository(_dbContext, timeProvider);
@@ -108,6 +110,7 @@ public class RepositoryFactory : RepositoryFactoryBase<BookingDbContext>, IRepos
     public IMarketplacePurchaseHistoryRepository MarketplacePurchaseHistoryRepository { get; }
     public ICustomerRepository CustomerRepository { get; }
     public IIdentityRepository IdentityRepository { get; }
+    public IApiKeyCredentialRepository ApiKeyCredentialRepository { get; }
     public IOrganizationRepository OrganizationRepository { get; }
     public IOrganizationMemberRepository OrganizationMemberRepository { get; }
     public ILocationRepository LocationRepository { get; }

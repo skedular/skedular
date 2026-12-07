@@ -1,4 +1,5 @@
-﻿using Api.Shared.Services;
+using Api.Shared.Services;
+using Api.Shared.Services.Security.ApiKey;
 using Enterprise.Shared;
 using Enterprise.Shared.Accounting;
 using Enterprise.Shared.Cache;
@@ -15,6 +16,7 @@ using Organization.Api.Grpc;
 using Organization.Api.Services;
 using Organization.Shared;
 using Organization.Shared.Database;
+using Organization.Shared.Services.Cache;
 
 namespace Organization.Api;
 
@@ -40,6 +42,7 @@ public class Program
             .AddRootLevelSharedServices()
             .AddXeroServices(configuration)
             .AddDomainSharedServices()
+            .AddCustomerApiKeyAuthentication<ICachedCustomerService>()
             .AddDomainSharedMappers()
             .AddMappers()
             .AddRepositoryFactory()
@@ -60,11 +63,12 @@ public class Program
                 [new FakeTokenService(sp.GetRequiredService<IContext>())]);
         }
 
+
         var app = builder
             .Build()
             .UseWebApplicationDefaults<Program>()
-            .UseSso()
-            .UseSecurity();
+            .UseSecurity()
+            .UseSso();
 
         app.MapGrpcService<OrganizationGrpcService>();
         app.MapGrpcService<OrganizationGraphqlGrpcService>();

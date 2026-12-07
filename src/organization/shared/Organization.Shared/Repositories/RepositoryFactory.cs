@@ -1,4 +1,5 @@
 ﻿using Enterprise.Shared.Database;
+using Enterprise.Shared.Random;
 using Microsoft.EntityFrameworkCore;
 using Organization.Shared.Database;
 using TimeProvider = System.TimeProvider;
@@ -17,6 +18,7 @@ public interface IRepositoryFactory
     IDailyBookingCountRecordingRepository DailyBookingCountRecordingRepository { get; }
     IDailyMemberCountRecordingRepository DailyMemberCountRecordingRepository { get; }
     IIdentityRepository IdentityRepository { get; }
+    IApiKeyCredentialRepository ApiKeyCredentialRepository { get; }
     IIndustryMainCategoryRepository IndustryMainCategoryRepository { get; }
     IIndustrySubCategoryRepository IndustrySubCategoryRepository { get; }
     IOrganizationMemberRepository OrganizationMemberRepository { get; }
@@ -41,7 +43,7 @@ public interface IRepositoryFactory
 
 public class RepositoryFactory : RepositoryFactoryBase<OrganizationDbContext>, IRepositoryFactory
 {
-    public RepositoryFactory(IDbContextFactory<OrganizationDbContext> dbContextFactory, TimeProvider timeProvider)
+    public RepositoryFactory(IDbContextFactory<OrganizationDbContext> dbContextFactory, TimeProvider timeProvider, IRandomHelper randomHelper)
     {
         _dbContext = dbContextFactory.CreateDbContext();
 
@@ -53,6 +55,7 @@ public class RepositoryFactory : RepositoryFactoryBase<OrganizationDbContext>, I
         DailyBookingCountRecordingRepository = new DailyBookingCountRecordingRepository(_dbContext, timeProvider);
         DailyMemberCountRecordingRepository = new DailyMemberCountRecordingRepository(_dbContext, timeProvider);
         IdentityRepository = new IdentityRepository(_dbContext, timeProvider);
+        ApiKeyCredentialRepository = new ApiKeyCredentialRepository(_dbContext, timeProvider, randomHelper);
         IndustryMainCategoryRepository = new IndustryMainCategoryRepository(_dbContext, timeProvider);
         IndustrySubCategoryRepository = new IndustrySubCategoryRepository(_dbContext, timeProvider);
         OrganizationMemberRepository = new OrganizationMemberRepository(_dbContext, timeProvider);
@@ -84,6 +87,7 @@ public class RepositoryFactory : RepositoryFactoryBase<OrganizationDbContext>, I
     public IDailyBookingCountRecordingRepository DailyBookingCountRecordingRepository { get; }
     public IDailyMemberCountRecordingRepository DailyMemberCountRecordingRepository { get; }
     public IIdentityRepository IdentityRepository { get; }
+    public IApiKeyCredentialRepository ApiKeyCredentialRepository { get; }
     public IIndustryMainCategoryRepository IndustryMainCategoryRepository { get; }
     public IIndustrySubCategoryRepository IndustrySubCategoryRepository { get; }
     public IOrganizationMemberRepository OrganizationMemberRepository { get; }

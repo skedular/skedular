@@ -1,17 +1,21 @@
-﻿using Api.Shared.Services;
+using Api.Shared.Services;
+using Api.Shared.Services.Security.ApiKey;
 using Enterprise.Shared.Configurations;
 using Enterprise.Shared.Context;
+using Enterprise.Shared.Security.ApiKey;
 using Marketplace.Shared.Database.Entities;
 using Marketplace.Shared.Repositories;
 using Microsoft.Extensions.Caching.Hybrid;
 
 namespace Marketplace.Shared.Services.Cache;
 
-public interface ICachedCustomerService
+public interface ICachedCustomerService : IApiKeyCredentialLookup
 {
     ValueTask<bool> DoesCustomerExistAsync(CancellationToken cancellationToken);
     ValueTask<Customer?> GetByIdAsync(string id, CancellationToken cancellationToken);
     ValueTask RemoveAsync(IReadOnlyList<Customer> customers, CancellationToken cancellationToken);
+    ValueTask RemoveByVerifiableTokenAsync(string verifiableToken, CancellationToken cancellationToken);
+    ValueTask RemoveApiKeyCredentialAsync(string publicKeyId, CancellationToken cancellationToken);
 }
 
 public class CachedCustomerService(
@@ -66,6 +70,35 @@ public class CachedCustomerService(
         }
     }
 
+    public async ValueTask<ApiKeyAuthenticationCredential?> GetApiKeyCredentialAsync(string publicKeyId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await hybridCache.GetOrCreateAsync(
+                CreateApiKeyCacheKey(publicKeyId),
+                async ct =>
+                {
+                    var credential = await repositoryFactory.ApiKeyCredentialRepository.GetByPublicKeyIdAsync(publicKeyId, ct)
+                                     ?? throw new CustomerNotFound();
+                    return new ApiKeyAuthenticationCredential(
+                        credential.Identity.Customer.Id,
+                        credential.IdentityId,
+                        credential.Verifier,
+                        credential.ExpiresAt,
+                        credential.Identity.Customer.DeletedAt.HasValue);
+                },
+                ApiKeyAuthenticationCachePolicy.CreateEntryOptions(),
+                cancellationToken: cancellationToken);
+        }
+        catch (CustomerNotFound)
+        {
+            return null;
+        }
+    }
+
+    public ValueTask RemoveApiKeyCredentialAsync(string publicKeyId, CancellationToken cancellationToken) =>
+        hybridCache.RemoveAsync(CreateApiKeyCacheKey(publicKeyId), cancellationToken);
+
     public async ValueTask RemoveAsync(IReadOnlyList<Customer> customers, CancellationToken cancellationToken)
     {
         foreach (var item in customers)
@@ -75,15 +108,25 @@ public class CachedCustomerService(
             foreach (var identity in item.Identities)
             {
                 await RemoveByVerifiableTokenAsync(identity.Id, cancellationToken);
+                if (identity.ApiKeyCredential is not null)
+                {
+                    await RemoveApiKeyCredentialAsync(identity.ApiKeyCredential.PublicKeyId, cancellationToken);
+                }
             }
         }
     }
 
+    public async ValueTask RemoveByVerifiableTokenAsync(string verifiableToken, CancellationToken cancellationToken)
+    {
+        await hybridCache.RemoveAsync(CreateKeyByVerifiableToken(verifiableToken), cancellationToken);
+        await hybridCache.RemoveAsync(CreateKeyByAnyVerifiableToken(verifiableToken), cancellationToken);
+    }
+
+    private string CreateApiKeyCacheKey(string publicKeyId) =>
+        $"{applicationConfiguration.Environment}:{applicationConfiguration.Domain}:customer-api-key:{publicKeyId}";
+
     public async ValueTask RemoveByIdAsync(string id, CancellationToken cancellationToken) =>
         await hybridCache.RemoveAsync(CreateKeyById(id), cancellationToken);
-
-    private async ValueTask RemoveByVerifiableTokenAsync(string verifiableToken, CancellationToken cancellationToken) =>
-        await hybridCache.RemoveAsync(CreateKeyByVerifiableToken(verifiableToken), cancellationToken);
 
     private string CreateKeyById(string id) => $"{applicationConfiguration.Environment}:{applicationConfiguration.Domain}:customer-id:{id}";
 

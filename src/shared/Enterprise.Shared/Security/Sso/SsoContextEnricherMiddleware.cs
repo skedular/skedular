@@ -23,6 +23,12 @@ public class SsoContextEnricherMiddleware(
 {
     public async Task InvokeAsync(HttpContext httpContext, IContext context)
     {
+        if (context.GetAuthenticationMethod() == RequestAuthenticationMethod.ApiKey)
+        {
+            await next(httpContext);
+            return;
+        }
+
         if (!httpContext.Request.Headers.ContainsKey(Constants.OrganizationSsoCookieHeader))
         {
             await next(httpContext);

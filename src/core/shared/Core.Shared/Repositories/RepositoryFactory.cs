@@ -1,5 +1,6 @@
 ﻿using Core.Shared.Database;
 using Enterprise.Shared.Database;
+using Enterprise.Shared.Random;
 using Microsoft.EntityFrameworkCore;
 
 namespace Core.Shared.Repositories;
@@ -10,6 +11,7 @@ public interface IRepositoryFactory
     IUnitOfWork UnitOfWork { get; }
     ICustomerRepository CustomerRepository { get; }
     IIdentityRepository IdentityRepository { get; }
+    IApiKeyCredentialRepository ApiKeyCredentialRepository { get; }
     ICdnFileRepository CdnFileRepository { get; }
     IPrivateFileRepository PrivateFileRepository { get; }
     IOrganizationRepository OrganizationRepository { get; }
@@ -19,12 +21,13 @@ public interface IRepositoryFactory
 
 public class RepositoryFactory : RepositoryFactoryBase<CoreDbContext>, IRepositoryFactory
 {
-    public RepositoryFactory(IDbContextFactory<CoreDbContext> dbContextFactory, TimeProvider timeProvider)
+    public RepositoryFactory(IDbContextFactory<CoreDbContext> dbContextFactory, TimeProvider timeProvider, IRandomHelper randomHelper)
     {
         _dbContext = dbContextFactory.CreateDbContext();
 
         CustomerRepository = new CustomerRepository(_dbContext, timeProvider);
         IdentityRepository = new IdentityRepository(_dbContext, timeProvider);
+        ApiKeyCredentialRepository = new ApiKeyCredentialRepository(_dbContext, timeProvider, randomHelper);
         CdnFileRepository = new CdnFileRepository(_dbContext, timeProvider);
         PrivateFileRepository = new PrivateFileRepository(_dbContext, timeProvider);
         OrganizationRepository = new OrganizationRepository(_dbContext, timeProvider);
@@ -34,6 +37,7 @@ public class RepositoryFactory : RepositoryFactoryBase<CoreDbContext>, IReposito
 
     public ICustomerRepository CustomerRepository { get; }
     public IIdentityRepository IdentityRepository { get; }
+    public IApiKeyCredentialRepository ApiKeyCredentialRepository { get; }
     public ICdnFileRepository CdnFileRepository { get; }
     public IPrivateFileRepository PrivateFileRepository { get; }
     public IOrganizationRepository OrganizationRepository { get; }

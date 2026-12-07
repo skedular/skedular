@@ -12,6 +12,7 @@ using Booking.Shared;
 using Booking.Shared.Database;
 using Enterprise.Shared;
 using Enterprise.Shared.Accounting;
+using Enterprise.Shared.Cache;
 using Enterprise.Shared.Configurations;
 using Enterprise.Shared.Context;
 using Enterprise.Shared.Database.PostgreSql;
@@ -58,6 +59,7 @@ public class Startup
         var kafkaConnectionString = distributedApp.GetConnectionStringAsync("kafka").Result;
         var bookingDbConnectionString = distributedApp.GetConnectionStringAsync("bookingdb").Result;
         var temporalConnectionString = distributedApp.GetConnectionStringAsync("temporal").Result;
+        var redisConnectionString = distributedApp.GetConnectionStringAsync("redis").Result;
         var schemaRegistryEndpoint = distributedApp.GetEndpoint("redpanda", "schema-registry").ToString();
 #pragma warning restore CA2012
 #pragma warning restore VSTHRD002
@@ -76,10 +78,12 @@ public class Startup
         var configuration = new ConfigurationBuilder().BuildConfig<Startup>(environment.EnvironmentName);
         configuration["Stripe:SecretKey"] = configuration["Stripe:SecretKey"] ?? "sk_test_integration";
         configuration["Kafka:SchemaRegistry:Url"] = schemaRegistryEndpoint;
+        configuration["ConnectionStrings:redis"] = redisConnectionString;
         configuration["OpenTelemetry:MeterProviderName"] = "skedular.integration-tests";
         services.AddSingleton(
             configuration.GetSection(ApplicationConfiguration.Key).Get<ApplicationConfiguration>() ??
             new ApplicationConfiguration());
+        services.AddSingleton<IConfiguration>(configuration);
         services.AddHttpContextAccessor();
         services.AddSingleton<IContext, Context>();
         services.AddSingleton<IActivityAccessor, ActivityAccessor>();
@@ -108,6 +112,7 @@ public class Startup
             },
         });
         services.AddTemporalOutboxService();
+        services.AddRedis(configuration, "redis");
         services.AddHybridCache();
         services.AddSingleton<IGraphQlTopicEventSender, NoOpGraphQlTopicEventSender>();
         services.AddSingleton<IStringEncryptionAlgorithm, StringEncryptionAlgorithm>();

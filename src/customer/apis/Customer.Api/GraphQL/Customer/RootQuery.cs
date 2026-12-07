@@ -2,6 +2,7 @@
 using Api.Shared.Services.Models;
 using Customer.Api.Mappers;
 using Customer.Api.Services;
+using Customer.Shared.Services;
 using HotChocolate;
 using HotChocolate.Types;
 using HotChocolate.Types.Composite;
@@ -53,4 +54,11 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
             return null;
         }
     }
+
+    [UseResolverScope]
+    public async Task<IReadOnlyList<CustomerApiKey>> MyApiKeysAsync(
+        [Service]
+        ICustomerApiKeyService apiKeyService,
+        CancellationToken cancellationToken) =>
+        (await apiKeyService.GetMyApiKeysAsync(cancellationToken)).Select(CustomerApiKey.Map).ToArray();
 }

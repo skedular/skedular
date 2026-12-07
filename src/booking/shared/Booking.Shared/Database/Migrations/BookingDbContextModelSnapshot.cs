@@ -19,7 +19,7 @@ partial class BookingDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261201095818_ScopeStripePriceUniquenessToStripeProduct";
+    public override string LastMigrationId => "20261205223952_AddCustomerApiKeyCredentials";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -360,6 +360,63 @@ partial class BookingDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("AccountingPaymentEvent");
+            });
+
+        modelBuilder.Entity("Booking.Shared.Database.Entities.ApiKeyCredential", b =>
+            {
+                b.Property<string>("Id")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<uint>("EntityFrameworkVersion")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
+
+                b.Property<DateTimeOffset?>("EventRaisedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("IdentityId")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<DateTimeOffset?>("ModifiedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("PublicKeyId")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("Verifier")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CreatedAt");
+
+                b.HasIndex("IdentityId")
+                    .IsUnique();
+
+                b.HasIndex("ModifiedAt");
+
+                b.HasIndex("PublicKeyId")
+                    .IsUnique();
+
+                b.HasIndex("Verifier")
+                    .IsUnique();
+
+                b.ToTable("ApiKeyCredential");
             });
 
         modelBuilder.Entity("Booking.Shared.Database.Entities.Booking", b =>
@@ -955,6 +1012,13 @@ partial class BookingDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset?>("EventRaisedAt")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasDefaultValue("PROVIDER");
+
                 b.Property<DateTimeOffset?>("ModifiedAt")
                     .HasColumnType("timestamp with time zone");
 
@@ -967,6 +1031,8 @@ partial class BookingDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("Email");
 
                 b.HasIndex("EmailVerified");
+
+                b.HasIndex("Kind");
 
                 b.HasIndex("ModifiedAt");
 
@@ -4217,6 +4283,17 @@ partial class BookingDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Organization");
             });
 
+        modelBuilder.Entity("Booking.Shared.Database.Entities.ApiKeyCredential", b =>
+            {
+                b.HasOne("Booking.Shared.Database.Entities.Identity", "Identity")
+                    .WithOne("ApiKeyCredential")
+                    .HasForeignKey("Booking.Shared.Database.Entities.ApiKeyCredential", "IdentityId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Identity");
+            });
+
         modelBuilder.Entity("Booking.Shared.Database.Entities.Booking", b =>
             {
                 b.HasOne("Booking.Shared.Database.Entities.CreditLedgerEntry", "ConsumingCreditLedgerEntry")
@@ -5286,6 +5363,11 @@ partial class BookingDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("MarketplaceBookings");
 
                 b.Navigation("RefundLinks");
+            });
+
+        modelBuilder.Entity("Booking.Shared.Database.Entities.Identity", b =>
+            {
+                b.Navigation("ApiKeyCredential");
             });
 
         modelBuilder.Entity("Booking.Shared.Database.Entities.Location", b =>

@@ -1,5 +1,7 @@
+'use client';
+
 import { RelayError, toRootError, useIntegratedPlatform } from '@skedular/shared';
-import { NoOrganizationAppBar } from '@/components/appBar';
+import NoOrganizationAppBar from '@/components/appBar/no-organization-app-bar';
 import { SignOutIcon } from '@/components/icons';
 import { getRootLink, getSignOutReturnToLink, getWelcomeLink } from '@/components/links';
 import { Loading } from '@/components/loading';
@@ -83,7 +85,15 @@ const NoOrganizationRootShell = ({ queryReference, children, onReloadRequired, h
 
   if (reloadCount === maxRetryAttemptsToReload) {
     return (
-      <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          alignItems: 'center',
+          minHeight: '100vh',
+        }}
+      >
         <SmallHeadingIconTypography label="There was an issue activating your account. Kindly sign out and then sign back in to resolve the problem." />
         <Button variant="contained" startIcon={<SignOutIcon />} onClick={handleSignOutClick}>
           Sign out

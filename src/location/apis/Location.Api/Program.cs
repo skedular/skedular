@@ -1,4 +1,5 @@
-﻿using Api.Shared.Services;
+using Api.Shared.Services;
+using Api.Shared.Services.Security.ApiKey;
 using Enterprise.Shared;
 using Enterprise.Shared.Cache;
 using Enterprise.Shared.Context;
@@ -13,6 +14,7 @@ using Location.Api.Grpc;
 using Location.Api.Services;
 using Location.Shared;
 using Location.Shared.Database;
+using Location.Shared.Services.Cache;
 
 namespace Location.Api;
 
@@ -37,6 +39,7 @@ public class Program
             .AddDomainSharedConfigurations(configuration)
             .AddRootLevelSharedServices()
             .AddDomainSharedServices()
+            .AddCustomerApiKeyAuthentication<ICachedCustomerService>()
             .AddDomainSharedMappers()
             .AddMappers()
             .AddRepositoryFactory()
@@ -58,11 +61,12 @@ public class Program
                 [new FakeTokenService(sp.GetRequiredService<IContext>())]);
         }
 
+
         var app = builder
             .Build()
             .UseWebApplicationDefaults<Program>()
-            .UseSso()
-            .UseSecurity();
+            .UseSecurity()
+            .UseSso();
 
         app.MapGrpcService<LocationGrpcService>();
         app.MapGrpcService<LocationGraphqlGrpcService>();

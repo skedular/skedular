@@ -1,4 +1,5 @@
 ﻿using Enterprise.Shared.Database;
+using Enterprise.Shared.Random;
 using Microsoft.EntityFrameworkCore;
 using Slack.Shared.Database;
 
@@ -10,6 +11,7 @@ public interface IRepositoryFactory
     IUnitOfWork UnitOfWork { get; }
     ICustomerRepository CustomerRepository { get; }
     IIdentityRepository IdentityRepository { get; }
+    IApiKeyCredentialRepository ApiKeyCredentialRepository { get; }
     ILocationRepository LocationRepository { get; }
     IOrganizationRepository OrganizationRepository { get; }
     IOrganizationMemberRepository OrganizationMemberRepository { get; }
@@ -22,12 +24,13 @@ public interface IRepositoryFactory
 
 public class RepositoryFactory : RepositoryFactoryBase<SlackDbContext>, IRepositoryFactory
 {
-    public RepositoryFactory(IDbContextFactory<SlackDbContext> dbContextFactory, TimeProvider timeProvider)
+    public RepositoryFactory(IDbContextFactory<SlackDbContext> dbContextFactory, TimeProvider timeProvider, IRandomHelper randomHelper)
     {
         _dbContext = dbContextFactory.CreateDbContext();
 
         CustomerRepository = new CustomerRepository(_dbContext, timeProvider);
         IdentityRepository = new IdentityRepository(_dbContext, timeProvider);
+        ApiKeyCredentialRepository = new ApiKeyCredentialRepository(_dbContext, timeProvider, randomHelper);
         LocationRepository = new LocationRepository(_dbContext, timeProvider);
         OrganizationRepository = new OrganizationRepository(_dbContext, timeProvider);
         OrganizationMemberRepository = new OrganizationMemberRepository(_dbContext, timeProvider);
@@ -40,6 +43,7 @@ public class RepositoryFactory : RepositoryFactoryBase<SlackDbContext>, IReposit
 
     public ICustomerRepository CustomerRepository { get; }
     public IIdentityRepository IdentityRepository { get; }
+    public IApiKeyCredentialRepository ApiKeyCredentialRepository { get; }
     public ILocationRepository LocationRepository { get; }
     public IOrganizationRepository OrganizationRepository { get; }
     public IOrganizationMemberRepository OrganizationMemberRepository { get; }

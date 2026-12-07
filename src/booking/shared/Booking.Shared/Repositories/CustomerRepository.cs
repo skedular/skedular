@@ -1,4 +1,4 @@
-﻿using Booking.Shared.Database;
+using Booking.Shared.Database;
 using Booking.Shared.Database.Entities;
 using Enterprise.Shared.Database;
 using Enterprise.Shared.Database.PostgreSql;
@@ -28,6 +28,7 @@ public static class CustomerExtensions
         public IIncludableQueryable<Customer, Organization?> AddDependentObjects(bool isTracked, bool includeActiveItemsOnly) =>
             (isTracked ? originalQuery.AsTracking() : originalQuery.AsNoTrackingWithIdentityResolution())
             .Include(query => query.Identities)
+            .ThenInclude(identity => identity.ApiKeyCredential)
             .Include(query => query.DefaultOrganization)
             .Include(query => query.PreferredLocations.Where(location => !includeActiveItemsOnly || !location.DeletedAt.HasValue))
             .ThenInclude(query => query.Organization)

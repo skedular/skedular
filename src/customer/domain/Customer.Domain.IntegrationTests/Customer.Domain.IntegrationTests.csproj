@@ -58,5 +58,8 @@
         <GraphQL Update="Api/GraphQL/UpdateMyCustomerPatchSave.graphql">
             <Generator>MSBuild:GenerateGraphQLCode</Generator>
         </GraphQL>
+        <GraphQL Update="Api/GraphQL/MyApiKeys.graphql">
+            <Generator>MSBuild:GenerateGraphQLCode</Generator>
+        </GraphQL>
     </ItemGroup>
 </Project>

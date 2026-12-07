@@ -1,4 +1,4 @@
-﻿using Enterprise.Shared.Database;
+using Enterprise.Shared.Database;
 using Enterprise.Shared.Database.PostgreSql;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
@@ -28,6 +28,7 @@ public static class CustomerExtensions
         public IIncludableQueryable<Customer, Database.Entities.Organization?> AddDependentObjects(bool isTracked) =>
             (isTracked ? originalQuery.AsTracking() : originalQuery.AsNoTrackingWithIdentityResolution())
             .Include(query => query.Identities)
+            .ThenInclude(identity => identity.ApiKeyCredential)
             .Include(query => query.OrganizationMembers)
             .ThenInclude(query => query.Organization)
             .Include(query => query.JoinInvitationsCreatedBy)

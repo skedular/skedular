@@ -1,4 +1,4 @@
-﻿using Api.Shared.Services.Models;
+using Api.Shared.Services.Models;
 using Enterprise.Shared.Models;
 
 namespace Slack.Shared.Models;
@@ -6,6 +6,8 @@ namespace Slack.Shared.Models;
 public class Identity : ReplicatedModelBase, IIdentityDetails
 {
     public Customer Customer { get; set; } = new();
+    public IdentityKind Kind { get; set; } = IdentityKind.Provider;
+    public ApiKeyCredential? ApiKeyCredential { get; set; }
     public string? Email { get; set; }
     public bool? EmailVerified { get; set; }
 }

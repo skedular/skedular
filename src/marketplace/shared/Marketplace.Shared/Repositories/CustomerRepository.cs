@@ -1,9 +1,8 @@
-﻿using Enterprise.Shared.Database;
+using Enterprise.Shared.Database;
 using Enterprise.Shared.Database.PostgreSql;
 using Marketplace.Shared.Database;
 using Marketplace.Shared.Database.Entities;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Query;
 
 namespace Marketplace.Shared.Repositories;
 
@@ -21,10 +20,11 @@ public static class CustomerExtensions
 {
     extension(IQueryable<Customer> originalQuery)
     {
-        public IIncludableQueryable<Customer, ICollection<Identity>> AddDependentObjects(bool isTracked) =>
+        public IQueryable<Customer> AddDependentObjects(bool isTracked) =>
             (isTracked ? originalQuery.AsTracking() : originalQuery.AsNoTrackingWithIdentityResolution())
             .AsSingleQuery()
-            .Include(query => query.Identities);
+            .Include(query => query.Identities)
+            .ThenInclude(identity => identity.ApiKeyCredential);
     }
 }
 

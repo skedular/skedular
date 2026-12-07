@@ -14,6 +14,7 @@ public class CustomerDbContext(DbContextOptions<CustomerDbContext> options, Cust
     public DbSet<Entities.Customer> Customer { get; set; }
     public DbSet<CustomerFeedback> CustomerFeedback { get; set; }
     public DbSet<Identity> Identity { get; set; }
+    public DbSet<ApiKeyCredential> ApiKeyCredential { get; set; }
     public DbSet<Location> Location { get; set; }
     public DbSet<Organization> Organization { get; set; }
     public DbSet<OrganizationTag> OrganizationTag { get; set; }

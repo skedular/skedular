@@ -19,7 +19,7 @@ namespace Customer.Processors.Mappers;
 public interface IEventMapper
 {
     Organization MapTo(Event src);
-    Location MapTo(Api.Shared.Clients.Events.Skedular.Location.V1.Event src);
+    Location MapTo(global::Api.Shared.Clients.Events.Skedular.Location.V1.Event src);
     Shared.Models.Customer? MapTo(Shared.Database.Entities.Customer? src);
     Shared.Database.Entities.Organization MergeToEntity(Organization src, Shared.Database.Entities.Organization dest);
 
@@ -73,9 +73,9 @@ public class EventMapper : IEventMapper
             CustomDomain = string.IsNullOrWhiteSpace(organizationAfterState.CustomDomain) ? null : organizationAfterState.CustomDomain,
             Type = organizationAfterState.Type switch
             {
-                OrganizationType.Private => Api.Shared.Services.Models.OrganizationType.Private,
-                OrganizationType.Marketplace => Api.Shared.Services.Models.OrganizationType.Marketplace,
-                OrganizationType.Host => Api.Shared.Services.Models.OrganizationType.Host,
+                OrganizationType.Private => global::Api.Shared.Services.Models.OrganizationType.Private,
+                OrganizationType.Marketplace => global::Api.Shared.Services.Models.OrganizationType.Marketplace,
+                OrganizationType.Host => global::Api.Shared.Services.Models.OrganizationType.Host,
                 _ => throw new ArgumentOutOfRangeException(nameof(organizationAfterState.Type), organizationAfterState.Type,
                     $"Unexpected value for {nameof(organizationAfterState.Type)}: {organizationAfterState.Type}. Update enum mapping or caller input."),
             },
@@ -90,16 +90,16 @@ public class EventMapper : IEventMapper
                 EventRaisedAt = eventRaisedAt,
                 Role = item.Role switch
                 {
-                    OrganizationMemberRole.Owner => Api.Shared.Services.Models.OrganizationMemberRole.Owner,
-                    OrganizationMemberRole.Administrator => Api.Shared.Services.Models.OrganizationMemberRole.Administrator,
-                    OrganizationMemberRole.Member => Api.Shared.Services.Models.OrganizationMemberRole.Member,
+                    OrganizationMemberRole.Owner => global::Api.Shared.Services.Models.OrganizationMemberRole.Owner,
+                    OrganizationMemberRole.Administrator => global::Api.Shared.Services.Models.OrganizationMemberRole.Administrator,
+                    OrganizationMemberRole.Member => global::Api.Shared.Services.Models.OrganizationMemberRole.Member,
                     _ => throw new ArgumentOutOfRangeException(nameof(item.Role), item.Role,
                         $"Unexpected value for {nameof(item.Role)}: {item.Role}. Update enum mapping or caller input."),
                 },
                 Status = item.Status switch
                 {
-                    OrganizationMemberStatus.Active => Api.Shared.Services.Models.OrganizationMemberStatus.Active,
-                    OrganizationMemberStatus.Inactive => Api.Shared.Services.Models.OrganizationMemberStatus.Inactive,
+                    OrganizationMemberStatus.Active => global::Api.Shared.Services.Models.OrganizationMemberStatus.Active,
+                    OrganizationMemberStatus.Inactive => global::Api.Shared.Services.Models.OrganizationMemberStatus.Inactive,
                     _ => throw new ArgumentOutOfRangeException(nameof(item.Status), item.Status,
                         $"Unexpected value for {nameof(item.Status)}: {item.Status}. Update enum mapping or caller input."),
                 },
@@ -140,7 +140,7 @@ public class EventMapper : IEventMapper
         return organization;
     }
 
-    public Location MapTo(Api.Shared.Clients.Events.Skedular.Location.V1.Event src)
+    public Location MapTo(global::Api.Shared.Clients.Events.Skedular.Location.V1.Event src)
     {
         var locationAfterState = src.Data.Location;
         var deletedAt = locationAfterState.DeletedAt?.ToDateTimeOffset();
@@ -157,8 +157,8 @@ public class EventMapper : IEventMapper
             },
             Type = locationAfterState.Type switch
             {
-                LocationType.Private => Api.Shared.Services.Models.LocationType.Private,
-                LocationType.Marketplace => Api.Shared.Services.Models.LocationType.Marketplace,
+                LocationType.Private => global::Api.Shared.Services.Models.LocationType.Private,
+                LocationType.Marketplace => global::Api.Shared.Services.Models.LocationType.Marketplace,
                 _ => throw new ArgumentOutOfRangeException(nameof(locationAfterState.Type), locationAfterState.Type,
                     $"Unexpected value for {nameof(locationAfterState.Type)}: {locationAfterState.Type}. Update enum mapping or caller input."),
             },

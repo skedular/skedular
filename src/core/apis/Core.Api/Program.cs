@@ -1,7 +1,9 @@
-﻿using Api.Shared.Services;
+using Api.Shared.Services;
+using Api.Shared.Services.Security.ApiKey;
 using Core.Api.Grpc;
 using Core.Shared;
 using Core.Shared.Database;
+using Core.Shared.Services.Cache;
 using Enterprise.Shared;
 using Enterprise.Shared.Cache;
 using Enterprise.Shared.Database.PostgreSql;
@@ -35,6 +37,7 @@ public class Program
             .AddDomainSharedConfigurations(configuration)
             .AddRootLevelSharedServices()
             .AddDomainSharedServices()
+            .AddCustomerApiKeyAuthentication<ICachedCustomerService>()
             .AddDomainSharedMappers()
             .AddMappers()
             .AddRepositoryFactory()
@@ -45,11 +48,12 @@ public class Program
             .AddGrpcServices(configuration)
             .AddGrpc();
 
+
         var app = builder
             .Build()
             .UseWebApplicationDefaults<Program>()
-            .UseSso()
-            .UseSecurity();
+            .UseSecurity()
+            .UseSso();
 
         app.MapGrpcService<CoreGrpcService>();
         app.MapGrpcService<CoreGraphqlGrpcService>();

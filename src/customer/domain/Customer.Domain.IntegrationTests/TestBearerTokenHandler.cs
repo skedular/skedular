@@ -6,7 +6,8 @@ public class TestBearerTokenHandler : DelegatingHandler
 {
     private static readonly AsyncLocal<string?> CurrentToken = new();
 
-    public static void SetToken(string token) => CurrentToken.Value = token;
+    public static void SetToken(string token, string scheme = "Bearer") =>
+        CurrentToken.Value = $"{scheme} {token}";
 
     public static void ClearToken() => CurrentToken.Value = null;
 
@@ -14,7 +15,8 @@ public class TestBearerTokenHandler : DelegatingHandler
     {
         if (CurrentToken.Value is not null)
         {
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", CurrentToken.Value);
+            var authorization = CurrentToken.Value.Split(' ', 2);
+            request.Headers.Authorization = new AuthenticationHeaderValue(authorization[0], authorization[1]);
         }
 
         return base.SendAsync(request, cancellationToken);

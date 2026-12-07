@@ -1,10 +1,11 @@
-﻿using Api.Shared.Clients.Events.Skedular.Customer.V1;
+using Api.Shared.Clients.Events.Skedular.Customer.V1;
 using Enterprise.Shared.Messaging;
 using Slack.Processors.Mappers;
 using Slack.Shared.Publishers;
 using Slack.Shared.Repositories;
 using Slack.Shared.Services.Cache;
 using Customer = Slack.Shared.Models.Customer;
+using Identity = Slack.Shared.Database.Entities.Identity;
 using Type = Api.Shared.Clients.Events.Skedular.Customer.V1.Type;
 
 namespace Slack.Processors.Subscribers;
@@ -66,6 +67,15 @@ public class CustomerSubscriber(
         Shared.Database.Entities.Customer existingCustomer,
         CancellationToken cancellationToken)
     {
+        var removedIdentityIds = existingCustomer.Identities
+            .Where(identity => customer.Identities.All(item => item.Id != identity.Id))
+            .Select(identity => identity.Id)
+            .ToArray();
+        var removedApiKeyPublicIds = existingCustomer.Identities
+            .Where(identity => identity.ApiKeyCredential is not null &&
+                               customer.Identities.All(item => item.Id != identity.Id || item.ApiKeyCredential is null))
+            .Select(identity => identity.ApiKeyCredential!.PublicKeyId)
+            .ToArray();
         _ = RebuildIdentities(customer, existingCustomer);
         existingCustomer =
             repositoryFactory.CustomerRepository.Update(eventMapper.MergeToEntity(customer, existingCustomer, existingCustomer.Identities));
@@ -73,6 +83,15 @@ public class CustomerSubscriber(
         await repositoryFactory.UnitOfWork.SaveChangesAsync(cancellationToken);
 
         await cachedCustomerService.RemoveAsync([existingCustomer], cancellationToken);
+        foreach (var removedIdentityId in removedIdentityIds)
+        {
+            await cachedCustomerService.RemoveByVerifiableTokenAsync(removedIdentityId, cancellationToken);
+        }
+
+        foreach (var publicKeyId in removedApiKeyPublicIds)
+        {
+            await cachedCustomerService.RemoveApiKeyCredentialAsync(publicKeyId, cancellationToken);
+        }
     }
 
     private async Task HandleCustomerDeletedEventAsync(Shared.Database.Entities.Customer existingCustomer, CancellationToken cancellationToken)
@@ -86,17 +105,48 @@ public class CustomerSubscriber(
     private Shared.Database.Entities.Customer RebuildIdentities(Customer customer, Shared.Database.Entities.Customer existingCustomer)
     {
         var itemsToRemove = existingCustomer.Identities.Where(identity => customer.Identities.All(item => item.Id != identity.Id)).ToList();
-        var updatedItems = existingCustomer.Identities
-            .Where(identity => customer.Identities.Any(item => item.Id == identity.Id))
-            .Select(identity => repositoryFactory.IdentityRepository.Update(eventMapper.MergeToEntity(
-                customer.Identities.First(item => item.Id == identity.Id),
-                identity,
-                existingCustomer)))
+        var credentialsToRemove = itemsToRemove
+            .Where(identity => identity.ApiKeyCredential is not null)
+            .Select(identity => identity.ApiKeyCredential!)
             .ToList();
-        var addedItems = customer.Identities
-            .Where(identity => existingCustomer.Identities.All(item => item.Id != identity.Id))
-            .Select(identity => repositoryFactory.IdentityRepository.Add(eventMapper.MapToEntity(identity, existingCustomer)))
-            .ToList();
+        repositoryFactory.ApiKeyCredentialRepository.RemoveRange(credentialsToRemove);
+
+        var updatedItems = new List<Identity>();
+        foreach (var identity in existingCustomer.Identities.Where(identity => customer.Identities.Any(item => item.Id == identity.Id)))
+        {
+            var existingCredential = identity.ApiKeyCredential;
+            var source = customer.Identities.First(item => item.Id == identity.Id);
+            var mergedIdentity = eventMapper.MergeToEntity(source, identity, existingCustomer);
+            if (mergedIdentity.ApiKeyCredential is null)
+            {
+                if (existingCredential is not null)
+                {
+                    repositoryFactory.ApiKeyCredentialRepository.RemoveRange([existingCredential]);
+                }
+            }
+            else if (existingCredential is null)
+            {
+                repositoryFactory.ApiKeyCredentialRepository.Add(mergedIdentity.ApiKeyCredential);
+            }
+            else
+            {
+                repositoryFactory.ApiKeyCredentialRepository.Update(mergedIdentity.ApiKeyCredential);
+            }
+
+            updatedItems.Add(repositoryFactory.IdentityRepository.Update(mergedIdentity));
+        }
+
+        var addedItems = new List<Identity>();
+        foreach (var identity in customer.Identities.Where(identity => existingCustomer.Identities.All(item => item.Id != identity.Id)))
+        {
+            var addedIdentity = repositoryFactory.IdentityRepository.Add(eventMapper.MapToEntity(identity, existingCustomer));
+            if (addedIdentity.ApiKeyCredential is not null)
+            {
+                repositoryFactory.ApiKeyCredentialRepository.Add(addedIdentity.ApiKeyCredential);
+            }
+
+            addedItems.Add(addedIdentity);
+        }
 
         repositoryFactory.IdentityRepository.RemoveRange(itemsToRemove);
         existingCustomer.Identities = [.. addedItems, .. updatedItems];

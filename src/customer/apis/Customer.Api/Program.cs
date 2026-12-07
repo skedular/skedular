@@ -1,8 +1,10 @@
 ﻿using Api.Shared.Services;
+using Api.Shared.Services.Security.ApiKey;
 using Customer.Api.Grpc;
 using Customer.Api.Services;
 using Customer.Shared;
 using Customer.Shared.Database;
+using Customer.Shared.Services.Cache;
 using Enterprise.Shared;
 using Enterprise.Shared.Cache;
 using Enterprise.Shared.Context;
@@ -27,6 +29,7 @@ public class Program
         var services = builder.Services;
         var configuration = builder.Configuration;
         var environment = builder.Environment;
+        services.AddHttpContextAccessor();
         _ = services.AddKafka(configuration, "kafka");
 
         services
@@ -38,6 +41,7 @@ public class Program
             .AddDomainSharedConfigurations(configuration)
             .AddRootLevelSharedServices()
             .AddDomainSharedServices()
+            .AddCustomerApiKeyAuthentication<ICachedCustomerService>()
             .AddDomainSharedMappers()
             .AddMappers()
             .AddRepositoryFactory()
@@ -46,6 +50,7 @@ public class Program
             .AddMappers()
             .AddJobs()
             .AddServices()
+            .AddApiKeyConfiguration(configuration)
             .AddGrpcServices(configuration)
             .AddStripe(configuration)
             .AddTemporalClient(configuration, "temporal")
@@ -53,15 +58,14 @@ public class Program
 
         if (DomainAppHostEnvironmentVariables.IsFakeDependenciesEnabled())
         {
-            services.AddSingleton<IEnumerable<ITokenService>>(sp =>
-                [new FakeTokenService(sp.GetRequiredService<IContext>())]);
+            services.AddSingleton<IEnumerable<ITokenService>>(sp => [new FakeTokenService(sp.GetRequiredService<IContext>())]);
         }
 
         var app = builder
             .Build()
             .UseWebApplicationDefaults<Program>()
-            .UseSso()
-            .UseSecurity();
+            .UseSecurity()
+            .UseSso();
 
         app.MapGrpcService<CustomerGrpcService>();
         app.MapGrpcService<CustomerGraphqlGrpcService>();

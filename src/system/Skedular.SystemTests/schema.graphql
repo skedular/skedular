@@ -326,6 +326,10 @@ type Query
   membershipTerms: [MembershipTermDetails!]!
     @fusion__field(schema: MARKETPLACE_API)
   msTeamsVersion: Version! @fusion__field(schema: MSTEAMS_API)
+  myApiKeys: [CustomerApiKey!]!
+    @cost(weight: "10")
+    @fusion__cost(schema: CUSTOMER_API, weight: "10")
+    @fusion__field(schema: CUSTOMER_API)
   myEntitlements: [EntitlementDetails!]!
     @cost(weight: "10")
     @fusion__cost(schema: BOOKING_API, weight: "10")
@@ -959,6 +963,12 @@ type Mutation
     @cost(weight: "10")
     @fusion__cost(schema: BOOKING_API, weight: "10")
     @fusion__field(schema: BOOKING_API)
+  createMyApiKey(
+    input: CreateMyApiKeyInput! @fusion__inputField(schema: CUSTOMER_API)
+  ): CreateMyApiKeyPayload!
+    @cost(weight: "10")
+    @fusion__cost(schema: CUSTOMER_API, weight: "10")
+    @fusion__field(schema: CUSTOMER_API)
   createPartialMarketplaceRefund(
     input: CreatePartialMarketplaceRefundInput! @fusion__inputField(schema: BOOKING_API)
   ): MarketplaceRefundPayload!
@@ -1293,6 +1303,12 @@ type Mutation
     @cost(weight: "10")
     @fusion__cost(schema: BOOKING_API, weight: "10")
     @fusion__field(schema: BOOKING_API)
+  revokeMyApiKey(
+    input: RevokeMyApiKeyInput! @fusion__inputField(schema: CUSTOMER_API)
+  ): RevokeMyApiKeyPayload!
+    @cost(weight: "10")
+    @fusion__cost(schema: CUSTOMER_API, weight: "10")
+    @fusion__field(schema: CUSTOMER_API)
   setCustomerDefaultOrganization(
     input: SetCustomerDefaultOrganizationInput! @fusion__inputField(schema: CUSTOMER_API)
   ): CustomerPayload!
@@ -1956,6 +1972,12 @@ type ContactDetails @fusion__type(schema: LOCATION_API) {
   contactPhones: [String!] @fusion__field(schema: LOCATION_API)
 }
 
+type CreateMyApiKeyPayload @fusion__type(schema: CUSTOMER_API) {
+  clientMutationId: String @fusion__field(schema: CUSTOMER_API)
+  key: CustomerApiKey! @fusion__field(schema: CUSTOMER_API)
+  secret: String! @fusion__field(schema: CUSTOMER_API)
+}
+
 type CreditLedgerEntryDetails @fusion__type(schema: BOOKING_API) {
   bookingId: String @fusion__field(schema: BOOKING_API)
   createdAt: DateTime! @fusion__field(schema: BOOKING_API)
@@ -1978,6 +2000,14 @@ type CurrencyDetails
     @fusion__field(schema: BOOKING_API)
     @fusion__field(schema: MARKETPLACE_API)
     @fusion__field(schema: ORGANIZATION_API)
+}
+
+type CustomerApiKey @fusion__type(schema: CUSTOMER_API) {
+  createdAt: DateTime! @fusion__field(schema: CUSTOMER_API)
+  expiresAt: DateTime @fusion__field(schema: CUSTOMER_API)
+  id: String! @fusion__field(schema: CUSTOMER_API)
+  label: String! @fusion__field(schema: CUSTOMER_API)
+  revokedAt: DateTime @fusion__field(schema: CUSTOMER_API)
 }
 
 type CustomerBillingDetails @fusion__type(schema: CUSTOMER_API) {
@@ -4255,6 +4285,11 @@ type ResourcesPayload @fusion__type(schema: LOCATION_API) {
   resources: [ResourceDetails!]! @fusion__field(schema: LOCATION_API)
 }
 
+type RevokeMyApiKeyPayload @fusion__type(schema: CUSTOMER_API) {
+  clientMutationId: String @fusion__field(schema: CUSTOMER_API)
+  key: CustomerApiKey! @fusion__field(schema: CUSTOMER_API)
+}
+
 type RoomsOccupancyPercentage @fusion__type(schema: LOCATION_API) {
   date: DateTime! @fusion__field(schema: LOCATION_API)
   percentage: Float! @fusion__field(schema: LOCATION_API)
@@ -5065,6 +5100,12 @@ input CreateMarketplaceBookingSubscriptionAutomaticPaymentRecoveryInput
   subscriptionId: String! @fusion__inputField(schema: BOOKING_API)
 }
 
+input CreateMyApiKeyInput @fusion__type(schema: CUSTOMER_API) {
+  clientMutationId: String @fusion__inputField(schema: CUSTOMER_API)
+  expiresAt: DateTime @fusion__inputField(schema: CUSTOMER_API)
+  label: String! @fusion__inputField(schema: CUSTOMER_API)
+}
+
 input CreatePartialMarketplaceRefundInput @fusion__type(schema: BOOKING_API) {
   allocationId: String! @fusion__inputField(schema: BOOKING_API)
   amount: Decimal! @fusion__inputField(schema: BOOKING_API)
@@ -5777,6 +5818,11 @@ input ResourceWhereInput @fusion__type(schema: LOCATION_API) {
 input RetryMarketplaceRefundInput @fusion__type(schema: BOOKING_API) {
   clientMutationId: String @fusion__inputField(schema: BOOKING_API)
   id: String! @fusion__inputField(schema: BOOKING_API)
+}
+
+input RevokeMyApiKeyInput @fusion__type(schema: CUSTOMER_API) {
+  clientMutationId: String @fusion__inputField(schema: CUSTOMER_API)
+  id: String! @fusion__inputField(schema: CUSTOMER_API)
 }
 
 input SetCustomerDefaultOrganizationInput @fusion__type(schema: CUSTOMER_API) {

@@ -1,4 +1,4 @@
-﻿using Api.Shared.Clients.Configurations.Grpc;
+using Api.Shared.Clients.Configurations.Grpc;
 using Api.Shared.Clients.Grpc;
 using Enterprise.Shared.Outbox.Temporal;
 using Location.Shared.Configurations;

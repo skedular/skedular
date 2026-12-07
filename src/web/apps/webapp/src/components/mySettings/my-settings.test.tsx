@@ -33,6 +33,11 @@ vi.mock('@/components/user', async () => {
   };
 });
 
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/settings',
+  useSearchParams: () => new URLSearchParams(),
+}));
+
 vi.mock('mui-rff', async () => {
   const { Field } = await import('react-final-form');
 
