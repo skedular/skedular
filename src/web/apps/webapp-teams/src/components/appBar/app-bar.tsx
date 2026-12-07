@@ -190,7 +190,11 @@ const AppBar = ({ rootDataRelay }: Props) => {
                   <>
                     <BodyIconTypography
                       label="Please select an organization"
-                      sx={{ display: { xs: 'none', sm: 'none', md: 'block' }, overflow: 'hidden', textOverflow: 'ellipsis' }}
+                      sx={{
+                        display: { xs: 'none', sm: 'none', md: 'block' },
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
                     />
                     <OrganizationIcon tip="Please select an organization" sx={{ display: { xs: 'block', sm: 'block', md: 'none' } }} />
                   </>
@@ -203,7 +207,11 @@ const AppBar = ({ rootDataRelay }: Props) => {
                   <>
                     <BodyIconTypography
                       label="Please select an organization"
-                      sx={{ display: { xs: 'none', sm: 'none', md: 'block' }, overflow: 'hidden', textOverflow: 'ellipsis' }}
+                      sx={{
+                        display: { xs: 'none', sm: 'none', md: 'block' },
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
                     />
                     <OrganizationIcon tip="Please select an organization" sx={{ display: { xs: 'block', sm: 'block', md: 'none' } }} />
                   </>
@@ -212,7 +220,13 @@ const AppBar = ({ rootDataRelay }: Props) => {
 
               return (
                 <>
-                  <Box sx={{ display: { xs: 'none', sm: 'block' }, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <Box
+                    sx={{
+                      display: { xs: 'none', sm: 'block' },
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}
+                  >
                     <LeadIconTypography
                       label={selectedItem.name}
                       sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}
@@ -220,8 +234,21 @@ const AppBar = ({ rootDataRelay }: Props) => {
                     />
                   </Box>
 
-                  <Box sx={{ display: { xs: 'block', sm: 'none' }, overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    <LeadIconTypography label={selectedItem.name} sx={{ width: 150, overflow: 'hidden', textOverflow: 'ellipsis' }} />
+                  <Box
+                    sx={{
+                      display: { xs: 'block', sm: 'none' },
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}
+                  >
+                    <LeadIconTypography
+                      label={selectedItem.name}
+                      sx={{
+                        width: 150,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                    />
                   </Box>
                 </>
               );
@@ -247,10 +274,22 @@ const AppBar = ({ rootDataRelay }: Props) => {
           </Select>
 
           {rootData.myOrganizations.length !== 0 && <Divider orientation="vertical" flexItem />}
-          <BodyIconTypography label={`Welcome ${customerName}`} sx={{ display: { xs: 'none', sm: 'none', md: 'block' }, paddingLeft: 2 }} />
+          <BodyIconTypography
+            label={`Welcome ${customerName}`}
+            sx={{
+              display: { xs: 'none', sm: 'none', md: 'block' },
+              paddingLeft: 2,
+            }}
+          />
 
           <PushToRight />
-          <BodyIconTypography label={toLongDateTime(currentTime)} sx={{ display: { xs: 'none', sm: 'none', md: 'block' }, paddingRight: 2 }} />
+          <BodyIconTypography
+            label={toLongDateTime(currentTime)}
+            sx={{
+              display: { xs: 'none', sm: 'none', md: 'block' },
+              paddingRight: 2,
+            }}
+          />
           <Divider orientation="vertical" flexItem sx={{ display: { xs: 'none', sm: 'block' } }} />
 
           <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center' }}>
@@ -356,13 +395,11 @@ const AppBar = ({ rootDataRelay }: Props) => {
 
             <Divider />
 
-            {selectedOrganizationId && (
-              <MenuItem>
-                <Link component={NextLink} href={settingsLink}>
-                  <SmallIconTypography startElement={<SettingsIcon />} label="Settings" />
-                </Link>
-              </MenuItem>
-            )}
+            <MenuItem>
+              <Link component={NextLink} href={settingsLink}>
+                <SmallIconTypography startElement={<SettingsIcon />} label="Settings" />
+              </Link>
+            </MenuItem>
 
             {/* Notifications & theme — shown in profile menu on mobile only */}
             <Box sx={{ display: { xs: 'block', md: 'none' } }}>

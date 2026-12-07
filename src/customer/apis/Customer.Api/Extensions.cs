@@ -1,7 +1,10 @@
-﻿using Api.Shared.Services.Configurations.Grpc;
+﻿using System.Text;
+using Api.Shared.Services.Configurations.Grpc;
+using Customer.Api.Configurations;
 using Customer.Api.Mappers;
 using Customer.Api.Services;
 using Customer.Api.Services.Authorization;
+using Customer.Shared.Services;
 using Customer.Shared.Services.Cache;
 using Enterprise.Shared.Security;
 
@@ -35,7 +38,24 @@ public static class Extensions
                 .AddScoped<IPaymentService, PaymentService>()
                 .AddScoped<IStripeCustomerService, StripeCustomerService>()
                 .AddScoped<IBillingService, BillingService>()
-                .AddScoped<ICustomerReadinessAccessService, CustomerReadinessAccessService>();
+                .AddScoped<ICustomerReadinessAccessService, CustomerReadinessAccessService>()
+                .AddScoped<ICustomerApiKeyService, CustomerApiKeyService>();
+
+        public IServiceCollection AddApiKeyConfiguration(IConfiguration configuration)
+        {
+            services.AddOptions<ApiKeyConfiguration>()
+                .Bind(configuration.GetSection(ApiKeyConfiguration.Key))
+                .Validate(
+                    options => options.EncryptionKey is { } encryptionKey &&
+                               !string.IsNullOrWhiteSpace(encryptionKey.Key) &&
+                               !string.IsNullOrWhiteSpace(encryptionKey.Iv) &&
+                               Encoding.UTF8.GetByteCount(encryptionKey.Key) == 32 &&
+                               Encoding.UTF8.GetByteCount(encryptionKey.Iv) == 16,
+                    "ApiKeys:EncryptionKey must contain a 32-byte key and a 16-byte IV.")
+                .ValidateOnStart();
+
+            return services.AddSingleton<IApiKeyEncryptionService, ApiKeyEncryptionService>();
+        }
 
         public IServiceCollection AddJobs() =>
             services;

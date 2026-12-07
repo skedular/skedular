@@ -1,4 +1,5 @@
-﻿using Api.Shared.Services;
+using Api.Shared.Services;
+using Api.Shared.Services.Security.ApiKey;
 using Enterprise.Shared;
 using Enterprise.Shared.Cache;
 using Enterprise.Shared.Database.PostgreSql;
@@ -21,6 +22,7 @@ using Slack.Api.Pages;
 using Slack.Shared;
 using Slack.Shared.Constants;
 using Slack.Shared.Database;
+using Slack.Shared.Services.Cache;
 using SlackNet.AspNetCore;
 using SlackNet.Blocks;
 
@@ -47,6 +49,7 @@ public class Program
             .AddDomainSharedConfigurations(configuration)
             .AddRootLevelSharedServices()
             .AddDomainSharedServices()
+            .AddCustomerApiKeyAuthentication<ICachedCustomerService>()
             .AddDomainSharedMappers()
             .AddMappers()
             .AddRepositoryFactory()
@@ -138,11 +141,12 @@ public class Program
             .AddTemporalClient(configuration, "temporal")
             .AddGrpc();
 
+
         var app = builder
             .Build()
             .UseWebApplicationDefaults<Program>()
-            .UseSso()
-            .UseSecurity();
+            .UseSecurity()
+            .UseSso();
 
         app.MapGrpcService<SlackGrpcService>();
         app.MapGrpcService<SlackGraphqlGrpcService>();

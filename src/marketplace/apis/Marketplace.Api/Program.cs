@@ -1,4 +1,5 @@
-﻿using Api.Shared.Services;
+using Api.Shared.Services;
+using Api.Shared.Services.Security.ApiKey;
 using Enterprise.Shared;
 using Enterprise.Shared.Cache;
 using Enterprise.Shared.Context;
@@ -12,6 +13,7 @@ using Marketplace.Api.Grpc;
 using Marketplace.Api.Services;
 using Marketplace.Shared;
 using Marketplace.Shared.Database;
+using Marketplace.Shared.Services.Cache;
 
 namespace Marketplace.Api;
 
@@ -36,6 +38,7 @@ public class Program
             .AddDomainSharedConfigurations(configuration)
             .AddRootLevelSharedServices()
             .AddDomainSharedServices()
+            .AddCustomerApiKeyAuthentication<ICachedCustomerService>()
             .AddDomainSharedMappers()
             .AddMappers()
             .AddRepositoryFactory()
@@ -52,11 +55,12 @@ public class Program
                 [new FakeTokenService(sp.GetRequiredService<IContext>())]);
         }
 
+
         var app = builder
             .Build()
             .UseWebApplicationDefaults<Program>()
-            .UseSso()
-            .UseSecurity();
+            .UseSecurity()
+            .UseSso();
 
         app.MapGrpcService<MarketplaceGrpcService>();
         app.MapGrpcService<MarketplaceGraphqlGrpcService>();

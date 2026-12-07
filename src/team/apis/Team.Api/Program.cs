@@ -1,4 +1,5 @@
-﻿using Api.Shared.Services;
+using Api.Shared.Services;
+using Api.Shared.Services.Security.ApiKey;
 using Enterprise.Shared;
 using Enterprise.Shared.Cache;
 using Enterprise.Shared.Context;
@@ -13,6 +14,7 @@ using Team.Api.Grpc;
 using Team.Api.Services;
 using Team.Shared;
 using Team.Shared.Database;
+using Team.Shared.Services.Cache;
 
 namespace Team.Api;
 
@@ -37,6 +39,7 @@ public class Program
             .AddDomainSharedConfigurations(configuration)
             .AddRootLevelSharedServices()
             .AddDomainSharedServices()
+            .AddCustomerApiKeyAuthentication<ICachedCustomerService>()
             .AddDomainSharedMappers()
             .AddMappers()
             .AddRepositoryFactory()
@@ -56,11 +59,12 @@ public class Program
                 [new FakeTokenService(sp.GetRequiredService<IContext>())]);
         }
 
+
         var app = builder
             .Build()
             .UseWebApplicationDefaults<Program>()
-            .UseSso()
-            .UseSecurity();
+            .UseSecurity()
+            .UseSso();
 
         app.MapGrpcService<TeamGrpcService>();
         app.MapGrpcService<TeamGraphqlGrpcService>();

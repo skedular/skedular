@@ -1,17 +1,29 @@
-# Contract: Replication and Freshness
+# Contract: Customer Event Replication
 
-## Versioned customer snapshot
+## Customer identity event
 
-Extend the existing customer event definition with a presence-aware API-key snapshot `{ schemaVersion, credentialRevision, keys[] }`; each key carries opaque identity/key IDs, SHA-256 verifier and optional UTC expiration; ciphertext and plaintext secrets are excluded. A receiving domain hashes the secret from the request with SHA-256 and compares it in constant time to the replicated verifier. The Customer application's storage encryption key is not included in events or required by domain subscribers or authenticators. Empty present keys means remove all projected key identities. Absent snapshot from a legacy event means unknown, never empty. The producer emits the complete current non-revoked set after each change through the transactional outbox. Protect transport and restrict event access; verifiers are not suitable for logs or ordinary customer-facing APIs.
+API keys use the existing full Customer event and identity collection. An API-key identity carries its typed `kind` and
+nested key metadata (`identityId`, `publicKeyId`, SHA-256 `verifier`, optional UTC `expiresAt`). Provider identities
+retain their existing fields. The event excludes labels, encrypted secrets, and plaintext secrets. Every Customer
+publication includes the complete identity list and all active API-key metadata; revocation removes that identity from
+the published list.
 
-Each eligible subscriber atomically applies only a strictly greater customer credential revision, preserves unrelated provider identities, records IDs of removed keys for eviction, and enqueues durable invalidation. Replays, equal revisions, duplicate deliveries and concurrent reordered delivery cannot revert newer state. No authentication until upgrade/backfill completes. Duplicate delivery must not skip pending invalidation. The subscriber purges all exact affected Redis lookup/existence and customer-ID entries; domain acknowledgment follows durable completion and is retryable.
+Each domain applies the Customer event through its existing `CustomerSubscriber`, timestamp ordering, identity
+repository, and full identity rebuild. Missing identities are removed by the same reconciliation used for provider
+identities. Subscribers purge the affected customer cache after applying the event. No revision, freshness RPC, separate
+key topic, receipt acknowledgment, or propagation status is introduced. Domains wait for normal Customer event delivery.
 
-## Freshness proof
+In-process API-key authentication cache entries have an absolute, non-sliding lifetime of at most 60 seconds. Redis
+customer cache is purged when the subscriber applies the update. A domain may retain access until it receives the
+revocation event; this delay is accepted.
 
-Internal authenticated service returns the authoritative credential revision for the specified customer; it must read authoritative committed state, not a potentially stale projection/cache. Key-authenticated requests require a successful comparison between that revision and the domain's applied revision. A matching proof may be reused for at most 60 seconds from confirmation, with absolute expiration; never renew on access or derive from liveness. Failure to refresh is allowed only until proof expires; mismatches and missing proof deny authentication. Any newer update invalidates proof. Service unavailability after expiry fails closed; temporary loss of API-key access during event delays is accepted. Newly observed key state must not become valid based on an older proof. Credential snapshots are distributed only through customer events; domains must not fetch snapshots directly. On revision mismatch, deny API-key authentication and wait for the normal customer event stream to deliver the newer snapshot. This feature provides no direct snapshot fetch, replay trigger, or republishing control. API-key access resumes only after normal event delivery makes the local replica current.
+## Authentication from the local identity
 
-A revision read racing a committed revocation may yield the previous revision; the proof's 60-second absolute age bounds reliance on that observation. Design must use server observation time conservatively and avoid extending TTL by network delay or clock skew. Validate with controlled clocks and concurrency. A cache hit cannot bypass proof or key expiry.
+The API-key resolver looks up `publicKeyId`, hashes the presented secret with SHA-256, and compares it to the local
+verifier in constant time. It rejects unknown, malformed, expired, revoked, or deleted-customer credentials with the
+existing generic unauthenticated behavior. It does not require the Customer encryption key. Customer events are the only
+source of replicated key state.
 
-## Propagation status
-
-Each eligible domain publishes durable, idempotent acknowledgment `(customerId, revision, domain, invalidationCompletedAt)` after local reconciliation and Redis invalidation. Acknowledgment of a later revision covers previous revisions for the same customer. Customer-owned tracking captures an immutable eligible-domain set for each revocation and publishes pending/error/completed state. Completion requires every domain in that captured set to acknowledge at least the target revision and sufficient elapsed time for any surviving pre-invalidation local cache entries to expire (one-minute maximum), accounting for clock skew. Later domain membership changes do not alter the captured set for an existing revocation; absent acknowledgments from a captured domain cannot count as success. Local in-flight requests already authorized are outside the revocation guarantee.
+Revocation takes effect in Customer immediately after its local transaction commits. Other domains remove the identity
+when they receive the full Customer event and purge their Redis customer cache. Existing in-flight requests may finish.
+The profile shows revoked immediately and does not claim global convergence.

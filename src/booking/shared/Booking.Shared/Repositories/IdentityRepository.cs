@@ -2,6 +2,7 @@
 using Booking.Shared.Database.Entities;
 using Enterprise.Shared.Database;
 using Enterprise.Shared.Database.PostgreSql;
+using Microsoft.EntityFrameworkCore;
 
 namespace Booking.Shared.Repositories;
 
@@ -19,15 +20,23 @@ public class IdentityRepository(BookingDbContext dbContext, TimeProvider timePro
     {
         var now = TimeProvider.GetUtcNow();
         identity.CreatedAt = now;
-        return DbContext.Identity.Add(identity).Entity;
+        DbContext.Entry(identity).State = EntityState.Added;
+        return identity;
     }
 
     public Identity Update(Identity identity)
     {
         var now = TimeProvider.GetUtcNow();
         identity.ModifiedAt = now;
-        return DbContext.Identity.Update(identity).Entity;
+        DbContext.Entry(identity).State = EntityState.Modified;
+        return identity;
     }
 
-    public void RemoveRange(IEnumerable<Identity> identities) => DbContext.Identity.RemoveRange(identities);
+    public void RemoveRange(IEnumerable<Identity> identities)
+    {
+        foreach (var identity in identities)
+        {
+            DbContext.Entry(identity).State = EntityState.Deleted;
+        }
+    }
 }

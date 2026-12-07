@@ -36,11 +36,9 @@ public class RemoveShould
 
         await sut.RemoveAsync([customer], cancellationToken);
 
-        A.CallTo(() => hybridCache.RemoveAsync(A<string>._, cancellationToken)).MustHaveHappened(3, Times.Exactly);
+        A.CallTo(() => hybridCache.RemoveAsync(A<string>._, cancellationToken)).MustHaveHappened(7, Times.Exactly);
         A.CallTo(logger)
-            .Where(call =>
-                call.Method.Name == nameof(ILogger.Log) &&
-                call.GetArgument<LogLevel>(0) == LogLevel.Debug)
-            .MustHaveHappened();
+            .Where(call => call.Method.Name == nameof(ILogger.Log) && call.GetArgument<LogLevel>(0) == LogLevel.Debug)
+            .MustHaveHappened(3, Times.Exactly);
     }
 }

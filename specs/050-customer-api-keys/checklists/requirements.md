@@ -1,7 +1,6 @@
 # Specification Quality Checklist: Customer API Keys
 
-**Purpose**: Validate specification completeness and quality before proceeding to planning
-**Created**: 2026-12-06
+**Purpose**: Validate specification completeness and quality before proceeding to planning **Created**: 2026-12-06
 **Feature**: [Specification](../spec.md)
 
 ## Content Quality
@@ -31,6 +30,8 @@
 
 ## Notes
 
-- User confirmed system-generated secrets shown once, non-recoverable verification material, inherited customer permissions, and API key bypass of SSO in this release. SSO enforcement for API keys is future work.
-- The one-minute in-memory cache lifetime is not an end-to-end propagation guarantee. The separate 60-second freshness limit remains a requirement to validate during planning.
+- User confirmed system-generated secrets shown once, non-recoverable verification material, inherited customer
+  permissions, and API key bypass of SSO in this release. SSO enforcement for API keys is future work.
+- The one-minute in-memory cache lifetime is not an end-to-end propagation guarantee. There is no separate freshness
+  check; key lookup uses the existing customer event replica and 60-second in-memory cache bound.
 - Checklist assesses specification readiness; measurable outcomes require verification during implementation.

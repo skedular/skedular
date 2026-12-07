@@ -1,4 +1,4 @@
-﻿using Api.Shared.Services.Models;
+using Api.Shared.Services.Models;
 using Api.Shared.Services.Offering;
 using Enterprise.Shared;
 using Location.Shared.Models;
@@ -6,6 +6,7 @@ using Customer = Location.Shared.Models.Customer;
 using CustomerType = Api.Shared.Clients.Events.Skedular.Customer.V1.CustomerType;
 using Event = Api.Shared.Clients.Events.Skedular.Customer.V1.Event;
 using Identity = Location.Shared.Database.Entities.Identity;
+using IdentityKind = Api.Shared.Clients.Events.Skedular.Customer.V1.IdentityKind;
 using Offering = Api.Shared.Services.Models.Offering;
 using Organization = Location.Shared.Models.Organization;
 using OrganizationMember = Location.Shared.Database.Entities.OrganizationMember;
@@ -16,6 +17,7 @@ using OrganizationTag = Location.Shared.Database.Entities.OrganizationTag;
 using OrganizationType = Api.Shared.Clients.Events.Skedular.Organization.V1.OrganizationType;
 using ProductType = Api.Shared.Clients.Events.Skedular.Marketplace.V1.ProductType;
 using ProductVersion = Location.Shared.Database.Entities.ProductVersion;
+
 
 namespace Location.Processors.Mappers;
 
@@ -92,6 +94,17 @@ public class EventMapper : IEventMapper
                         Id = item.Id,
                         Email = item.Email.ToSafeString(),
                         EmailVerified = item.EmailVerified,
+                        Kind = item.Kind == IdentityKind.ApiKey
+                            ? Shared.Models.IdentityKind.ApiKey
+                            : Shared.Models.IdentityKind.Provider,
+                        ApiKeyCredential = item.Kind == IdentityKind.ApiKey && item.ApiKeyCredential is not null
+                            ? new ApiKeyCredential
+                            {
+                                PublicKeyId = item.ApiKeyCredential.PublicKeyId,
+                                Verifier = item.ApiKeyCredential.Verifier,
+                                ExpiresAt = item.ApiKeyCredential.ExpiresAt?.ToDateTimeOffset(),
+                            }
+                            : null,
                     }),
             ],
         };
@@ -224,6 +237,24 @@ public class EventMapper : IEventMapper
         dest.Id = src.Id;
         dest.Email = src.Email;
         dest.EmailVerified = src.EmailVerified;
+        dest.Kind = src.Kind.ToIdentityKindValue();
+        if (src.ApiKeyCredential is null)
+        {
+            dest.ApiKeyCredential = null;
+        }
+        else
+        {
+            var credential = dest.ApiKeyCredential ?? new Shared.Database.Entities.ApiKeyCredential
+            {
+                IdentityId = src.Id,
+                Identity = dest,
+            };
+            credential.PublicKeyId = src.ApiKeyCredential.PublicKeyId;
+            credential.Verifier = src.ApiKeyCredential.Verifier;
+            credential.ExpiresAt = src.ApiKeyCredential.ExpiresAt;
+            dest.ApiKeyCredential = credential;
+        }
+
         if (customer is not null)
         {
             dest.Customer = customer;

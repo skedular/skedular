@@ -6,12 +6,24 @@ namespace Enterprise.Shared.Context;
 
 public record UserSsoContext(string Email);
 
+public enum RequestAuthenticationMethod
+{
+    None,
+    Bearer,
+    ApiKey,
+}
+
 public interface IContext
 {
     void SetCorrelationId(string value);
     string GetCorrelationId();
     void SetVerifiableToken(string value);
     string GetVerifiableToken();
+    RequestAuthenticationMethod GetAuthenticationMethod();
+    void SetBearerAuthentication();
+    void SetApiKeyAuthentication(string customerId, string identityId);
+    string GetAuthenticatedCustomerId();
+    string GetAuthenticatedIdentityId();
     void SetDesignation(string value);
     string GetDesignation();
     void SetTitle(string value);
@@ -58,6 +70,9 @@ public class Context(IHttpContextAccessor httpContextAccessor, ILogger<Context> 
 {
     private const string CorrelationIdKey = "CorrelationId";
     private const string VerifiableTokenKey = "VerifiableToken";
+    private const string AuthenticationMethodKey = "AuthenticationMethod";
+    private const string AuthenticatedCustomerIdKey = "AuthenticatedCustomerId";
+    private const string AuthenticatedIdentityIdKey = "AuthenticatedIdentityId";
     private const string DesignationKey = "Designation";
     private const string TitleKey = "Title";
     private const string NameKey = "Name";
@@ -89,6 +104,28 @@ public class Context(IHttpContextAccessor httpContextAccessor, ILogger<Context> 
     public void SetVerifiableToken(string value) => SetStringValue(VerifiableTokenKey, value);
 
     public string GetVerifiableToken() => GetStringValue(VerifiableTokenKey);
+
+    public RequestAuthenticationMethod GetAuthenticationMethod() =>
+        GetHttpContext().Items.TryGetValue(AuthenticationMethodKey, out var value) && value is RequestAuthenticationMethod method
+            ? method
+            : RequestAuthenticationMethod.None;
+
+    public void SetBearerAuthentication() => GetHttpContext().Items[AuthenticationMethodKey] = RequestAuthenticationMethod.Bearer;
+
+    public void SetApiKeyAuthentication(string customerId, string identityId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(customerId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(identityId);
+        var items = GetHttpContext().Items;
+        items[AuthenticationMethodKey] = RequestAuthenticationMethod.ApiKey;
+        items[AuthenticatedCustomerIdKey] = customerId;
+        items[AuthenticatedIdentityIdKey] = identityId;
+        SetVerifiableToken(identityId);
+    }
+
+    public string GetAuthenticatedCustomerId() => GetStringValue(AuthenticatedCustomerIdKey);
+
+    public string GetAuthenticatedIdentityId() => GetStringValue(AuthenticatedIdentityIdKey);
 
     public void SetDesignation(string value) => SetStringValue(DesignationKey, value);
 

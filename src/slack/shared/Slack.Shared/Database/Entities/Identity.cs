@@ -1,4 +1,4 @@
-﻿using Api.Shared.Services.Models;
+using Api.Shared.Services.Models;
 using Enterprise.Shared.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -9,7 +9,10 @@ namespace Slack.Shared.Database.Entities;
 // ReSharper disable once ClassWithVirtualMembersNeverInherited.Global
 public class Identity : ReplicatedEntityBase, IIdentityDetails
 {
+    public string Kind { get; set; }
+
     public virtual Customer Customer { get; set; }
+    public virtual ApiKeyCredential? ApiKeyCredential { get; set; }
     public string? Email { get; set; }
     public bool? EmailVerified { get; set; }
 }

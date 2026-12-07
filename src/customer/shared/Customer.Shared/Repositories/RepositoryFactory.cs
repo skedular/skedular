@@ -1,5 +1,6 @@
 ﻿using Customer.Shared.Database;
 using Enterprise.Shared.Database;
+using Enterprise.Shared.Random;
 using Microsoft.EntityFrameworkCore;
 
 namespace Customer.Shared.Repositories;
@@ -11,6 +12,7 @@ public interface IRepositoryFactory
     ICustomerFeedbackRepository CustomerFeedbackRepository { get; }
     ICustomerRepository CustomerRepository { get; }
     IIdentityRepository IdentityRepository { get; }
+    IApiKeyCredentialRepository ApiKeyCredentialRepository { get; }
     IOrganizationRepository OrganizationRepository { get; }
     IOrganizationMemberRepository OrganizationMemberRepository { get; }
     ILocationRepository LocationRepository { get; }
@@ -25,13 +27,14 @@ public interface IRepositoryFactory
 
 public class RepositoryFactory : RepositoryFactoryBase<CustomerDbContext>, IRepositoryFactory
 {
-    public RepositoryFactory(IDbContextFactory<CustomerDbContext> dbContextFactory, TimeProvider timeProvider)
+    public RepositoryFactory(IDbContextFactory<CustomerDbContext> dbContextFactory, TimeProvider timeProvider, IRandomHelper randomHelper)
     {
         _dbContext = dbContextFactory.CreateDbContext();
 
         CustomerFeedbackRepository = new CustomerFeedbackRepository(_dbContext, timeProvider);
         CustomerRepository = new CustomerRepository(_dbContext, timeProvider);
         IdentityRepository = new IdentityRepository(_dbContext, timeProvider);
+        ApiKeyCredentialRepository = new ApiKeyCredentialRepository(_dbContext, timeProvider, randomHelper);
         OrganizationRepository = new OrganizationRepository(_dbContext, timeProvider);
         OrganizationMemberRepository = new OrganizationMemberRepository(_dbContext, timeProvider);
         LocationRepository = new LocationRepository(_dbContext, timeProvider);
@@ -47,6 +50,7 @@ public class RepositoryFactory : RepositoryFactoryBase<CustomerDbContext>, IRepo
     public ICustomerFeedbackRepository CustomerFeedbackRepository { get; }
     public ICustomerRepository CustomerRepository { get; }
     public IIdentityRepository IdentityRepository { get; }
+    public IApiKeyCredentialRepository ApiKeyCredentialRepository { get; }
     public IOrganizationRepository OrganizationRepository { get; }
     public IOrganizationMemberRepository OrganizationMemberRepository { get; }
     public ILocationRepository LocationRepository { get; }

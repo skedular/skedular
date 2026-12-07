@@ -1,6 +1,7 @@
 ﻿using Customer.Api.Mappers;
 using Customer.Api.Models;
 using Customer.Api.Services;
+using Customer.Shared.Services;
 using HotChocolate;
 using HotChocolate.Types;
 
@@ -9,6 +10,45 @@ namespace Customer.Api.GraphQL.Customer;
 [MutationType]
 public class RootMutation(IGraphQlMapper graphQlMapper)
 {
+    [UseResolverScope]
+    public async Task<CreateMyApiKeyPayload> CreateMyApiKeyAsync(
+        CreateMyApiKeyInput input,
+        [Service]
+        ICustomerApiKeyService apiKeyService,
+        [Service]
+        IHttpContextAccessor httpContextAccessor,
+        CancellationToken cancellationToken)
+    {
+        if (httpContextAccessor.HttpContext is not null)
+        {
+            httpContextAccessor.HttpContext.Response.Headers.CacheControl = "no-store";
+            httpContextAccessor.HttpContext.Response.Headers.Pragma = "no-cache";
+        }
+
+        var created = await apiKeyService.CreateMyApiKeyAsync(input.Label, input.ExpiresAt, cancellationToken);
+        return new CreateMyApiKeyPayload
+        {
+            Key = CustomerApiKey.Map(created.Key),
+            Secret = created.Secret,
+            ClientMutationId = input.ClientMutationId,
+        };
+    }
+
+    [UseResolverScope]
+    public async Task<RevokeMyApiKeyPayload> RevokeMyApiKeyAsync(
+        RevokeMyApiKeyInput input,
+        [Service]
+        ICustomerApiKeyService apiKeyService,
+        CancellationToken cancellationToken)
+    {
+        var revoked = await apiKeyService.RevokeMyApiKeyAsync(input.Id, cancellationToken);
+        return new RevokeMyApiKeyPayload
+        {
+            Key = CustomerApiKey.Map(revoked),
+            ClientMutationId = input.ClientMutationId,
+        };
+    }
+
     [UseResolverScope]
     public async Task<CustomerPayload> UpdateMyCustomerDetailsAsync(
         UpdateMyCustomerDetailsInput input,

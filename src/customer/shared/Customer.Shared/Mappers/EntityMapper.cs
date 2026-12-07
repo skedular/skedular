@@ -78,6 +78,7 @@ public class EntityMapper : IEntityMapper
                     new()
                     {
                         Id = context.GetVerifiableToken().ToSafeString(),
+                        Kind = IdentityKind.Provider,
                         Email = context.GetEmail(),
                         EmailVerified = context.GetEmailVerified(),
                     },
@@ -96,6 +97,7 @@ public class EntityMapper : IEntityMapper
         new()
         {
             Id = context.GetVerifiableToken().ToSafeString(),
+            Kind = IdentityKind.Provider.ToIdentityKindValue(),
             Email = context.GetEmail(),
             EmailVerified = context.GetEmailVerified(),
         };
@@ -216,9 +218,11 @@ public class EntityMapper : IEntityMapper
     public Identity MergeTo(Models.Identity src, Identity dest, Database.Entities.Customer customer)
     {
         dest.Id = src.Id;
+        dest.Kind = src.Kind.ToIdentityKindValue();
         dest.Email = src.Email;
         dest.EmailVerified = src.EmailVerified;
         dest.Customer = customer;
+        dest.CustomerId = customer.Id;
         return dest;
     }
 
@@ -308,6 +312,8 @@ public class EntityMapper : IEntityMapper
     private static Identity MapToEntity(Models.Identity src) => new()
     {
         Id = src.Id,
+        CustomerId = src.CustomerId,
+        Kind = src.Kind.ToIdentityKindValue(),
         Email = src.Email,
         EmailVerified = src.EmailVerified,
     };
@@ -319,16 +325,38 @@ public class EntityMapper : IEntityMapper
         (src is null ? [] : src.Select(MapTo))!;
 
     private static Models.Identity? MapTo(Identity? src) =>
-        src is null
-            ? null
-            : new Models.Identity
+        src is null ? null : MapToIdentity(src);
+
+    private static Models.Identity MapToIdentity(Identity src)
+    {
+        var identity = new Models.Identity
+        {
+            Id = src.Id,
+            CustomerId = src.CustomerId,
+            Kind = src.Kind.ToIdentityKind(),
+            CreatedAt = src.CreatedAt,
+            ModifiedAt = src.ModifiedAt,
+            Email = src.Email,
+            EmailVerified = src.EmailVerified,
+        };
+        if (src.ApiKeyCredential is not null)
+        {
+            identity.ApiKeyCredential = new ApiKeyCredential
             {
-                Id = src.Id,
-                CreatedAt = src.CreatedAt,
-                ModifiedAt = src.ModifiedAt,
-                Email = src.Email,
-                EmailVerified = src.EmailVerified,
+                IdentityId = src.ApiKeyCredential.IdentityId,
+                Identity = identity,
+                PublicKeyId = src.ApiKeyCredential.PublicKeyId,
+                EncryptedSecret = src.ApiKeyCredential.EncryptedSecret,
+                Verifier = src.ApiKeyCredential.Verifier,
+                Label = src.ApiKeyCredential.Label,
+                CreatedAt = src.ApiKeyCredential.CreatedAt,
+                ExpiresAt = src.ApiKeyCredential.ExpiresAt,
+                RevokedAt = src.ApiKeyCredential.RevokedAt,
             };
+        }
+
+        return identity;
+    }
 
     private static Organization? MapTo(Database.Entities.Organization? src) =>
         src is null

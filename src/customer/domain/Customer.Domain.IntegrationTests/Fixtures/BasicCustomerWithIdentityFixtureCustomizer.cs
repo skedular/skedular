@@ -2,6 +2,7 @@
 using Api.Shared.Services.Models;
 using AutoFixture;
 using Customer.Shared.Database.Entities;
+using IdentityKindConstants = Customer.Shared.Models.IdentityKindConstants;
 
 namespace Customer.Domain.IntegrationTests.Fixtures;
 
@@ -52,6 +53,7 @@ public class BasicCustomerWithIdentityFixtureCustomizer : IFixtureCustomizer
         fixture.Customize<Identity>(composer =>
             composer
                 .With(item => item.ModifiedAt, (DateTimeOffset?)null)
+                .With(item => item.Kind, IdentityKindConstants.Provider)
                 .With(item => item.Customer, (Shared.Database.Entities.Customer?)null));
     }
 }

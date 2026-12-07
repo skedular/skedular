@@ -8,9 +8,42 @@ const HTTP_RETRY_ATTEMPTS = 10;
 const HTTP_RETRY_DELAY_MS = 1000;
 const GRAPHQL_ERROR_RETRY_ATTEMPTS = 10;
 
+const customerApiKeySecretHandlers = new Map<string, (secret: string) => void>();
+
+export function registerCustomerApiKeySecretHandler(clientMutationId: string, handler: (secret: string) => void) {
+  customerApiKeySecretHandlers.set(clientMutationId, handler);
+
+  return () => {
+    if (customerApiKeySecretHandlers.get(clientMutationId) === handler) {
+      customerApiKeySecretHandlers.delete(clientMutationId);
+    }
+  };
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const captureCustomerApiKeySecret = (payload: GraphQLResponse, variables: unknown) => {
+  if (!('data' in payload) || !isRecord(payload.data) || !isRecord(payload.data.createMyApiKey)) return;
+
+  const createPayload = payload.data.createMyApiKey;
+  const secret = createPayload.secret;
+  if (typeof secret !== 'string') return;
+
+  if (isRecord(variables) && isRecord(variables.input) && typeof variables.input.clientMutationId === 'string') {
+    const clientMutationId = variables.input.clientMutationId;
+    const handler = customerApiKeySecretHandlers.get(clientMutationId);
+    customerApiKeySecretHandlers.delete(clientMutationId);
+    handler?.(secret);
+  }
+
+  // Relay must never receive this one-time value, even when there is no waiting consumer.
+  delete createPayload.secret;
+};
+
 /**
  * HTTP status codes that represent transient infrastructure or rate-limiting
- * conditions where retrying the request is safe and expected for a GraphQL API.
+ * conditions where retrying is useful. The one-time API-key create mutation opts out because
+ * the server may have committed before its response was lost.
  *
  * 408 – Request Timeout (server timed out waiting for the client/upstream)
  * 429 – Too Many Requests (rate-limited; back off and retry)
@@ -54,6 +87,7 @@ export function createNetwork(endpoint: string, token?: string | null | undefine
     void _uploadables;
 
     const isQueryOperation = params.operationKind === 'query';
+    const isOneTimeApiKeyCreate = params.name === 'customerApiKeys_createMyApiKeyMutation';
     let graphqlErrorAttempts = 0;
 
     for (let attempt = 1; attempt <= HTTP_RETRY_ATTEMPTS; attempt += 1) {
@@ -67,18 +101,21 @@ export function createNetwork(endpoint: string, token?: string | null | undefine
             variables,
           }),
         });
-      } catch {
+      } catch (error) {
+        if (isOneTimeApiKeyCreate) throw error;
+
         // Network-level failure (connection reset, DNS error, etc.) — retry.
         await sleep(HTTP_RETRY_DELAY_MS);
         continue;
       }
 
-      if (RETRYABLE_HTTP_STATUSES.has(response.status)) {
+      if (!isOneTimeApiKeyCreate && RETRYABLE_HTTP_STATUSES.has(response.status)) {
         await sleep(HTTP_RETRY_DELAY_MS);
         continue;
       }
 
       const payload = (await response.json()) as GraphQLResponse;
+      captureCustomerApiKeySecret(payload, variables);
       const errors = getGraphqlErrors(payload);
       const hasGraphqlErrors = response.status === 200 && errors != null && errors.length > 0;
       // Purchase history remains usable if only the optional federated customer

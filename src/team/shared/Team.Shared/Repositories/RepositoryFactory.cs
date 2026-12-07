@@ -1,4 +1,5 @@
 ﻿using Enterprise.Shared.Database;
+using Enterprise.Shared.Random;
 using Microsoft.EntityFrameworkCore;
 using Team.Shared.Database;
 using TimeProvider = System.TimeProvider;
@@ -11,6 +12,7 @@ public interface IRepositoryFactory
     IUnitOfWork UnitOfWork { get; }
     ICustomerRepository CustomerRepository { get; }
     IIdentityRepository IdentityRepository { get; }
+    IApiKeyCredentialRepository ApiKeyCredentialRepository { get; }
     IJoinInvitationRepository JoinInvitationRepository { get; }
     ITeamMemberRepository TeamMemberRepository { get; }
     ITeamRepository TeamRepository { get; }
@@ -22,12 +24,13 @@ public interface IRepositoryFactory
 
 public class RepositoryFactory : RepositoryFactoryBase<TeamDbContext>, IRepositoryFactory
 {
-    public RepositoryFactory(IDbContextFactory<TeamDbContext> dbContextFactory, TimeProvider timeProvider)
+    public RepositoryFactory(IDbContextFactory<TeamDbContext> dbContextFactory, TimeProvider timeProvider, IRandomHelper randomHelper)
     {
         _dbContext = dbContextFactory.CreateDbContext();
 
         CustomerRepository = new CustomerRepository(_dbContext, timeProvider);
         IdentityRepository = new IdentityRepository(_dbContext, timeProvider);
+        ApiKeyCredentialRepository = new ApiKeyCredentialRepository(_dbContext, timeProvider, randomHelper);
         JoinInvitationRepository = new JoinInvitationRepository(_dbContext, timeProvider);
         TeamMemberRepository = new TeamMemberRepository(_dbContext, timeProvider);
         TeamRepository = new TeamRepository(_dbContext, timeProvider);
@@ -39,6 +42,7 @@ public class RepositoryFactory : RepositoryFactoryBase<TeamDbContext>, IReposito
 
     public ICustomerRepository CustomerRepository { get; }
     public IIdentityRepository IdentityRepository { get; }
+    public IApiKeyCredentialRepository ApiKeyCredentialRepository { get; }
     public IJoinInvitationRepository JoinInvitationRepository { get; }
     public ITeamMemberRepository TeamMemberRepository { get; }
     public ITeamRepository TeamRepository { get; }

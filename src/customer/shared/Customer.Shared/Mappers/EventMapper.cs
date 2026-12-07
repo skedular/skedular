@@ -5,23 +5,29 @@ using Google.Protobuf.WellKnownTypes;
 using CustomerBillingDetails = Api.Shared.Clients.Events.Skedular.Customer.V1.CustomerBillingDetails;
 using CustomerType = Api.Shared.Services.Models.CustomerType;
 using Identity = Api.Shared.Clients.Events.Skedular.Customer.V1.Identity;
+using EventIdentityKind = Api.Shared.Clients.Events.Skedular.Customer.V1.IdentityKind;
+using EventApiKeyCredential = Api.Shared.Clients.Events.Skedular.Customer.V1.ApiKeyCredential;
+using EventCustomerType = Api.Shared.Clients.Events.Skedular.Customer.V1.CustomerType;
+using EventPersonalInformationVisibility = Api.Shared.Clients.Events.Skedular.Customer.V1.PersonalInformationVisibility;
+using IdentityKind = Customer.Shared.Models.IdentityKind;
 using Location = Api.Shared.Clients.Events.Skedular.Customer.V1.Location;
 using OrganizationTag = Api.Shared.Clients.Events.Skedular.Customer.V1.OrganizationTag;
 using PersonalInformationVisibility = Api.Shared.Services.Models.PersonalInformationVisibility;
 using Resource = Api.Shared.Clients.Events.Skedular.Customer.V1.Resource;
+using CustomerEvent = Api.Shared.Clients.Events.Skedular.Customer.V1.Customer;
 
 namespace Customer.Shared.Mappers;
 
 public interface IEventMapper
 {
-    Api.Shared.Clients.Events.Skedular.Customer.V1.Customer MapTo(Models.Customer src);
+    CustomerEvent MapTo(Models.Customer src);
 }
 
 public class EventMapper : IEventMapper
 {
-    public Api.Shared.Clients.Events.Skedular.Customer.V1.Customer MapTo(Models.Customer src)
+    public CustomerEvent MapTo(Models.Customer src)
     {
-        var customer = new Api.Shared.Clients.Events.Skedular.Customer.V1.Customer
+        var customer = new CustomerEvent
         {
             Id = src.Id,
             DeletedAt = src.DeletedAt?.ToTimestamp(),
@@ -49,21 +55,27 @@ public class EventMapper : IEventMapper
             PreferredOrganizationId = src.DefaultOrganization is null ? string.Empty : src.DefaultOrganization.Id,
             PersonalInformationVisibility = src.PersonalInformationVisibility switch
             {
-                PersonalInformationVisibility.Visible => Api.Shared.Clients.Events.Skedular.Customer.V1.PersonalInformationVisibility.Visible,
-                PersonalInformationVisibility.Redacted => Api.Shared.Clients.Events.Skedular.Customer.V1.PersonalInformationVisibility.Redacted,
-                _ => throw new ArgumentOutOfRangeException(nameof(src.PersonalInformationVisibility), src.PersonalInformationVisibility,
+                PersonalInformationVisibility.Visible => EventPersonalInformationVisibility.Visible,
+                PersonalInformationVisibility.Redacted => EventPersonalInformationVisibility.Redacted,
+                _ => throw new ArgumentOutOfRangeException(
+                    nameof(src.PersonalInformationVisibility),
+                    src.PersonalInformationVisibility,
                     $"Unexpected value for {nameof(src.PersonalInformationVisibility)}: {src.PersonalInformationVisibility}. Update enum mapping or caller input."),
             },
             Type = src.Type switch
             {
-                CustomerType.Guest => Api.Shared.Clients.Events.Skedular.Customer.V1.CustomerType.Guest,
-                CustomerType.Registered => Api.Shared.Clients.Events.Skedular.Customer.V1.CustomerType.Registered,
-                _ => throw new ArgumentOutOfRangeException(nameof(src.Type), src.Type,
+                CustomerType.Guest => EventCustomerType.Guest,
+                CustomerType.Registered => EventCustomerType.Registered,
+                _ => throw new ArgumentOutOfRangeException(
+                    nameof(src.Type),
+                    src.Type,
                     $"Unexpected value for {nameof(src.Type)}: {src.Type}. Update enum mapping or caller input."),
             },
         };
 
-        customer.Identities.AddRange(MapTo(src.Identities));
+        customer.Identities.AddRange(MapTo(src.Identities.Where(item =>
+            item.Kind != IdentityKind.ApiKey ||
+            (item.ApiKeyCredential is not null && !item.ApiKeyCredential.RevokedAt.HasValue))));
         customer.PreferredLocations.AddRange(
             src.PreferredLocations.Select(item =>
                 new Location
@@ -98,14 +110,30 @@ public class EventMapper : IEventMapper
         return customer;
     }
 
-    private static IEnumerable<Identity> MapTo(IEnumerable<Models.Identity> src) => src.Select(MapTo);
+    private static IEnumerable<Identity> MapTo(IEnumerable<Models.Identity> src) =>
+        src.Where(identity => identity.Kind != IdentityKind.ApiKey || identity.ApiKeyCredential is { RevokedAt: null }).Select(MapTo);
 
     private static Identity MapTo(Models.Identity src) =>
         new()
         {
             Id = src.Id,
+            Kind = src.Kind switch
+            {
+                IdentityKind.Provider => EventIdentityKind.Provider,
+                IdentityKind.ApiKey => EventIdentityKind.ApiKey,
+                _ => throw new ArgumentOutOfRangeException(nameof(src.Kind), src.Kind, "Unknown identity kind."),
+            },
             Email = src.Email.ToSafeString(),
             EmailVerified = src.EmailVerified ?? false,
+            ApiKeyCredential = src.Kind == IdentityKind.ApiKey && src.ApiKeyCredential is not null && !src.ApiKeyCredential.RevokedAt.HasValue
+                ? new EventApiKeyCredential
+                {
+                    PublicKeyId = src.ApiKeyCredential.PublicKeyId,
+                    Verifier = src.ApiKeyCredential.Verifier,
+                    ExpiresAt = src.ApiKeyCredential.ExpiresAt?.ToTimestamp(),
+                    IdentityId = src.Id,
+                }
+                : null,
         };
 
     private static CustomerBillingDetails? MapTo(Models.CustomerBillingDetails? src) =>

@@ -1,4 +1,5 @@
 ﻿using Enterprise.Shared.Database;
+using Enterprise.Shared.Random;
 using Location.Shared.Database;
 using Microsoft.EntityFrameworkCore;
 using TimeProvider = System.TimeProvider;
@@ -19,6 +20,7 @@ public interface IRepositoryFactory
     ILocationBookingRecordingRepository LocationBookingRecordingRepository { get; }
     IResourceRepository ResourceRepository { get; }
     IIdentityRepository IdentityRepository { get; }
+    IApiKeyCredentialRepository ApiKeyCredentialRepository { get; }
     ILocationRepository LocationRepository { get; }
     IOrganizationMemberRepository OrganizationMemberRepository { get; }
     IOrganizationRepository OrganizationRepository { get; }
@@ -36,7 +38,7 @@ public interface IRepositoryFactory
 
 public class RepositoryFactory : RepositoryFactoryBase<LocationDbContext>, IRepositoryFactory
 {
-    public RepositoryFactory(IDbContextFactory<LocationDbContext> dbContextFactory, TimeProvider timeProvider)
+    public RepositoryFactory(IDbContextFactory<LocationDbContext> dbContextFactory, TimeProvider timeProvider, IRandomHelper randomHelper)
     {
         _dbContext = dbContextFactory.CreateDbContext();
 
@@ -50,6 +52,7 @@ public class RepositoryFactory : RepositoryFactoryBase<LocationDbContext>, IRepo
         LocationBookingRecordingRepository = new LocationBookingRecordingRepository(_dbContext, timeProvider);
         ResourceRepository = new ResourceRepository(_dbContext, timeProvider);
         IdentityRepository = new IdentityRepository(_dbContext, timeProvider);
+        ApiKeyCredentialRepository = new ApiKeyCredentialRepository(_dbContext, timeProvider, randomHelper);
         LocationRepository = new LocationRepository(_dbContext, timeProvider);
         OrganizationMemberRepository = new OrganizationMemberRepository(_dbContext, timeProvider);
         OrganizationRepository = new OrganizationRepository(_dbContext, timeProvider);
@@ -75,6 +78,7 @@ public class RepositoryFactory : RepositoryFactoryBase<LocationDbContext>, IRepo
     public ILocationBookingRecordingRepository LocationBookingRecordingRepository { get; }
     public IResourceRepository ResourceRepository { get; }
     public IIdentityRepository IdentityRepository { get; }
+    public IApiKeyCredentialRepository ApiKeyCredentialRepository { get; }
     public ILocationRepository LocationRepository { get; }
     public IOrganizationMemberRepository OrganizationMemberRepository { get; }
     public IOrganizationRepository OrganizationRepository { get; }

@@ -3,6 +3,7 @@ export * from './app-migration/index';
 export * from './app-products/index';
 export * from './app-shell/index';
 export * from './cookie-consent/index';
+export * from './customer-api-keys/index';
 export * from './floor-plan/index';
 export * from './google-places/index';
 export * from './hooks/index';

@@ -176,6 +176,11 @@ public static class Constants
     public const int DefaultMaxAllowedResourcesLockTimePaidViaCard = 5; // Default to 5 minutes
     public const int DefaultMaxAllowedResourcesLockTimePaidViaBankTransfer = 30 * 24 * 60; // Default to 30 days
     public const int MaxCustomerTypeLength = 20;
+    public const int MaxIdentityKindLength = 20;
+    public const int MaxApiKeyPublicKeyIdLength = 100;
+    public const int MaxApiKeyEncryptedSecretLength = 2048;
+    public const int MaxApiKeyVerifierLength = 64;
+    public const int MaxApiKeyLabelLength = 100;
     public const int MaxProductTypeLength = 20;
     public const int MaxRecurringBookingFrequencyLength = 10;
     public const int MaxRecurringBookingEndTypeLength = 10;

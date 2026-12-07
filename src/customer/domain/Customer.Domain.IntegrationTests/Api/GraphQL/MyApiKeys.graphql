@@ -1,0 +1,34 @@
+query MyApiKeys {
+    myApiKeys {
+        id
+        label
+        createdAt
+        expiresAt
+        revokedAt
+    }
+}
+
+mutation CreateMyApiKey($label: String!) {
+    createMyApiKey(input: { label: $label }) {
+        key {
+            id
+            label
+            createdAt
+            expiresAt
+            revokedAt
+        }
+        secret
+    }
+}
+
+mutation RevokeMyApiKey($id: String!) {
+    revokeMyApiKey(input: { id: $id }) {
+        key {
+            id
+            label
+            createdAt
+            expiresAt
+            revokedAt
+        }
+    }
+}

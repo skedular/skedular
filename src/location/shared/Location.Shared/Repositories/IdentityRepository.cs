@@ -2,6 +2,7 @@
 using Enterprise.Shared.Database.PostgreSql;
 using Location.Shared.Database;
 using Location.Shared.Database.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace Location.Shared.Repositories;
 
@@ -20,25 +21,33 @@ public class IdentityRepository(LocationDbContext dbContext, TimeProvider timePr
     {
         var now = TimeProvider.GetUtcNow();
         identity.CreatedAt = now;
-        return DbContext.Identity.Add(identity).Entity;
+        DbContext.Entry(identity).State = EntityState.Added;
+        return identity;
     }
 
     public void AddRange(IEnumerable<Identity> identities)
     {
         var now = TimeProvider.GetUtcNow();
-        DbContext.Identity.AddRange(identities.Select(item =>
+        foreach (var identity in identities)
         {
-            item.CreatedAt = now;
-            return item;
-        }));
+            identity.CreatedAt = now;
+            DbContext.Entry(identity).State = EntityState.Added;
+        }
     }
 
     public Identity Update(Identity identity)
     {
         var now = TimeProvider.GetUtcNow();
         identity.ModifiedAt = now;
-        return DbContext.Identity.Update(identity).Entity;
+        DbContext.Entry(identity).State = EntityState.Modified;
+        return identity;
     }
 
-    public void RemoveRange(IEnumerable<Identity> identities) => DbContext.Identity.RemoveRange(identities);
+    public void RemoveRange(IEnumerable<Identity> identities)
+    {
+        foreach (var identity in identities)
+        {
+            DbContext.Entry(identity).State = EntityState.Deleted;
+        }
+    }
 }

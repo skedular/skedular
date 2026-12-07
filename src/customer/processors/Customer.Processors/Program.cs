@@ -30,8 +30,8 @@ public class Program
             .WithPooledPostgreSqlDbContextFactory<CustomerDbContext>(configuration, environment, "customerdb", true)
             .AddKafkaReliableEventConsumers<
                 LocationSubscriber,
-                Api.Shared.Clients.Events.Skedular.Location.V1.Key,
-                Api.Shared.Clients.Events.Skedular.Location.V1.Event>(kafkaConfiguration)
+                global::Api.Shared.Clients.Events.Skedular.Location.V1.Key,
+                global::Api.Shared.Clients.Events.Skedular.Location.V1.Event>(kafkaConfiguration)
             .AddKafkaReliableEventConsumers<
                 OrganizationSubscriber,
                 Key,

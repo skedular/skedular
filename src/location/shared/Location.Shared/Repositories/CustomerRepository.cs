@@ -1,4 +1,4 @@
-﻿using Enterprise.Shared.Database;
+using Enterprise.Shared.Database;
 using Enterprise.Shared.Database.PostgreSql;
 using Location.Shared.Database;
 using Location.Shared.Database.Entities;
@@ -26,6 +26,7 @@ public static class CustomerExtensions
         public IIncludableQueryable<Customer, Organization> AddDependentObjects(bool isTracked) =>
             (isTracked ? originalQuery.AsTracking() : originalQuery.AsNoTrackingWithIdentityResolution())
             .Include(query => query.Identities)
+            .ThenInclude(identity => identity.ApiKeyCredential)
             .Include(query => query.OrganizationMembers)
             .ThenInclude(query => query.Organization);
     }

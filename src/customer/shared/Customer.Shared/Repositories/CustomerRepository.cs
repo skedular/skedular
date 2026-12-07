@@ -39,6 +39,7 @@ public static class CustomerExtensions
         public IIncludableQueryable<Database.Entities.Customer, Organization?> AddDependentObjects(bool isTracked) =>
             (isTracked ? originalQuery.AsTracking() : originalQuery.AsNoTrackingWithIdentityResolution())
             .Include(query => query.Identities)
+            .ThenInclude(identity => identity.ApiKeyCredential)
             .Include(query => query.BillingDetails)
             .Include(query => query.StripeCustomer)
             .Include(query => query.StripePaymentMethods.Where(stripePaymentMethod => !stripePaymentMethod.DeletedAt.HasValue))

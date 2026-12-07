@@ -2,44 +2,76 @@
 
 ## Credential representation
 
-**Decision**: Generate at least 256 random bits using a cryptographic RNG. Use a public, random credential identifier and high-entropy secret; persist the secret only as authenticated ciphertext in the customer domain, encrypted with a key supplied through Customer application settings; persist a SHA-256 verifier for lookup and constant-time comparison; never log or publish plaintext or ciphertext. Every domain verifies the presented secret by hashing it with SHA-256 and comparing it to the replicated verifier, so domains do not decrypt the secret and do not need the Customer encryption key. Isolate key kind from provider identities and use a separate 1:1 credential-details record keyed by an opaque identity ID, with customer FK, indexed unique verifier, expiry and lifecycle data. The local replica retains only active verification data. Keep removed credentials and lifecycle audit in the customer domain for management and audit.
+**Decision**: Generate at least 256 random bits using a cryptographic RNG. Use a public, random credential identifier
+and high-entropy secret; persist the secret only as authenticated ciphertext in the customer domain, encrypted with a
+key supplied through Customer application settings; persist a SHA-256 verifier for lookup and constant-time comparison;
+never log or publish plaintext or ciphertext. Every domain verifies the presented secret by hashing it and comparing it
+to the replicated verifier, so domains do not decrypt the secret and do not need the Customer encryption key. Isolate
+key kind from provider identities and use a separate 1:1 credential-details record keyed by an opaque identity ID, with
+customer FK, indexed unique verifier, expiry and lifecycle data. The local replica retains only active verification
+data; revoked credentials are removed from snapshots and local authentication projections.
 
-**Rationale**: Existing `Identity.Id` is an identity-provider subject and is used by `GetByVerifiableToken...` and cache keys. A raw key or verifier as that ID risks accidental collisions, leakage and confusion with ordinary identity-provider subjects. A typed identity plus separate details keeps the user's preferred identity relationship and reusable reconciliation while separating credentials, states and lookup semantics. A fast cryptographic digest is suitable for uniformly random high-entropy machine-generated secrets; the entropy requirement is essential. Treat verifier, ciphertext and identifiers as sensitive operational data. Fail closed if the Customer application's configured encryption key is missing or invalid. Avoid distributing that key to every domain; verifiers are sufficient for request authentication.
+**Rationale**: Existing `Identity.Id` is an identity-provider subject and is used by `GetByVerifiableToken...` and cache
+keys. A raw key or verifier as that ID risks accidental collisions, leakage and confusion with ordinary
+identity-provider subjects. A typed identity plus separate details keeps the user's preferred identity relationship and
+reusable reconciliation while separating credentials, states and lookup semantics. A fast cryptographic digest is
+suitable for uniformly random high-entropy machine-generated secrets; the entropy requirement is essential. Treat
+verifier, ciphertext and identifiers as sensitive operational data. Fail closed if the Customer application's configured
+encryption key is missing or invalid. Avoid distributing that key to every domain; verifiers are sufficient for request
+authentication.
 
-**Alternatives considered**: Distribute encrypted secret (rejected; domains receive verifiers only); store all fields directly on identity (nullable and lifecycle coupling); wholly independent key table (simpler credential isolation but forfeits explicit identity relationship); use key or verifier as provider ID (unsafe). The encryption key is application-settings configuration and must be protected by deployment configuration controls.
+**Alternatives considered**: Distribute encrypted secret (rejected; domains receive verifiers only); store all fields
+directly on identity (nullable and lifecycle coupling); wholly independent key table (simpler credential isolation but
+forfeits explicit identity relationship); use key or verifier as provider ID (unsafe). The encryption key is
+application-settings configuration and must be protected by deployment configuration controls.
 
 ## Request authentication and access
 
-**Decision**: Use `Authorization: ApiKey <public-key-id>.<secret>` as a Skedular-defined scheme alongside existing `Authorization: Bearer <token>`; a request uses exactly one scheme. Verify before populating trusted request context with the opaque identity/customer and an explicit API-key authentication kind. Extend existing customer helper/repositories to use that validated identity. Do not put the raw header into context, cache keys, trace baggage or logs. Apply the existing customer authorization after identification. Only validated key authentication bypasses SSO checks, across all domain implementations; management explicitly checks a valid bearer session and customer ownership; API-key requests cannot manage credentials. Preserve normal bearer flows. The Fusion gateway forwards `Authorization` unchanged to the selected downstream API; it does not authenticate, rewrite or log credentials.
+**Decision**: Use `Authorization: ApiKey <public-key-id>.<secret>` as a Skedular-defined scheme alongside existing
+`Authorization: Bearer <token>`; a request uses exactly one scheme. Verify before populating trusted request context
+with the opaque identity/customer and an explicit API-key authentication kind. Extend existing customer
+helper/repositories to use that validated identity. Do not put the raw header into context, cache keys, trace baggage or
+logs. Apply the existing customer authorization after identification. Only validated key authentication bypasses SSO
+checks, across all domain implementations; management explicitly checks a valid bearer session and customer ownership;
+API-key requests cannot manage credentials. Preserve normal bearer flows. The Fusion gateway forwards `Authorization`
+unchanged to the selected downstream API; it does not authenticate, rewrite or log credentials.
 
-**Rationale**: `src/shared/Enterprise.Shared/Security/Token/SecurityContextEnricherMiddleware.cs` currently handles bearer tokens; providers set context verifiable identity and domain customer services resolve it. Context presently does not establish an authentication-kind signal. SSO authorization exists in multiple domain services and cannot be bypassed merely by trusting a caller-supplied header.
+**Rationale**: `src/shared/Enterprise.Shared/Security/Token/SecurityContextEnricherMiddleware.cs` currently handles
+bearer tokens; providers set context verifiable identity and domain customer services resolve it. Context presently does
+not establish an authentication-kind signal. SSO authorization exists in multiple domain services and cannot be bypassed
+merely by trusting a caller-supplied header.
 
-**Alternatives considered**: Send API key as bearer token (contrary to requested header); use header presence for bypass (spoofable); place secret in existing verifiable-token cache key (secret leakage).
+**Alternatives considered**: Send API key as bearer token (contrary to requested header); use header presence for bypass
+(spoofable); place secret in existing verifiable-token cache key (secret leakage).
 
-## Snapshots, ordering and rollout
+## Customer event replication and cache invalidation
 
-**Decision**: Add a versioned, presence-aware credential snapshot and monotonic customer credential revision to the customer event. Every key change and its revised complete non-revoked set commit atomically with outbox publication. Subscribers atomically accept strictly newer revision, reconcile absent identities and capture pre-change identifiers in repository-owned transaction; equal/older snapshots never restore state. Identical retries must still complete pending invalidation. Backfill current credential snapshots through the normal customer event stream as part of rollout, with a staged producer/consumer deployment that treats legacy absent snapshots as unknown, never authoritative empty. Only enable key authentication after every eligible domain has upgraded and established current snapshots.
+**Decision**: Use the existing full Customer event and subscriber flow. Every customer publication includes the full set
+of non-revoked API-key identities and verification metadata. Subscribers use their existing timestamp ordering and
+identity rebuild behavior; absent identities, including revoked keys, are removed from their local identity/key tables.
+After applying a removal, subscribers purge the corresponding Redis customer and API-key lookup entries. API-key
+authentication lookup uses a 60-second absolute HybridCache lifetime, including the in-memory layer. No revision field,
+freshness RPC, separate topic, durable invalidation queue, domain acknowledgment, or propagation status is introduced.
+Domains wait for normal event delivery; event delay can therefore delay revocation in a domain.
 
-**Rationale**: `api-definitions/events/skedular/customer_v1_value.proto` already carries identities; existing subscribers reconcile them but compare event timestamps and can accept equal timestamps. Old events and concurrent deliveries must not reintroduce revoked keys. Proto repeated fields alone cannot distinguish absent legacy data from an intentional empty set.
+**Rationale**: This matches the established customer replication pattern and the requested one-way event model. The
+in-memory TTL bounds stale cache entries after they are created; it does not promise end-to-end event delivery timing.
 
-**Alternatives considered**: Timestamp-only ordering (not sufficient for equality or concurrency); revocation-only events (contrary to requested full snapshot); treating missing snapshot as empty (unsafe mixed-version rollout).
-
-## Cache invalidation, proof of freshness, and acknowledgments
-
-**Decision**: On snapshot commit, capture customer ID plus both old and new opaque credential identities and durably enqueue idempotent Redis eviction of every actual lookup/existence/customer cache key. Complete invalidation before domain acknowledgment; retry failures after crashes independently of whether the event is replayed. Use absolute in-process authentication-entry lifetime <=60 seconds, with no sliding extension, across every eligible lookup. Prevent cache fill/invalidation races by version-tagging entries and checking revision/freshness at use; no stale refill may outlive the one-minute bound. Review each cache implementation and exact key namespace; in Booking the existence and token-to-ID cache names differ from removal names and existing existence TTL reaches seven days locally.
-
-For a customer/domain, request an authenticated authoritative customer credential revision via an internal service; cache successful matching proof for at most 60 seconds. Check proof even on in-memory and Redis hits. A revision mismatch denies authentication until the domain has reconciled that revision and invalidated Redis; failed proof refresh denies after the last proof expires. Never renew proof from subscriber health, idle consumer time, an out-of-date event, or unverified cache. A process restart begins without proof. On mismatch, the domain denies API-key authentication and waits for the normal customer event stream; this feature provides no direct snapshot fetch, replay trigger or republishing control. Temporary loss of API access is accepted until normal event delivery restores the replica. The same revision check is made before serving all key-authenticated paths, including the customer owner. Define timeouts, bounded requests and metrics; this design introduces a customer-service availability dependency after proof expiry.
-
-Subscriber acknowledgments identify customer, revision and eligible domain and are published durably only after local transaction and Redis invalidation succeed. Customer-owned tracking treats a later revision acknowledgment as covering earlier revisions. Declare a revocation globally effective only after all currently required domains acknowledge at least its revision and the maximum remaining local-cache lifetime has elapsed; restart, retry, duplicate acknowledgment and domain membership changes must not produce false success. An authenticated revision proof additionally guards stale caches and outage cases. No guaranteed end-to-end propagation time is claimed.
-
-**Rationale**: A one-minute local TTL does not establish that the underlying replica has received revocation. The existing `CustomerSubscriber` saves then invalidates; deleted identifiers can be lost before eviction, and eviction failure after commit must remain retryable. HybridCache on other processes can retain local entries after Redis deletion.
-
-**Alternatives considered**: Consumer heartbeat alone (does not prove caught up through committed credential changes); one-minute TTL alone (can repeatedly repopulate stale data); per-request authoritative verification (simpler but much higher dependency and latency); claim immediate global revocation after publishing (untrue). The revision-check and acknowledgment implementation must be load-tested and scoped to key-authenticated traffic.
+**Alternatives considered**: A key-specific topic or acknowledgment protocol (outside scope); a revision/freshness
+service (unneeded duplication of current customer replication); publishing revocation tombstones (the full customer
+event carries the remaining identity set).
 
 ## Management UI and one-time secret
 
-**Decision**: Add create/list/revoke operations to Customer GraphQL through service-owned models; expose the secret only on the creation response, with no-store handling and no logging. Ensure the secret is held only in ephemeral component state and removed on dismissal/navigation; never write it into persisted Relay records, browser storage, cacheable URLs or telemetry. Return safe metadata and stable IDs for Relay normalization and targeted refetch. Add accessible copy, expiration input, loss warning, confirmation and failure/retry states.
+**Decision**: Add create/list/revoke operations to Customer GraphQL through service-owned models; expose the secret only
+on the creation response, with no-store handling and no logging. Ensure the secret is held only in ephemeral component
+state and removed on dismissal/navigation; never write it into persisted Relay records, browser storage, cacheable URLs
+or telemetry. Return safe metadata and stable IDs for Relay normalization and targeted refetch. Add accessible copy,
+expiration input, loss warning, confirmation and failure/retry states.
 
-**Rationale**: Existing `webapp` and `webapp-teams` have customer `my-settings` profile screens, while `webapp-host` settings are host operations and `webapp-spaces` lacks the same profile route. Implement profile access in all four without treating organization settings as customer settings.
+**Rationale**: Existing `webapp` and `webapp-teams` have customer `my-settings` profile screens, while `webapp-host`
+settings are host operations and `webapp-spaces` lacks the same profile route. Implement profile access in all four
+without treating organization settings as customer settings.
 
-**Alternatives considered**: Operator-only management (contrary to user decision); independently duplicated UI in each app (inconsistent); secret in normal customer query (violates one-time disclosure).
+**Alternatives considered**: Operator-only management (contrary to user decision); independently duplicated UI in each
+app (inconsistent); secret in normal customer query (violates one-time disclosure).
