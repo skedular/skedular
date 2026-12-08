@@ -10,6 +10,7 @@ namespace Customer.Api.GraphQL.Customer;
 [MutationType]
 public class RootMutation(IGraphQlMapper graphQlMapper)
 {
+    [GraphQLDescription("Creates an API key for the signed-in customer. Requires bearer authentication; the credential is returned only once.")]
     [UseResolverScope]
     public async Task<CreateMyApiKeyPayload> CreateMyApiKeyAsync(
         CreateMyApiKeyInput input,
@@ -34,6 +35,7 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
         };
     }
 
+    [GraphQLDescription("Revokes an API key owned by the signed-in customer. Requires bearer authentication.")]
     [UseResolverScope]
     public async Task<RevokeMyApiKeyPayload> RevokeMyApiKeyAsync(
         RevokeMyApiKeyInput input,

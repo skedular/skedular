@@ -326,6 +326,7 @@ type Query
   membershipTerms: [MembershipTermDetails!]!
     @fusion__field(schema: MARKETPLACE_API)
   msTeamsVersion: Version! @fusion__field(schema: MSTEAMS_API)
+  "Lists API key metadata for the signed-in customer without exposing key secrets."
   myApiKeys: [CustomerApiKey!]!
     @cost(weight: "10")
     @fusion__cost(schema: CUSTOMER_API, weight: "10")
@@ -963,6 +964,7 @@ type Mutation
     @cost(weight: "10")
     @fusion__cost(schema: BOOKING_API, weight: "10")
     @fusion__field(schema: BOOKING_API)
+  "Creates an API key for the signed-in customer. Requires bearer authentication; the credential is returned only once."
   createMyApiKey(
     input: CreateMyApiKeyInput! @fusion__inputField(schema: CUSTOMER_API)
   ): CreateMyApiKeyPayload!
@@ -1303,6 +1305,7 @@ type Mutation
     @cost(weight: "10")
     @fusion__cost(schema: BOOKING_API, weight: "10")
     @fusion__field(schema: BOOKING_API)
+  "Revokes an API key owned by the signed-in customer. Requires bearer authentication."
   revokeMyApiKey(
     input: RevokeMyApiKeyInput! @fusion__inputField(schema: CUSTOMER_API)
   ): RevokeMyApiKeyPayload!
@@ -1972,9 +1975,13 @@ type ContactDetails @fusion__type(schema: LOCATION_API) {
   contactPhones: [String!] @fusion__field(schema: LOCATION_API)
 }
 
+"The created API key and its one-time secret."
 type CreateMyApiKeyPayload @fusion__type(schema: CUSTOMER_API) {
+  "The client-provided mutation identifier, if supplied."
   clientMutationId: String @fusion__field(schema: CUSTOMER_API)
+  "Metadata for the created key."
   key: CustomerApiKey! @fusion__field(schema: CUSTOMER_API)
+  "The credential to send as Authorization: ApiKey <secret>. It is shown only once and must be stored securely."
   secret: String! @fusion__field(schema: CUSTOMER_API)
 }
 
@@ -2002,11 +2009,17 @@ type CurrencyDetails
     @fusion__field(schema: ORGANIZATION_API)
 }
 
+"Metadata for a customer-owned API key. The secret is only returned when the key is created."
 type CustomerApiKey @fusion__type(schema: CUSTOMER_API) {
+  "When the key was created."
   createdAt: DateTime! @fusion__field(schema: CUSTOMER_API)
+  "When the key expires, or null if it has no expiration."
   expiresAt: DateTime @fusion__field(schema: CUSTOMER_API)
+  "The identifier used to manage and revoke this key."
   id: String! @fusion__field(schema: CUSTOMER_API)
+  "The customer-provided label for identifying this key."
   label: String! @fusion__field(schema: CUSTOMER_API)
+  "When the key was revoked, or null if it has not been revoked."
   revokedAt: DateTime @fusion__field(schema: CUSTOMER_API)
 }
 
@@ -4285,8 +4298,11 @@ type ResourcesPayload @fusion__type(schema: LOCATION_API) {
   resources: [ResourceDetails!]! @fusion__field(schema: LOCATION_API)
 }
 
+"The revoked API key metadata."
 type RevokeMyApiKeyPayload @fusion__type(schema: CUSTOMER_API) {
+  "The client-provided mutation identifier, if supplied."
   clientMutationId: String @fusion__field(schema: CUSTOMER_API)
+  "Metadata for the revoked key."
   key: CustomerApiKey! @fusion__field(schema: CUSTOMER_API)
 }
 
@@ -5100,9 +5116,13 @@ input CreateMarketplaceBookingSubscriptionAutomaticPaymentRecoveryInput
   subscriptionId: String! @fusion__inputField(schema: BOOKING_API)
 }
 
+"The label and optional expiration for a new customer API key."
 input CreateMyApiKeyInput @fusion__type(schema: CUSTOMER_API) {
+  "An optional client-provided identifier returned in the mutation payload."
   clientMutationId: String @fusion__inputField(schema: CUSTOMER_API)
+  "An optional future expiration time. Omit it for a key without an expiration."
   expiresAt: DateTime @fusion__inputField(schema: CUSTOMER_API)
+  "A label used to identify the key."
   label: String! @fusion__inputField(schema: CUSTOMER_API)
 }
 
@@ -5820,8 +5840,11 @@ input RetryMarketplaceRefundInput @fusion__type(schema: BOOKING_API) {
   id: String! @fusion__inputField(schema: BOOKING_API)
 }
 
+"Identifies a customer API key to revoke."
 input RevokeMyApiKeyInput @fusion__type(schema: CUSTOMER_API) {
+  "An optional client-provided identifier returned in the mutation payload."
   clientMutationId: String @fusion__inputField(schema: CUSTOMER_API)
+  "The identifier of the key to revoke."
   id: String! @fusion__inputField(schema: CUSTOMER_API)
 }
 

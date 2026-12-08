@@ -8,6 +8,7 @@ type Query {
   me: CustomerDetails! @cost(weight: "10")
   customer(id: String!): CustomerDetails @cost(weight: "10")
   customerById(id: ID!): CustomerDetails @lookup @internal @cost(weight: "10")
+  "Lists API key metadata for the signed-in customer without exposing key secrets."
   myApiKeys: [CustomerApiKey!]! @cost(weight: "10")
   customerVersion: Version!
   customerReadinessSynced: Boolean! @cost(weight: "10")
@@ -26,8 +27,10 @@ type Mutation {
     @cost(weight: "10")
   updateMyBillingDetails(input: UpdateMyBillingDetailsInput!): CustomerPayload!
     @cost(weight: "10")
+  "Creates an API key for the signed-in customer. Requires bearer authentication; the credential is returned only once."
   createMyApiKey(input: CreateMyApiKeyInput!): CreateMyApiKeyPayload!
     @cost(weight: "10")
+  "Revokes an API key owned by the signed-in customer. Requires bearer authentication."
   revokeMyApiKey(input: RevokeMyApiKeyInput!): RevokeMyApiKeyPayload!
     @cost(weight: "10")
   updateMyCustomerDetails(input: UpdateMyCustomerDetailsInput!): CustomerPayload!
@@ -79,17 +82,27 @@ type ConnectionOfCustomerEdge {
   totalCount: Int!
 }
 
+"The created API key and its one-time secret."
 type CreateMyApiKeyPayload {
+  "Metadata for the created key."
   key: CustomerApiKey!
+  "The credential to send as Authorization: ApiKey <secret>. It is shown only once and must be stored securely."
   secret: String!
+  "The client-provided mutation identifier, if supplied."
   clientMutationId: String
 }
 
+"Metadata for a customer-owned API key. The secret is only returned when the key is created."
 type CustomerApiKey {
+  "The identifier used to manage and revoke this key."
   id: String!
+  "The customer-provided label for identifying this key."
   label: String!
+  "When the key was created."
   createdAt: DateTime!
+  "When the key expires, or null if it has no expiration."
   expiresAt: DateTime
+  "When the key was revoked, or null if it has not been revoked."
   revokedAt: DateTime
 }
 
@@ -215,8 +228,11 @@ type ResourceDetails @key(fields: "id") {
   id: ID!
 }
 
+"The revoked API key metadata."
 type RevokeMyApiKeyPayload {
+  "Metadata for the revoked key."
   key: CustomerApiKey!
+  "The client-provided mutation identifier, if supplied."
   clientMutationId: String
 }
 
@@ -285,9 +301,13 @@ input CompleteOrganizationOnboardingInput {
   clientMutationId: String
 }
 
+"The label and optional expiration for a new customer API key."
 input CreateMyApiKeyInput {
+  "A label used to identify the key."
   label: String!
+  "An optional future expiration time. Omit it for a key without an expiration."
   expiresAt: DateTime
+  "An optional client-provided identifier returned in the mutation payload."
   clientMutationId: String
 }
 
@@ -326,8 +346,11 @@ input RemoveCustomerPreferredResourceInput {
   resourceId: String!
 }
 
+"Identifies a customer API key to revoke."
 input RevokeMyApiKeyInput {
+  "The identifier of the key to revoke."
   id: String!
+  "An optional client-provided identifier returned in the mutation payload."
   clientMutationId: String
 }
 

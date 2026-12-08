@@ -1,6 +1,6 @@
 version: 0.8
 listen_address: 0.0.0.0
-metastore_uri: postgres://quickwit:__QUICKWIT_DB_PASSWORD__@postgres18:5432/quickwit?sslmode=disable
+metastore_uri: postgres://quickwit:__QUICKWIT_DB_PASSWORD__@postgres19:5432/quickwit?sslmode=disable
 default_index_root_uri: s3://quickwit/indexes
 storage:
   s3:

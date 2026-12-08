@@ -55,6 +55,7 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
         }
     }
 
+    [GraphQLDescription("Lists API key metadata for the signed-in customer without exposing key secrets.")]
     [UseResolverScope]
     public async Task<IReadOnlyList<CustomerApiKey>> MyApiKeysAsync(
         [Service]
