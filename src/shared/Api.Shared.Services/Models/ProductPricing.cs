@@ -5,7 +5,7 @@ using HotChocolate.Types.Composite;
 
 namespace Api.Shared.Services.Models;
 
-[GraphQLDescription("Price, fulfillment, duration, cancellation, and payment settings for a product pricing option.")]
+[GraphQLDescription("Price, fulfilment, duration, cancellation, and payment settings for a product pricing option.")]
 [Shareable]
 public record ProductPricing(
     [property: GraphQLDescription("Identifier of this pricing option.")]
@@ -32,9 +32,9 @@ public record ProductPricing(
     int? MinDurationMinutes,
     [property: GraphQLDescription("Maximum bookable duration in minutes, when constrained.")]
     int? MaxDurationMinutes,
-    [property: GraphQLDescription("Maximum time resources may remain held while card payment is completed.")]
+    [property: GraphQLDescription("Maximum time in minutes resources may remain held while card payment is completed.")]
     int MaxAllowedResourcesLockTimePaidViaCard,
-    [property: GraphQLDescription("Maximum time resources may remain held while bank transfer payment is completed.")]
+    [property: GraphQLDescription("Maximum time in minutes resources may remain held while bank transfer payment is completed.")]
     int MaxAllowedResourcesLockTimePaidViaBankTransfer,
     [property: GraphQLDescription("Number of matching resources required for a booking.")]
     int NumberOfResourcesToBook,

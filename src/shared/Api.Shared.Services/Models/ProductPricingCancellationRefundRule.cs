@@ -9,9 +9,9 @@ namespace Api.Shared.Services.Models;
 public record ProductPricingCancellationRefundRule(
     [property: GraphQLDescription("Number of minutes before the booking start time for this cancellation cutoff.")]
     int MinutesBefore,
-    [property: GraphQLDescription("Percentage of the price refunded when canceled before this cutoff.")]
+    [property: GraphQLDescription("Percentage of the price refunded when cancelled before this cutoff.")]
     int RefundPercentage,
-    [property: GraphQLDescription("Unit used to interpret the cancellation cutoff.")]
+    [property: GraphQLDescription("Display unit for the cancellation cutoff; MinutesBefore remains measured in minutes and this unit affects presentation only.")]
     [property: JsonConverter(typeof(JsonStringEnumConverter))]
     DurationDisplayUnit? DisplayUnit = null)
 {

@@ -178,10 +178,10 @@ type Query
     @cost(weight: "10")
     @fusion__cost(schema: ORGANIZATION_API, weight: "10")
     @fusion__field(schema: ORGANIZATION_API)
-  "Maximum time in seconds that resource availability can be held while bank transfer payment is completed."
+  "Maximum time in minutes that resource availability can be held while bank transfer payment is completed."
   defaultMaxAllowedResourcesLockTimePaidViaBankTransfer: Int!
     @fusion__field(schema: MARKETPLACE_API)
-  "Maximum time in seconds that resource availability can be held while card payment is completed."
+  "Maximum time in minutes that resource availability can be held while card payment is completed."
   defaultMaxAllowedResourcesLockTimePaidViaCard: Int!
     @fusion__field(schema: MARKETPLACE_API)
   "Returns the configured desk resource type."
@@ -8653,15 +8653,15 @@ input ProductOrderInput @fusion__type(schema: MARKETPLACE_API) {
 "A cancellation cutoff and the refund percentage available at that cutoff."
 input ProductPricingCancellationRefundRuleInput
   @fusion__type(schema: MARKETPLACE_API) {
-  "Unit used to interpret the cancellation cutoff."
+  "Display unit for the cancellation cutoff; MinutesBefore remains measured in minutes and this unit affects presentation only."
   displayUnit: DurationDisplayUnit @fusion__inputField(schema: MARKETPLACE_API)
   "Number of minutes before the booking start time for this cancellation cutoff."
   minutesBefore: Int! @fusion__inputField(schema: MARKETPLACE_API)
-  "Percentage of the price refunded when canceled before this cutoff."
+  "Percentage of the price refunded when cancelled before this cutoff."
   refundPercentage: Int! @fusion__inputField(schema: MARKETPLACE_API)
 }
 
-"Price, fulfillment, duration, cancellation, and payment settings for a product pricing option."
+"Price, fulfilment, duration, cancellation, and payment settings for a product pricing option."
 input ProductPricingInput @fusion__type(schema: MARKETPLACE_API) {
   "Payment methods accepted for this pricing option."
   acceptedPaymentMethods: [PaymentMethod!]! @fusion__inputField(schema: MARKETPLACE_API)
@@ -8687,11 +8687,11 @@ input ProductPricingInput @fusion__type(schema: MARKETPLACE_API) {
   isTaxInclusive: Boolean! @fusion__inputField(schema: MARKETPLACE_API)
   "Customer-facing text for this pricing option."
   listingMetadata: ListingMetadataInput! @fusion__inputField(schema: MARKETPLACE_API)
-  "Maximum time resources may remain held while bank transfer payment is completed."
+  "Maximum time in minutes resources may remain held while bank transfer payment is completed."
   maxAllowedResourcesLockTimePaidViaBankTransfer: Int! @fusion__inputField(schema: MARKETPLACE_API)
   "Unit used to display the bank transfer resource hold limit."
   maxAllowedResourcesLockTimePaidViaBankTransferDisplayUnit: DurationDisplayUnit @fusion__inputField(schema: MARKETPLACE_API)
-  "Maximum time resources may remain held while card payment is completed."
+  "Maximum time in minutes resources may remain held while card payment is completed."
   maxAllowedResourcesLockTimePaidViaCard: Int! @fusion__inputField(schema: MARKETPLACE_API)
   "Unit used to display the card payment resource hold limit."
   maxAllowedResourcesLockTimePaidViaCardDisplayUnit: DurationDisplayUnit @fusion__inputField(schema: MARKETPLACE_API)

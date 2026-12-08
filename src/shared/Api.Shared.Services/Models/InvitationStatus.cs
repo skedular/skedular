@@ -14,7 +14,7 @@ public enum InvitationStatus
     [GraphQLDescription("The invitee rejected the invitation.")]
     Rejected,
 
-    [GraphQLDescription("The invitation was canceled before acceptance.")]
+    [GraphQLDescription("The invitation was cancelled before acceptance.")]
     Cancelled,
 
     [GraphQLDescription("The invitation expired before acceptance.")]

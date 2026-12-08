@@ -40,9 +40,9 @@ type Query {
   marketplaceVersion: Version!
   "Lists the currencies supported for product pricing."
   currencies: [CurrencyDetails!]!
-  "Maximum time in seconds that resource availability can be held while card payment is completed."
+  "Maximum time in minutes that resource availability can be held while card payment is completed."
   defaultMaxAllowedResourcesLockTimePaidViaCard: Int!
-  "Maximum time in seconds that resource availability can be held while bank transfer payment is completed."
+  "Maximum time in minutes that resource availability can be held while bank transfer payment is completed."
   defaultMaxAllowedResourcesLockTimePaidViaBankTransfer: Int!
   "Lists the units available for displaying durations."
   durationDisplayUnits: [DurationDisplayUnitDetails!]!
@@ -244,7 +244,7 @@ type ProductPayload {
   product: ProductDetails!
 }
 
-"Price, fulfillment, duration, cancellation, and payment settings for a product pricing option."
+"Price, fulfilment, duration, cancellation, and payment settings for a product pricing option."
 type ProductPricing @shareable {
   "Identifier of this pricing option."
   id: String!
@@ -268,9 +268,9 @@ type ProductPricing @shareable {
   minDurationMinutes: Int
   "Maximum bookable duration in minutes, when constrained."
   maxDurationMinutes: Int
-  "Maximum time resources may remain held while card payment is completed."
+  "Maximum time in minutes resources may remain held while card payment is completed."
   maxAllowedResourcesLockTimePaidViaCard: Int!
-  "Maximum time resources may remain held while bank transfer payment is completed."
+  "Maximum time in minutes resources may remain held while bank transfer payment is completed."
   maxAllowedResourcesLockTimePaidViaBankTransfer: Int!
   "Number of matching resources required for a booking."
   numberOfResourcesToBook: Int!
@@ -310,9 +310,9 @@ type ProductPricingBillingModeDetails {
 type ProductPricingCancellationRefundRule @shareable {
   "Number of minutes before the booking start time for this cancellation cutoff."
   minutesBefore: Int!
-  "Percentage of the price refunded when canceled before this cutoff."
+  "Percentage of the price refunded when cancelled before this cutoff."
   refundPercentage: Int!
-  "Unit used to interpret the cancellation cutoff."
+  "Display unit for the cancellation cutoff; MinutesBefore remains measured in minutes and this unit affects presentation only."
   displayUnit: DurationDisplayUnit
 }
 
@@ -480,13 +480,13 @@ input ProductOrderInput {
 input ProductPricingCancellationRefundRuleInput {
   "Number of minutes before the booking start time for this cancellation cutoff."
   minutesBefore: Int!
-  "Percentage of the price refunded when canceled before this cutoff."
+  "Percentage of the price refunded when cancelled before this cutoff."
   refundPercentage: Int!
-  "Unit used to interpret the cancellation cutoff."
+  "Display unit for the cancellation cutoff; MinutesBefore remains measured in minutes and this unit affects presentation only."
   displayUnit: DurationDisplayUnit
 }
 
-"Price, fulfillment, duration, cancellation, and payment settings for a product pricing option."
+"Price, fulfilment, duration, cancellation, and payment settings for a product pricing option."
 input ProductPricingInput {
   "Identifier of this pricing option."
   id: String!
@@ -510,9 +510,9 @@ input ProductPricingInput {
   minDurationMinutes: Int
   "Maximum bookable duration in minutes, when constrained."
   maxDurationMinutes: Int
-  "Maximum time resources may remain held while card payment is completed."
+  "Maximum time in minutes resources may remain held while card payment is completed."
   maxAllowedResourcesLockTimePaidViaCard: Int!
-  "Maximum time resources may remain held while bank transfer payment is completed."
+  "Maximum time in minutes resources may remain held while bank transfer payment is completed."
   maxAllowedResourcesLockTimePaidViaBankTransfer: Int!
   "Number of matching resources required for a booking."
   numberOfResourcesToBook: Int!
@@ -1032,7 +1032,7 @@ enum ProductPricingBillingMode {
 enum ProductPricingCancellationPolicyType {
   "No cancellation policy is selected."
   NOT_SET
-  "Canceled purchases are not refundable."
+  "Cancelled purchases are not refundable."
   NO_CANCELLATION
   "A full refund is available when cancellation occurs before the configured cutoff."
   FULL_REFUND_BEFORE_CUTOFF
@@ -1042,9 +1042,9 @@ enum ProductPricingCancellationPolicyType {
 
 "Ways a product purchase can be fulfilled."
 enum ProductPricingFulfillmentType {
-  "Fulfill the purchase by booking resources."
+  "Fulfil the purchase by booking resources."
   RESERVATION
-  "Fulfill the purchase by granting an entitlement."
+  "Fulfil the purchase by granting an entitlement."
   ENTITLEMENT
 }
 

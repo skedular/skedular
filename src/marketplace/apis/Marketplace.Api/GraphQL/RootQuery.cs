@@ -12,10 +12,10 @@ namespace Marketplace.Api.GraphQL;
 [GraphQLDescription("Queries for products, pricing choices, currencies, and Marketplace API settings.")]
 public class RootQuery(IVersionService versionService)
 {
-    [GraphQLDescription("Maximum time in seconds that resource availability can be held while card payment is completed.")]
+    [GraphQLDescription("Maximum time in minutes that resource availability can be held while card payment is completed.")]
     public int DefaultMaxAllowedResourcesLockTimePaidViaCard => Constants.DefaultMaxAllowedResourcesLockTimePaidViaCard;
 
-    [GraphQLDescription("Maximum time in seconds that resource availability can be held while bank transfer payment is completed.")]
+    [GraphQLDescription("Maximum time in minutes that resource availability can be held while bank transfer payment is completed.")]
     public int DefaultMaxAllowedResourcesLockTimePaidViaBankTransfer => Constants.DefaultMaxAllowedResourcesLockTimePaidViaBankTransfer;
 
     [GraphQLDescription("Lists the units available for displaying durations.")]
