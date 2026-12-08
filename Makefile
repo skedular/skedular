@@ -131,27 +131,6 @@ prod-start: ## Start production services only
 prod-stop: ## Stop production services only
 	$(DC) down $(PROD_SERVICES)
 
-.PHONY: crm-restart
-crm-restart:
-	docker compose -p skedular_crm -f docker-compose-crm.yml --env-file .env pull
-	docker compose -p skedular_crm -f docker-compose-crm.yml --env-file .env build
-	docker compose -p skedular_crm -f docker-compose-crm.yml --env-file .env down
-	docker compose -p skedular_crm -f docker-compose-crm.yml --env-file .env up --build -d
-
-.PHONY: crm-start
-crm-start:
-	docker compose -p skedular_crm -f docker-compose-crm.yml --env-file .env pull
-	docker compose -p skedular_crm -f docker-compose-crm.yml --env-file .env build
-	docker compose -p skedular_crm -f docker-compose-crm.yml --env-file .env up --build -d
-
-.PHONY: crm-stop
-crm-stop:
-	docker compose -p skedular_crm -f docker-compose-crm.yml --env-file .env down
-
-.PHONY: crm-terminate
-crm-terminate:
-	docker compose -p skedular_crm -f docker-compose-crm.yml --env-file .env down -v
-
 .PHONY: help
 .DEFAULT_GOAL := help
 help: ## Get help output
