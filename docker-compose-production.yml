@@ -2,7 +2,7 @@ networks:
   skedular_network:
 
 volumes:
-  skedular_postgres18_data:
+  skedular_postgres19_data:
   skedular_redis_data:
   skedular_kafka1_data:
   skedular_observability_data:
@@ -20,26 +20,26 @@ services:
     networks:
       - skedular_network
 
-  postgres18:
-    image: postgis/postgis:18-master
+  postgres19:
+    image: postgis/postgis:19-master
     command: postgres -c 'max_connections=10000' -c
       'shared_preload_libraries=pg_stat_statements'
     restart: unless-stopped
     volumes:
-      - skedular_postgres18_data:/var/lib/postgresql
+      - skedular_postgres19_data:/var/lib/postgresql
     environment:
       POSTGRES_USER: ${SKEDULAR_POSTGRES_USERNAME}
       POSTGRES_PASSWORD: ${SKEDULAR_POSTGRES_PASSWORD}
     ports:
-      - "13451:5432"
+      - "13452:5432"
     networks:
       - skedular_network
 
   quickwit-metastore-init:
-    image: postgis/postgis:18-master
+    image: postgis/postgis:19-master
     restart: "no"
     depends_on:
-      postgres18:
+      postgres19:
         condition: service_started
     environment:
       PGPASSWORD: ${SKEDULAR_POSTGRES_PASSWORD}
@@ -49,16 +49,16 @@ services:
     command:
       - -ec
       - |
-        until pg_isready -h postgres18 -U "$$SKEDULAR_POSTGRES_USERNAME" -d postgres; do sleep 1; done;
-        if psql -h postgres18 -U "$$SKEDULAR_POSTGRES_USERNAME" -d postgres -tAc "SELECT 1 FROM pg_roles WHERE rolname = 'quickwit'" | grep -q 1; then
-          psql -h postgres18 -U "$$SKEDULAR_POSTGRES_USERNAME" -d postgres -v ON_ERROR_STOP=1 -c "ALTER ROLE quickwit WITH LOGIN PASSWORD '$$QUICKWIT_DB_PASSWORD'";
+        until pg_isready -h postgres19 -U "$$SKEDULAR_POSTGRES_USERNAME" -d postgres; do sleep 1; done;
+        if psql -h postgres19 -U "$$SKEDULAR_POSTGRES_USERNAME" -d postgres -tAc "SELECT 1 FROM pg_roles WHERE rolname = 'quickwit'" | grep -q 1; then
+          psql -h postgres19 -U "$$SKEDULAR_POSTGRES_USERNAME" -d postgres -v ON_ERROR_STOP=1 -c "ALTER ROLE quickwit WITH LOGIN PASSWORD '$$QUICKWIT_DB_PASSWORD'";
         else
-          psql -h postgres18 -U "$$SKEDULAR_POSTGRES_USERNAME" -d postgres -v ON_ERROR_STOP=1 -c "CREATE ROLE quickwit LOGIN PASSWORD '$$QUICKWIT_DB_PASSWORD'";
+          psql -h postgres19 -U "$$SKEDULAR_POSTGRES_USERNAME" -d postgres -v ON_ERROR_STOP=1 -c "CREATE ROLE quickwit LOGIN PASSWORD '$$QUICKWIT_DB_PASSWORD'";
         fi
-        if psql -h postgres18 -U "$$SKEDULAR_POSTGRES_USERNAME" -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = 'quickwit'" | grep -q 1; then
-          psql -h postgres18 -U "$$SKEDULAR_POSTGRES_USERNAME" -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE quickwit OWNER TO quickwit";
+        if psql -h postgres19 -U "$$SKEDULAR_POSTGRES_USERNAME" -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = 'quickwit'" | grep -q 1; then
+          psql -h postgres19 -U "$$SKEDULAR_POSTGRES_USERNAME" -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE quickwit OWNER TO quickwit";
         else
-          psql -h postgres18 -U "$$SKEDULAR_POSTGRES_USERNAME" -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE quickwit OWNER quickwit";
+          psql -h postgres19 -U "$$SKEDULAR_POSTGRES_USERNAME" -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE quickwit OWNER quickwit";
         fi
     networks:
       - skedular_network
@@ -118,7 +118,7 @@ services:
           /etc/quickwit/quickwit-template.yaml > /tmp/quickwit.yaml
         exec quickwit run --config /tmp/quickwit.yaml
     depends_on:
-      postgres18:
+      postgres19:
         condition: service_started
       quickwit-metastore-init:
         condition: service_completed_successfully
@@ -305,10 +305,10 @@ services:
     image: temporalio/auto-setup:latest
     restart: unless-stopped
     depends_on:
-      - postgres18
+      - postgres19
     environment:
       - DB=postgres12
-      - POSTGRES_SEEDS=postgres18
+      - POSTGRES_SEEDS=postgres19
       - DB_PORT=5432
       - DBNAME=temporal
       - VISIBILITY_DBNAME=temporal_visibility

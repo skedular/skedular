@@ -5,10 +5,10 @@ CURRENT_DIRECTORY = $(shell pwd)
 GOFILES = $(shell find . -type f -name '*.go' -not -path "*/mock/*.go" -not -path "*.pb.go" -not -path "*_eventgen.go" -not -path "*_gen.go")
 
 # Docker Compose base command
-DC = docker compose -p unityhubio -f docker-compose-production.yml --env-file .env
+DC = docker compose -p skedular -f docker-compose-production.yml --env-file .env
 
 # Service groups
-DEP_SERVICES     = dozzle postgres18 redis redisinsight kafka1 kowl temporal temporal-admin-tools temporal-ui observability-object-storage observability-object-storage-init quickwit-metastore-init quickwit quickwit-log-retention-init mimir grafana otel-collector
+DEP_SERVICES     = dozzle postgres19 redis redisinsight kafka1 kowl temporal temporal-admin-tools temporal-ui observability-object-storage observability-object-storage-init quickwit-metastore-init quickwit quickwit-log-retention-init mimir grafana otel-collector
 STAGING_SERVICES = staging-infra-provision staging-processors-01 staging-jobs-01 staging-apis-01
 PROD_SERVICES    = prod-infra-provision prod-processors-01 prod-jobs-01 prod-apis-01
 
