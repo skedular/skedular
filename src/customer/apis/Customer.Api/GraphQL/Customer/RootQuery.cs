@@ -13,6 +13,7 @@ namespace Customer.Api.GraphQL.Customer;
 [QueryType]
 public class RootQuery(IGraphQlMapper graphQlMapper)
 {
+    [GraphQLDescription("Lists the visibility choices customers can select for personal information in their profile.")]
     public IEnumerable<PersonalInformationVisibilityDetails> PersonalInformationVisibilityTypes() =>
     [
         new()
@@ -27,19 +28,27 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
         },
     ];
 
+    [GraphQLDescription("Returns the profile of the signed-in customer, including preferences and available payment methods.")]
     [UseResolverScope]
     public async Task<CustomerDetails> MeAsync([Service] ICustomerService customerService, CancellationToken cancellationToken) =>
         graphQlMapper.MapTo(await customerService.GetMeAsync(true, cancellationToken));
 
+    [GraphQLDescription("Returns a customer profile by its identifier when the caller is authorized to view it.")]
     [UseResolverScope]
-    public async Task<CustomerDetails?> CustomerAsync(string id, [Service] ICustomerService customerService, CancellationToken cancellationToken) =>
+    public async Task<CustomerDetails?> CustomerAsync(
+        [GraphQLDescription("The stable identifier of the customer to retrieve.")]
+        string id,
+        [Service]
+        ICustomerService customerService,
+        CancellationToken cancellationToken) =>
         graphQlMapper.MapTo(await customerService.GetByIdAsync(id, false, cancellationToken));
 
+    [GraphQLDescription("Resolves a customer entity by its stable identifier for federated schema execution.")]
     [UseResolverScope]
     [Lookup]
     [Internal]
     public async Task<CustomerDetails?> CustomerByIdAsync(
-        [ID]
+        [GraphQLDescription("The stable identifier used to resolve the federated customer entity.")] [ID]
         string id,
         [Service]
         ICustomerService customerService,

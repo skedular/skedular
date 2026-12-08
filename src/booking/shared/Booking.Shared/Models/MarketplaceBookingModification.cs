@@ -1,4 +1,6 @@
-﻿namespace Booking.Shared.Models;
+﻿using HotChocolate;
+
+namespace Booking.Shared.Models;
 
 /// <summary>
 ///     A confirmed request to change the fulfillment window or resource assignment of an existing marketplace booking.
@@ -14,9 +16,13 @@ public sealed record MarketplaceBookingModificationRequest(
     string ActorCustomerId,
     MarketplaceBookingModificationActorKind ActorKind);
 
+[GraphQLDescription("Values that describe marketplace booking modification in the Booking API.")]
 public enum MarketplaceBookingModificationActorKind
 {
+    [GraphQLDescription("Classifies the item as customer.")]
     Customer,
+
+    [GraphQLDescription("Organization operator.")]
     OrganizationOperator,
 }
 
@@ -43,15 +49,31 @@ public static class MarketplaceBookingModificationActorKindConstants
     public const string OrganizationOperator = "OrganizationOperator";
 }
 
+[GraphQLDescription("Values that describe marketplace booking modification in the Booking API.")]
 public enum MarketplaceBookingModificationErrorCode
 {
+    [GraphQLDescription("Indicates an error caused by invalid input.")]
     InvalidInput,
+
+    [GraphQLDescription("Not eligible.")]
     NotEligible,
+
+    [GraphQLDescription("Indicates an error caused by unauthorized.")]
     Unauthorized,
+
+    [GraphQLDescription("Indicates an error caused by operator reason required.")]
     OperatorReasonRequired,
+
+    [GraphQLDescription("Indicates an error caused by stale version.")]
     StaleVersion,
+
+    [GraphQLDescription("Unavailable.")]
     Unavailable,
+
+    [GraphQLDescription("Indicates an error caused by invalid resource selection.")]
     InvalidResourceSelection,
+
+    [GraphQLDescription("Indicates an error caused by outside subscription cycle.")]
     OutsideSubscriptionCycle,
 }
 
@@ -73,23 +95,23 @@ public static class MarketplaceBookingModificationNotificationDeliveryStatusExte
 {
     public static string ToMarketplaceBookingModificationNotificationDeliveryStatusValue(
         this MarketplaceBookingModificationNotificationDeliveryStatus value) => value switch
-        {
-            MarketplaceBookingModificationNotificationDeliveryStatus.Pending => MarketplaceBookingModificationNotificationDeliveryStatusConstants.Pending,
-            MarketplaceBookingModificationNotificationDeliveryStatus.Sent => MarketplaceBookingModificationNotificationDeliveryStatusConstants.Sent,
-            MarketplaceBookingModificationNotificationDeliveryStatus.RecoveryRequired => MarketplaceBookingModificationNotificationDeliveryStatusConstants
-                .RecoveryRequired,
-            _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),
-        };
+    {
+        MarketplaceBookingModificationNotificationDeliveryStatus.Pending => MarketplaceBookingModificationNotificationDeliveryStatusConstants.Pending,
+        MarketplaceBookingModificationNotificationDeliveryStatus.Sent => MarketplaceBookingModificationNotificationDeliveryStatusConstants.Sent,
+        MarketplaceBookingModificationNotificationDeliveryStatus.RecoveryRequired => MarketplaceBookingModificationNotificationDeliveryStatusConstants
+            .RecoveryRequired,
+        _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),
+    };
 
     public static MarketplaceBookingModificationNotificationDeliveryStatus
         ToMarketplaceBookingModificationNotificationDeliveryStatus(this string? value) => value switch
-        {
-            MarketplaceBookingModificationNotificationDeliveryStatusConstants.Pending => MarketplaceBookingModificationNotificationDeliveryStatus.Pending,
-            MarketplaceBookingModificationNotificationDeliveryStatusConstants.Sent => MarketplaceBookingModificationNotificationDeliveryStatus.Sent,
-            MarketplaceBookingModificationNotificationDeliveryStatusConstants.RecoveryRequired => MarketplaceBookingModificationNotificationDeliveryStatus
-                .RecoveryRequired,
-            _ => throw new ArgumentOutOfRangeException(nameof(value), value, "Unknown marketplace booking modification notification status."),
-        };
+    {
+        MarketplaceBookingModificationNotificationDeliveryStatusConstants.Pending => MarketplaceBookingModificationNotificationDeliveryStatus.Pending,
+        MarketplaceBookingModificationNotificationDeliveryStatusConstants.Sent => MarketplaceBookingModificationNotificationDeliveryStatus.Sent,
+        MarketplaceBookingModificationNotificationDeliveryStatusConstants.RecoveryRequired => MarketplaceBookingModificationNotificationDeliveryStatus
+            .RecoveryRequired,
+        _ => throw new ArgumentOutOfRangeException(nameof(value), value, "Unknown marketplace booking modification notification status."),
+    };
 }
 
 public sealed record MarketplaceBookingModificationResult(

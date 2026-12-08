@@ -10,9 +10,12 @@ using HotChocolate.Types;
 namespace Booking.Api.GraphQL.EntitlementPurchase;
 
 [SubscriptionType]
+[GraphQLDescription("Subscriptions that stream booking, entitlement, and resource availability updates.")]
 public sealed class RootSubscription
 {
+    [GraphQLDescription("Streams updates to entitlement purchases.")]
     public async IAsyncEnumerable<EntitlementPurchaseDetails> OnEntitlementPurchaseUpdated(
+        [GraphQLDescription("Identifier of the entitlement purchase to monitor.")]
         string purchaseId,
         [Service]
         ITopicEventReceiver topicEventReceiver,
@@ -46,6 +49,7 @@ public sealed class RootSubscription
 
     [UseResolverScope]
     [Subscribe(With = nameof(OnEntitlementPurchaseUpdated))]
+    [GraphQLDescription("Returns entitlement purchase matching the supplied criteria.")]
     public EntitlementPurchaseDetails EntitlementPurchase([EventMessage] EntitlementPurchaseDetails item) => item;
 
     private static async Task<EntitlementPurchaseDetails?> GetAuthorizedPurchaseAsync(

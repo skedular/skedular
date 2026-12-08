@@ -1,5 +1,6 @@
 ﻿using Api.Shared.Services.Models;
 using Enterprise.Shared.Pagination;
+using HotChocolate;
 
 namespace Location.Shared.Models;
 
@@ -19,9 +20,15 @@ public record LocationSearchCriteria(
 
 public record LocationOrder(OrderDirection Direction, LocationOrderField Field);
 
+[GraphQLDescription("Fields that can be used to sort locations.")]
 public enum LocationOrderField
 {
+    [GraphQLDescription("Sort locations by name.")]
     Name,
+
+    [GraphQLDescription("Sort locations by time zone.")]
     Timezone,
+
+    [GraphQLDescription("Sort locations by location type.")]
     Type,
 }

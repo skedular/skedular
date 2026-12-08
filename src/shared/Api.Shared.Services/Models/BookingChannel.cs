@@ -1,8 +1,14 @@
-﻿namespace Api.Shared.Services.Models;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Models;
+
+[GraphQLDescription("Values that describe booking in the Booking API.")]
 public enum BookingChannel
 {
+    [GraphQLDescription("Identifies private as the item's origin.")]
     Private,
+
+    [GraphQLDescription("Marketplace.")]
     Marketplace,
 }
 

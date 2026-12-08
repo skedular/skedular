@@ -8,9 +8,11 @@ using HotChocolate.Types;
 namespace Booking.Api.GraphQL.Entitlement;
 
 [QueryType]
+[GraphQLDescription("Queries for bookings, refunds, entitlements, subscriptions, payments, and resource availability.")]
 public sealed class RootQuery(IGraphQlMapper graphQlMapper)
 {
     [UseResolverScope]
+    [GraphQLDescription("Returns my entitlements matching the supplied criteria.")]
     public async Task<IReadOnlyList<EntitlementDetails>> MyEntitlementsAsync(
         [Service]
         ICachedCustomerService cachedCustomerService,
@@ -24,7 +26,9 @@ public sealed class RootQuery(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Returns entitlement matching the supplied criteria.")]
     public async Task<EntitlementDetails?> EntitlementAsync(
+        [GraphQLDescription("Identifier of the item to retrieve or modify.")]
         string id,
         [Service]
         IEntitlementReadService entitlementReadService,
@@ -32,12 +36,14 @@ public sealed class RootQuery(IGraphQlMapper graphQlMapper)
         ICachedCustomerService cachedCustomerService,
         CancellationToken cancellationToken) =>
         await entitlementReadService.GetAuthorizedAsync(id, await cachedCustomerService.GetIdAsync(cancellationToken), cancellationToken) is
-        { } entitlement
+            { } entitlement
             ? graphQlMapper.MapTo(entitlement)
             : null;
 
     [UseResolverScope]
+    [GraphQLDescription("Returns entitlements by customer matching the supplied criteria.")]
     public async Task<IReadOnlyList<EntitlementDetails>> EntitlementsByCustomerAsync(
+        [GraphQLDescription("Identifier of the customer used to scope the request.")]
         string customerId,
         [Service]
         IEntitlementReadService entitlementReadService,
@@ -51,7 +57,9 @@ public sealed class RootQuery(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Returns organization entitlements matching the supplied criteria.")]
     public async Task<IReadOnlyList<EntitlementDetails>> OrganizationEntitlementsAsync(
+        [GraphQLDescription("Identifier of the organization used to scope the request.")]
         string organizationId,
         [Service]
         IEntitlementReadService entitlementReadService,

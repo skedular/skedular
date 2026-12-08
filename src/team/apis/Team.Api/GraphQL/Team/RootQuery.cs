@@ -12,30 +12,41 @@ using Team.Shared.Models;
 namespace Team.Api.GraphQL.Team;
 
 [QueryType]
+[GraphQLDescription("Queries for teams and the current customer's team memberships.")]
 public class RootQuery(IGraphQlMapper graphQlMapper)
 {
+    [GraphQLDescription("Returns a team by its identifier when it is visible to the current caller.")]
     [UseResolverScope]
-    public async Task<TeamDetails?> TeamAsync(string id, [Service] ITeamService teamService, CancellationToken cancellationToken) =>
+    public async Task<TeamDetails?> TeamAsync([GraphQLDescription("The team identifier.")] string id, [Service] ITeamService teamService,
+        CancellationToken cancellationToken) =>
         graphQlMapper.MapTo(await teamService.GetByIdAsync(id, false, cancellationToken));
 
+    [GraphQLDescription("Resolves a team by its global identifier for internal federated entity lookups.")]
     [UseResolverScope]
     [Lookup]
     [Internal]
     public async Task<TeamDetails?> TeamByIdAsync(
-        [ID]
+        [GraphQLDescription("The global identifier of the team to resolve.")] [ID]
         string id,
         [Service]
         ITeamService teamService,
         CancellationToken cancellationToken) =>
         graphQlMapper.MapTo(await teamService.GetByIdAsync(id, true, cancellationToken));
 
+    [GraphQLDescription("Returns a paginated list of teams matching the supplied filters and ordering.")]
     [UseResolverScope]
     public async Task<Connection<TeamEdge>> TeamsAsync(
+        [GraphQLDescription("Cursor after which to return teams.")]
         string? after,
+        [GraphQLDescription("Maximum number of teams to return after the cursor.")]
         int? first,
+        [GraphQLDescription("Cursor before which to return teams.")]
         string? before,
+        [GraphQLDescription("Maximum number of teams to return before the cursor.")]
         int? last,
+        [GraphQLDescription("Filters to apply to the team list.")]
         TeamWhereInput? where,
+        [GraphQLDescription("Ordering rules for the team list.")]
         IEnumerable<TeamOrderInput>? orderBy,
         [Service]
         ITeamService teamService,
@@ -66,13 +77,20 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
         };
     }
 
+    [GraphQLDescription("Returns teams visible to a customer, optionally filtered by customer and team criteria.")]
     [UseResolverScope]
     public async Task<Connection<TeamEdge>> CustomerTeamsAsync(
+        [GraphQLDescription("Cursor after which to return teams.")]
         string? after,
+        [GraphQLDescription("Maximum number of teams to return after the cursor.")]
         int? first,
+        [GraphQLDescription("Cursor before which to return teams.")]
         string? before,
+        [GraphQLDescription("Maximum number of teams to return before the cursor.")]
         int? last,
+        [GraphQLDescription("Filters to apply to the customer's team list.")]
         CustomerTeamWhereInput? where,
+        [GraphQLDescription("Ordering rules for the team list.")]
         IEnumerable<TeamOrderInput>? orderBy,
         [Service]
         ITeamService teamService,
@@ -103,9 +121,12 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
         };
     }
 
+    [GraphQLDescription("Returns the teams associated with the current customer, optionally scoped to an organization.")]
     [UseResolverScope]
     public async Task<IEnumerable<TeamDetails>> MyTeamsAsync(
+        [GraphQLDescription("Optional organization identifier used to scope the current customer's teams.")]
         string? organizationId,
+        [GraphQLDescription("Optional organization custom domain used to scope the current customer's teams.")]
         string? organizationCustomDomain,
         [Service]
         ITeamService teamService,

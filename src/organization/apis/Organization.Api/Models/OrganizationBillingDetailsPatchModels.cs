@@ -3,10 +3,16 @@
 namespace Organization.Api.Models;
 
 [GraphQLName("OrganizationBillingDetailsPatchField")]
+[GraphQLDescription("Detailed information about organization billing details patch field.")]
 public enum OrganizationBillingDetailsPatchField
 {
+    [GraphQLDescription("Company name.")]
     CompanyName,
+
+    [GraphQLDescription("Email.")]
     Email,
+
+    [GraphQLDescription("Billing address.")]
     BillingAddress,
 }
 

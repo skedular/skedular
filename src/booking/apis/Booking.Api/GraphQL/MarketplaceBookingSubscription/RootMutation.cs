@@ -11,10 +11,13 @@ using IMarketplaceBookingSubscriptionService = Booking.Api.Services.IMarketplace
 namespace Booking.Api.GraphQL.MarketplaceBookingSubscription;
 
 [MutationType]
+[GraphQLDescription("Operations that manage bookings, refunds, entitlements, subscriptions, and payment state.")]
 public class RootMutation(IGraphQlMapper graphQlMapper)
 {
     [UseResolverScope]
+    [GraphQLDescription("Creates marketplace booking subscription automatic payment recovery.")]
     public async Task<MarketplaceBookingSubscriptionPayload> CreateMarketplaceBookingSubscriptionAutomaticPaymentRecoveryAsync(
+        [GraphQLDescription("Input values for this operation.")]
         CreateAutomaticPaymentRecoveryInput input,
         [Service]
         IMarketplaceBookingSubscriptionService marketplaceBookingSubscriptionService,
@@ -68,7 +71,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Creates marketplace booking subscription.")]
     public async Task<MarketplaceBookingSubscriptionPayload> AddMarketplaceBookingSubscriptionAsync(
+        [GraphQLDescription("Input values for this operation.")]
         AddMarketplaceBookingSubscriptionInput input,
         [Service]
         IMarketplaceBookingSubscriptionService marketplaceBookingSubscriptionService,
@@ -101,7 +106,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Deletes marketplace booking subscription.")]
     public async Task<MarketplaceBookingSubscriptionPayload> DeleteMarketplaceBookingSubscriptionAsync(
+        [GraphQLDescription("Input values for this operation.")]
         DeleteMarketplaceBookingSubscriptionInput input,
         [Service]
         IMarketplaceBookingSubscriptionService marketplaceBookingSubscriptionService,

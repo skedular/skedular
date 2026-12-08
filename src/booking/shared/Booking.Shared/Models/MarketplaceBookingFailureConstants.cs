@@ -1,4 +1,6 @@
-﻿namespace Booking.Shared.Models;
+﻿using HotChocolate;
+
+namespace Booking.Shared.Models;
 
 public static class MarketplaceBookingFailureCategoryConstants
 {
@@ -47,10 +49,16 @@ public static class MarketplaceBookingFailureResourceReleaseStatusConstants
     public const string Released = "Released";
 }
 
+[GraphQLDescription("Values that describe marketplace booking failure resource release in the Booking API.")]
 public enum MarketplaceBookingFailureResourceReleaseStatus
 {
+    [GraphQLDescription("Indicates that the item is unknown.")]
     Unknown,
+
+    [GraphQLDescription("Pending.")]
     Pending,
+
+    [GraphQLDescription("Indicates that the item is released.")]
     Released,
 }
 
@@ -61,11 +69,19 @@ public static class MarketplaceBookingFailureAccountingCleanupStatusConstants
     public const string TransitionRequired = "TransitionRequired";
 }
 
+[GraphQLDescription("Values that describe marketplace booking failure accounting cleanup in the Booking API.")]
 public enum MarketplaceBookingFailureAccountingCleanupStatus
 {
+    [GraphQLDescription("Indicates that the item is unknown.")]
     Unknown,
+
+    [GraphQLDescription("Not required.")]
     NotRequired,
+
+    [GraphQLDescription("Pending.")]
     Pending,
+
+    [GraphQLDescription("Indicates that the item is transition required.")]
     TransitionRequired,
 }
 

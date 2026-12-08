@@ -6,10 +6,13 @@ using Team.Api.Services;
 namespace Team.Api.GraphQL.Invitation;
 
 [MutationType]
+[GraphQLDescription("Operations that manage teams, team membership, and invitations.")]
 public class RootMutation(IGraphQlMapper graphQlMapper, ILogger<RootMutation> logger)
 {
+    [GraphQLDescription("Sends invitations for the supplied email addresses to join a team.")]
     [UseResolverScope]
     public async Task<InviteCustomersToJoinTeamPayload> InviteCustomersToJoinTeamAsync(
+        [GraphQLDescription("Team and email addresses for the invitations to create.")]
         InviteCustomersToJoinTeamInput input,
         [Service]
         IInvitationService invitationService,
@@ -24,8 +27,10 @@ public class RootMutation(IGraphQlMapper graphQlMapper, ILogger<RootMutation> lo
             ],
         };
 
+    [GraphQLDescription("Accepts an invitation for the current customer to join a team.")]
     [UseResolverScope]
     public async Task<InvitationToJoinTeamPayload> AcceptInvitationToJoinTeamAsync(
+        [GraphQLDescription("Identifier of the invitation to accept.")]
         AcceptInvitationToJoinTeamInput input,
         [Service]
         IInvitationService invitationService,
@@ -42,8 +47,10 @@ public class RootMutation(IGraphQlMapper graphQlMapper, ILogger<RootMutation> lo
         };
     }
 
+    [GraphQLDescription("Rejects an invitation for the current customer to join a team.")]
     [UseResolverScope]
     public async Task<InvitationToJoinTeamPayload> RejectInvitationToJoinTeamAsync(
+        [GraphQLDescription("Identifier of the invitation to reject.")]
         RejectInvitationToJoinTeamInput input,
         [Service]
         IInvitationService invitationService,
@@ -54,8 +61,10 @@ public class RootMutation(IGraphQlMapper graphQlMapper, ILogger<RootMutation> lo
             InviteCustomerToJoinTeam = graphQlMapper.MapTo(await invitationService.RejectInvitationToJoinAsync(input.Id, cancellationToken)),
         };
 
+    [GraphQLDescription("Cancels a pending invitation to join a team.")]
     [UseResolverScope]
     public async Task<InvitationToJoinTeamPayload> CancelInvitationToJoinTeamAsync(
+        [GraphQLDescription("Identifier of the pending invitation to cancel.")]
         CancelInvitationToJoinTeamInput input,
         [Service]
         IInvitationService invitationService,

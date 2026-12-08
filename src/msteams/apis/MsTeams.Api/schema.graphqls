@@ -2,14 +2,21 @@ schema {
   query: Query
 }
 
+"Microsoft Teams integration queries, including deployed service version information."
 type Query {
+  "Returns the deployed Microsoft Teams API version as major, minor, build, and revision components."
   msTeamsVersion: Version!
 }
 
+"The deployed service version, split into numeric components."
 type Version @shareable {
+  "The major version component."
   major: Int!
+  "The minor version component."
   minor: Int!
+  "The build version component."
   build: Int!
+  "The revision version component."
   revision: Int!
 }
 

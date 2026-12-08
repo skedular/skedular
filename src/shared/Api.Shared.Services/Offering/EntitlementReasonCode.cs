@@ -1,18 +1,44 @@
-﻿namespace Api.Shared.Services.Offering;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Offering;
+
+[GraphQLDescription("Entitlement reason code value and display label.")]
 public enum EntitlementReasonCode
 {
+    [GraphQLDescription("Not set.")]
     NotSet = 0,
+
+    [GraphQLDescription("Allowed.")]
     Allowed = 1,
+
+    [GraphQLDescription("Free active user limit reached.")]
     FreeActiveUserLimitReached = 2,
+
+    [GraphQLDescription("Free team limit reached.")]
     FreeTeamLimitReached = 3,
+
+    [GraphQLDescription("Free location limit reached.")]
     FreeLocationLimitReached = 4,
+
+    [GraphQLDescription("Enterprise capacity reached.")]
     EnterpriseCapacityReached = 5,
+
+    [GraphQLDescription("Offering not found.")]
     OfferingNotFound = 6,
+
+    [GraphQLDescription("Offering not effective.")]
     OfferingNotEffective = 7,
+
+    [GraphQLDescription("Contact us required.")]
     ContactUsRequired = 8,
+
+    [GraphQLDescription("Legacy offering unchanged.")]
     LegacyOfferingUnchanged = 9,
+
+    [GraphQLDescription("Spaces booking quota reached.")]
     SpacesBookingQuotaReached = 10,
+
+    [GraphQLDescription("Spaces offering state missing.")]
     SpacesOfferingStateMissing = 11,
 }
 

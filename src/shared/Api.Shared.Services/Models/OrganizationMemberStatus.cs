@@ -1,8 +1,14 @@
-﻿namespace Api.Shared.Services.Models;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Models;
+
+[GraphQLDescription("Organization member status value and display label.")]
 public enum OrganizationMemberStatus
 {
+    [GraphQLDescription("Active.")]
     Active,
+
+    [GraphQLDescription("Inactive.")]
     Inactive,
 }
 

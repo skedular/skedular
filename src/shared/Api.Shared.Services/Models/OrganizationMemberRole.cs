@@ -1,9 +1,17 @@
-﻿namespace Api.Shared.Services.Models;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Models;
+
+[GraphQLDescription("Organization member role value and display label.")]
 public enum OrganizationMemberRole
 {
+    [GraphQLDescription("Owner.")]
     Owner,
+
+    [GraphQLDescription("Administrator.")]
     Administrator,
+
+    [GraphQLDescription("Member.")]
     Member,
 }
 

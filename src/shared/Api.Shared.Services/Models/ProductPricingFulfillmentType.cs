@@ -1,8 +1,14 @@
-﻿namespace Api.Shared.Services.Models;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Models;
+
+[GraphQLDescription("Ways a product purchase can be fulfilled.")]
 public enum ProductPricingFulfillmentType
 {
+    [GraphQLDescription("Fulfill the purchase by booking resources.")]
     Reservation = 0,
+
+    [GraphQLDescription("Fulfill the purchase by granting an entitlement.")]
     Entitlement = 1,
 }
 

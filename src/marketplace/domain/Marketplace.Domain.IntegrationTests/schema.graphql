@@ -3,577 +3,1056 @@ schema {
   mutation: Mutation
 }
 
+"Queries for products and product versions."
 type Query {
-  product(id: String!): ProductDetails @cost(weight: "10")
-  productById(id: ID!): ProductDetails @lookup @internal @cost(weight: "10")
-  productVersion(id: String!): ProductVersionDetails @cost(weight: "10")
-  productVersionById(id: ID!): ProductVersionDetails
+  "Returns a product by its identifier when it is available to the current caller."
+  product("Identifier of the product to retrieve." id: String!): ProductDetails
+    @cost(weight: "10")
+  "Resolves a product entity by its global identifier for internal federated lookups."
+  productById("Global identifier of the product to resolve." id: ID!): ProductDetails
     @lookup
     @internal
     @cost(weight: "10")
+  "Returns a product version by its identifier."
+  productVersion("Identifier of the product version to retrieve." id: String!): ProductVersionDetails
+    @cost(weight: "10")
+  "Resolves a product version entity by its global identifier for internal federated lookups."
+  productVersionById(
+    "Global identifier of the product version to resolve."
+    id: ID!
+  ): ProductVersionDetails @lookup @internal @cost(weight: "10")
+  "Returns a paginated list of products matching the supplied filters and ordering."
   products(
+    "Cursor after which to return products."
     after: String
+    "Maximum number of products to return after the cursor."
     first: Int
+    "Cursor before which to return products."
     before: String
+    "Maximum number of products to return before the cursor."
     last: Int
+    "Filters to apply to the product list."
     where: ProductWhereInput!
+    "Ordering rules for the product list."
     orderBy: [ProductOrderInput!]
   ): ConnectionOfProductEdge! @cost(weight: "10")
+  "Returns the deployed Marketplace API version."
   marketplaceVersion: Version!
+  "Lists the currencies supported for product pricing."
   currencies: [CurrencyDetails!]!
+  "Maximum time in seconds that resource availability can be held while card payment is completed."
   defaultMaxAllowedResourcesLockTimePaidViaCard: Int!
+  "Maximum time in seconds that resource availability can be held while bank transfer payment is completed."
   defaultMaxAllowedResourcesLockTimePaidViaBankTransfer: Int!
+  "Lists the units available for displaying durations."
   durationDisplayUnits: [DurationDisplayUnitDetails!]!
+  "Lists the fulfillment types available for product pricing."
   productPricingFulfillmentTypes: [ProductPricingFulfillmentTypeDetails!]!
+  "Lists the membership terms available for recurring product pricing."
   membershipTerms: [MembershipTermDetails!]!
+  "Lists the billing modes available for product pricing."
   productPricingBillingModes: [ProductPricingBillingModeDetails!]!
+  "Lists the payment methods supported by Marketplace products."
   paymentMethods: [PaymentMethodTypeDetails!]!
+  "Lists the cancellation policy types available for product pricing."
   productPricingCancellationTypes: [ProductPricingCancellationTypeDetails!]!
+  "Lists the types of products available in Marketplace."
   productTypes: [ProductTypeDetails!]!
 }
 
+"Operations that create, duplicate, update, and manage Marketplace products."
 type Mutation {
-  duplicateProduct(input: DuplicateProductInput!): ProductPayload!
+  "Creates a copy of an existing product."
+  duplicateProduct(
+    "Identifier of the product to duplicate and values for its new copy."
+    input: DuplicateProductInput!
+  ): ProductPayload! @cost(weight: "10")
+  "Creates a product with the supplied details and pricing options."
+  addProduct(
+    "Organization and product details used to create the product."
+    input: AddProductInput!
+  ): ProductPayload! @cost(weight: "10")
+  "Updates the supplied product fields and returns the updated product."
+  updateProduct(
+    "Product identifier, patch values, and fields to update."
+    input: UpdateProductInput!
+  ): ProductPayload! @cost(weight: "10")
+  "Deletes the specified products."
+  deleteProducts("Product identifiers to delete." input: DeleteProductsInput!): ProductsPayload!
     @cost(weight: "10")
-  addProduct(input: AddProductInput!): ProductPayload! @cost(weight: "10")
-  updateProduct(input: UpdateProductInput!): ProductPayload! @cost(weight: "10")
-  deleteProducts(input: DeleteProductsInput!): ProductsPayload!
-    @cost(weight: "10")
-  activateProducts(input: ActivateProductsInput!): ProductsPayload!
-    @cost(weight: "10")
-  deactivateProducts(input: DeactivateProductsInput!): ProductsPayload!
-    @cost(weight: "10")
+  "Marks the specified products as active."
+  activateProducts(
+    "Product identifiers to activate."
+    input: ActivateProductsInput!
+  ): ProductsPayload! @cost(weight: "10")
+  "Marks the specified products as inactive."
+  deactivateProducts(
+    "Product identifiers to deactivate."
+    input: DeactivateProductsInput!
+  ): ProductsPayload! @cost(weight: "10")
 }
 
+"A file stored in the content delivery network, with its URL and optional dimensions."
 type CdnFile @shareable {
+  "The public URL where the file can be retrieved."
   url: String!
+  "The file height in pixels, when known."
   height: Int
+  "The file width in pixels, when known."
   width: Int
 }
 
+"An image file with original and thumbnail variants."
 type CdnImageFile @shareable {
+  "The original image file."
   original: CdnFile
+  "A smaller thumbnail variant of the image."
   thumbnail: CdnFile
 }
 
+"A paginated result containing edges, page cursors, and the total matching item count."
 type ConnectionOfProductEdge {
+  "Cursor information indicating whether more results are available."
   pageInfo: PageInfo!
+  "The items in this page, each paired with its cursor."
   edges: [ProductEdge!]!
+  "The total number of matching items across all pages."
   totalCount: Int!
 }
 
+"A currency option and its display label."
 type CurrencyDetails @shareable {
+  "Currency code supported for product pricing."
   type: Currency!
+  "Human-readable currency label."
   name: String!
 }
 
+"A duration display unit and its display label."
 type DurationDisplayUnitDetails {
+  "Duration unit used to display a pricing duration."
   type: DurationDisplayUnit!
+  "Human-readable duration unit label."
   name: String!
 }
 
+"Customer-facing title, description, and included features for a product listing."
 type ListingMetadata @shareable {
+  "Longer description shown on the product listing."
   about: String
+  "Title shown on the product listing."
   title: String
+  "Optional subtitle shown below the listing title."
   subTitle: String
+  "Features included with the product, shown on the listing."
   includedFeatures: [String!]
 }
 
+"Organization identity and public information displayed with a product."
 type Marketplace_OrganizationDetails {
+  "Unique identifier of the organization."
   uniqueId: String!
+  "Custom domain used to identify the organization."
   customDomain: String
+  "Organization name shown with the product."
   name: String!
+  "Organization website URL."
   website: String
+  "URL of the customer-facing terms and conditions."
   customerFacingTermsAndConditionsUrl: String
+  "URL of the organization logo."
   logoUrl: String
 }
 
+"A recurring membership term and its display label."
 type MembershipTermDetails {
+  "Membership term used for recurring pricing."
   type: MembershipTerm!
+  "Human-readable membership term label."
   name: String!
 }
 
+"A labeled organization tag used to categorize a product."
 type OrganizationTagDetails @key(fields: "id") @shareable {
+  "Tag label."
   name: String!
+  "Tag category."
   type: OrganizationTagType
+  "Color used to display the tag."
   color: String
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Cursor metadata for navigating a paginated result set."
 type PageInfo @shareable {
+  "Whether another page exists after the current page."
   hasNextPage: Boolean!
+  "Whether a page exists before the current page."
   hasPreviousPage: Boolean!
+  "Cursor of the first item in the current page, when present."
   startCursor: String
+  "Cursor of the last item in the current page, when present."
   endCursor: String
 }
 
+"A supported payment method and its display label."
 type PaymentMethodTypeDetails @shareable {
+  "Payment method identifier."
   type: PaymentMethod!
+  "Human-readable payment method label."
   name: String!
 }
 
+"A Marketplace product with its organization, pricing options, and listing information."
 type ProductDetails @key(fields: "id") @shareable {
+  "Whether the product is inactive and unavailable for new purchases."
   inactive: Boolean!
+  "Product fulfillment category."
   type: ProductTypeDetails!
+  "Currency used by the product pricing."
   currency: CurrencyDetails!
+  "Tags that categorize this product."
   productTags: [OrganizationTagDetails!]!
+  "Amenities associated with this product."
   amenities: [OrganizationTagDetails!]!
+  "Organization offering the product."
   organization: Marketplace_OrganizationDetails!
+  "Images displayed on the product listing."
   featureImages: [CdnImageFile!]!
+  "Pricing options available for the product."
   pricingOptions: [ProductPricing!]!
+  "Customer-facing text and features for the product listing."
   listingMetadata: ListingMetadata!
+  "Identifier of the latest product version."
   latestProductVersionId: String!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"A cursor-bearing edge containing a product."
 type ProductEdge {
   node: ProductDetails!
   cursor: String!
 }
 
+"Result containing the product created, updated, duplicated, or deleted."
 type ProductPayload {
+  "Client-provided identifier echoed from the mutation payload."
   clientMutationId: String
+  "Product affected by the mutation."
   product: ProductDetails!
 }
 
+"Price, fulfillment, duration, cancellation, and payment settings for a product pricing option."
 type ProductPricing @shareable {
+  "Identifier of this pricing option."
   id: String!
+  "Position of this pricing option in the product ordering."
   index: Int!
+  "Customer-facing text for this pricing option."
   listingMetadata: ListingMetadata!
+  "Recurring membership term, when applicable."
   membershipTerm: MembershipTerm!
+  "Price charged for this pricing option."
   price: Decimal!
+  "Whether the price includes applicable taxes."
   isTaxInclusive: Boolean!
+  "Whether this pricing option can renew automatically as a subscription."
   supportsSubscriptionAutoRenewal: Boolean!
+  "Payment methods accepted for this pricing option."
   acceptedPaymentMethods: [PaymentMethod!]!
+  "Whether payment is collected upfront or in arrears."
   billingMode: ProductPricingBillingMode!
+  "Minimum bookable duration in minutes, when constrained."
   minDurationMinutes: Int
+  "Maximum bookable duration in minutes, when constrained."
   maxDurationMinutes: Int
+  "Maximum time resources may remain held while card payment is completed."
   maxAllowedResourcesLockTimePaidViaCard: Int!
+  "Maximum time resources may remain held while bank transfer payment is completed."
   maxAllowedResourcesLockTimePaidViaBankTransfer: Int!
+  "Number of matching resources required for a booking."
   numberOfResourcesToBook: Int!
+  "Cancellation and refund policy applied to this pricing option."
   cancellationPolicyType: ProductPricingCancellationPolicyType!
+  "Refund percentages available at the configured cancellation cutoffs."
   cancellationRefundRules: [ProductPricingCancellationRefundRule!]!
+  "Days of the week on which this pricing option can be booked."
   availableDays: [DayOfWeek!]
+  "Number of days per week required for this pricing option."
   requiredDaysPerWeek: Int
+  "Whether the purchase is fulfilled as a reservation or entitlement."
   fulfillmentType: ProductPricingFulfillmentType!
+  "Number of credits granted when fulfilled as an entitlement."
   entitlementCreditQuantity: Int
+  "Number of days an entitlement remains valid."
   entitlementValidityDays: Int
+  "Unit used to display the minimum duration."
   minDurationDisplayUnit: DurationDisplayUnit
+  "Unit used to display the maximum duration."
   maxDurationDisplayUnit: DurationDisplayUnit
+  "Unit used to display the card payment resource hold limit."
   maxAllowedResourcesLockTimePaidViaCardDisplayUnit: DurationDisplayUnit
+  "Unit used to display the bank transfer resource hold limit."
   maxAllowedResourcesLockTimePaidViaBankTransferDisplayUnit: DurationDisplayUnit
 }
 
+"A product pricing billing mode and its display label."
 type ProductPricingBillingModeDetails {
+  "Billing mode identifier."
   type: ProductPricingBillingMode!
+  "Human-readable billing mode label."
   name: String!
 }
 
+"A cancellation cutoff and the refund percentage available at that cutoff."
 type ProductPricingCancellationRefundRule @shareable {
+  "Number of minutes before the booking start time for this cancellation cutoff."
   minutesBefore: Int!
+  "Percentage of the price refunded when canceled before this cutoff."
   refundPercentage: Int!
+  "Unit used to interpret the cancellation cutoff."
   displayUnit: DurationDisplayUnit
 }
 
+"A cancellation policy type and its display label."
 type ProductPricingCancellationTypeDetails {
+  "Cancellation policy identifier."
   type: ProductPricingCancellationPolicyType!
+  "Human-readable cancellation policy label."
   name: String!
 }
 
+"A pricing fulfillment type and its display label."
 type ProductPricingFulfillmentTypeDetails {
+  "Fulfillment type identifier."
   type: ProductPricingFulfillmentType!
+  "Human-readable fulfillment type label."
   name: String!
 }
 
+"Result containing products affected by a bulk mutation."
 type ProductsPayload {
+  "Client-provided identifier echoed from the mutation payload."
   clientMutationId: String
+  "Products affected by the bulk mutation."
   products: [ProductDetails!]!
 }
 
+"A product type and its display label."
 type ProductTypeDetails {
+  "Product type identifier."
   type: ProductType!
+  "Human-readable product type label."
   name: String!
 }
 
+"A versioned snapshot of product details and pricing."
 type ProductVersionDetails @key(fields: "id") @shareable {
+  "Whether the version is inactive and unavailable for new purchases."
   inactive: Boolean!
+  "Customer-facing text and features for the product listing."
   listingMetadata: ListingMetadata!
+  "Product type for this version."
   type: ProductTypeDetails!
+  "Currency used by this version's pricing."
   currency: CurrencyDetails!
+  "Tags that categorize this version."
   productTags: [OrganizationTagDetails!]!
+  "Images displayed on the product listing."
   featureImages: [CdnImageFile!]!
+  "Pricing options to create or replace."
   pricingOptions: [ProductPricing!]!
+  "Organization offering this version."
   organization: Marketplace_OrganizationDetails!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"The deployed service version, split into numeric components."
 type Version @shareable {
+  "The major version component."
   major: Int!
+  "The minor version component."
   minor: Int!
+  "The build version component."
   build: Int!
+  "The revision version component."
   revision: Int!
 }
 
+"Product identifiers to activate."
 input ActivateProductsInput {
+  "Client-provided identifier echoed from the mutation payload."
   clientMutationId: String
+  "Product identifiers to apply the operation to."
   ids: [String!]!
 }
 
+"Organization, product details, and pricing used to create a product."
 input AddProductInput {
+  "Client-provided identifier echoed from the mutation payload."
   clientMutationId: String
+  "Identifier of the product or pricing option."
   id: String
+  "Identifier of the organization offering the product."
   organizationId: String
+  "Custom domain of the organization offering the product."
   organizationCustomDomain: String
+  "Product type for the product or pricing option."
   type: ProductType!
+  "Currency used to price the product."
   currency: Currency!
+  "Organization tag identifiers assigned to the product."
   tagIds: [String!]!
+  "Images displayed on the product listing."
   featureImages: [CdnImageFileInput!]
+  "Pricing options to create or replace."
   pricingOptions: [ProductPricingInput!]!
+  "Customer-facing text and features for the product listing."
   listingMetadata: ListingMetadataInput
 }
 
+"A file stored in the content delivery network, with its URL and optional dimensions."
 input CdnFileInput {
+  "The public URL where the file can be retrieved."
   url: String!
+  "The file height in pixels, when known."
   height: Int
+  "The file width in pixels, when known."
   width: Int
 }
 
+"An image file with original and thumbnail variants."
 input CdnImageFileInput {
+  "The original image file."
   original: CdnFileInput
+  "A smaller thumbnail variant of the image."
   thumbnail: CdnFileInput
 }
 
+"Product identifiers to deactivate."
 input DeactivateProductsInput {
+  "Client-provided identifier echoed from the mutation payload."
   clientMutationId: String
+  "Product identifiers to apply the operation to."
   ids: [String!]!
 }
 
+"Product identifiers to delete."
 input DeleteProductsInput {
+  "Client-provided identifier echoed from the mutation payload."
   clientMutationId: String
+  "Product identifiers to apply the operation to."
   ids: [String!]!
 }
 
+"Identifier of the product to duplicate and details for the new copy."
 input DuplicateProductInput {
+  "Client-provided identifier echoed from the mutation payload."
   clientMutationId: String
+  "Identifier of the product to duplicate."
   id: String!
 }
 
+"Customer-facing title, description, and included features for a product listing."
 input ListingMetadataInput {
+  "Longer description shown on the product listing."
   about: String
+  "Title shown on the product listing."
   title: String
+  "Optional subtitle shown below the listing title."
   subTitle: String
+  "Features included with the product, shown on the listing."
   includedFeatures: [String!]
 }
 
+"Sort direction and field for product results."
 input ProductOrderInput {
+  "Sort direction for the selected field."
   direction: OrderDirection!
+  "Field by which to sort the results."
   field: ProductOrderField!
 }
 
+"A cancellation cutoff and the refund percentage available at that cutoff."
 input ProductPricingCancellationRefundRuleInput {
+  "Number of minutes before the booking start time for this cancellation cutoff."
   minutesBefore: Int!
+  "Percentage of the price refunded when canceled before this cutoff."
   refundPercentage: Int!
+  "Unit used to interpret the cancellation cutoff."
   displayUnit: DurationDisplayUnit
 }
 
+"Price, fulfillment, duration, cancellation, and payment settings for a product pricing option."
 input ProductPricingInput {
+  "Identifier of this pricing option."
   id: String!
+  "Position of this pricing option in the product ordering."
   index: Int!
+  "Customer-facing text for this pricing option."
   listingMetadata: ListingMetadataInput!
+  "Recurring membership term, when applicable."
   membershipTerm: MembershipTerm!
+  "Price charged for this pricing option."
   price: Decimal!
+  "Whether the price includes applicable taxes."
   isTaxInclusive: Boolean!
+  "Whether this pricing option can renew automatically as a subscription."
   supportsSubscriptionAutoRenewal: Boolean!
+  "Payment methods accepted for this pricing option."
   acceptedPaymentMethods: [PaymentMethod!]!
+  "Whether payment is collected upfront or in arrears."
   billingMode: ProductPricingBillingMode!
+  "Minimum bookable duration in minutes, when constrained."
   minDurationMinutes: Int
+  "Maximum bookable duration in minutes, when constrained."
   maxDurationMinutes: Int
+  "Maximum time resources may remain held while card payment is completed."
   maxAllowedResourcesLockTimePaidViaCard: Int!
+  "Maximum time resources may remain held while bank transfer payment is completed."
   maxAllowedResourcesLockTimePaidViaBankTransfer: Int!
+  "Number of matching resources required for a booking."
   numberOfResourcesToBook: Int!
+  "Cancellation and refund policy applied to this pricing option."
   cancellationPolicyType: ProductPricingCancellationPolicyType!
+  "Refund percentages available at the configured cancellation cutoffs."
   cancellationRefundRules: [ProductPricingCancellationRefundRuleInput!]!
+  "Days of the week on which this pricing option can be booked."
   availableDays: [DayOfWeek!]
+  "Number of days per week required for this pricing option."
   requiredDaysPerWeek: Int
+  "Whether the purchase is fulfilled as a reservation or entitlement."
   fulfillmentType: ProductPricingFulfillmentType! = RESERVATION
+  "Number of credits granted when fulfilled as an entitlement."
   entitlementCreditQuantity: Int
+  "Number of days an entitlement remains valid."
   entitlementValidityDays: Int
+  "Unit used to display the minimum duration."
   minDurationDisplayUnit: DurationDisplayUnit
+  "Unit used to display the maximum duration."
   maxDurationDisplayUnit: DurationDisplayUnit
+  "Unit used to display the card payment resource hold limit."
   maxAllowedResourcesLockTimePaidViaCardDisplayUnit: DurationDisplayUnit
+  "Unit used to display the bank transfer resource hold limit."
   maxAllowedResourcesLockTimePaidViaBankTransferDisplayUnit: DurationDisplayUnit
 }
 
+"Filters for listing products by organization, product, and active status."
 input ProductWhereInput {
+  "Organization identifiers used to filter products."
   organizationIds: [String!]
+  "Organization custom domains used to filter products."
   organizationCustomDomains: [String!]
+  "Product identifiers to include in the results."
   productIds: [String!]
+  "Whether inactive products should be included."
   includeInactive: Boolean!
 }
 
+"Product identifier, fields to update, and replacement values."
 input UpdateProductInput {
+  "Client-provided identifier echoed from the mutation payload."
   clientMutationId: String
+  "Identifier of the product or pricing option."
   id: String!
+  "Expected latest version identifier used to reject updates based on stale product data."
   expectedProductVersionId: String
+  "Fields to update on the product."
   fieldsToUpdate: [ProductPatchField!]!
+  "Product type for the product or pricing option."
   type: ProductType!
+  "Currency used to price the product."
   currency: Currency!
+  "Organization tag identifiers assigned to the product."
   tagIds: [String!]!
+  "Images displayed on the product listing."
   featureImages: [CdnImageFileInput!]
+  "Pricing options to create or replace."
   pricingOptions: [ProductPricingInput!]!
+  "Customer-facing text and features for the product listing."
   listingMetadata: ListingMetadataInput
 }
 
+"Currency codes accepted for product pricing."
 enum Currency {
+  "New Zealand dollar."
   NZD
+  "United States dollar."
   USD
 }
 
+"Days of the week on which a product pricing option can be available."
 enum DayOfWeek {
+  "Sunday."
   SUNDAY
+  "Monday."
   MONDAY
+  "Tuesday."
   TUESDAY
+  "Wednesday."
   WEDNESDAY
+  "Thursday."
   THURSDAY
+  "Friday."
   FRIDAY
+  "Saturday."
   SATURDAY
 }
 
+"Units available for displaying a duration."
 enum DurationDisplayUnit {
+  "Display a duration in minutes."
   MINUTES
+  "Display a duration in hours."
   HOURS
 }
 
+"Recurring membership terms available for product pricing."
 enum MembershipTerm {
+  "No membership term is selected."
   NOT_SET
+  "Membership renews or applies for one day."
   DAILY
+  "Membership renews or applies for one week."
   WEEKLY
+  "Membership renews or applies every two weeks."
   FORTNIGHTLY
+  "Membership renews or applies for one month."
   MONTHLY
+  "Membership renews or applies for two months."
   TWO_MONTHS
+  "Membership renews or applies for three months."
   QUARTERLY
+  "Membership renews or applies for four months."
   FOUR_MONTHS
+  "Membership renews or applies for five months."
   FIVE_MONTHS
+  "Membership renews or applies for six months."
   SIX_MONTHS
+  "Membership renews or applies for one year."
   YEARLY
 }
 
+"The direction in which results are sorted."
 enum OrderDirection {
+  "Sort from the lowest or earliest value to the highest or latest value."
   ASCENDING
+  "Sort from the highest or latest value to the lowest or earliest value."
   DESCENDING
 }
 
+"Categories used to label organizations, locations, resources, and amenities."
 enum OrganizationTagType {
+  "A custom organization-defined tag."
   CUSTOM
+  "Organization tag category for Zone."
   ZONE
+  "Organization tag category for Product."
   PRODUCT
+  "Organization tag category for Desk."
   RESOURCE_DESK
+  "Organization tag category for Room."
   RESOURCE_ROOM
+  "Organization tag category for Parking."
   RESOURCE_PARKING
+  "Organization tag category for Others."
   RESOURCE_OTHERS
+  "Organization tag category for Entire Location."
   RESOURCE_ENTIRE_LOCATION
+  "Organization tag category for Car Park Space."
   LOCATION_SPACE_TYPE_CAR_PARK_SPACE
+  "Organization tag category for Event Space."
   LOCATION_SPACE_TYPE_EVENT_SPACE
+  "Organization tag category for Meeting Space."
   LOCATION_SPACE_TYPE_MEETING_SPACE
+  "Organization tag category for Office Space."
   LOCATION_SPACE_TYPE_OFFICE_SPACE
+  "Organization tag category for Retail Space."
   LOCATION_SPACE_TYPE_RETAIL_SPACE
+  "Organization tag category for Storage Space."
   LOCATION_SPACE_TYPE_STORAGE_SPACE
+  "Organization tag category for Studio Space."
   LOCATION_SPACE_TYPE_STUDIO_SPACE
+  "Organization tag category for Commercial Kitchen."
   LOCATION_SPACE_TYPE_COMMERCIAL_KITCHEN
+  "Organization tag category for Shoot Location."
   LOCATION_SPACE_TYPE_SHOOT_LOCATION
+  "Organization tag category for Others."
   LOCATION_SPACE_TYPE_OTHERS
+  "Organization tag category for High Speed WiFi."
   AMENITY_HIGH_SPEED_WIFI
+  "Organization tag category for Dedicated VLAN."
   AMENITY_DEDICATED_VLAN
+  "Organization tag category for Wired Ethernet."
   AMENITY_WIRED_ETHERNET
+  "Organization tag category for Guest Network."
   AMENITY_GUEST_NETWORK
+  "Organization tag category for VPN Support."
   AMENITY_VPN_SUPPORT
+  "Organization tag category for Backup Internet."
   AMENITY_BACKUP_INTERNET
+  "Organization tag category for Network Printing."
   AMENITY_NETWORK_PRINTING
+  "Organization tag category for Secure SSID."
   AMENITY_SECURE_SSID
+  "Organization tag category for Public IP Option."
   AMENITY_PUBLIC_IP_OPTION
+  "Organization tag category for Standard Power Outlets."
   AMENITY_STANDARD_POWER_OUTLETS
+  "Organization tag category for USB-A Ports."
   AMENITY_USB_A_PORTS
+  "Organization tag category for USB-C Ports."
   AMENITY_USB_C_PORTS
+  "Organization tag category for Wireless Charging."
   AMENITY_WIRELESS_CHARGING
+  "Organization tag category for Power Strips."
   AMENITY_POWER_STRIPS
+  "Organization tag category for UPS Backed Power."
   AMENITY_UPS_BACKED_POWER
+  "Organization tag category for Monitor Docking Station."
   AMENITY_MONITOR_DOCKING_STATION
+  "Organization tag category for Laptop Stand Availability."
   AMENITY_LAPTOP_STAND_AVAILABILITY
+  "Organization tag category for Adjustable Desk."
   AMENITY_ADJUSTABLE_DESK
+  "Organization tag category for Standing Desk."
   AMENITY_STANDING_DESK
+  "Organization tag category for Fixed Desk."
   AMENITY_FIXED_DESK
+  "Organization tag category for Ergonomic Chair."
   AMENITY_ERGONOMIC_CHAIR
+  "Organization tag category for Executive Chair."
   AMENITY_EXECUTIVE_CHAIR
+  "Organization tag category for Dual Monitor Setup."
   AMENITY_DUAL_MONITOR_SETUP
+  "Organization tag category for Privacy Desk Divider."
   AMENITY_PRIVACY_DESK_DIVIDER
+  "Organization tag category for Lockable Pedestal."
   AMENITY_LOCKABLE_PEDESTAL
+  "Organization tag category for Whiteboard at Desk."
   AMENITY_WHITEBOARD_AT_DESK
+  "Organization tag category for Task Lamp."
   AMENITY_TASK_LAMP
+  "Organization tag category for Whiteboard."
   AMENITY_WHITEBOARD
+  "Organization tag category for Glass Board."
   AMENITY_GLASS_BOARD
+  "Organization tag category for Flip Chart."
   AMENITY_FLIP_CHART
+  "Organization tag category for Markers Included."
   AMENITY_MARKERS_INCLUDED
+  "Organization tag category for Projector."
   AMENITY_PROJECTOR
+  "Organization tag category for Large Display."
   AMENITY_LARGE_DISPLAY
+  "Organization tag category for HDMI USB-C Casting."
   AMENITY_HDMI_USB_C_CASTING
+  "Organization tag category for Video Conferencing Kit."
   AMENITY_VIDEO_CONFERENCING_KIT
+  "Organization tag category for Speakerphone."
   AMENITY_SPEAKERPHONE
+  "Organization tag category for Room Camera."
   AMENITY_ROOM_CAMERA
+  "Organization tag category for Conference Table."
   AMENITY_CONFERENCE_TABLE
+  "Organization tag category for Breakout Area."
   AMENITY_BREAKOUT_AREA
+  "Organization tag category for Acoustic Treatment."
   AMENITY_ACOUSTIC_TREATMENT
+  "Organization tag category for Soundproof Room."
   AMENITY_SOUNDPROOF_ROOM
+  "Organization tag category for Phone Booth."
   AMENITY_PHONE_BOOTH
+  "Organization tag category for Quiet Zone."
   AMENITY_QUIET_ZONE
+  "Organization tag category for Focus Room."
   AMENITY_FOCUS_ROOM
+  "Organization tag category for Confidential Meeting Room."
   AMENITY_CONFIDENTIAL_MEETING_ROOM
+  "Organization tag category for Noise Cancelling Panels."
   AMENITY_NOISE_CANCELLING_PANELS
+  "Organization tag category for Air Conditioning."
   AMENITY_AIR_CONDITIONING
+  "Organization tag category for Heating."
   AMENITY_HEATING
+  "Organization tag category for Fresh Air Ventilation."
   AMENITY_FRESH_AIR_VENTILATION
+  "Organization tag category for Operable Windows."
   AMENITY_OPERABLE_WINDOWS
+  "Organization tag category for Natural Light."
   AMENITY_NATURAL_LIGHT
+  "Organization tag category for Blackout Blinds."
   AMENITY_BLACKOUT_BLINDS
+  "Organization tag category for Ambient Lighting Controls."
   AMENITY_AMBIENT_LIGHTING_CONTROLS
+  "Organization tag category for Temperature Controls."
   AMENITY_TEMPERATURE_CONTROLS
+  "Organization tag category for Air Purifier."
   AMENITY_AIR_PURIFIER
+  "Organization tag category for Humidity Control."
   AMENITY_HUMIDITY_CONTROL
+  "Organization tag category for Coffee Machine."
   AMENITY_COFFEE_MACHINE
+  "Organization tag category for Tea Station."
   AMENITY_TEA_STATION
+  "Organization tag category for Filtered Water."
   AMENITY_FILTERED_WATER
+  "Organization tag category for Sparkling Water."
   AMENITY_SPARKLING_WATER
+  "Organization tag category for Snack Bar."
   AMENITY_SNACK_BAR
+  "Organization tag category for Kitchenette."
   AMENITY_KITCHENETTE
+  "Organization tag category for Full Kitchen."
   AMENITY_FULL_KITCHEN
+  "Organization tag category for Refrigerator."
   AMENITY_REFRIGERATOR
+  "Organization tag category for Microwave."
   AMENITY_MICROWAVE
+  "Organization tag category for Dishwasher."
   AMENITY_DISHWASHER
+  "Organization tag category for Catering Support."
   AMENITY_CATERING_SUPPORT
+  "Organization tag category for Wheelchair Accessible Entrance."
   AMENITY_WHEELCHAIR_ACCESSIBLE_ENTRANCE
+  "Organization tag category for Elevator Access."
   AMENITY_ELEVATOR_ACCESS
+  "Organization tag category for Accessible Restroom."
   AMENITY_ACCESSIBLE_RESTROOM
+  "Organization tag category for Accessible Desk Height."
   AMENITY_ACCESSIBLE_DESK_HEIGHT
+  "Organization tag category for Braille Signage."
   AMENITY_BRAILLE_SIGNAGE
+  "Organization tag category for Hearing Loop."
   AMENITY_HEARING_LOOP
+  "Organization tag category for Step Free Path."
   AMENITY_STEP_FREE_PATH
+  "Organization tag category for Wide Doorways."
   AMENITY_WIDE_DOORWAYS
+  "Organization tag category for Gender Neutral Restroom."
   AMENITY_GENDER_NEUTRAL_RESTROOM
+  "Organization tag category for Prayer Room."
   AMENITY_PRAYER_ROOM
+  "Organization tag category for 24/7 Access."
   AMENITY_ACCESS247
+  "Organization tag category for Business Hours Access."
   AMENITY_BUSINESS_HOURS_ACCESS
+  "Organization tag category for Keycard Entry."
   AMENITY_KEYCARD_ENTRY
+  "Organization tag category for Biometric Entry."
   AMENITY_BIOMETRIC_ENTRY
+  "Organization tag category for Reception Desk."
   AMENITY_RECEPTION_DESK
+  "Organization tag category for Visitor Management."
   AMENITY_VISITOR_MANAGEMENT
+  "Organization tag category for CCTV."
   AMENITY_CCTV
+  "Organization tag category for On Site Security."
   AMENITY_ON_SITE_SECURITY
+  "Organization tag category for Lockable Room."
   AMENITY_LOCKABLE_ROOM
+  "Organization tag category for Locker Storage."
   AMENITY_LOCKER_STORAGE
+  "Organization tag category for Alarm System."
   AMENITY_ALARM_SYSTEM
+  "Organization tag category for Restrooms Nearby."
   AMENITY_RESTROOMS_NEARBY
+  "Organization tag category for Shower Facilities."
   AMENITY_SHOWER_FACILITIES
+  "Organization tag category for End of Trip Facilities."
   AMENITY_END_OF_TRIP_FACILITIES
+  "Organization tag category for Bike Storage."
   AMENITY_BIKE_STORAGE
+  "Organization tag category for Loading Dock Access."
   AMENITY_LOADING_DOCK_ACCESS
+  "Organization tag category for Freight Elevator."
   AMENITY_FREIGHT_ELEVATOR
+  "Organization tag category for Mail Handling."
   AMENITY_MAIL_HANDLING
+  "Organization tag category for Package Receiving."
   AMENITY_PACKAGE_RECEIVING
+  "Organization tag category for Storage Room."
   AMENITY_STORAGE_ROOM
+  "Organization tag category for Waste Recycling Station."
   AMENITY_WASTE_RECYCLING_STATION
+  "Organization tag category for On Site Parking."
   AMENITY_ON_SITE_PARKING
+  "Organization tag category for Reserved Parking."
   AMENITY_RESERVED_PARKING
+  "Organization tag category for EV Charging."
   AMENITY_EV_CHARGING
+  "Organization tag category for Street Parking Nearby."
   AMENITY_STREET_PARKING_NEARBY
+  "Organization tag category for Public Transit Nearby."
   AMENITY_PUBLIC_TRANSIT_NEARBY
+  "Organization tag category for Taxi Rideshare Zone."
   AMENITY_TAXI_RIDESHARE_ZONE
+  "Organization tag category for Bicycle Friendly Access."
   AMENITY_BICYCLE_FRIENDLY_ACCESS
+  "Organization tag category for Gym Access."
   AMENITY_GYM_ACCESS
+  "Organization tag category for Wellness Room."
   AMENITY_WELLNESS_ROOM
+  "Organization tag category for Nap Pod Room."
   AMENITY_NAP_POD_ROOM
+  "Organization tag category for Outdoor Terrace."
   AMENITY_OUTDOOR_TERRACE
+  "Organization tag category for Garden Patio."
   AMENITY_GARDEN_PATIO
+  "Organization tag category for Game Lounge Area."
   AMENITY_GAME_LOUNGE_AREA
+  "Organization tag category for Standing Meeting Zone."
   AMENITY_STANDING_MEETING_ZONE
+  "Organization tag category for Meditation Room."
   AMENITY_MEDITATION_ROOM
+  "Organization tag category for Childcare Nearby."
   AMENITY_CHILDCARE_NEARBY
+  "Organization tag category for Family Room."
   AMENITY_FAMILY_ROOM
+  "Organization tag category for Lactation Room."
   AMENITY_LACTATION_ROOM
+  "Organization tag category for Pet Friendly."
   AMENITY_PET_FRIENDLY
+  "Organization tag category for Service Animal Ready."
   AMENITY_SERVICE_ANIMAL_READY
+  "Organization tag category for IT Support On Site."
   AMENITY_IT_SUPPORT_ON_SITE
+  "Organization tag category for Front Desk Support."
   AMENITY_FRONT_DESK_SUPPORT
+  "Organization tag category for Community Manager."
   AMENITY_COMMUNITY_MANAGER
+  "Organization tag category for Cleaning Service."
   AMENITY_CLEANING_SERVICE
+  "Organization tag category for After Hours Support."
   AMENITY_AFTER_HOURS_SUPPORT
+  "Organization tag category for Facilities Helpdesk."
   AMENITY_FACILITIES_HELPDESK
+  "Organization tag category for On Demand Setup."
   AMENITY_ON_DEMAND_SETUP
+  "Organization tag category for Hourly Bookable."
   AMENITY_HOURLY_BOOKABLE
+  "Organization tag category for Daily Pass."
   AMENITY_DAILY_PASS
+  "Organization tag category for Monthly Membership."
   AMENITY_MONTHLY_MEMBERSHIP
+  "Organization tag category for Minimum Booking Duration."
   AMENITY_MINIMUM_BOOKING_DURATION
+  "Organization tag category for Max Capacity."
   AMENITY_MAX_CAPACITY
+  "Organization tag category for Cancellation Flexibility."
   AMENITY_CANCELLATION_FLEXIBILITY
+  "Organization tag category for Refundable Booking."
   AMENITY_REFUNDABLE_BOOKING
+  "Organization tag category for Deposit Required."
   AMENITY_DEPOSIT_REQUIRED
+  "Organization tag category for Lead Time Requirement."
   AMENITY_LEAD_TIME_REQUIREMENT
+  "Organization tag category for Check In Required."
   AMENITY_CHECK_IN_REQUIRED
+  "Organization tag category for Host Approval Required."
   AMENITY_HOST_APPROVAL_REQUIRED
+  "Organization tag category for Desk Phone."
   AMENITY_DESK_PHONE
+  "Organization tag category for Keyboard Mouse Included."
   AMENITY_KEYBOARD_MOUSE_INCLUDED
+  "Organization tag category for Monitor Arm."
   AMENITY_MONITOR_ARM
+  "Organization tag category for Boardroom Layout."
   AMENITY_BOARDROOM_LAYOUT
+  "Organization tag category for Classroom Layout."
   AMENITY_CLASSROOM_LAYOUT
+  "Organization tag category for Hybrid Ready."
   AMENITY_HYBRID_READY
+  "Organization tag category for Recording Enabled."
   AMENITY_RECORDING_ENABLED
+  "Organization tag category for Stage."
   AMENITY_STAGE
+  "Organization tag category for PA System."
   AMENITY_PA_SYSTEM
+  "Organization tag category for Lighting Rig."
   AMENITY_LIGHTING_RIG
+  "Organization tag category for Movable Seating."
   AMENITY_MOVABLE_SEATING
+  "Organization tag category for Event Staff Support."
   AMENITY_EVENT_STAFF_SUPPORT
+  "Organization tag category for Sound Booth."
   AMENITY_SOUND_BOOTH
+  "Organization tag category for Green Screen."
   AMENITY_GREEN_SCREEN
+  "Organization tag category for Specialized Tools Equipment."
   AMENITY_SPECIALIZED_TOOLS_EQUIPMENT
+  "Organization tag category for Safety Compliance Kit."
   AMENITY_SAFETY_COMPLIANCE_KIT
 }
 
+"Payment methods supported for Marketplace purchases."
 enum PaymentMethod {
+  "Pay by card."
   CARD
+  "Pay by bank transfer."
   BANK_TRANSFER
 }
 
+"Fields that can be used to sort products."
 enum ProductOrderField {
+  "Sort by product name."
   NAME
 }
 
+"Product fields that can be updated."
 enum ProductPatchField {
+  "Update the product type."
   TYPE
+  "Update the product currency."
   CURRENCY
+  "Update product tags."
   TAGS
+  "Update product listing images."
   FEATURE_IMAGES
+  "Update product pricing options."
   PRICING_OPTIONS
+  "Update customer-facing listing information."
   LISTING_METADATA
 }
 
+"Billing modes available for product pricing."
 enum ProductPricingBillingMode {
+  "No billing mode is selected."
   NOT_SET
+  "Collect payment before service is provided."
   UPFRONT
+  "Collect payment after service is provided."
   IN_ARREARS
 }
 
+"Cancellation and refund policies available for product pricing."
 enum ProductPricingCancellationPolicyType {
+  "No cancellation policy is selected."
   NOT_SET
+  "Canceled purchases are not refundable."
   NO_CANCELLATION
+  "A full refund is available when cancellation occurs before the configured cutoff."
   FULL_REFUND_BEFORE_CUTOFF
+  "Refund percentage depends on the cancellation cutoff."
   TIERED_REFUND
 }
 
+"Ways a product purchase can be fulfilled."
 enum ProductPricingFulfillmentType {
+  "Fulfill the purchase by booking resources."
   RESERVATION
+  "Fulfill the purchase by granting an entitlement."
   ENTITLEMENT
 }
 
+"Categories of Marketplace products."
 enum ProductType {
+  "A product that books the required matching resources."
   RESOURCE
+  "A product that books all matching resources for an event."
   EVENT
 }
 

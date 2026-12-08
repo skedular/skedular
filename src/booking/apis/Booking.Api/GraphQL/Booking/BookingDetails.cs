@@ -9,26 +9,40 @@ using HotChocolate.Types;
 namespace Booking.Api.GraphQL.Booking;
 
 [GraphQLName("BookingDetails")]
+[GraphQLDescription("Detailed information about booking.")]
 public class BookingDetails : Node
 {
+    [GraphQLDescription("Entity framework version for the booking.")]
     [GraphQLName("entityFrameworkVersion")]
     public uint EntityFrameworkVersion { get; set; }
 
+
+    [GraphQLDescription("Time boundary for from.")]
     [GraphQLName("from")]
     public DateTimeOffset From { get; set; }
 
+
+    [GraphQLDescription("Time boundary for until.")]
     [GraphQLName("until")]
     public DateTimeOffset Until { get; set; }
 
+
+    [GraphQLDescription("Notes for the booking.")]
     [GraphQLName("notes")]
     public string? Notes { get; set; }
 
+
+    [GraphQLDescription("Category assigned to the booking.")]
     [GraphQLName("category")]
     public BookingCategoryDetails Category { get; set; } = new();
 
+
+    [GraphQLDescription("Channel through which the booking was created.")]
     [GraphQLName("channel")]
     public BookingChannelDetails Channel { get; set; } = new();
 
+
+    [GraphQLDescription("Booking resources for the booking.")]
     [GraphQLName("bookingResources")]
     public IEnumerable<BookingResourceDetails> BookingResources { get; set; } = [];
 
@@ -38,6 +52,8 @@ public class BookingDetails : Node
     [GraphQLName("involvedOrganizationIds")]
     public IEnumerable<(string Id, string CustomDomain)> InvolvedOrganizationIds { get; set; } = [];
 
+
+    [GraphQLDescription("Involved locations for the booking.")]
     [GraphQLName("involvedLocations")]
     public IEnumerable<LocationDetails> InvolvedLocations { get; set; } = [];
 
@@ -53,21 +69,32 @@ public class BookingDetails : Node
     [GraphQLName("deletedByCustomerId")]
     public string? DeletedByCustomerId { get; set; }
 
+
+    [GraphQLDescription("Recurring booking for the booking.")]
     [GraphQLName("recurringBooking")]
     public RecurringBookingDetails? RecurringBooking { get; set; }
 
+
+    [GraphQLDescription("Marketplace booking linked to the booking.")]
     [GraphQLName("marketplaceBooking")]
     public MarketplaceBookingDetails? MarketplaceBooking { get; set; }
 
+
+    [GraphQLDescription("Cancellation policy overridden for the booking.")]
     [GraphQLName("cancellationPolicyOverridden")]
     public bool CancellationPolicyOverridden { get; set; }
 
+
+    [GraphQLDescription("Cancellation override reason for the booking.")]
     [GraphQLName("cancellationOverrideReason")]
     public string? CancellationOverrideReason { get; set; }
 
+
+    [GraphQLDescription("Has recurring instance overrides for the booking.")]
     [GraphQLName("hasRecurringInstanceOverrides")]
     public bool? HasRecurringInstanceOverrides { get; set; }
 
+    [GraphQLDescription("Returns arrears invoices for this Booking.")]
     [UseResolverScope]
     public async Task<IEnumerable<OrganizationArrearsInvoiceDetails>> GetArrearsInvoicesAsync(
         [Service]
@@ -77,6 +104,7 @@ public class BookingDetails : Node
         CancellationToken cancellationToken) =>
         await dataLoader.LoadAsync(booking.Id, cancellationToken) ?? [];
 
+    [GraphQLDescription("Returns marketplace booking modifications for this Booking.")]
     [UseResolverScope]
     public async Task<IReadOnlyList<MarketplaceBookingModificationDetails>> GetMarketplaceBookingModificationsAsync(
         [Service]
@@ -86,10 +114,14 @@ public class BookingDetails : Node
         CancellationToken cancellationToken) =>
         await dataLoader.LoadAsync(booking.Id, cancellationToken) ?? [];
 
+    [GraphQLDescription("Returns marketplace booking resource selection for this Booking.")]
     [UseResolverScope]
     public async Task<MarketplaceBookingResourceSelectionDetails> GetMarketplaceBookingResourceSelectionAsync(
+        [GraphQLDescription("Start of the period for which resource selection is requested.")]
         DateTimeOffset? from,
+        [GraphQLDescription("End of the period for which resource selection is requested.")]
         DateTimeOffset? until,
+        [GraphQLDescription("Optional location identifier used to filter eligible resources.")]
         string? locationId,
         [Service]
         IMarketplaceBookingModificationService marketplaceBookingModificationService,
@@ -145,24 +177,31 @@ public static partial class BookingDetailsType
         descriptor.Ignore(item => item.InvolvedTeamIds);
     }
 
+    [GraphQLDescription("Returns involved customers for this Booking.")]
     public static IEnumerable<CustomerDetails> GetInvolvedCustomers([Parent] BookingDetails item) =>
         item.InvolvedCustomerIds.Select(id => new CustomerDetails(id));
 
+    [GraphQLDescription("Returns created by customer for this Booking.")]
     public static CustomerDetails? GetCreatedByCustomer([Parent] BookingDetails item) =>
         string.IsNullOrWhiteSpace(item.CreatedByCustomerId) ? null : new CustomerDetails(item.CreatedByCustomerId);
 
+    [GraphQLDescription("Returns last modified by customer for this Booking.")]
     public static CustomerDetails? GetLastModifiedByCustomer([Parent] BookingDetails item) =>
         string.IsNullOrWhiteSpace(item.LastModifiedByCustomerId) ? null : new CustomerDetails(item.LastModifiedByCustomerId);
 
+    [GraphQLDescription("Returns deleted by customer for this Booking.")]
     public static CustomerDetails? GetDeletedByCustomer([Parent] BookingDetails item) =>
         string.IsNullOrWhiteSpace(item.DeletedByCustomerId) ? null : new CustomerDetails(item.DeletedByCustomerId);
 
+    [GraphQLDescription("Returns involved organizations for this Booking.")]
     public static IEnumerable<OrganizationDetails> GetInvolvedOrganizations([Parent] BookingDetails item) =>
         item.InvolvedOrganizationIds.Select(tuple => new OrganizationDetails(tuple.Id, tuple.CustomDomain));
 
+    [GraphQLDescription("Returns involved teams for this Booking.")]
     public static IEnumerable<TeamDetails> GetInvolvedTeams([Parent] BookingDetails item) =>
         item.InvolvedTeamIds.Select(id => new TeamDetails(id));
 
+    [GraphQLDescription("Returns failure for this Booking.")]
     public static Task<MarketplaceBookingFailureDetails?> GetFailureAsync(
         [Service]
         BookingFailureDataLoader dataLoader,
@@ -172,6 +211,7 @@ public static partial class BookingDetailsType
         dataLoader.LoadAsync(item.Id, cancellationToken);
 
 
+    [GraphQLDescription("Returns cancellation availability for this Booking.")]
     public static async Task<MarketplaceCancellationAvailabilityDetails> GetCancellationAvailabilityAsync(
         [Parent]
         BookingDetails item,

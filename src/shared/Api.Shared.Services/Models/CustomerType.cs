@@ -1,8 +1,14 @@
-﻿namespace Api.Shared.Services.Models;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Models;
+
+[GraphQLDescription("The customer account category, distinguishing a guest from a registered user.")]
 public enum CustomerType
 {
+    [GraphQLDescription("A guest customer who has not registered an account.")]
     Guest,
+
+    [GraphQLDescription("A customer with a registered account.")]
     Registered,
 }
 

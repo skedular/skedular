@@ -1,6 +1,7 @@
 ﻿using Api.Shared.Services.Models;
 using Booking.Shared.Models.Entitlements;
 using Enterprise.Shared.Pagination;
+using HotChocolate;
 
 namespace Booking.Shared.Models;
 
@@ -25,23 +26,47 @@ public static class MarketplacePurchaseHistoryEventTypeConstants
     public const string RefundStateChanged = "REFUND_STATE_CHANGED";
 }
 
+[GraphQLDescription("Values that describe marketplace purchase history in the Booking API.")]
 public enum MarketplacePurchaseHistoryEventType
 {
+    [GraphQLDescription("Represents the purchase created event in the aggregate history.")]
     PurchaseCreated,
+
+    [GraphQLDescription("Represents the subscription started event in the aggregate history.")]
     SubscriptionStarted,
+
+    [GraphQLDescription("Represents the subscription renewed event in the aggregate history.")]
     SubscriptionRenewed,
+
+    [GraphQLDescription("Represents the cancellation scheduled event in the aggregate history.")]
     CancellationScheduled,
+
+    [GraphQLDescription("Represents the cancellation completed event in the aggregate history.")]
     CancellationCompleted,
+
+    [GraphQLDescription("Represents the entitlement created event in the aggregate history.")]
     EntitlementCreated,
+
+    [GraphQLDescription("Represents the entitlement expired event in the aggregate history.")]
     EntitlementExpired,
+
+    [GraphQLDescription("Represents the credits consumed event in the aggregate history.")]
     CreditsConsumed,
+
+    [GraphQLDescription("Represents the payment state changed event in the aggregate history.")]
     PaymentStateChanged,
+
+    [GraphQLDescription("Represents the refund state changed event in the aggregate history.")]
     RefundStateChanged,
 }
 
+[GraphQLDescription("Values that describe marketplace purchase history eligible in the Booking API.")]
 public enum MarketplacePurchaseHistoryEligibleSourceType
 {
+    [GraphQLDescription("Identifies subscription as the item's origin.")]
     Subscription,
+
+    [GraphQLDescription("Entitlement.")]
     Entitlement,
 }
 
@@ -183,35 +208,67 @@ public static class MarketplacePurchaseHistoryReducer
     }
 }
 
+[GraphQLDescription("Values that describe marketplace purchase in the Booking API.")]
 public enum MarketplacePurchaseSourceType
 {
+    [GraphQLDescription("Identifies booking as the item's origin.")]
     Booking,
+
+    [GraphQLDescription("Identifies subscription as the item's origin.")]
     Subscription,
+
+    [GraphQLDescription("Identifies entitlement as the item's origin.")]
     Entitlement,
 }
 
+[GraphQLDescription("Values that describe marketplace purchase lifecycle in the Booking API.")]
 public enum MarketplacePurchaseLifecycleState
 {
+    [GraphQLDescription("Indicates that the purchase lifecycle is active.")]
     Active,
+
+    [GraphQLDescription("Cancelled.")]
     Cancelled,
+
+    [GraphQLDescription("Indicates that the purchase lifecycle is deleted.")]
     Deleted,
+
+    [GraphQLDescription("Expired.")]
     Expired,
+
+    [GraphQLDescription("Payment failed.")]
     PaymentFailed,
+
+    [GraphQLDescription("Indicates that the purchase lifecycle is pending.")]
     Pending,
 }
 
+[GraphQLDescription("Values that describe marketplace purchase renewal in the Booking API.")]
 public enum MarketplacePurchaseRenewalState
 {
+    [GraphQLDescription("Indicates that the purchase lifecycle is not applicable.")]
     NotApplicable,
+
+    [GraphQLDescription("Renews.")]
     Renews,
+
+    [GraphQLDescription("Indicates that the purchase lifecycle is does not renew.")]
     DoesNotRenew,
 }
 
+[GraphQLDescription("Values that describe marketplace purchase history in the Booking API.")]
 public enum MarketplacePurchaseHistoryOrderField
 {
+    [GraphQLDescription("Sort results by activity at.")]
     ActivityAt,
+
+    [GraphQLDescription("Sort results by purchased at.")]
     PurchasedAt,
+
+    [GraphQLDescription("Booking from.")]
     BookingFrom,
+
+    [GraphQLDescription("Sort results by booking until.")]
     BookingUntil,
 }
 

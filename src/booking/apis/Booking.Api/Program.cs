@@ -1,4 +1,5 @@
 ﻿using Api.Shared.Services;
+using Api.Shared.Services.Models;
 using Api.Shared.Services.Security.ApiKey;
 using Booking.Api.GraphQL.Booking;
 using Booking.Api.GraphQL.MarketplaceBookingSubscription;
@@ -43,6 +44,7 @@ public class Program
             {
                 requestExecutorBuilder
                     .AddApiTypes()
+                    .AddType<DayOfWeekGraphType>()
                     .AddDataLoader<MarketplaceBookingSubscriptionRefundDataLoader>()
                     .AddDataLoader<MarketplaceBookingRefundDataLoader>()
                     .AddDataLoader<BookingFailureDataLoader>()

@@ -1,11 +1,23 @@
-﻿namespace Api.Shared.Services.Models;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Models;
+
+[GraphQLDescription("Values that describe marketplace booking subscription in the Booking API.")]
 public enum MarketplaceBookingSubscriptionStatus
 {
+    [GraphQLDescription("Indicates that the item is active.")]
     Active,
+
+    [GraphQLDescription("Cancelled.")]
     Cancelled,
+
+    [GraphQLDescription("Indicates that the item is expired.")]
     Expired,
+
+    [GraphQLDescription("Renewal failed.")]
     RenewalFailed,
+
+    [GraphQLDescription("Paused.")]
     Paused,
 }
 

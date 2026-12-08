@@ -1,4 +1,4 @@
-using Api.Shared.Services;
+﻿using Api.Shared.Services;
 using Booking.Api.Mappers;
 using Booking.Api.Services;
 using Booking.Api.Services.Authorization;
@@ -13,10 +13,13 @@ using HotChocolate.Types;
 namespace Booking.Api.GraphQL.Booking;
 
 [QueryType]
+[GraphQLDescription("Queries for Marketplace refunds and external refund reconciliation.")]
 public class MarketplaceRefundRootQuery
 {
     [UseResolverScope]
+    [GraphQLDescription("Returns marketplace booking refund preview.")]
     public Task<MarketplaceRefundPreviewDetails> MarketplaceBookingRefundPreviewAsync(
+        [GraphQLDescription("Identifier used to scope or select the booking record.")]
         string bookingId,
         [Service]
         IMarketplaceRefundPreviewService marketplaceRefundPreviewService,
@@ -26,7 +29,9 @@ public class MarketplaceRefundRootQuery
         MapPreviewAsync(marketplaceRefundPreviewService.GetByBookingIdAsync(bookingId, cancellationToken), graphQlMapper);
 
     [UseResolverScope]
+    [GraphQLDescription("Returns marketplace booking subscription refund preview.")]
     public Task<MarketplaceRefundPreviewDetails> MarketplaceBookingSubscriptionRefundPreviewAsync(
+        [GraphQLDescription("Identifier used to scope or select the subscription record.")]
         string subscriptionId,
         [Service]
         IMarketplaceRefundPreviewService marketplaceRefundPreviewService,
@@ -36,7 +41,9 @@ public class MarketplaceRefundRootQuery
         MapPreviewAsync(marketplaceRefundPreviewService.GetByMarketplaceBookingSubscriptionIdAsync(subscriptionId, cancellationToken), graphQlMapper);
 
     [UseResolverScope]
+    [GraphQLDescription("Returns marketplace refund.")]
     public Task<MarketplaceRefundDetails?> MarketplaceRefundAsync(
+        [GraphQLDescription("Unique identifier of the record requested by this operation.")]
         string id,
         [Service]
         IMarketplaceRefundReadService marketplaceRefundReadService,
@@ -46,8 +53,11 @@ public class MarketplaceRefundRootQuery
         MapRefundAsync(marketplaceRefundReadService.GetByIdAsync(id, cancellationToken), graphQlMapper);
 
     [UseResolverScope]
+    [GraphQLDescription("Returns marketplace refunds.")]
     public async Task<IEnumerable<MarketplaceRefundDetails>> MarketplaceRefundsAsync(
+        [GraphQLDescription("Custom domain of the organization used to scope the request.")]
         string organizationCustomDomain,
+        [GraphQLDescription("Statuses for the query.")]
         IEnumerable<string>? statuses,
         [Service]
         IMarketplaceRefundReadService marketplaceRefundReadService,
@@ -60,11 +70,17 @@ public class MarketplaceRefundRootQuery
     ];
 
     [UseResolverScope]
+    [GraphQLDescription("Returns marketplace refund queue.")]
     public async Task<Connection<MarketplaceRefundEdge>> MarketplaceRefundQueueAsync(
+        [GraphQLDescription("Pagination cursor after which to return results.")]
         string? after,
+        [GraphQLDescription("Maximum number of results to return after the cursor.")]
         int? first,
+        [GraphQLDescription("Pagination cursor before which to return results.")]
         string? before,
+        [GraphQLDescription("Maximum number of results to return before the cursor.")]
         int? last,
+        [GraphQLDescription("Filters to apply to the results.")]
         MarketplaceRefundWhereInput where,
         [Service]
         IMarketplaceRefundReadService marketplaceRefundReadService,
@@ -105,13 +121,21 @@ public class MarketplaceRefundRootQuery
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Returns marketplace external refund reconciliations.")]
     public async Task<Connection<MarketplaceExternalRefundReconciliationEdge>> MarketplaceExternalRefundReconciliationsAsync(
+        [GraphQLDescription("Custom domain of the organization used to scope the request.")]
         string organizationCustomDomain,
+        [GraphQLDescription("Pagination cursor after which to return results.")]
         string? after,
+        [GraphQLDescription("Maximum number of results to return after the cursor.")]
         int? first,
+        [GraphQLDescription("Pagination cursor before which to return results.")]
         string? before,
+        [GraphQLDescription("Maximum number of results to return before the cursor.")]
         int? last,
+        [GraphQLDescription("Provider for the query.")]
         string? provider,
+        [GraphQLDescription("Current lifecycle status of the query.")]
         string? status,
         [Service]
         IMarketplaceRefundOperationsService marketplaceRefundOperationsService,
@@ -131,12 +155,19 @@ public class MarketplaceRefundRootQuery
             cancellationToken);
 
     [UseResolverScope]
+    [GraphQLDescription("Returns marketplace unassigned external refund reconciliations.")]
     public async Task<Connection<MarketplaceExternalRefundReconciliationEdge>> MarketplaceUnassignedExternalRefundReconciliationsAsync(
+        [GraphQLDescription("Pagination cursor after which to return results.")]
         string? after,
+        [GraphQLDescription("Maximum number of results to return after the cursor.")]
         int? first,
+        [GraphQLDescription("Pagination cursor before which to return results.")]
         string? before,
+        [GraphQLDescription("Maximum number of results to return before the cursor.")]
         int? last,
+        [GraphQLDescription("Provider for the query.")]
         string? provider,
+        [GraphQLDescription("Current lifecycle status of the query.")]
         string? status,
         [Service]
         IMarketplaceRefundOperationsService marketplaceRefundOperationsService,
@@ -230,6 +261,7 @@ public class MarketplaceRefundRootQuery
         };
     }
 
+    [GraphQLDescription("Returns marketplace refund statuses.")]
     public IEnumerable<MarketplaceRefundStatusDetails> MarketplaceRefundStatuses() =>
         Enum.GetValues<MarketplaceRefundStatus>()
             .Select(status => new MarketplaceRefundStatusDetails
@@ -238,6 +270,7 @@ public class MarketplaceRefundRootQuery
                 Name = status.ToMarketplaceRefundStatusName(),
             });
 
+    [GraphQLDescription("Returns marketplace refund kinds.")]
     public IEnumerable<MarketplaceRefundKindDetails> MarketplaceRefundKinds() =>
         Enum.GetValues<MarketplaceRefundKind>()
             .Select(kind => new MarketplaceRefundKindDetails
@@ -246,6 +279,7 @@ public class MarketplaceRefundRootQuery
                 Name = kind.ToString(),
             });
 
+    [GraphQLDescription("Returns marketplace refund event types.")]
     public IEnumerable<MarketplaceRefundEventTypeDetails> MarketplaceRefundEventTypes() =>
         Enum.GetValues<MarketplaceRefundEventType>()
             .Select(eventType => new MarketplaceRefundEventTypeDetails

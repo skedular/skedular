@@ -7,10 +7,13 @@ using Location.Api.Services;
 namespace Location.Api.GraphQL.FloorPlan;
 
 [MutationType]
+[GraphQLDescription("Operations that manage locations, floor plans, resources, addresses, and contact settings.")]
 public class RootMutation(IGraphQlMapper graphQlMapper)
 {
     [UseResolverScope]
+    [GraphQLDescription("Creates a floor plan for a location.")]
     public async Task<FloorPlanPayload> AddFloorPlanAsync(
+        [GraphQLDescription("Input values for the addFloorPlan operation.")]
         AddFloorPlanInput input,
         [Service]
         IFloorPlanService floorPlanService,
@@ -24,7 +27,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
         };
 
     [UseResolverScope]
+    [GraphQLDescription("Updates the supplied floor plan fields.")]
     public async Task<FloorPlanPayload> UpdateFloorPlanAsync(
+        [GraphQLDescription("Input values for the updateFloorPlan operation.")]
         UpdateFloorPlanInput input,
         [Service]
         IFloorPlanService floorPlanService,
@@ -39,7 +44,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
         };
 
     [UseResolverScope]
+    [GraphQLDescription("Deletes the specified floor plan.")]
     public async Task<FloorPlanPayload> DeleteFloorPlanAsync(
+        [GraphQLDescription("Input values for the deleteFloorPlan operation.")]
         DeleteFloorPlanInput input,
         [Service]
         IFloorPlanService floorPlanService,
@@ -51,7 +58,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
         };
 
     [UseResolverScope]
+    [GraphQLDescription("Updates the positions of resources on a floor plan.")]
     public async Task<FloorPlanPayload> UpdateResourcePositionsAsync(
+        [GraphQLDescription("Input values for the updateResourcePositions operation.")]
         UpdateResourcePositionsInput input,
         [Service]
         IFloorPlanService floorPlanService,

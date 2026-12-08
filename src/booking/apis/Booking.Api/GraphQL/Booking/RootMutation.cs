@@ -20,10 +20,13 @@ using SpacesSubscriptionStatus = Api.Shared.Services.Offering.SpacesSubscription
 namespace Booking.Api.GraphQL.Booking;
 
 [MutationType]
+[GraphQLDescription("Operations that manage bookings, refunds, entitlements, subscriptions, and payment state.")]
 public class RootMutation(IGraphQlMapper graphQlMapper)
 {
     [UseResolverScope]
+    [GraphQLDescription("Adjusts entitlement credit.")]
     public async Task<AdjustEntitlementPayload> AdjustEntitlementCreditAsync(
+        [GraphQLDescription("Input values for this operation.")]
         AdjustEntitlementInput input,
         [Service]
         ICachedCustomerService cachedCustomerService,
@@ -58,7 +61,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Consumes entitlement credit.")]
     public async Task<EntitlementPayload> ConsumeEntitlementCreditAsync(
+        [GraphQLDescription("Input values for this operation.")]
         EntitlementInput input,
         [Service]
         ICachedCustomerService cachedCustomerService,
@@ -88,7 +93,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Accepts partial marketplace booking.")]
     public async Task<MarketplaceBookingFailureDetails> AcceptPartialMarketplaceBookingAsync(
+        [GraphQLDescription("Input values for this operation.")]
         ResolvePartialMarketplaceBookingInput input,
         [Service]
         MarketplaceBookingFailureService failureService,
@@ -106,7 +113,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Declines partial marketplace booking.")]
     public async Task<MarketplaceBookingFailureDetails> DeclinePartialMarketplaceBookingAsync(
+        [GraphQLDescription("Input values for this operation.")]
         ResolvePartialMarketplaceBookingInput input,
         [Service]
         MarketplaceBookingFailureService failureService,
@@ -124,7 +133,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Creates private booking.")]
     public async Task<BookingPayload> AddPrivateBookingAsync(
+        [GraphQLDescription("Input values for this operation.")]
         AddPrivateBookingInput input,
         [Service]
         IPrivateBookingService privateBookingService,
@@ -150,7 +161,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Updates private booking.")]
     public async Task<BookingPayload> UpdatePrivateBookingAsync(
+        [GraphQLDescription("Input values for this operation.")]
         UpdatePrivateBookingInput input,
         [Service]
         IPrivateBookingService privateBookingService,
@@ -174,7 +187,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Deletes private booking.")]
     public async Task<BookingPayload> DeletePrivateBookingAsync(
+        [GraphQLDescription("Input values for this operation.")]
         DeletePrivateBookingInput input,
         [Service]
         IPrivateBookingService privateBookingService,
@@ -189,7 +204,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Creates marketplace booking.")]
     public async Task<BookingPayload> AddMarketplaceBookingAsync(
+        [GraphQLDescription("Input values for this operation.")]
         AddMarketplaceBookingInput input,
         [Service]
         IMarketplaceBookingService marketplaceBookingService,
@@ -236,7 +253,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Creates marketplace credit bookings.")]
     public async Task<MarketplaceCreditBookingsPayload> AddMarketplaceCreditBookingsAsync(
+        [GraphQLDescription("Input values for this operation.")]
         AddMarketplaceBookingInput input,
         [Service]
         IMarketplaceBookingService marketplaceBookingService,
@@ -257,7 +276,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Updates marketplace booking.")]
     public async Task<BookingPayload> UpdateMarketplaceBookingAsync(
+        [GraphQLDescription("Input values for this operation.")]
         UpdateMarketplaceBookingInput input,
         [Service]
         IMarketplaceBookingService marketplaceBookingService,
@@ -281,7 +302,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Returns modify marketplace booking matching the supplied criteria.")]
     public async Task<ModifyMarketplaceBookingPayload> ModifyMarketplaceBookingAsync(
+        [GraphQLDescription("Input values for this operation.")]
         ModifyMarketplaceBookingInput input,
         [Service]
         IMarketplaceBookingModificationService marketplaceBookingModificationService,
@@ -338,7 +361,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Deletes marketplace booking.")]
     public async Task<BookingPayload> DeleteMarketplaceBookingAsync(
+        [GraphQLDescription("Input values for this operation.")]
         DeleteMarketplaceBookingInput input,
         [Service]
         IMarketplaceBookingService marketplaceBookingService,

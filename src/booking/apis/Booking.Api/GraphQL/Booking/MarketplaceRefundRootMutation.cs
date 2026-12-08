@@ -10,10 +10,13 @@ using HotChocolate.Types;
 namespace Booking.Api.GraphQL.Booking;
 
 [MutationType]
+[GraphQLDescription("Operations that review, cancel, retry, and reconcile Marketplace refunds.")]
 public class MarketplaceRefundRootMutation(IGraphQlMapper graphQlMapper)
 {
     [UseResolverScope]
+    [GraphQLDescription("Approves marketplace refund.")]
     public async Task<MarketplaceRefundPayload> ApproveMarketplaceRefundAsync(
+        [GraphQLDescription("Input values for the approveMarketplaceRefund operation.")]
         ApproveMarketplaceRefundInput input,
         [Service]
         IMarketplaceRefundAdminService marketplaceRefundAdminService,
@@ -28,7 +31,9 @@ public class MarketplaceRefundRootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Rejects marketplace refund.")]
     public async Task<MarketplaceRefundPayload> RejectMarketplaceRefundAsync(
+        [GraphQLDescription("Input values for the rejectMarketplaceRefund operation.")]
         RejectMarketplaceRefundInput input,
         [Service]
         IMarketplaceRefundAdminService marketplaceRefundAdminService,
@@ -43,7 +48,9 @@ public class MarketplaceRefundRootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Records bank transfer refund sent.")]
     public async Task<MarketplaceRefundPayload> RecordBankTransferRefundSentAsync(
+        [GraphQLDescription("Input values for the recordBankTransferRefundSent operation.")]
         RecordBankTransferRefundSentInput input,
         [Service]
         IMarketplaceRefundAdminService service,
@@ -58,7 +65,9 @@ public class MarketplaceRefundRootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Confirms bank transfer refund received.")]
     public async Task<MarketplaceRefundPayload> ConfirmBankTransferRefundReceivedAsync(
+        [GraphQLDescription("Input values for the confirmBankTransferRefundReceived operation.")]
         ConfirmBankTransferRefundReceivedInput input,
         [Service]
         IMarketplaceRefundAdminService service,
@@ -73,7 +82,9 @@ public class MarketplaceRefundRootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Retries marketplace refund.")]
     public async Task<MarketplaceRefundPayload> RetryMarketplaceRefundAsync(
+        [GraphQLDescription("Input values for the retryMarketplaceRefund operation.")]
         RetryMarketplaceRefundInput input,
         [Service]
         IMarketplaceRefundAdminService service,
@@ -88,7 +99,9 @@ public class MarketplaceRefundRootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Resolves refund reconciliation required.")]
     public async Task<MarketplaceRefundPayload> ResolveRefundReconciliationRequiredAsync(
+        [GraphQLDescription("Input values for the resolveRefundReconciliationRequired operation.")]
         ResolveRefundReconciliationRequiredInput input,
         [Service]
         IMarketplaceRefundAdminService service,
@@ -103,7 +116,9 @@ public class MarketplaceRefundRootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Cancels marketplace refund.")]
     public async Task<MarketplaceRefundPayload> CancelMarketplaceRefundAsync(
+        [GraphQLDescription("Input values for the cancelMarketplaceRefund operation.")]
         CancelMarketplaceRefundInput input,
         [Service]
         IMarketplaceRefundAdminService service,
@@ -118,7 +133,9 @@ public class MarketplaceRefundRootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Creates partial marketplace refund.")]
     public async Task<MarketplaceRefundPayload> CreatePartialMarketplaceRefundAsync(
+        [GraphQLDescription("Input values for the createPartialMarketplaceRefund operation.")]
         CreatePartialMarketplaceRefundInput input,
         [Service]
         IMarketplaceRefundAdminService service,
@@ -133,7 +150,9 @@ public class MarketplaceRefundRootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Resolves marketplace external refund reconciliation.")]
     public async Task<MarketplaceExternalRefundReconciliationPayload> ResolveMarketplaceExternalRefundReconciliationAsync(
+        [GraphQLDescription("Input values for the resolveMarketplaceExternalRefundReconciliation operation.")]
         ResolveMarketplaceExternalRefundReconciliationInput input,
         [Service]
         IMarketplaceRefundOperationsService service,
@@ -181,7 +200,9 @@ public class MarketplaceRefundRootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Resolves unassigned marketplace external refund reconciliation.")]
     public async Task<MarketplaceExternalRefundReconciliationPayload> ResolveUnassignedMarketplaceExternalRefundReconciliationAsync(
+        [GraphQLDescription("Input values for the resolveUnassignedMarketplaceExternalRefundReconciliation operation.")]
         ResolveUnassignedMarketplaceExternalRefundReconciliationInput input,
         [Service]
         IMarketplaceRefundOperationsService service,

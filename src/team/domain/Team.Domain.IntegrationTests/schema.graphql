@@ -3,441 +3,771 @@ schema {
   mutation: Mutation
 }
 
+"Queries for team invitations and their statuses."
 type Query {
+  "Lists the available statuses for invitations to join a team."
   teamInvitationStatuses: [TeamInvitationStatusDetails!]!
+  "Returns the number of pending invitations addressed to the current customer."
   pendingTeamInvitationsCount: Int! @cost(weight: "10")
+  "Returns the current customer's paginated invitations to join teams, with optional filtering and ordering."
   myInvitationsToJoinTeams(
+    "Cursor after which to return invitations."
     after: String
+    "Maximum number of invitations to return after the cursor."
     first: Int
+    "Cursor before which to return invitations."
     before: String
+    "Maximum number of invitations to return before the cursor."
     last: Int
+    "Filters to apply to the current customer's invitation list."
     where: MyInvitationsToJoinTeamsWhereInput
+    "Ordering rules for the invitation list."
     orderBy: [JoinTeamInvitationOrderInput!]
   ): ConnectionOfTeamJoinInvitationEdge! @cost(weight: "10")
+  "Lists the roles that can be assigned to a team member."
   teamMemberRoles: [TeamMemberRoleDetails!]!
+  "Lists the statuses that can be assigned to a team membership."
   teamMemberStatuses: [TeamMemberStatusDetails!]!
+  "Returns the deployed Team API version."
   teamVersion: Version!
-  team(id: String!): TeamDetails @cost(weight: "10")
-  teamById(id: ID!): TeamDetails @lookup @internal @cost(weight: "10")
+  "Returns a team by its identifier when it is visible to the current caller."
+  team("The team identifier." id: String!): TeamDetails @cost(weight: "10")
+  "Resolves a team by its global identifier for internal federated entity lookups."
+  teamById("The global identifier of the team to resolve." id: ID!): TeamDetails
+    @lookup
+    @internal
+    @cost(weight: "10")
+  "Returns a paginated list of teams matching the supplied filters and ordering."
   teams(
+    "Cursor after which to return teams."
     after: String
+    "Maximum number of teams to return after the cursor."
     first: Int
+    "Cursor before which to return teams."
     before: String
+    "Maximum number of teams to return before the cursor."
     last: Int
+    "Filters to apply to the team list."
     where: TeamWhereInput
+    "Ordering rules for the team list."
     orderBy: [TeamOrderInput!]
   ): ConnectionOfTeamEdge! @cost(weight: "10")
+  "Returns teams visible to a customer, optionally filtered by customer and team criteria."
   customerTeams(
+    "Cursor after which to return teams."
     after: String
+    "Maximum number of teams to return after the cursor."
     first: Int
+    "Cursor before which to return teams."
     before: String
+    "Maximum number of teams to return before the cursor."
     last: Int
+    "Filters to apply to the customer's team list."
     where: CustomerTeamWhereInput
+    "Ordering rules for the team list."
     orderBy: [TeamOrderInput!]
   ): ConnectionOfTeamEdge! @cost(weight: "10")
-  myTeams(organizationId: String, organizationCustomDomain: String): [TeamDetails!]!
-    @cost(weight: "10")
+  "Returns the teams associated with the current customer, optionally scoped to an organization."
+  myTeams(
+    "Optional organization identifier used to scope the current customer's teams."
+    organizationId: String
+    "Optional organization custom domain used to scope the current customer's teams."
+    organizationCustomDomain: String
+  ): [TeamDetails!]! @cost(weight: "10")
 }
 
+"Operations that manage teams, team membership, and invitations."
 type Mutation {
-  inviteCustomersToJoinTeam(input: InviteCustomersToJoinTeamInput!): InviteCustomersToJoinTeamPayload!
+  "Sends invitations for the supplied email addresses to join a team."
+  inviteCustomersToJoinTeam(
+    "Team and email addresses for the invitations to create."
+    input: InviteCustomersToJoinTeamInput!
+  ): InviteCustomersToJoinTeamPayload! @cost(weight: "10")
+  "Accepts an invitation for the current customer to join a team."
+  acceptInvitationToJoinTeam(
+    "Identifier of the invitation to accept."
+    input: AcceptInvitationToJoinTeamInput!
+  ): InvitationToJoinTeamPayload! @cost(weight: "10")
+  "Rejects an invitation for the current customer to join a team."
+  rejectInvitationToJoinTeam(
+    "Identifier of the invitation to reject."
+    input: RejectInvitationToJoinTeamInput!
+  ): InvitationToJoinTeamPayload! @cost(weight: "10")
+  "Cancels a pending invitation to join a team."
+  cancelInvitationToJoinTeam(
+    "Identifier of the pending invitation to cancel."
+    input: CancelInvitationToJoinTeamInput!
+  ): InvitationToJoinTeamPayload! @cost(weight: "10")
+  "Replaces the members associated with a team using the supplied patch fields."
+  updateTeamMembers(
+    "Team identifier, member changes, and fields to update."
+    input: UpdateTeamMembersInput!
+  ): TeamPayload! @cost(weight: "10")
+  "Adds a customer as a member of a team."
+  addTeamMember(
+    "Team and customer details for the membership to create."
+    input: AddTeamMemberInput!
+  ): TeamMemberPayload! @cost(weight: "10")
+  "Removes a member from a team."
+  removeTeamMember(
+    "Identifier of the team membership to remove."
+    input: RemoveTeamMemberInput!
+  ): TeamMemberPayload! @cost(weight: "10")
+  "Changes the role assigned to a team member."
+  changeTeamMemberRole(
+    "Membership identifier and the role to assign."
+    input: ChangeTeamMemberRoleInput!
+  ): TeamMemberDetailsPayload! @cost(weight: "10")
+  "Changes the status of the specified team memberships."
+  changeTeamMembersStatus(
+    "Membership identifiers and the status to apply."
+    input: ChangeTeamMembersStatusInput!
+  ): TeamMembersDetailsPayload! @cost(weight: "10")
+  "Removes multiple members from a team."
+  removeTeamMembers(
+    "Team membership identifiers to remove."
+    input: RemoveTeamMembersInput!
+  ): TeamMembersDetailsPayload! @cost(weight: "10")
+  "Creates a team and returns the created team in the mutation payload."
+  addTeam(
+    "Team details and member data used to create the team."
+    input: AddTeamInput!
+  ): TeamPayload! @cost(weight: "10")
+  "Updates the supplied team fields and returns the updated team."
+  updateTeam(
+    "Team identifier, patch values, and fields to update."
+    input: UpdateTeamInput!
+  ): TeamPayload! @cost(weight: "10")
+  "Deletes the specified team and returns its final team representation."
+  deleteTeam("Identifier of the team to delete." input: DeleteTeamInput!): TeamPayload!
     @cost(weight: "10")
-  acceptInvitationToJoinTeam(input: AcceptInvitationToJoinTeamInput!): InvitationToJoinTeamPayload!
-    @cost(weight: "10")
-  rejectInvitationToJoinTeam(input: RejectInvitationToJoinTeamInput!): InvitationToJoinTeamPayload!
-    @cost(weight: "10")
-  cancelInvitationToJoinTeam(input: CancelInvitationToJoinTeamInput!): InvitationToJoinTeamPayload!
-    @cost(weight: "10")
-  updateTeamMembers(input: UpdateTeamMembersInput!): TeamPayload!
-    @cost(weight: "10")
-  addTeamMember(input: AddTeamMemberInput!): TeamMemberPayload!
-    @cost(weight: "10")
-  removeTeamMember(input: RemoveTeamMemberInput!): TeamMemberPayload!
-    @cost(weight: "10")
-  changeTeamMemberRole(input: ChangeTeamMemberRoleInput!): TeamMemberDetailsPayload!
-    @cost(weight: "10")
-  changeTeamMembersStatus(input: ChangeTeamMembersStatusInput!): TeamMembersDetailsPayload!
-    @cost(weight: "10")
-  removeTeamMembers(input: RemoveTeamMembersInput!): TeamMembersDetailsPayload!
-    @cost(weight: "10")
-  addTeam(input: AddTeamInput!): TeamPayload! @cost(weight: "10")
-  updateTeam(input: UpdateTeamInput!): TeamPayload! @cost(weight: "10")
-  deleteTeam(input: DeleteTeamInput!): TeamPayload! @cost(weight: "10")
-  updateTeamAndTeamMembers(input: UpdateTeamAndTeamMembersInput!): TeamPayload!
-    @cost(weight: "10")
+  "Updates a team and its members together, returning the updated team."
+  updateTeamAndTeamMembers(
+    "Team changes and member changes to apply together."
+    input: UpdateTeamAndTeamMembersInput!
+  ): TeamPayload! @cost(weight: "10")
 }
 
+"A file stored in the content delivery network, with its URL and optional dimensions."
 type CdnFile @shareable {
+  "The public URL where the file can be retrieved."
   url: String!
+  "The file height in pixels, when known."
   height: Int
+  "The file width in pixels, when known."
   width: Int
 }
 
+"An image file with original and thumbnail variants."
 type CdnImageFile @shareable {
+  "The original image file."
   original: CdnFile
+  "A smaller thumbnail variant of the image."
   thumbnail: CdnFile
 }
 
+"A paginated result containing edges, page cursors, and the total matching item count."
 type ConnectionOfTeamEdge {
+  "Cursor information indicating whether more results are available."
   pageInfo: PageInfo!
+  "The items in this page, each paired with its cursor."
   edges: [TeamEdge!]!
+  "The total number of matching items across all pages."
   totalCount: Int!
 }
 
+"A paginated result containing edges, page cursors, and the total matching item count."
 type ConnectionOfTeamJoinInvitationEdge {
+  "Cursor information indicating whether more results are available."
   pageInfo: PageInfo!
+  "The items in this page, each paired with its cursor."
   edges: [TeamJoinInvitationEdge!]!
+  "The total number of matching items across all pages."
   totalCount: Int!
 }
 
+"A paginated result containing edges, page cursors, and the total matching item count."
 type ConnectionOfTeamMemberEdge {
+  "Cursor information indicating whether more results are available."
   pageInfo: PageInfo!
+  "The items in this page, each paired with its cursor."
   edges: [TeamMemberEdge!]!
+  "The total number of matching items across all pages."
   totalCount: Int!
 }
 
+"A customer entity referenced by a team membership or invitation."
 type CustomerDetails @key(fields: "id") {
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Result of accepting, rejecting, or canceling an invitation to join a team."
 type InvitationToJoinTeamPayload {
+  "Client-provided identifier echoed from the mutation input."
   clientMutationId: String
+  "The invitation affected by the mutation."
   inviteCustomerToJoinTeam: InviteCustomerToJoinTeamDetails!
 }
 
+"Result of sending invitations for customers to join a team."
 type InviteCustomersToJoinTeamPayload {
+  "Client-provided identifier echoed from the mutation input."
   clientMutationId: String
+  "Invitations created for the supplied email addresses."
   invitesCustomersToJoinTeam: [InviteCustomerToJoinTeamDetails!]!
 }
 
+"An invitation for a customer to join a team, including its status and assigned role."
 type InviteCustomerToJoinTeamDetails {
+  "Customer who created the invitation."
   createdBy: CustomerDetails!
+  "Customer who accepted the invitation, when it has been accepted."
   invitee: CustomerDetails
+  "Email address to which the invitation was sent."
   email: String
+  "Current status of the invitation."
   status: TeamInvitationStatusDetails!
+  "Team role assigned to the invitee when they join."
   role: TeamMemberRole!
+  "Team the invitee was invited to join."
   team: TeamDetails!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"A location entity referenced by a team's primary location."
 type LocationDetails @key(fields: "id") {
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"An organization entity that owns a team."
 type OrganizationDetails @key(fields: "id") @shareable {
+  "Custom domain used to identify the organization in public-facing URLs."
   customDomain: String
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Cursor metadata for navigating a paginated result set."
 type PageInfo @shareable {
+  "Whether another page exists after the current page."
   hasNextPage: Boolean!
+  "Whether a page exists before the current page."
   hasPreviousPage: Boolean!
+  "Cursor of the first item in the current page, when present."
   startCursor: String
+  "Cursor of the last item in the current page, when present."
   endCursor: String
 }
 
+"A team profile, including its organization, optional primary location, members, and available actions."
 type TeamDetails @key(fields: "id") {
+  "Organization that owns this team."
   organization: OrganizationDetails!
+  "Primary location associated with this team, when configured."
   primaryLocation: LocationDetails
+  "Returns a paginated list of members belonging to this team."
   members(
+    "Cursor after which to return members."
     after: String
+    "Maximum number of members to return after the cursor."
     first: Int
+    "Cursor before which to return members."
     before: String
+    "Maximum number of members to return before the cursor."
     last: Int
+    "Filters to apply to the team member list."
     where: TeamMemberWhereInput
+    "Ordering rules for the team member list."
     orderBy: [TeamMemberOrderInput!]
   ): ConnectionOfTeamMemberEdge! @cost(weight: "10")
+  "The display name of the team."
   name: String!
+  "Optional descriptive text about the team."
   about: String
+  "The team's time zone identifier, when configured."
   timezone: String
+  "Whether the current caller can modify this team."
   canModify: Boolean!
+  "Whether the current caller can delete this team."
   canDelete: Boolean!
+  "Whether the current caller can invite people to this team."
   canInvitePeople: Boolean!
+  "Images displayed as part of the team's profile."
   featureImages: [CdnImageFile!]!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"A cursor-bearing edge containing a team."
 type TeamEdge {
   node: TeamDetails!
   cursor: String!
 }
 
+"A team invitation status and its display label."
 type TeamInvitationStatusDetails {
+  "Invitation status value used in the API."
   type: InvitationStatus!
+  "Human-readable label for the invitation status."
   name: String!
 }
 
+"A cursor-bearing edge containing an invitation to join a team."
 type TeamJoinInvitationEdge {
   node: InviteCustomerToJoinTeamDetails!
   cursor: String!
 }
 
+"A customer's membership in a team, including its role and status."
 type TeamMemberDetails {
+  "Customer who holds this team membership."
   customer: CustomerDetails!
+  "Role assigned to this team member."
   role: TeamMemberRoleDetails!
+  "Current status of this team membership."
   status: TeamMemberStatusDetails!
+  "Associated organization membership, when the customer is also an organization member."
   organizationMember: TeamOrganizationMemberDetails
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Result of updating a team member's role."
 type TeamMemberDetailsPayload {
+  "Client-provided identifier echoed from the mutation input."
   clientMutationId: String
+  "The team member after the role change."
   member: TeamMemberDetails
 }
 
+"A cursor-bearing edge containing a team member."
 type TeamMemberEdge {
   node: TeamMemberDetails!
   cursor: String!
 }
 
+"Result containing the team member added or removed by the mutation."
 type TeamMemberPayload {
+  "Client-provided identifier echoed from the mutation input."
   clientMutationId: String
+  "Team membership affected by the mutation."
   teamMember: TeamMemberDetails!
 }
 
+"A team member role and its display label."
 type TeamMemberRoleDetails {
+  "Role value used when assigning team permissions."
   type: TeamMemberRole!
+  "Human-readable label for the role."
   name: String!
 }
 
+"Result containing the team memberships affected by a bulk mutation."
 type TeamMembersDetailsPayload {
+  "Client-provided identifier echoed from the mutation input."
   clientMutationId: String
+  "Team members affected by the mutation."
   members: [TeamMemberDetails!]!
 }
 
+"A team membership status and its display label."
 type TeamMemberStatusDetails {
+  "Status value used to describe a team membership."
   type: TeamMemberStatus!
+  "Human-readable label for the membership status."
   name: String!
 }
 
+"Organization membership details associated with a team member."
 type TeamOrganizationMemberDetails {
+  "Customer associated with the organization membership."
   customer: CustomerDetails!
+  "Unique identifier of the organization membership."
   uniqueId: String!
 }
 
+"Result containing the team created, updated, or deleted by the mutation."
 type TeamPayload {
+  "Client-provided identifier echoed from the mutation input."
   clientMutationId: String
+  "Team affected by the mutation."
   team: TeamDetails!
 }
 
+"The deployed service version, split into numeric components."
 type Version @shareable {
+  "The major version component."
   major: Int!
+  "The minor version component."
   minor: Int!
+  "The build version component."
   build: Int!
+  "The revision version component."
   revision: Int!
 }
 
+"Identifies the invitation the current customer wants to accept."
 input AcceptInvitationToJoinTeamInput {
+  "Optional client-provided identifier echoed in the mutation payload."
   clientMutationId: String
+  "Identifier of the team or invitation affected by this operation."
   id: String!
 }
 
+"Team details and optional initial members used to create a team."
 input AddTeamInput {
+  "Optional client-provided identifier echoed in the mutation payload."
   clientMutationId: String
+  "Identifier of the team or invitation affected by this operation."
   id: String
+  "Display name of the team."
   name: String!
+  "Optional descriptive text about the team."
   about: String
+  "Identifier of the organization that owns the team."
   organizationId: String
+  "Custom domain of the organization used to filter invitations."
   organizationCustomDomain: String
+  "Optional identifier of the team’s primary location."
   primaryLocationId: String
+  "Time zone identifier used for team-related scheduling."
   timezone: String
+  "Customer identifiers to include in the team membership set."
   customerIds: [String!]!
+  "Organization member identifiers to include in the team membership set."
   organizationMemberIds: [String!]!
+  "Image files displayed on the team profile."
   featureImages: [CdnImageFileInput!]
 }
 
+"Identifies the team and customer or organization member to add."
 input AddTeamMemberInput {
+  "Optional client-provided identifier echoed in the mutation payload."
   clientMutationId: String
+  "Identifier of the team or invitation affected by this operation."
   id: String!
+  "Identifier of the customer associated with this membership."
   customerId: String
+  "Identifier of the organization membership associated with this team member."
   organizationMemberId: String
 }
 
+"Identifies the pending team invitation to cancel."
 input CancelInvitationToJoinTeamInput {
+  "Optional client-provided identifier echoed in the mutation payload."
   clientMutationId: String
+  "Identifier of the team or invitation affected by this operation."
   id: String!
 }
 
+"A file stored in the content delivery network, with its URL and optional dimensions."
 input CdnFileInput {
+  "The public URL where the file can be retrieved."
   url: String!
+  "The file height in pixels, when known."
   height: Int
+  "The file width in pixels, when known."
   width: Int
 }
 
+"An image file with original and thumbnail variants."
 input CdnImageFileInput {
+  "The original image file."
   original: CdnFileInput
+  "A smaller thumbnail variant of the image."
   thumbnail: CdnFileInput
 }
 
+"Identifies the team member and the role to assign."
 input ChangeTeamMemberRoleInput {
+  "Optional client-provided identifier echoed in the mutation payload."
   clientMutationId: String
+  "Identifier of the team or invitation affected by this operation."
   id: String!
+  "Role assigned to the team member."
   role: TeamMemberRole!
 }
 
+"Identifies the team memberships and status to apply."
 input ChangeTeamMembersStatusInput {
+  "Optional client-provided identifier echoed in the mutation payload."
   clientMutationId: String
+  "Identifiers of the team memberships to update."
   ids: [String!]!
+  "Membership or invitation status to apply or filter by."
   status: TeamMemberStatus!
 }
 
+"Filters for teams visible to a customer."
 input CustomerTeamWhereInput {
+  "Identifier of the organization that owns the team."
   organizationId: String
+  "Custom domain of the organization used to filter invitations."
   organizationCustomDomain: String
+  "Identifier of the customer associated with this membership."
   customerId: String!
+  "Optional text used to match team or member names."
   nameContains: String
+  "Optional location identifiers used to filter teams."
   primaryLocationIds: [String!]
 }
 
+"Identifies the team to delete."
 input DeleteTeamInput {
+  "Optional client-provided identifier echoed in the mutation payload."
   clientMutationId: String
+  "Identifier of the team or invitation affected by this operation."
   id: String!
 }
 
+"Team identifier and email addresses for invitations to send."
 input InviteCustomersToJoinTeamInput {
+  "Optional client-provided identifier echoed in the mutation payload."
   clientMutationId: String
+  "Identifier of the team associated with the invitation."
   teamId: String!
+  "Email addresses to invite to join the team."
   emails: [String!]!
 }
 
+"Sort direction and field for the current customer's invitation list."
 input JoinTeamInvitationOrderInput {
+  "Sort direction for the invitation results."
   direction: OrderDirection!
+  "Invitation field used to order the results."
   field: JoinTeamInvitationOrderField!
 }
 
+"Filters for invitations addressed to the current customer."
 input MyInvitationsToJoinTeamsWhereInput {
+  "Custom domain of the organization used to filter invitations."
   organizationCustomDomain: String
+  "Identifier of the team associated with the invitation."
   teamId: String
+  "Membership or invitation status to apply or filter by."
   status: InvitationStatus
 }
 
+"Identifies the invitation the current customer wants to reject."
 input RejectInvitationToJoinTeamInput {
+  "Optional client-provided identifier echoed in the mutation payload."
   clientMutationId: String
+  "Identifier of the team or invitation affected by this operation."
   id: String!
 }
 
+"Identifies the team membership to remove."
 input RemoveTeamMemberInput {
+  "Optional client-provided identifier echoed in the mutation payload."
   clientMutationId: String
+  "Identifier of the team or invitation affected by this operation."
   id: String!
 }
 
+"Identifies the team memberships to remove in one operation."
 input RemoveTeamMembersInput {
+  "Optional client-provided identifier echoed in the mutation payload."
   clientMutationId: String
+  "Identifiers of the team memberships to update."
   ids: [String!]!
 }
 
+"Sort direction and field for team member results."
 input TeamMemberOrderInput {
+  "Sort direction for the selected field."
   direction: OrderDirection!
+  "Field by which to sort the results."
   field: TeamMemberOrderField!
 }
 
+"Filters for members of a team."
 input TeamMemberWhereInput {
+  "Optional text used to match team or member names."
   nameContains: String
 }
 
+"Sort direction and field for team results."
 input TeamOrderInput {
+  "Sort direction for the selected field."
   direction: OrderDirection!
+  "Field by which to sort the results."
   field: TeamOrderField!
 }
 
+"Filters for teams in an organization."
 input TeamWhereInput {
+  "Identifier of the organization that owns the team."
   organizationId: String
+  "Custom domain of the organization used to filter invitations."
   organizationCustomDomain: String
+  "Optional text used to match team or member names."
   nameContains: String
+  "Optional location identifiers used to filter teams."
   primaryLocationIds: [String!]
 }
 
+"Team fields and membership changes to apply together."
 input UpdateTeamAndTeamMembersInput {
+  "Optional client-provided identifier echoed in the mutation payload."
   clientMutationId: String
+  "Identifier of the team or invitation affected by this operation."
   id: String!
+  "Fields that should be applied from this patch input."
   fieldsToUpdate: [TeamAndMembersPatchField!]!
+  "Display name of the team."
   name: String!
+  "Optional descriptive text about the team."
   about: String
+  "Identifier of the organization that owns the team."
   organizationId: String
+  "Custom domain of the organization used to filter invitations."
   organizationCustomDomain: String
+  "Optional identifier of the team’s primary location."
   primaryLocationId: String
+  "Time zone identifier used for team-related scheduling."
   timezone: String
+  "Image files displayed on the team profile."
   featureImages: [CdnImageFileInput!]
+  "Customer identifiers to include in the team membership set."
   customerIds: [String!]!
+  "Organization member identifiers to include in the team membership set."
   organizationMemberIds: [String!]!
 }
 
+"Team identifier and fields to change."
 input UpdateTeamInput {
+  "Optional client-provided identifier echoed in the mutation payload."
   clientMutationId: String
+  "Identifier of the team or invitation affected by this operation."
   id: String!
+  "Fields that should be applied from this patch input."
   fieldsToUpdate: [TeamPatchField!]!
+  "Display name of the team."
   name: String!
+  "Optional descriptive text about the team."
   about: String
+  "Optional identifier of the team’s primary location."
   primaryLocationId: String
+  "Time zone identifier used for team-related scheduling."
   timezone: String
+  "Image files displayed on the team profile."
   featureImages: [CdnImageFileInput!]
 }
 
+"Team identifier and membership changes to apply."
 input UpdateTeamMembersInput {
+  "Optional client-provided identifier echoed in the mutation payload."
   clientMutationId: String
+  "Identifier of the team or invitation affected by this operation."
   id: String!
+  "Fields that should be applied from this patch input."
   fieldsToUpdate: [TeamMembersPatchField!]!
+  "Customer identifiers to include in the team membership set."
   customerIds: [String!]!
+  "Organization member identifiers to include in the team membership set."
   organizationMemberIds: [String!]!
 }
 
+"Lifecycle states for an invitation to join a team."
 enum InvitationStatus {
+  "The invitation has been sent and awaits the invitee's response."
   PENDING
+  "The invitee accepted the invitation."
   ACCEPTED
+  "The invitee rejected the invitation."
   REJECTED
+  "The invitation was canceled before acceptance."
   CANCELLED
+  "The invitation expired before it was accepted."
   EXPIRED
 }
 
+"Invitation fields that can be used to sort the current customer's invitations."
 enum JoinTeamInvitationOrderField {
+  "Sort by when the invitation was created."
   CREATED_AT
+  "Sort by the invitation status."
   STATUS
 }
 
+"The direction in which results are sorted."
 enum OrderDirection {
+  "Sort from the lowest or earliest value to the highest or latest value."
   ASCENDING
+  "Sort from the highest or latest value to the lowest or earliest value."
   DESCENDING
 }
 
+"Team and member sections that can be changed together."
 enum TeamAndMembersPatchField {
+  "Apply team profile changes."
   TEAM
+  "Apply team membership changes."
   MEMBERS
 }
 
+"Team member fields that can be used to sort a team member list."
 enum TeamMemberOrderField {
+  "Sort by the member's team role."
   ROLE
+  "Sort by the member's team membership status."
   STATUS
+  "Sort by the member's display name."
   NAME
+  "Sort by the member's given name."
   GIVEN_NAME
+  "Sort by the member's middle name."
   MIDDLE_NAME
+  "Sort by the member's family name."
   FAMILY_NAME
 }
 
+"Permission roles that can be assigned to a team member."
 enum TeamMemberRole {
+  "Owns the team and has its highest level of team access."
   OWNER
+  "Can administer team settings and members without owning the team."
   ADMINISTRATOR
+  "Has standard team membership access."
   MEMBER
 }
 
+"Team member collections that can be changed by the member update mutation."
 enum TeamMembersPatchField {
+  "Replace the team member collection."
   MEMBERS
 }
 
+"Lifecycle states for a team membership."
 enum TeamMemberStatus {
+  "The membership is active."
   ACTIVE
+  "The membership is inactive."
   INACTIVE
 }
 
+"Team fields that can be used to sort a team list."
 enum TeamOrderField {
+  "Sort by the team name."
   NAME
+  "Sort by the team descriptive text."
   ABOUT
 }
 
+"Team fields that can be changed by the team update mutation."
 enum TeamPatchField {
+  "Update the team name."
   NAME
+  "Update the team's descriptive text."
   ABOUT
+  "Update the team's primary location."
   PRIMARY_LOCATION
+  "Update the team's time zone."
   TIMEZONE
+  "Update the team's profile images."
   FEATURE_IMAGES
 }
 

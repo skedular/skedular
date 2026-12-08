@@ -1,5 +1,6 @@
 ﻿using Api.Shared.Services.Models;
 using Enterprise.Shared.Pagination;
+using HotChocolate;
 
 namespace Booking.Shared.Models;
 
@@ -38,11 +39,21 @@ public record BookingAccessScope(
 
 public record BookingOrder(OrderDirection Direction, BookingOrderField Field);
 
+[GraphQLDescription("Values that describe booking in the Booking API.")]
 public enum BookingOrderField
 {
+    [GraphQLDescription("Sort results by from.")]
     From,
+
+    [GraphQLDescription("To.")]
     To,
+
+    [GraphQLDescription("Notes.")]
     Notes,
+
+    [GraphQLDescription("Sort results by category.")]
     Category,
+
+    [GraphQLDescription("Channel.")]
     Channel,
 }

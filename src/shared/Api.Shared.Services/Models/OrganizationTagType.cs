@@ -1,179 +1,518 @@
-﻿namespace Api.Shared.Services.Models;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Models;
+
+[GraphQLDescription("Categories used to label organizations, locations, resources, and amenities.")]
 public enum OrganizationTagType
 {
+    [GraphQLDescription("A custom organization-defined tag.")]
     Custom,
+
+    [GraphQLDescription("Organization tag category for Zone.")]
     Zone,
+
+    [GraphQLDescription("Organization tag category for Product.")]
     Product,
 
+    [GraphQLDescription("Organization tag category for Desk.")]
     ResourceDesk,
+
+    [GraphQLDescription("Organization tag category for Room.")]
     ResourceRoom,
+
+    [GraphQLDescription("Organization tag category for Parking.")]
     ResourceParking,
+
+    [GraphQLDescription("Organization tag category for Others.")]
     ResourceOthers,
+
+    [GraphQLDescription("Organization tag category for Entire Location.")]
     ResourceEntireLocation,
 
+    [GraphQLDescription("Organization tag category for Car Park Space.")]
     LocationSpaceTypeCarParkSpace,
+
+    [GraphQLDescription("Organization tag category for Event Space.")]
     LocationSpaceTypeEventSpace,
+
+    [GraphQLDescription("Organization tag category for Meeting Space.")]
     LocationSpaceTypeMeetingSpace,
+
+    [GraphQLDescription("Organization tag category for Office Space.")]
     LocationSpaceTypeOfficeSpace,
+
+    [GraphQLDescription("Organization tag category for Retail Space.")]
     LocationSpaceTypeRetailSpace,
+
+    [GraphQLDescription("Organization tag category for Storage Space.")]
     LocationSpaceTypeStorageSpace,
+
+    [GraphQLDescription("Organization tag category for Studio Space.")]
     LocationSpaceTypeStudioSpace,
+
+    [GraphQLDescription("Organization tag category for Commercial Kitchen.")]
     LocationSpaceTypeCommercialKitchen,
+
+    [GraphQLDescription("Organization tag category for Shoot Location.")]
     LocationSpaceTypeShootLocation,
+
+    [GraphQLDescription("Organization tag category for Others.")]
     LocationSpaceTypeOthers,
 
+    [GraphQLDescription("Organization tag category for High Speed WiFi.")]
     AmenityHighSpeedWifi,
+
+    [GraphQLDescription("Organization tag category for Dedicated VLAN.")]
     AmenityDedicatedVlan,
+
+    [GraphQLDescription("Organization tag category for Wired Ethernet.")]
     AmenityWiredEthernet,
+
+    [GraphQLDescription("Organization tag category for Guest Network.")]
     AmenityGuestNetwork,
+
+    [GraphQLDescription("Organization tag category for VPN Support.")]
     AmenityVpnSupport,
+
+    [GraphQLDescription("Organization tag category for Backup Internet.")]
     AmenityBackupInternet,
+
+    [GraphQLDescription("Organization tag category for Network Printing.")]
     AmenityNetworkPrinting,
+
+    [GraphQLDescription("Organization tag category for Secure SSID.")]
     AmenitySecureSsid,
+
+    [GraphQLDescription("Organization tag category for Public IP Option.")]
     AmenityPublicIpOption,
+
+    [GraphQLDescription("Organization tag category for Standard Power Outlets.")]
     AmenityStandardPowerOutlets,
+
+    [GraphQLDescription("Organization tag category for USB-A Ports.")]
     AmenityUsbAPorts,
+
+    [GraphQLDescription("Organization tag category for USB-C Ports.")]
     AmenityUsbCPorts,
+
+    [GraphQLDescription("Organization tag category for Wireless Charging.")]
     AmenityWirelessCharging,
+
+    [GraphQLDescription("Organization tag category for Power Strips.")]
     AmenityPowerStrips,
+
+    [GraphQLDescription("Organization tag category for UPS Backed Power.")]
     AmenityUpsBackedPower,
+
+    [GraphQLDescription("Organization tag category for Monitor Docking Station.")]
     AmenityMonitorDockingStation,
+
+    [GraphQLDescription("Organization tag category for Laptop Stand Availability.")]
     AmenityLaptopStandAvailability,
+
+    [GraphQLDescription("Organization tag category for Adjustable Desk.")]
     AmenityAdjustableDesk,
+
+    [GraphQLDescription("Organization tag category for Standing Desk.")]
     AmenityStandingDesk,
+
+    [GraphQLDescription("Organization tag category for Fixed Desk.")]
     AmenityFixedDesk,
+
+    [GraphQLDescription("Organization tag category for Ergonomic Chair.")]
     AmenityErgonomicChair,
+
+    [GraphQLDescription("Organization tag category for Executive Chair.")]
     AmenityExecutiveChair,
+
+    [GraphQLDescription("Organization tag category for Dual Monitor Setup.")]
     AmenityDualMonitorSetup,
+
+    [GraphQLDescription("Organization tag category for Privacy Desk Divider.")]
     AmenityPrivacyDeskDivider,
+
+    [GraphQLDescription("Organization tag category for Lockable Pedestal.")]
     AmenityLockablePedestal,
+
+    [GraphQLDescription("Organization tag category for Whiteboard at Desk.")]
     AmenityWhiteboardAtDesk,
+
+    [GraphQLDescription("Organization tag category for Task Lamp.")]
     AmenityTaskLamp,
+
+    [GraphQLDescription("Organization tag category for Whiteboard.")]
     AmenityWhiteboard,
+
+    [GraphQLDescription("Organization tag category for Glass Board.")]
     AmenityGlassBoard,
+
+    [GraphQLDescription("Organization tag category for Flip Chart.")]
     AmenityFlipChart,
+
+    [GraphQLDescription("Organization tag category for Markers Included.")]
     AmenityMarkersIncluded,
+
+    [GraphQLDescription("Organization tag category for Projector.")]
     AmenityProjector,
+
+    [GraphQLDescription("Organization tag category for Large Display.")]
     AmenityLargeDisplay,
+
+    [GraphQLDescription("Organization tag category for HDMI USB-C Casting.")]
     AmenityHdmiUsbCCasting,
+
+    [GraphQLDescription("Organization tag category for Video Conferencing Kit.")]
     AmenityVideoConferencingKit,
+
+    [GraphQLDescription("Organization tag category for Speakerphone.")]
     AmenitySpeakerphone,
+
+    [GraphQLDescription("Organization tag category for Room Camera.")]
     AmenityRoomCamera,
+
+    [GraphQLDescription("Organization tag category for Conference Table.")]
     AmenityConferenceTable,
+
+    [GraphQLDescription("Organization tag category for Breakout Area.")]
     AmenityBreakoutArea,
+
+    [GraphQLDescription("Organization tag category for Acoustic Treatment.")]
     AmenityAcousticTreatment,
+
+    [GraphQLDescription("Organization tag category for Soundproof Room.")]
     AmenitySoundproofRoom,
+
+    [GraphQLDescription("Organization tag category for Phone Booth.")]
     AmenityPhoneBooth,
+
+    [GraphQLDescription("Organization tag category for Quiet Zone.")]
     AmenityQuietZone,
+
+    [GraphQLDescription("Organization tag category for Focus Room.")]
     AmenityFocusRoom,
+
+    [GraphQLDescription("Organization tag category for Confidential Meeting Room.")]
     AmenityConfidentialMeetingRoom,
+
+    [GraphQLDescription("Organization tag category for Noise Cancelling Panels.")]
     AmenityNoiseCancellingPanels,
+
+    [GraphQLDescription("Organization tag category for Air Conditioning.")]
     AmenityAirConditioning,
+
+    [GraphQLDescription("Organization tag category for Heating.")]
     AmenityHeating,
+
+    [GraphQLDescription("Organization tag category for Fresh Air Ventilation.")]
     AmenityFreshAirVentilation,
+
+    [GraphQLDescription("Organization tag category for Operable Windows.")]
     AmenityOperableWindows,
+
+    [GraphQLDescription("Organization tag category for Natural Light.")]
     AmenityNaturalLight,
+
+    [GraphQLDescription("Organization tag category for Blackout Blinds.")]
     AmenityBlackoutBlinds,
+
+    [GraphQLDescription("Organization tag category for Ambient Lighting Controls.")]
     AmenityAmbientLightingControls,
+
+    [GraphQLDescription("Organization tag category for Temperature Controls.")]
     AmenityTemperatureControls,
+
+    [GraphQLDescription("Organization tag category for Air Purifier.")]
     AmenityAirPurifier,
+
+    [GraphQLDescription("Organization tag category for Humidity Control.")]
     AmenityHumidityControl,
+
+    [GraphQLDescription("Organization tag category for Coffee Machine.")]
     AmenityCoffeeMachine,
+
+    [GraphQLDescription("Organization tag category for Tea Station.")]
     AmenityTeaStation,
+
+    [GraphQLDescription("Organization tag category for Filtered Water.")]
     AmenityFilteredWater,
+
+    [GraphQLDescription("Organization tag category for Sparkling Water.")]
     AmenitySparklingWater,
+
+    [GraphQLDescription("Organization tag category for Snack Bar.")]
     AmenitySnackBar,
+
+    [GraphQLDescription("Organization tag category for Kitchenette.")]
     AmenityKitchenette,
+
+    [GraphQLDescription("Organization tag category for Full Kitchen.")]
     AmenityFullKitchen,
+
+    [GraphQLDescription("Organization tag category for Refrigerator.")]
     AmenityRefrigerator,
+
+    [GraphQLDescription("Organization tag category for Microwave.")]
     AmenityMicrowave,
+
+    [GraphQLDescription("Organization tag category for Dishwasher.")]
     AmenityDishwasher,
+
+    [GraphQLDescription("Organization tag category for Catering Support.")]
     AmenityCateringSupport,
+
+    [GraphQLDescription("Organization tag category for Wheelchair Accessible Entrance.")]
     AmenityWheelchairAccessibleEntrance,
+
+    [GraphQLDescription("Organization tag category for Elevator Access.")]
     AmenityElevatorAccess,
+
+    [GraphQLDescription("Organization tag category for Accessible Restroom.")]
     AmenityAccessibleRestroom,
+
+    [GraphQLDescription("Organization tag category for Accessible Desk Height.")]
     AmenityAccessibleDeskHeight,
+
+    [GraphQLDescription("Organization tag category for Braille Signage.")]
     AmenityBrailleSignage,
+
+    [GraphQLDescription("Organization tag category for Hearing Loop.")]
     AmenityHearingLoop,
+
+    [GraphQLDescription("Organization tag category for Step Free Path.")]
     AmenityStepFreePath,
+
+    [GraphQLDescription("Organization tag category for Wide Doorways.")]
     AmenityWideDoorways,
+
+    [GraphQLDescription("Organization tag category for Gender Neutral Restroom.")]
     AmenityGenderNeutralRestroom,
+
+    [GraphQLDescription("Organization tag category for Prayer Room.")]
     AmenityPrayerRoom,
+
+    [GraphQLDescription("Organization tag category for 24/7 Access.")]
     AmenityAccess247,
+
+    [GraphQLDescription("Organization tag category for Business Hours Access.")]
     AmenityBusinessHoursAccess,
+
+    [GraphQLDescription("Organization tag category for Keycard Entry.")]
     AmenityKeycardEntry,
+
+    [GraphQLDescription("Organization tag category for Biometric Entry.")]
     AmenityBiometricEntry,
+
+    [GraphQLDescription("Organization tag category for Reception Desk.")]
     AmenityReceptionDesk,
+
+    [GraphQLDescription("Organization tag category for Visitor Management.")]
     AmenityVisitorManagement,
+
+    [GraphQLDescription("Organization tag category for CCTV.")]
     AmenityCctv,
+
+    [GraphQLDescription("Organization tag category for On Site Security.")]
     AmenityOnSiteSecurity,
+
+    [GraphQLDescription("Organization tag category for Lockable Room.")]
     AmenityLockableRoom,
+
+    [GraphQLDescription("Organization tag category for Locker Storage.")]
     AmenityLockerStorage,
+
+    [GraphQLDescription("Organization tag category for Alarm System.")]
     AmenityAlarmSystem,
+
+    [GraphQLDescription("Organization tag category for Restrooms Nearby.")]
     AmenityRestroomsNearby,
+
+    [GraphQLDescription("Organization tag category for Shower Facilities.")]
     AmenityShowerFacilities,
+
+    [GraphQLDescription("Organization tag category for End of Trip Facilities.")]
     AmenityEndOfTripFacilities,
+
+    [GraphQLDescription("Organization tag category for Bike Storage.")]
     AmenityBikeStorage,
+
+    [GraphQLDescription("Organization tag category for Loading Dock Access.")]
     AmenityLoadingDockAccess,
+
+    [GraphQLDescription("Organization tag category for Freight Elevator.")]
     AmenityFreightElevator,
+
+    [GraphQLDescription("Organization tag category for Mail Handling.")]
     AmenityMailHandling,
+
+    [GraphQLDescription("Organization tag category for Package Receiving.")]
     AmenityPackageReceiving,
+
+    [GraphQLDescription("Organization tag category for Storage Room.")]
     AmenityStorageRoom,
+
+    [GraphQLDescription("Organization tag category for Waste Recycling Station.")]
     AmenityWasteRecyclingStation,
+
+    [GraphQLDescription("Organization tag category for On Site Parking.")]
     AmenityOnSiteParking,
+
+    [GraphQLDescription("Organization tag category for Reserved Parking.")]
     AmenityReservedParking,
+
+    [GraphQLDescription("Organization tag category for EV Charging.")]
     AmenityEvCharging,
+
+    [GraphQLDescription("Organization tag category for Street Parking Nearby.")]
     AmenityStreetParkingNearby,
+
+    [GraphQLDescription("Organization tag category for Public Transit Nearby.")]
     AmenityPublicTransitNearby,
+
+    [GraphQLDescription("Organization tag category for Taxi Rideshare Zone.")]
     AmenityTaxiRideshareZone,
+
+    [GraphQLDescription("Organization tag category for Bicycle Friendly Access.")]
     AmenityBicycleFriendlyAccess,
+
+    [GraphQLDescription("Organization tag category for Gym Access.")]
     AmenityGymAccess,
+
+    [GraphQLDescription("Organization tag category for Wellness Room.")]
     AmenityWellnessRoom,
+
+    [GraphQLDescription("Organization tag category for Nap Pod Room.")]
     AmenityNapPodRoom,
+
+    [GraphQLDescription("Organization tag category for Outdoor Terrace.")]
     AmenityOutdoorTerrace,
+
+    [GraphQLDescription("Organization tag category for Garden Patio.")]
     AmenityGardenPatio,
+
+    [GraphQLDescription("Organization tag category for Game Lounge Area.")]
     AmenityGameLoungeArea,
+
+    [GraphQLDescription("Organization tag category for Standing Meeting Zone.")]
     AmenityStandingMeetingZone,
+
+    [GraphQLDescription("Organization tag category for Meditation Room.")]
     AmenityMeditationRoom,
+
+    [GraphQLDescription("Organization tag category for Childcare Nearby.")]
     AmenityChildcareNearby,
+
+    [GraphQLDescription("Organization tag category for Family Room.")]
     AmenityFamilyRoom,
+
+    [GraphQLDescription("Organization tag category for Lactation Room.")]
     AmenityLactationRoom,
+
+    [GraphQLDescription("Organization tag category for Pet Friendly.")]
     AmenityPetFriendly,
+
+    [GraphQLDescription("Organization tag category for Service Animal Ready.")]
     AmenityServiceAnimalReady,
+
+    [GraphQLDescription("Organization tag category for IT Support On Site.")]
     AmenityItSupportOnSite,
+
+    [GraphQLDescription("Organization tag category for Front Desk Support.")]
     AmenityFrontDeskSupport,
+
+    [GraphQLDescription("Organization tag category for Community Manager.")]
     AmenityCommunityManager,
+
+    [GraphQLDescription("Organization tag category for Cleaning Service.")]
     AmenityCleaningService,
+
+    [GraphQLDescription("Organization tag category for After Hours Support.")]
     AmenityAfterHoursSupport,
+
+    [GraphQLDescription("Organization tag category for Facilities Helpdesk.")]
     AmenityFacilitiesHelpdesk,
+
+    [GraphQLDescription("Organization tag category for On Demand Setup.")]
     AmenityOnDemandSetup,
+
+    [GraphQLDescription("Organization tag category for Hourly Bookable.")]
     AmenityHourlyBookable,
+
+    [GraphQLDescription("Organization tag category for Daily Pass.")]
     AmenityDailyPass,
+
+    [GraphQLDescription("Organization tag category for Monthly Membership.")]
     AmenityMonthlyMembership,
+
+    [GraphQLDescription("Organization tag category for Minimum Booking Duration.")]
     AmenityMinimumBookingDuration,
+
+    [GraphQLDescription("Organization tag category for Max Capacity.")]
     AmenityMaxCapacity,
+
+    [GraphQLDescription("Organization tag category for Cancellation Flexibility.")]
     AmenityCancellationFlexibility,
+
+    [GraphQLDescription("Organization tag category for Refundable Booking.")]
     AmenityRefundableBooking,
+
+    [GraphQLDescription("Organization tag category for Deposit Required.")]
     AmenityDepositRequired,
+
+    [GraphQLDescription("Organization tag category for Lead Time Requirement.")]
     AmenityLeadTimeRequirement,
+
+    [GraphQLDescription("Organization tag category for Check In Required.")]
     AmenityCheckInRequired,
+
+    [GraphQLDescription("Organization tag category for Host Approval Required.")]
     AmenityHostApprovalRequired,
+
+    [GraphQLDescription("Organization tag category for Desk Phone.")]
     AmenityDeskPhone,
+
+    [GraphQLDescription("Organization tag category for Keyboard Mouse Included.")]
     AmenityKeyboardMouseIncluded,
+
+    [GraphQLDescription("Organization tag category for Monitor Arm.")]
     AmenityMonitorArm,
+
+    [GraphQLDescription("Organization tag category for Boardroom Layout.")]
     AmenityBoardroomLayout,
+
+    [GraphQLDescription("Organization tag category for Classroom Layout.")]
     AmenityClassroomLayout,
+
+    [GraphQLDescription("Organization tag category for Hybrid Ready.")]
     AmenityHybridReady,
+
+    [GraphQLDescription("Organization tag category for Recording Enabled.")]
     AmenityRecordingEnabled,
+
+    [GraphQLDescription("Organization tag category for Stage.")]
     AmenityStage,
+
+    [GraphQLDescription("Organization tag category for PA System.")]
     AmenityPaSystem,
+
+    [GraphQLDescription("Organization tag category for Lighting Rig.")]
     AmenityLightingRig,
+
+    [GraphQLDescription("Organization tag category for Movable Seating.")]
     AmenityMovableSeating,
+
+    [GraphQLDescription("Organization tag category for Event Staff Support.")]
     AmenityEventStaffSupport,
+
+    [GraphQLDescription("Organization tag category for Sound Booth.")]
     AmenitySoundBooth,
+
+    [GraphQLDescription("Organization tag category for Green Screen.")]
     AmenityGreenScreen,
+
+    [GraphQLDescription("Organization tag category for Specialized Tools Equipment.")]
     AmenitySpecializedToolsEquipment,
+
+    [GraphQLDescription("Organization tag category for Safety Compliance Kit.")]
     AmenitySafetyComplianceKit,
 }
 

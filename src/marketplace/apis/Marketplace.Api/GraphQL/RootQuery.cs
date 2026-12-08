@@ -1,5 +1,6 @@
 ﻿using Api.Shared.Services.Models;
 using Enterprise.Shared.Version;
+using HotChocolate;
 using HotChocolate.Types;
 using Marketplace.Api.GraphQL.Product;
 using Constants = Api.Shared.Services.Constants;
@@ -8,11 +9,16 @@ using Version = Enterprise.Shared.GraphQL.Types.Version;
 namespace Marketplace.Api.GraphQL;
 
 [QueryType]
+[GraphQLDescription("Queries for products, pricing choices, currencies, and Marketplace API settings.")]
 public class RootQuery(IVersionService versionService)
 {
+    [GraphQLDescription("Maximum time in seconds that resource availability can be held while card payment is completed.")]
     public int DefaultMaxAllowedResourcesLockTimePaidViaCard => Constants.DefaultMaxAllowedResourcesLockTimePaidViaCard;
+
+    [GraphQLDescription("Maximum time in seconds that resource availability can be held while bank transfer payment is completed.")]
     public int DefaultMaxAllowedResourcesLockTimePaidViaBankTransfer => Constants.DefaultMaxAllowedResourcesLockTimePaidViaBankTransfer;
 
+    [GraphQLDescription("Lists the units available for displaying durations.")]
     public IEnumerable<DurationDisplayUnitDetails> DurationDisplayUnits =>
     [
         new()
@@ -27,6 +33,7 @@ public class RootQuery(IVersionService versionService)
         },
     ];
 
+    [GraphQLDescription("Lists the fulfillment types available for product pricing.")]
     public IEnumerable<ProductPricingFulfillmentTypeDetails> ProductPricingFulfillmentTypes =>
     [
         new()
@@ -41,6 +48,7 @@ public class RootQuery(IVersionService versionService)
         },
     ];
 
+    [GraphQLDescription("Lists the membership terms available for recurring product pricing.")]
     public IEnumerable<MembershipTermDetails> MembershipTerms =>
     [
         new()
@@ -95,6 +103,7 @@ public class RootQuery(IVersionService versionService)
         },
     ];
 
+    [GraphQLDescription("Lists the billing modes available for product pricing.")]
     public IEnumerable<ProductPricingBillingModeDetails> ProductPricingBillingModes =>
     [
         new()
@@ -109,6 +118,7 @@ public class RootQuery(IVersionService versionService)
         },
     ];
 
+    [GraphQLDescription("Lists the payment methods supported by Marketplace products.")]
     public IEnumerable<PaymentMethodTypeDetails> PaymentMethods =>
     [
         new()
@@ -123,6 +133,7 @@ public class RootQuery(IVersionService versionService)
         },
     ];
 
+    [GraphQLDescription("Lists the cancellation policy types available for product pricing.")]
     public IEnumerable<ProductPricingCancellationTypeDetails> ProductPricingCancellationTypes =>
     [
         new()
@@ -142,6 +153,7 @@ public class RootQuery(IVersionService versionService)
         },
     ];
 
+    [GraphQLDescription("Lists the types of products available in Marketplace.")]
     public IEnumerable<ProductTypeDetails> ProductTypes =>
     [
         new()
@@ -156,6 +168,7 @@ public class RootQuery(IVersionService versionService)
         },
     ];
 
+    [GraphQLDescription("Returns the deployed Marketplace API version.")]
     public Version MarketplaceVersion()
     {
         var version = versionService.GetVersion();
@@ -169,6 +182,7 @@ public class RootQuery(IVersionService versionService)
         };
     }
 
+    [GraphQLDescription("Lists the currencies supported for product pricing.")]
     public IEnumerable<CurrencyDetails> Currencies() =>
     [
         new()

@@ -12,8 +12,10 @@ using Team.Shared.Services.Cache;
 namespace Team.Api.GraphQL.Invitation;
 
 [QueryType]
+[GraphQLDescription("Queries for team invitations and their statuses.")]
 public class RootQuery(IGraphQlMapper graphQlMapper)
 {
+    [GraphQLDescription("Lists the available statuses for invitations to join a team.")]
     public IEnumerable<TeamInvitationStatusDetails> TeamInvitationStatuses() =>
     [
         new()
@@ -43,6 +45,7 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
         },
     ];
 
+    [GraphQLDescription("Returns the number of pending invitations addressed to the current customer.")]
     [UseResolverScope]
     public async Task<int> PendingTeamInvitationsCountAsync(
         [Service]
@@ -54,13 +57,20 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
             ? await invitationService.PendingInvitationsCountAsync(cancellationToken)
             : 0;
 
+    [GraphQLDescription("Returns the current customer's paginated invitations to join teams, with optional filtering and ordering.")]
     [UseResolverScope]
     public async Task<Connection<TeamJoinInvitationEdge>> MyInvitationsToJoinTeamsAsync(
+        [GraphQLDescription("Cursor after which to return invitations.")]
         string? after,
+        [GraphQLDescription("Maximum number of invitations to return after the cursor.")]
         int? first,
+        [GraphQLDescription("Cursor before which to return invitations.")]
         string? before,
+        [GraphQLDescription("Maximum number of invitations to return before the cursor.")]
         int? last,
+        [GraphQLDescription("Filters to apply to the current customer's invitation list.")]
         MyInvitationsToJoinTeamsWhereInput? where,
+        [GraphQLDescription("Ordering rules for the invitation list.")]
         IEnumerable<JoinTeamInvitationOrder>? orderBy,
         [Service]
         IInvitationService invitationService,

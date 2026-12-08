@@ -1,9 +1,17 @@
-﻿namespace Api.Shared.Services.Models;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Models;
+
+[GraphQLDescription("Billing modes available for product pricing.")]
 public enum ProductPricingBillingMode
 {
+    [GraphQLDescription("No billing mode is selected.")]
     NotSet = 0,
+
+    [GraphQLDescription("Collect payment before service is provided.")]
     Upfront = 1,
+
+    [GraphQLDescription("Collect payment after service is provided.")]
     InArrears = 2,
 }
 

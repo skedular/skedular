@@ -1,9 +1,17 @@
-﻿namespace Booking.Shared.Models;
+﻿using HotChocolate;
 
+namespace Booking.Shared.Models;
+
+[GraphQLDescription("Values that describe booking in the Booking API.")]
 public enum BookingFrequency
 {
+    [GraphQLDescription("Repeats the booking daily.")]
     Daily,
+
+    [GraphQLDescription("Repeats the booking weekly.")]
     Weekly,
+
+    [GraphQLDescription("Monthly.")]
     Monthly,
 }
 

@@ -1,0 +1,10 @@
+type Query {
+    "Look up the current viewer."
+    viewer: Viewer!
+}
+
+type Viewer {
+    id: ID!
+    "Display name selected by the user."
+    displayName: String!
+}

@@ -9,16 +9,24 @@ using HotChocolate.Types;
 namespace Booking.Api.GraphQL.MarketplacePurchaseHistory;
 
 [QueryType]
+[GraphQLDescription("Queries for bookings, refunds, entitlements, subscriptions, payments, and resource availability.")]
 public sealed class RootQuery(IGraphQlMapper graphQlMapper, ILogger<RootQuery> logger)
 {
     [GraphQLName("marketplacePurchases")]
     [UseResolverScope]
+    [GraphQLDescription("Returns marketplace purchases matching the supplied criteria.")]
     public async Task<Connection<MarketplacePurchaseHistoryEdge>> MarketplacePurchasesAsync(
+        [GraphQLDescription("Cursor after which to return results.")]
         string? after,
+        [GraphQLDescription("Maximum number of results to return after the cursor.")]
         int? first,
+        [GraphQLDescription("Cursor before which to return results.")]
         string? before,
+        [GraphQLDescription("Maximum number of results to return before the cursor.")]
         int? last,
+        [GraphQLDescription("Filters to apply to the results.")]
         MarketplacePurchaseHistoryWhereInput where,
+        [GraphQLDescription("Ordering rules for the results.")]
         MarketplacePurchaseHistoryOrderInput[]? orderBy,
         [Service]
         IMarketplacePurchaseHistoryService service,

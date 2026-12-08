@@ -1,9 +1,17 @@
-﻿namespace Api.Shared.Services.Models;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Models;
+
+[GraphQLDescription("Detailed information about organization billing cycle.")]
 public enum OrganizationBillingCycle
 {
+    [GraphQLDescription("Weekly.")]
     Weekly,
+
+    [GraphQLDescription("Fortnightly.")]
     Fortnightly,
+
+    [GraphQLDescription("Monthly.")]
     Monthly,
 }
 

@@ -1,10 +1,20 @@
-﻿namespace Api.Shared.Services.Models;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Models;
+
+[GraphQLDescription("Cancellation and refund policies available for product pricing.")]
 public enum ProductPricingCancellationPolicyType
 {
+    [GraphQLDescription("No cancellation policy is selected.")]
     NotSet = 0,
+
+    [GraphQLDescription("Canceled purchases are not refundable.")]
     NoCancellation = 1,
+
+    [GraphQLDescription("A full refund is available when cancellation occurs before the configured cutoff.")]
     FullRefundBeforeCutoff = 2,
+
+    [GraphQLDescription("Refund percentage depends on the cancellation cutoff.")]
     TieredRefund = 3,
 }
 

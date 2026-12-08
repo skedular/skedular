@@ -8,10 +8,13 @@ using Organization.Shared.Models.PricingCatalog;
 namespace Organization.Api.GraphQL.Pricing;
 
 [QueryType]
+[GraphQLDescription("Organization GraphQL query operations.")]
 public class RootQuery
 {
     [UseResolverScope]
+    [GraphQLDescription("Returns the pricing catalog matching the selected product offering.")]
     public PricingCatalogDetails PricingCatalog(
+        [GraphQLDescription("Product offering code used to select the pricing catalog.")]
         PricingCatalogProductOfferingCode? productOfferingCode,
         [Service]
         IPricingCatalogService pricingCatalogService,
@@ -20,7 +23,9 @@ public class RootQuery
         graphQlMapper.MapTo(pricingCatalogService.GetCatalog(productOfferingCode));
 
     [UseResolverScope]
+    [GraphQLDescription("Returns organization teams subscription using the supplied identifiers and current caller access.")]
     public async Task<OrganizationTeamsSubscriptionDetails?> OrganizationTeamsSubscriptionAsync(
+        [GraphQLDescription("Identifier used to scope or select the organization record.")]
         string organizationId,
         [Service]
         IOrganizationTeamsSubscriptionService organizationTeamsSubscriptionService,
@@ -50,7 +55,9 @@ public class RootQuery
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Returns organization spaces subscription using the supplied identifiers and current caller access.")]
     public async Task<OrganizationSpacesSubscriptionDetails?> OrganizationSpacesSubscriptionAsync(
+        [GraphQLDescription("Identifier used to scope or select the organization record.")]
         string organizationId,
         [Service]
         IOrganizationSpacesSubscriptionService organizationSpacesSubscriptionService,
@@ -60,6 +67,7 @@ public class RootQuery
         return subscription is null ? null : MapTo(subscription);
     }
 
+    [GraphQLDescription("Lists product offerings available in the pricing catalog.")]
     public IEnumerable<PricingCatalogProductOfferingDetails> PricingCatalogProductOfferings() =>
     [
         new()
@@ -74,6 +82,7 @@ public class RootQuery
         },
     ];
 
+    [GraphQLDescription("Lists subscription plans available in the pricing catalog.")]
     public IEnumerable<PricingCatalogSubscriptionPlanDetails> PricingCatalogSubscriptionPlans() =>
     [
         new()
@@ -113,6 +122,7 @@ public class RootQuery
         },
     ];
 
+    [GraphQLDescription("Lists the availability options supported by pricing plans.")]
     public IEnumerable<PricingCatalogPlanAvailabilityDetails> PricingCatalogPlanAvailabilities() =>
     [
         new()
@@ -147,6 +157,7 @@ public class RootQuery
         },
     ];
 
+    [GraphQLDescription("Lists the available organization offering plan statuses.")]
     public IEnumerable<OrganizationOfferingPlanStatusDetails> OrganizationOfferingPlanStatuses() =>
     [
         new()
@@ -181,6 +192,7 @@ public class RootQuery
         },
     ];
 
+    [GraphQLDescription("Lists the available entitlement reason codes.")]
     public IEnumerable<PricingEntitlementReasonCodeDetails> PricingEntitlementReasonCodes() =>
         Enum.GetValues<EntitlementReasonCode>()
             .Where(reasonCode => reasonCode != EntitlementReasonCode.NotSet)
@@ -190,6 +202,7 @@ public class RootQuery
                 Name = reasonCode.ToEntitlementReasonCodeName(),
             });
 
+    [GraphQLDescription("Lists the available Spaces subscription statuses.")]
     public IEnumerable<SpacesSubscriptionStatusDetails> SpacesSubscriptionStatuses() =>
         Enum.GetValues<SpacesSubscriptionStatus>()
             .Where(status => status != SpacesSubscriptionStatus.NotSet)
@@ -199,6 +212,7 @@ public class RootQuery
                 Name = status.ToSpacesSubscriptionStatusName(),
             });
 
+    [GraphQLDescription("Lists the available Spaces access reasons.")]
     public IEnumerable<SpacesAccessReasonDetails> SpacesAccessReasons() =>
         Enum.GetValues<SpacesAccessReasonCode>()
             .Where(reason => reason != SpacesAccessReasonCode.NotSet)

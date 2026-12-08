@@ -8,8 +8,10 @@ namespace Booking.Api.GraphQL.Booking;
 [GraphQLName("OrganizationDetails")]
 [EntityKey("id")]
 [Shareable]
+[GraphQLDescription("Detailed information about organization.")]
 public class OrganizationDetails(string id, string customDomain) : Node(id)
 {
+    [GraphQLDescription("Custom domain configured for the organization.")]
     [GraphQLName("customDomain")]
     public string? CustomDomain { get; set; } = customDomain;
 }
@@ -17,6 +19,7 @@ public class OrganizationDetails(string id, string customDomain) : Node(id)
 [ObjectType<OrganizationDetails>]
 public static partial class OrganizationDetailsType
 {
+    [GraphQLDescription("Returns spaces public booking availability by organization custom domain for this Organization.")]
     public static async Task<SpacesPublicBookingAvailabilityDetails> GetSpacesPublicBookingAvailabilityByOrganizationCustomDomainAsync(
         [Parent]
         OrganizationDetails organization,
@@ -31,11 +34,15 @@ public static partial class OrganizationDetailsType
 }
 
 [GraphQLName("SpacesPublicBookingAvailabilityDetails")]
+[GraphQLDescription("Detailed information about spaces public booking availability.")]
 public sealed class SpacesPublicBookingAvailabilityDetails
 {
+    [GraphQLDescription("Available for the spaces public booking availability.")]
     [GraphQLName("available")]
     public bool Available { get; set; }
 
+
+    [GraphQLDescription("Human-readable message describing the spaces public booking availability result.")]
     [GraphQLName("message")]
     public string Message { get; set; } = string.Empty;
 }

@@ -1,5 +1,6 @@
 ﻿using Api.Shared.Services.Models;
 using Enterprise.Shared.Pagination;
+using HotChocolate;
 
 namespace Booking.Shared.Models;
 
@@ -32,10 +33,18 @@ public record MarketplaceBookingSubscriptionAccessScope(
 
 public record MarketplaceBookingSubscriptionOrder(OrderDirection Direction, MarketplaceBookingSubscriptionOrderField Field);
 
+[GraphQLDescription("Values that describe marketplace booking subscription in the Booking API.")]
 public enum MarketplaceBookingSubscriptionOrderField
 {
+    [GraphQLDescription("Sort results by started at.")]
     StartedAt,
+
+    [GraphQLDescription("Cancelled at.")]
     CancelledAt,
+
+    [GraphQLDescription("Next renewal at.")]
     NextRenewalAt,
+
+    [GraphQLDescription("Sort results by status.")]
     Status,
 }

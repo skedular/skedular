@@ -1,8 +1,14 @@
-﻿namespace Api.Shared.Services.Models;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Models;
+
+[GraphQLDescription("Units available for displaying a duration.")]
 public enum DurationDisplayUnit
 {
+    [GraphQLDescription("Display a duration in minutes.")]
     Minutes,
+
+    [GraphQLDescription("Display a duration in hours.")]
     Hours,
 }
 

@@ -12,10 +12,13 @@ using Organization.Shared.Models;
 namespace Organization.Api.GraphQL.BankAccount;
 
 [QueryType]
+[GraphQLDescription("Organization GraphQL query operations.")]
 public class RootQuery(IGraphQlMapper graphQlMapper)
 {
     [UseResolverScope]
+    [GraphQLDescription("Returns organization bank account using the supplied identifiers and current caller access.")]
     public async Task<OrganizationBankAccountDetails?> OrganizationBankAccountAsync(
+        [GraphQLDescription("Unique identifier of the record requested by this operation.")]
         string id,
         [Service]
         IOrganizationBankAccountService organizationBankAccountService,
@@ -25,8 +28,9 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
     [UseResolverScope]
     [Lookup]
     [Internal]
+    [GraphQLDescription("Returns organization bank account by id using the supplied identifiers and current caller access.")]
     public async Task<OrganizationBankAccountDetails?> OrganizationBankAccountByIdAsync(
-        [ID]
+        [GraphQLDescription("Unique identifier of the record requested by this operation.")] [ID]
         string id,
         [Service]
         IOrganizationBankAccountService organizationBankAccountService,
@@ -34,12 +38,19 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
         await OrganizationBankAccountAsync(id, organizationBankAccountService, cancellationToken);
 
     [UseResolverScope]
+    [GraphQLDescription("Returns organization bank accounts using the supplied identifiers and current caller access.")]
     public async Task<Connection<OrganizationBankAccountEdge>> OrganizationBankAccountsAsync(
+        [GraphQLDescription("Pagination cursor after which to return results.")]
         string? after,
+        [GraphQLDescription("Maximum number of results to return after the cursor.")]
         int? first,
+        [GraphQLDescription("Pagination cursor before which to return results.")]
         string? before,
+        [GraphQLDescription("Maximum number of results to return before the cursor.")]
         int? last,
+        [GraphQLDescription("Filters to apply to the results.")]
         OrganizationBankAccountWhereInput where,
+        [GraphQLDescription("Ordering rules for the results.")]
         IEnumerable<OrganizationBankAccountOrderInput>? orderBy,
         [Service]
         IOrganizationBankAccountService organizationBankAccountService,

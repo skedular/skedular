@@ -1,16 +1,38 @@
-﻿namespace Api.Shared.Services.Models;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Models;
+
+[GraphQLDescription("Values that describe booking in the Booking API.")]
 public enum BookingCategory
 {
+    [GraphQLDescription("Classifies the booking as working from home.")]
     WorkingFromHome,
+
+    [GraphQLDescription("Classifies the booking as working from office.")]
     WorkingFromOffice,
+
+    [GraphQLDescription("Working from coworking space.")]
     WorkingFromCoworkingSpace,
+
+    [GraphQLDescription("Classifies the booking as sick leave.")]
     SickLeave,
+
+    [GraphQLDescription("Classifies the booking as annual leave.")]
     AnnualLeave,
+
+    [GraphQLDescription("Classifies the booking as wellbeing leave.")]
     WellbeingLeave,
+
+    [GraphQLDescription("Client office.")]
     ClientOffice,
+
+    [GraphQLDescription("Classifies the booking as vacation.")]
     Vacation,
+
+    [GraphQLDescription("Traveling for work.")]
     TravelingForWork,
+
+    [GraphQLDescription("Non working day.")]
     NonWorkingDay,
 }
 

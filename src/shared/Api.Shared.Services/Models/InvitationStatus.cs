@@ -1,11 +1,23 @@
-﻿namespace Api.Shared.Services.Models;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Models;
+
+[GraphQLDescription("Lifecycle states for an invitation to join a team.")]
 public enum InvitationStatus
 {
+    [GraphQLDescription("The invitation has been sent and awaits the invitee response.")]
     Pending,
+
+    [GraphQLDescription("The invitee accepted the invitation.")]
     Accepted,
+
+    [GraphQLDescription("The invitee rejected the invitation.")]
     Rejected,
+
+    [GraphQLDescription("The invitation was canceled before acceptance.")]
     Cancelled,
+
+    [GraphQLDescription("The invitation expired before acceptance.")]
     Expired,
 }
 

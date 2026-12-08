@@ -5,53 +5,84 @@ using Location.Api.GraphQL.Location;
 namespace Location.Api.GraphQL.PhysicalAddress;
 
 [GraphQLName("LocationPhysicalAddressDetails")]
+[GraphQLDescription("A location physical address.")]
 public class LocationPhysicalAddressDetails : Node
 {
+    [GraphQLDescription("Osm type for the location physical address.")]
     [GraphQLName("osmType")]
     public string? OsmType { get; set; }
 
+
+    [GraphQLDescription("Osm id for the location physical address.")]
     [GraphQLName("osmId")]
     public string? OsmId { get; set; }
 
+
+    [GraphQLDescription("Place id for the location physical address.")]
     [GraphQLName("placeId")]
     public string? PlaceId { get; set; }
 
+
+    [GraphQLDescription("Longitude for the location physical address.")]
     [GraphQLName("longitude")]
     public double? Longitude { get; set; }
 
+
+    [GraphQLDescription("Latitude for the location physical address.")]
     [GraphQLName("latitude")]
     public double? Latitude { get; set; }
 
+
+    [GraphQLDescription("Formatted address for the location physical address.")]
     [GraphQLName("formattedAddress")]
     public string? FormattedAddress { get; set; }
 
+
+    [GraphQLDescription("Multilines formatted address for the location physical address.")]
     [GraphQLName("multilinesFormattedAddress")]
     public string? MultilinesFormattedAddress { get; set; }
 
+
+    [GraphQLDescription("Address line1 for the location physical address.")]
     [GraphQLName("addressLine1")]
     public string AddressLine1 { get; set; } = string.Empty;
 
+
+    [GraphQLDescription("Address line2 for the location physical address.")]
     [GraphQLName("addressLine2")]
     public string? AddressLine2 { get; set; }
 
+
+    [GraphQLDescription("Suburb for the location physical address.")]
     [GraphQLName("suburb")]
     public string? Suburb { get; set; }
 
+
+    [GraphQLDescription("City for the location physical address.")]
     [GraphQLName("city")]
     public string? City { get; set; } = string.Empty;
 
+
+    [GraphQLDescription("Province for the location physical address.")]
     [GraphQLName("province")]
     public string? Province { get; set; }
 
+
+    [GraphQLDescription("Zipcode for the location physical address.")]
     [GraphQLName("zipcode")]
     public string Zipcode { get; set; } = string.Empty;
 
+
+    [GraphQLDescription("Country in which the location physical address is located.")]
     [GraphQLName("country")]
     public string Country { get; set; } = string.Empty;
 
+
+    [GraphQLDescription("Country code for the location physical address address.")]
     [GraphQLName("countryCode")]
     public string? CountryCode { get; set; }
 
+    [GraphQLDescription("Organization that owns this physical address.")]
     [GraphQLName("organization")]
     public LocationDetails Location { get; set; } = new();
 }

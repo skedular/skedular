@@ -15,38 +15,60 @@ using IMarketplaceBookingSubscriptionService = Booking.Api.Services.IMarketplace
 namespace Booking.Api.GraphQL.MarketplaceBookingSubscription;
 
 [GraphQLName("MarketplaceBookingSubscriptionDetails")]
+[GraphQLDescription("Detailed information about marketplace booking subscription.")]
 public class MarketplaceBookingSubscriptionDetails : Node
 {
+    [GraphQLDescription("Time boundary for started at.")]
     [GraphQLName("startedAt")]
     public DateTimeOffset StartedAt { get; set; }
 
+
+    [GraphQLDescription("Cancelled at for the marketplace booking subscription.")]
     [GraphQLName("cancelledAt")]
     public DateTimeOffset? CancelledAt { get; set; }
 
+
+    [GraphQLDescription("Next renewal at for the marketplace booking subscription.")]
     [GraphQLName("nextRenewalAt")]
     public DateTimeOffset? NextRenewalAt { get; set; }
 
+
+    [GraphQLDescription("Current lifecycle status of the marketplace booking subscription.")]
     [GraphQLName("status")]
     public MarketplaceBookingSubscriptionStatusDetails Status { get; set; } = new();
 
+
+    [GraphQLDescription("Whether the marketplace booking subscription renews automatically.")]
     [GraphQLName("autoRenew")]
     public bool AutoRenew { get; set; }
 
+
+    [GraphQLDescription("Cancel at period end for the marketplace booking subscription.")]
     [GraphQLName("cancelAtPeriodEnd")]
     public bool CancelAtPeriodEnd { get; set; }
 
+
+    [GraphQLDescription("Cancellation policy overridden for the marketplace booking subscription.")]
     [GraphQLName("cancellationPolicyOverridden")]
     public bool CancellationPolicyOverridden { get; set; }
 
+
+    [GraphQLDescription("Cancellation override reason for the marketplace booking subscription.")]
     [GraphQLName("cancellationOverrideReason")]
     public string? CancellationOverrideReason { get; set; }
 
+
+    [GraphQLDescription("Weekly selected days for the marketplace booking subscription.")]
     [GraphQLName("weeklySelectedDays")]
     public IEnumerable<DayOfWeek> WeeklySelectedDays { get; set; } = [];
 
+
+    [GraphQLDescription("Marketplace booking linked to the marketplace booking subscription.")]
     [GraphQLName("marketplaceBooking")]
     public MarketplaceBookingDetails MarketplaceBooking { get; set; } = new();
 
+
+    [GraphQLDescription("Recurring bookings for the marketplace booking subscription.")]
     [GraphQLName("recurringBookings")]
     public IEnumerable<RecurringBookingDetails> RecurringBookings { get; set; } = [];
 
@@ -68,6 +90,7 @@ public class MarketplaceBookingSubscriptionDetails : Node
     [GraphQLName("deletedByCustomerId")]
     public string? DeletedByCustomerId { get; set; }
 
+    [GraphQLDescription("Returns automatic payment status for this MarketplaceBookingSubscription.")]
     [GraphQLName("automaticPaymentStatus")]
     public async Task<MarketplaceAutomaticPaymentStatusDetails?> GetAutomaticPaymentStatusAsync(
         [Service]
@@ -77,11 +100,16 @@ public class MarketplaceBookingSubscriptionDetails : Node
             ? MarketplaceAutomaticPaymentStatusDetails.From(status)
             : null;
 
+    [GraphQLDescription("Returns history for this MarketplaceBookingSubscription.")]
     [GraphQLName("history")]
     public async Task<Connection<MarketplacePurchaseHistoryEventEdge>> GetHistoryAsync(
+        [GraphQLDescription("Cursor after which to continue the subscription result set.")]
         string? after,
+        [GraphQLDescription("Maximum number of results to return after the cursor.")]
         int? first,
+        [GraphQLDescription("Cursor before which to continue the subscription result set.")]
         string? before,
+        [GraphQLDescription("Maximum number of results to return before the cursor.")]
         int? last,
         [Service]
         IMarketplacePurchaseHistoryService historyService,
@@ -121,14 +149,21 @@ public class MarketplaceBookingSubscriptionDetails : Node
         };
     }
 
+    [GraphQLDescription("Returns booking instances for this MarketplaceBookingSubscription.")]
     [GraphQLName("bookingInstances")]
     [UseResolverScope]
     public async Task<Connection<MarketplaceBookingInstanceEdge>> GetBookingInstances(
+        [GraphQLDescription("Cursor after which to continue the subscription result set.")]
         string? after,
+        [GraphQLDescription("Maximum number of results to return after the cursor.")]
         int? first,
+        [GraphQLDescription("Cursor before which to continue the subscription result set.")]
         string? before,
+        [GraphQLDescription("Maximum number of results to return before the cursor.")]
         int? last,
+        [GraphQLDescription("Start of the date range for booking instances.")]
         DateTimeOffset? from,
+        [GraphQLDescription("End of the date range for booking instances.")]
         DateTimeOffset? until,
         [Service]
         IMarketplaceBookingSubscriptionService service,
@@ -153,12 +188,17 @@ public class MarketplaceBookingSubscriptionDetails : Node
         };
     }
 
+    [GraphQLDescription("Returns linked bookings for this MarketplaceBookingSubscription.")]
     [GraphQLName("linkedBookings")]
     [UseResolverScope]
     public async Task<Connection<BookingEdge>> GetLinkedBookingsAsync(
+        [GraphQLDescription("Cursor after which to continue the subscription result set.")]
         string? after,
+        [GraphQLDescription("Maximum number of results to return after the cursor.")]
         int? first,
+        [GraphQLDescription("Cursor before which to continue the subscription result set.")]
         string? before,
+        [GraphQLDescription("Maximum number of results to return before the cursor.")]
         int? last,
         [Service]
         IBookingService bookingService,
@@ -261,6 +301,7 @@ public class MarketplaceBookingSubscriptionDetails : Node
         };
     }
 
+    [GraphQLDescription("Returns arrears invoices for this MarketplaceBookingSubscription.")]
     [UseResolverScope]
     public async Task<IReadOnlyList<OrganizationArrearsInvoiceDetails>> GetArrearsInvoices(
         [Service]
@@ -282,24 +323,31 @@ public static partial class MarketplaceBookingSubscriptionDetailsType
         descriptor.Ignore(item => item.InvolvedTeamIds);
     }
 
+    [GraphQLDescription("Returns involved customers for this MarketplaceBookingSubscription.")]
     public static IEnumerable<CustomerDetails> GetInvolvedCustomers([Parent] MarketplaceBookingSubscriptionDetails item) =>
         item.InvolvedCustomerIds.Select(id => new CustomerDetails(id));
 
+    [GraphQLDescription("Returns created by customer for this MarketplaceBookingSubscription.")]
     public static CustomerDetails? GetCreatedByCustomer([Parent] MarketplaceBookingSubscriptionDetails item) =>
         string.IsNullOrWhiteSpace(item.CreatedByCustomerId) ? null : new CustomerDetails(item.CreatedByCustomerId);
 
+    [GraphQLDescription("Returns last modified by customer for this MarketplaceBookingSubscription.")]
     public static CustomerDetails? GetLastModifiedByCustomer([Parent] MarketplaceBookingSubscriptionDetails item) =>
         string.IsNullOrWhiteSpace(item.LastModifiedByCustomerId) ? null : new CustomerDetails(item.LastModifiedByCustomerId);
 
+    [GraphQLDescription("Returns deleted by customer for this MarketplaceBookingSubscription.")]
     public static CustomerDetails? GetDeletedByCustomer([Parent] MarketplaceBookingSubscriptionDetails item) =>
         string.IsNullOrWhiteSpace(item.DeletedByCustomerId) ? null : new CustomerDetails(item.DeletedByCustomerId);
 
+    [GraphQLDescription("Returns involved organizations for this MarketplaceBookingSubscription.")]
     public static IEnumerable<OrganizationDetails> GetInvolvedOrganizations([Parent] MarketplaceBookingSubscriptionDetails item) =>
         item.InvolvedOrganizationIds.Select(tuple => new OrganizationDetails(tuple.Id, tuple.CustomDomain));
 
+    [GraphQLDescription("Returns involved teams for this MarketplaceBookingSubscription.")]
     public static IEnumerable<TeamDetails> GetInvolvedTeams([Parent] MarketplaceBookingSubscriptionDetails item) =>
         item.InvolvedTeamIds.Select(id => new TeamDetails(id));
 
+    [GraphQLDescription("Returns refund for this MarketplaceBookingSubscription.")]
     [UseResolverScope]
     public static Task<MarketplaceRefundDetails?> GetRefund(
         [Parent]
@@ -309,6 +357,7 @@ public static partial class MarketplaceBookingSubscriptionDetailsType
         CancellationToken cancellationToken) =>
         dataLoader.LoadAsync(item.Id, cancellationToken);
 
+    [GraphQLDescription("Returns failure for this MarketplaceBookingSubscription.")]
     [UseResolverScope]
     public static Task<MarketplaceBookingFailureDetails?> GetFailure(
         [Parent]
@@ -318,6 +367,7 @@ public static partial class MarketplaceBookingSubscriptionDetailsType
         CancellationToken cancellationToken) =>
         dataLoader.LoadAsync(item.Id, cancellationToken);
 
+    [GraphQLDescription("Returns cancellation availability for this MarketplaceBookingSubscription.")]
     [UseResolverScope]
     public static async Task<MarketplaceSubscriptionCancellationAvailabilityDetails> GetCancellationAvailabilityAsync(
         [Parent]

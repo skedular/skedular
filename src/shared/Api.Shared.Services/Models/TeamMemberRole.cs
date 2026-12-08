@@ -1,9 +1,17 @@
-﻿namespace Api.Shared.Services.Models;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Models;
+
+[GraphQLDescription("Permission roles that can be assigned to a team member.")]
 public enum TeamMemberRole
 {
+    [GraphQLDescription("Owns the team and has its highest level of team access.")]
     Owner,
+
+    [GraphQLDescription("Can administer team settings and members without owning the team.")]
     Administrator,
+
+    [GraphQLDescription("Has standard team membership access.")]
     Member,
 }
 

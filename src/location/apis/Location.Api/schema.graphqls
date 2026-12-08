@@ -4,664 +4,1209 @@ schema {
   subscription: Subscription
 }
 
+"Queries for locations, floor plans, resources, analytics, and location choices."
 type Query {
+  "Returns analytics for locations matching the supplied organization and date filters."
   locationsAnalytics(
+    "Inclusive start of the requested time range."
     from: DateTime!
+    "Exclusive end of the requested time range."
     until: DateTime!
+    "Filters to apply to the results."
     where: LocationWhereInput
+    "Ordering rules for the results."
     orderBy: [LocationOrderInput!]
   ): [LocationAnalytics!]! @cost(weight: "10")
-  floorPlan(id: String!): FloorPlanDetails @cost(weight: "10")
-  floorPlanById(id: ID!): FloorPlanDetails @lookup @internal @cost(weight: "10")
+  "Returns a floor plan by its identifier."
+  floorPlan("Identifier used to scope or select the  record." id: String!): FloorPlanDetails
+    @cost(weight: "10")
+  "Resolves a floor plan entity by its global identifier for internal federated lookups."
+  floorPlanById("Identifier used to scope or select the  record." id: ID!): FloorPlanDetails
+    @lookup
+    @internal
+    @cost(weight: "10")
+  "Returns a paginated list of floor plans matching the supplied filters and ordering."
   floorPlans(
+    "Pagination cursor after which to return results."
     after: String
+    "Maximum number of results to return after the cursor."
     first: Int
+    "Pagination cursor before which to return results."
     before: String
+    "Maximum number of results to return before the cursor."
     last: Int
+    "Filters to apply to the results."
     where: FloorPlanWhereInput!
+    "Ordering rules for the results."
     orderBy: [FloorPlanOrderInput!]
   ): ConnectionOfFloorPlanEdge! @cost(weight: "10")
+  "Lists the location types available in the API."
   locationTypes: [LocationTypeDetails!]!
+  "Lists the categories available for restricted location information."
   locationRestrictedInformationCategories: [LocationRestrictedInformationCategoryDetails!]!
-  location(id: String!): LocationDetails @cost(weight: "10")
-  locationById(id: ID!): LocationDetails @lookup @internal @cost(weight: "10")
-  locations(
-    after: String
-    first: Int
-    before: String
-    last: Int
-    where: LocationWhereInput!
-    orderBy: [LocationOrderInput!]
-  ): ConnectionOfLocationEdge! @cost(weight: "10")
-  marketplaceLocations(
-    after: String
-    first: Int
-    before: String
-    last: Int
-    where: MarketplaceLocationWhereInput!
-    orderBy: [LocationOrderInput!]
-  ): ConnectionOfLocationEdge! @cost(weight: "10")
-  myLocations(organizationId: String, organizationCustomDomain: String): [LocationDetails!]
+  "Returns a location by its identifier when it is visible to the current caller."
+  location("Identifier used to scope or select the  record." id: String!): LocationDetails
     @cost(weight: "10")
-  resource(id: String!): ResourceDetails @cost(weight: "10")
-  resourceById(id: ID!): ResourceDetails @lookup @internal @cost(weight: "10")
+  "Resolves a location entity by its global identifier for internal federated lookups."
+  locationById("Identifier used to scope or select the  record." id: ID!): LocationDetails
+    @lookup
+    @internal
+    @cost(weight: "10")
+  "Returns a paginated list of locations matching the supplied filters and ordering."
+  locations(
+    "Pagination cursor after which to return results."
+    after: String
+    "Maximum number of results to return after the cursor."
+    first: Int
+    "Pagination cursor before which to return results."
+    before: String
+    "Maximum number of results to return before the cursor."
+    last: Int
+    "Filters to apply to the results."
+    where: LocationWhereInput!
+    "Ordering rules for the results."
+    orderBy: [LocationOrderInput!]
+  ): ConnectionOfLocationEdge! @cost(weight: "10")
+  "Returns a paginated list of locations available for Marketplace discovery."
+  marketplaceLocations(
+    "Pagination cursor after which to return results."
+    after: String
+    "Maximum number of results to return after the cursor."
+    first: Int
+    "Pagination cursor before which to return results."
+    before: String
+    "Maximum number of results to return before the cursor."
+    last: Int
+    "Filters to apply to the results."
+    where: MarketplaceLocationWhereInput!
+    "Ordering rules for the results."
+    orderBy: [LocationOrderInput!]
+  ): ConnectionOfLocationEdge! @cost(weight: "10")
+  "Returns locations associated with the current customer, optionally filtered by organization."
+  myLocations(
+    "Identifier used to scope or select the organization record."
+    organizationId: String
+    "Value used to select matching results."
+    organizationCustomDomain: String
+  ): [LocationDetails!] @cost(weight: "10")
+  "Returns the resource matching the supplied resource ID."
+  resource("Identifier used to scope or select the  record." id: String!): ResourceDetails
+    @cost(weight: "10")
+  "Resolves a resource entity by its global identifier for internal federated lookups."
+  resourceById("Identifier used to scope or select the  record." id: ID!): ResourceDetails
+    @lookup
+    @internal
+    @cost(weight: "10")
+  "Returns the deployed Location API version."
   locationVersion: Version!
 }
 
+"Operations that manage locations, floor plans, resources, addresses, and contact settings."
 type Mutation {
-  toggleContactedViaEmail(input: ToggleContactedViaEmailInput!): LocationPayload!
-    @cost(weight: "10")
-  toggleContactedViaCall(input: ToggleContactedViaCallInput!): LocationPayload!
-    @cost(weight: "10")
-  toggleContactedViaSms(input: ToggleContactedViaSmsInput!): LocationPayload!
-    @cost(weight: "10")
-  toggleContactedViaWhatsapp(input: ToggleContactedViaWhatsappInput!): LocationPayload!
-    @cost(weight: "10")
-  addFloorPlan(input: AddFloorPlanInput!): FloorPlanPayload! @cost(weight: "10")
-  updateFloorPlan(input: UpdateFloorPlanInput!): FloorPlanPayload!
-    @cost(weight: "10")
-  deleteFloorPlan(input: DeleteFloorPlanInput!): FloorPlanPayload!
-    @cost(weight: "10")
-  updateResourcePositions(input: UpdateResourcePositionsInput!): FloorPlanPayload!
-    @cost(weight: "10")
-  addLocation(input: AddLocationInput!): LocationPayload! @cost(weight: "10")
-  updateLocation(input: UpdateLocationInput!): LocationPayload!
-    @cost(weight: "10")
-  deleteLocation(input: DeleteLocationInput!): LocationPayload!
-    @cost(weight: "10")
-  updateLocationOpeningHours(input: UpdateLocationOpeningHoursInput!): LocationPayload!
-    @cost(weight: "10")
+  "Updates whether customers can contact the location by email."
+  toggleContactedViaEmail(
+    "Input values for the toggleContactedViaEmail operation."
+    input: ToggleContactedViaEmailInput!
+  ): LocationPayload! @cost(weight: "10")
+  "Updates whether customers can contact the location by phone call."
+  toggleContactedViaCall(
+    "Input values for the toggleContactedViaCall operation."
+    input: ToggleContactedViaCallInput!
+  ): LocationPayload! @cost(weight: "10")
+  "Updates whether customers can contact the location by text message."
+  toggleContactedViaSms(
+    "Input values for the toggleContactedViaSms operation."
+    input: ToggleContactedViaSmsInput!
+  ): LocationPayload! @cost(weight: "10")
+  "Updates whether customers can contact the location by WhatsApp."
+  toggleContactedViaWhatsapp(
+    "Input values for the toggleContactedViaWhatsapp operation."
+    input: ToggleContactedViaWhatsappInput!
+  ): LocationPayload! @cost(weight: "10")
+  "Creates a floor plan for a location."
+  addFloorPlan(
+    "Input values for the addFloorPlan operation."
+    input: AddFloorPlanInput!
+  ): FloorPlanPayload! @cost(weight: "10")
+  "Updates the supplied floor plan fields."
+  updateFloorPlan(
+    "Input values for the updateFloorPlan operation."
+    input: UpdateFloorPlanInput!
+  ): FloorPlanPayload! @cost(weight: "10")
+  "Deletes the specified floor plan."
+  deleteFloorPlan(
+    "Input values for the deleteFloorPlan operation."
+    input: DeleteFloorPlanInput!
+  ): FloorPlanPayload! @cost(weight: "10")
+  "Updates the positions of resources on a floor plan."
+  updateResourcePositions(
+    "Input values for the updateResourcePositions operation."
+    input: UpdateResourcePositionsInput!
+  ): FloorPlanPayload! @cost(weight: "10")
+  "Creates a location with the supplied details."
+  addLocation(
+    "Input values for the addLocation operation."
+    input: AddLocationInput!
+  ): LocationPayload! @cost(weight: "10")
+  "Updates the supplied location fields."
+  updateLocation(
+    "Input values for the updateLocation operation."
+    input: UpdateLocationInput!
+  ): LocationPayload! @cost(weight: "10")
+  "Deletes the specified location."
+  deleteLocation(
+    "Input values for the deleteLocation operation."
+    input: DeleteLocationInput!
+  ): LocationPayload! @cost(weight: "10")
+  "Updates the opening hours for a location."
+  updateLocationOpeningHours(
+    "Input values for the updateLocationOpeningHours operation."
+    input: UpdateLocationOpeningHoursInput!
+  ): LocationPayload! @cost(weight: "10")
+  "Adds restricted information to a location."
   addLocationRestrictedInformation(
+    "Input values for the addLocationRestrictedInformation operation."
     input: AddLocationRestrictedInformationInput!
   ): LocationPayload! @cost(weight: "10")
+  "Updates restricted information for a location."
   updateLocationRestrictedInformation(
+    "Input values for the updateLocationRestrictedInformation operation."
     input: UpdateLocationRestrictedInformationInput!
   ): LocationPayload! @cost(weight: "10")
+  "Deletes restricted information from a location."
   deleteLocationRestrictedInformation(
+    "Input values for the deleteLocationRestrictedInformation operation."
     input: DeleteLocationRestrictedInformationInput!
   ): LocationPayload! @cost(weight: "10")
-  claimLocationOwnership(input: ClaimLocationOwnershipInput!): LocationPayload!
-    @cost(weight: "10")
-  addLocationPhysicalAddress(input: AddLocationPhysicalAddressInput!): LocationPayload!
-    @cost(weight: "10")
-  updateLocationPhysicalAddress(input: UpdateLocationPhysicalAddressInput!): LocationPayload!
-    @cost(weight: "10")
-  addResource(input: AddResourceInput!): ResourcePayload! @cost(weight: "10")
-  updateResource(input: UpdateResourceInput!): ResourcePayload!
-    @cost(weight: "10")
-  deleteResource(input: DeleteResourceInput!): ResourcePayload!
-    @cost(weight: "10")
-  deleteResources(input: DeleteResourcesInput!): ResourcesPayload!
-    @cost(weight: "10")
-  activateResources(input: ActivateResourcesInput!): ResourcesPayload!
-    @cost(weight: "10")
-  deactivateResources(input: DeactivateResourcesInput!): ResourcesPayload!
-    @cost(weight: "10")
+  "Claims ownership of a location for the current organization."
+  claimLocationOwnership(
+    "Input values for the claimLocationOwnership operation."
+    input: ClaimLocationOwnershipInput!
+  ): LocationPayload! @cost(weight: "10")
+  "Adds a physical address to a location."
+  addLocationPhysicalAddress(
+    "Input values for the addLocationPhysicalAddress operation."
+    input: AddLocationPhysicalAddressInput!
+  ): LocationPayload! @cost(weight: "10")
+  "Updates the physical address of a location."
+  updateLocationPhysicalAddress(
+    "Input values for the updateLocationPhysicalAddress operation."
+    input: UpdateLocationPhysicalAddressInput!
+  ): LocationPayload! @cost(weight: "10")
+  "Creates a resource at a location."
+  addResource(
+    "Input values for the addResource operation."
+    input: AddResourceInput!
+  ): ResourcePayload! @cost(weight: "10")
+  "Updates the supplied resource fields."
+  updateResource(
+    "Input values for the updateResource operation."
+    input: UpdateResourceInput!
+  ): ResourcePayload! @cost(weight: "10")
+  "Deletes the specified resource."
+  deleteResource(
+    "Input values for the deleteResource operation."
+    input: DeleteResourceInput!
+  ): ResourcePayload! @cost(weight: "10")
+  "Deletes multiple resources."
+  deleteResources(
+    "Input values for the deleteResources operation."
+    input: DeleteResourcesInput!
+  ): ResourcesPayload! @cost(weight: "10")
+  "Marks the specified resources as active."
+  activateResources(
+    "Input values for the activateResources operation."
+    input: ActivateResourcesInput!
+  ): ResourcesPayload! @cost(weight: "10")
+  "Marks the specified resources as inactive."
+  deactivateResources(
+    "Input values for the deactivateResources operation."
+    input: DeactivateResourcesInput!
+  ): ResourcesPayload! @cost(weight: "10")
+  "Updates the available hours for a resource at a location."
   updateLocationResourceAvailableHours(
+    "Input values for the updateLocationResourceAvailableHours operation."
     input: UpdateLocationResourceAvailableHoursInput!
   ): ResourcePayload! @cost(weight: "10")
-  bulkAddResources(input: BulkAddResourcesInput!): BulkAddResourcesPayload!
-    @cost(weight: "10")
+  "Creates multiple resources at a location from the supplied resource data."
+  bulkAddResources(
+    "Input values for the bulkAddResources operation."
+    input: BulkAddResourcesInput!
+  ): BulkAddResourcesPayload! @cost(weight: "10")
 }
 
+"Subscriptions for location listing readiness events."
 type Subscription {
-  listingProductReady(locationId: String!): HostListingProductReady!
+  "Returns the host listing product readiness event payload."
+  listingProductReady(
+    "Identifier of the location whose listing readiness is monitored."
+    locationId: String!
+  ): HostListingProductReady!
 }
 
+"Minimum and maximum area measurements in square meters."
 type AreaRange {
+  "Minimum area in square meters."
   fromInSqm: String!
+  "Maximum area in square meters."
   toInSqm: String!
 }
 
+"Outcome and resource details for one row in a bulk resource import."
 type BulkAddResourceRowResult {
+  "Row index for the bulk add resource row result."
   rowIndex: Int!
+  "Created resources for the bulk add resource row result."
   createdResources: [ResourceDetails!]!
+  "Failure reason for the bulk add resource row result."
   failureReason: String
 }
 
+"Result containing the outcome of a bulk resource creation request."
 type BulkAddResourcesPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Results for the bulk add resources payload."
   results: [BulkAddResourceRowResult!]!
 }
 
+"A file stored in the content delivery network, with its URL and optional dimensions."
 type CdnFile @shareable {
+  "The public URL where the file can be retrieved."
   url: String!
+  "The file height in pixels, when known."
   height: Int
+  "The file width in pixels, when known."
   width: Int
 }
 
+"An image file with original and thumbnail variants."
 type CdnImageFile @shareable {
+  "The original image file."
   original: CdnFile
+  "A smaller thumbnail variant of the image."
   thumbnail: CdnFile
 }
 
+"A paginated result containing edges, page cursors, and the total matching item count."
 type ConnectionOfFloorPlanEdge {
+  "Cursor information indicating whether more results are available."
   pageInfo: PageInfo!
+  "The items in this page, each paired with its cursor."
   edges: [FloorPlanEdge!]!
+  "The total number of matching items across all pages."
   totalCount: Int!
 }
 
+"A paginated result containing edges, page cursors, and the total matching item count."
 type ConnectionOfLocationEdge {
+  "Cursor information indicating whether more results are available."
   pageInfo: PageInfo!
+  "The items in this page, each paired with its cursor."
   edges: [LocationEdge!]!
+  "The total number of matching items across all pages."
   totalCount: Int!
 }
 
+"A paginated result containing edges, page cursors, and the total matching item count."
 type ConnectionOfResourceEdge {
+  "Cursor information indicating whether more results are available."
   pageInfo: PageInfo!
+  "The items in this page, each paired with its cursor."
   edges: [ResourceEdge!]!
+  "The total number of matching items across all pages."
   totalCount: Int!
 }
 
+"Contact people, email addresses, and phone numbers for a location."
 type ContactDetails {
+  "Names or details of people to contact about the location."
   contactPeople: [String!]
+  "Email addresses for location contacts."
   contactEmails: [String!]
+  "Phone numbers for location contacts."
   contactPhones: [String!]
 }
 
+"Desk occupancy percentage for a location and reporting period."
 type DesksOccupancyPercentage {
+  "Date associated with the desks occupancy percentage event."
   date: DateTime!
+  "Percentage for the desks occupancy percentage."
   percentage: Float!
 }
 
+"A floor plan image and its resource positions."
 type FloorPlanDetails @key(fields: "id") {
+  "Display name shown for the floor plan."
   name: String!
+  "Image for the floor plan."
   image: CdnImageFile!
+  "Resource positions for the floor plan."
   resourcePositions: [ResourcePositionDetails!]!
+  "Resource count for the floor plan."
   resourceCount: Int!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"A cursor-bearing edge containing a floor plan."
 type FloorPlanEdge {
   node: FloorPlanDetails!
   cursor: String!
 }
 
+"Result containing the floor plan affected by a mutation."
 type FloorPlanPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Floor plan for the floor plan payload."
   floorPlan: FloorPlanDetails!
 }
 
+"A host listing notification that a product is ready."
 type HostListingProductReady {
+  "Identifier of the location whose listing product is ready."
   locationId: String!
+  "Product included in the listing readiness notification, when available."
   product: HostListingProductReadyProduct
 }
 
+"Product information included in a host listing readiness notification."
 type HostListingProductReadyProduct {
+  "Identifier of the product."
   id: String!
+  "Whether the product is inactive and unavailable for new purchases."
   inactive: Boolean!
 }
 
+"Customer-facing title, description, and included features for a product listing."
 type ListingMetadata @shareable {
+  "Longer description shown on the product listing."
   about: String
+  "Title shown on the product listing."
   title: String
+  "Optional subtitle shown below the listing title."
   subTitle: String
+  "Features included with the product, shown on the listing."
   includedFeatures: [String!]
 }
 
+"Analytics totals and occupancy summaries for a location."
 type LocationAnalytics {
+  "Location name associated with the analytics."
   name: String!
+  "Desk occupancy percentages by date."
   desksOccupancyPercentage: [DesksOccupancyPercentage!]!
+  "Room occupancy percentages by date."
   roomsOccupancyPercentage: [RoomsOccupancyPercentage!]!
+  "Booking totals for each date in the reporting period."
   dailyBookingsTotals: [LocationDailyBookingsTotal!]!
+  "Daily availability totals for resources at the location."
   resourceAvailabilitySnapshots: [ResourceAvailabilityDailySnapshot!]!
 }
 
+"Total bookings for a location on a specific day."
 type LocationDailyBookingsTotal {
+  "Date associated with the location daily bookings total event."
   date: DateTime!
+  "Total for the location daily bookings total."
   total: Int!
 }
 
+"A location profile, including its organization, address, opening hours, and resources."
 type LocationDetails @key(fields: "id") {
+  "Returns organization for this Location."
   organization: OrganizationDetails!
+  "Returns products for this Location."
   products: [ProductDetails!]!
-  analytics(from: DateTime!, until: DateTime!): LocationAnalytics!
-    @cost(weight: "10")
+  "Returns analytics for this Location."
+  analytics(
+    "Start of the time range to include."
+    from: DateTime!
+    "End of the time range to include."
+    until: DateTime!
+  ): LocationAnalytics! @cost(weight: "10")
+  "Returns resources for this Location."
   resources(
+    "Cursor after which to continue the result set."
     after: String
+    "Maximum number of results to return after the cursor."
     first: Int
+    "Cursor before which to continue the result set."
     before: String
+    "Maximum number of results to return before the cursor."
     last: Int
+    "Filters to apply to the result set."
     where: ResourceWhereInput
+    "Ordering rules for the result set."
     orderBy: [ResourceOrderInput!]
   ): ConnectionOfResourceEdge! @cost(weight: "10")
+  "Display name shown for the location."
   name: String!
+  "Timezone for the location."
   timezone: String
+  "Classification used to distinguish this location."
   type: LocationTypeDetails!
+  "Opening hours for the location."
   openingHours: OpeningHours!
+  "Desk capacity for the location."
   deskCapacity: Int!
+  "Room capacity for the location."
   roomCapacity: Int!
+  "Can modify for the location."
   canModify: Boolean!
+  "Can delete for the location."
   canDelete: Boolean!
+  "Can view analytics for the location."
   canViewAnalytics: Boolean!
+  "Physical address for the location."
   physicalAddress: LocationPhysicalAddressDetails
+  "Custom tags for the location."
   customTags: [OrganizationTagDetails!]!
+  "Zones for the location."
   zones: [OrganizationTagDetails!]!
+  "Space types for the location."
   spaceTypes: [OrganizationTagDetails!]!
+  "Amenities for the location."
   amenities: [OrganizationTagDetails!]!
+  "Resource types for the location."
   resourceTypes: [OrganizationTagDetails!]!
+  "Product tags for the location."
   productTags: [OrganizationTagDetails!]!
+  "Images displayed for the location listing."
   featureImages: [CdnImageFile!]!
+  "Floor plan count for the location."
   floorPlanCount: Int!
+  "Extra metadata for the location."
   extraMetadata: LocationExtraMetadata
+  "Unique claim code for the location."
   uniqueClaimCode: String
+  "Contacted via email for the location."
   contactedViaEmail: Boolean!
+  "Contacted via sms for the location."
   contactedViaSms: Boolean!
+  "Contacted via call for the location."
   contactedViaCall: Boolean!
+  "Contacted via whatsapp for the location."
   contactedViaWhatsapp: Boolean!
+  "Listing metadata for the location."
   listingMetadata: ListingMetadata!
+  "Restricted information for the location."
   restrictedInformation: [LocationRestrictedInformationDetails!]!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"A cursor-bearing edge containing a location."
 type LocationEdge {
   node: LocationDetails!
   cursor: String!
 }
 
+"Additional metadata associated with a location."
 type LocationExtraMetadata {
+  "Contact information displayed for the location."
   contactDetails: ContactDetails
+  "Floor area range of the location."
   areaRange: AreaRange
+  "Maximum occupancy of the location."
   peopleCapacity: PeopleCapacity
+  "Public website for the location."
   website: String
+  "Image URLs associated with the location."
   relatedImageLinks: [String!]
+  "Video URLs associated with the location."
   relatedVideoLinks: [String!]
+  "Additional links associated with the location."
   otherLinks: [String!]
 }
 
+"Result containing the location affected by a mutation."
 type LocationPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Location for the location payload."
   location: LocationDetails!
 }
 
+"A location physical address."
 type LocationPhysicalAddressDetails {
+  "Osm type for the location physical address."
   osmType: String
+  "Osm id for the location physical address."
   osmId: String
+  "Place id for the location physical address."
   placeId: String
+  "Longitude for the location physical address."
   longitude: Float
+  "Latitude for the location physical address."
   latitude: Float
+  "Formatted address for the location physical address."
   formattedAddress: String
+  "Multilines formatted address for the location physical address."
   multilinesFormattedAddress: String
+  "Address line1 for the location physical address."
   addressLine1: String!
+  "Address line2 for the location physical address."
   addressLine2: String
+  "Suburb for the location physical address."
   suburb: String
+  "City for the location physical address."
   city: String
+  "Province for the location physical address."
   province: String
+  "Zipcode for the location physical address."
   zipcode: String!
+  "Country in which the location physical address is located."
   country: String!
+  "Country code for the location physical address address."
   countryCode: String
+  "Organization that owns this physical address."
   organization: LocationDetails!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"A restricted information category and its display label."
 type LocationRestrictedInformationCategoryDetails {
+  "Category assigned to the location restricted information category."
   category: LocationRestrictedInformationCategory!
+  "Display name shown for the location restricted information category."
   name: String!
 }
 
+"Restricted guidance associated with a location."
 type LocationRestrictedInformationDetails {
+  "Title for the location restricted information."
   title: String!
+  "Category assigned to the location restricted information."
   category: LocationRestrictedInformationCategory!
+  "Content for the location restricted information."
   content: String!
+  "Active for the location restricted information."
   active: Boolean!
+  "Sort order for the location restricted information."
   sortOrder: Int!
+  "Location id for the location restricted information."
   locationId: String!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"A location type and its display label."
 type LocationTypeDetails {
+  "Classification used to distinguish this location type."
   type: LocationType!
+  "Display name shown for the location type."
   name: String!
 }
 
+"Opening hours for a location on a given day."
 type OpeningHours {
+  "Week opening hours for the opening hours."
   weekOpeningHours: WeekOpeningHours!
+  "Closed dates for the opening hours."
   closedDates: [DateTime!]!
+  "Dates with varied opening hours for the opening hours."
   datesWithVariedOpeningHours: [VariedDateOpeningHours!]!
 }
 
+"A day of the week and its opening and closing times."
 type OpeningHoursDetails {
+  "Closed for the opening hours."
   closed: Boolean!
+  "Open all day for the opening hours."
   openAllDay: Boolean!
+  "Start of the opening hours time range."
   from: String
+  "End of the opening hours time range."
   until: String
 }
 
+"Organization identity and display information for a location."
 type OrganizationDetails @key(fields: "id") @shareable {
+  "Custom domain configured for the organization."
   customDomain: String
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"A tag associated with a location or resource."
 type OrganizationTagDetails @key(fields: "id") @shareable {
+  "Display name shown for the organization tag."
   name: String!
+  "Classification used to distinguish this organization tag."
   type: OrganizationTagType
+  "Display color assigned to the organization tag."
   color: String
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Cursor metadata for navigating a paginated result set."
 type PageInfo @shareable {
+  "Whether another page exists after the current page."
   hasNextPage: Boolean!
+  "Whether a page exists before the current page."
   hasPreviousPage: Boolean!
+  "Cursor of the first item in the current page, when present."
   startCursor: String
+  "Cursor of the last item in the current page, when present."
   endCursor: String
 }
 
+"Minimum and maximum people capacity for a location."
 type PeopleCapacity {
+  "Minimum number of people the location can accommodate."
   from: String!
+  "Maximum number of people the location can accommodate."
   to: String!
 }
 
+"Product information associated with a Marketplace location."
 type ProductDetails @key(fields: "id") {
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Daily resource availability totals for a location."
 type ResourceAvailabilityDailySnapshot {
+  "Date associated with the resource availability daily snapshot event."
   date: DateTime!
+  "Resource category assigned to the resource availability daily snapshot."
   resourceType: String!
+  "Available count for the resource availability daily snapshot."
   availableCount: Int!
+  "Unavailable count for the resource availability daily snapshot."
   unavailableCount: Int!
+  "Booked count for the resource availability daily snapshot."
   bookedCount: Int!
+  "Available resource names for the resource availability daily snapshot."
   availableResourceNames: [String!]!
+  "Unavailable resource names for the resource availability daily snapshot."
   unavailableResourceNames: [String!]!
+  "Booked resource names for the resource availability daily snapshot."
   bookedResourceNames: [String!]!
 }
 
+"A bookable resource at a location."
 type ResourceDetails @key(fields: "id") @shareable {
+  "Display name shown for the resource."
   name: String!
+  "Inactive for the resource."
   inactive: Boolean!
+  "Require booking approval for the resource."
   requireBookingApproval: Boolean!
+  "Display color assigned to the resource."
   color: String
+  "Capacity for the resource."
   capacity: Int!
+  "Custom tags for the resource."
   customTags: [OrganizationTagDetails!]!
+  "Zones for the resource."
   zones: [OrganizationTagDetails!]!
+  "Product tags for the resource."
   productTags: [OrganizationTagDetails!]!
+  "Resource category assigned to the resource."
   resourceType: OrganizationTagDetails!
+  "Is available hours overridden for the resource."
   isAvailableHoursOverridden: Boolean!
+  "Available hours for the resource."
   availableHours: OpeningHours
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"A cursor-bearing edge containing a resource."
 type ResourceEdge {
   node: ResourceDetails!
   cursor: String!
 }
 
+"Result containing the resource affected by a mutation."
 type ResourcePayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Resource assigned to the resource payload."
   resource: ResourceDetails!
 }
 
+"A resource position on a floor plan."
 type ResourcePositionDetails {
+  "X for the resource position."
   x: Int!
+  "Y for the resource position."
   y: Int!
+  "Resource assigned to the resource position."
   resource: ResourceDetails!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Result containing resources affected by a bulk mutation."
 type ResourcesPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Resources for the resources payload."
   resources: [ResourceDetails!]!
 }
 
+"Room occupancy percentage for a location and reporting period."
 type RoomsOccupancyPercentage {
+  "Date associated with the rooms occupancy percentage event."
   date: DateTime!
+  "Percentage for the rooms occupancy percentage."
   percentage: Float!
 }
 
+"Opening hours that apply to a specific date or date range."
 type VariedDateOpeningHours {
+  "Date associated with the varied date opening hours event."
   date: DateTime!
+  "Opening hours details for the varied date opening hours."
   openingHoursDetails: OpeningHoursDetails!
 }
 
+"The deployed service version, split into numeric components."
 type Version @shareable {
+  "The major version component."
   major: Int!
+  "The minor version component."
   minor: Int!
+  "The build version component."
   build: Int!
+  "The revision version component."
   revision: Int!
 }
 
+"Opening hours for each day of a week."
 type WeekOpeningHours {
+  "Monday for the week opening hours."
   monday: OpeningHoursDetails!
+  "Tuesday for the week opening hours."
   tuesday: OpeningHoursDetails!
+  "Wednesday for the week opening hours."
   wednesday: OpeningHoursDetails!
+  "Thursday for the week opening hours."
   thursday: OpeningHoursDetails!
+  "Friday for the week opening hours."
   friday: OpeningHoursDetails!
+  "Saturday for the week opening hours."
   saturday: OpeningHoursDetails!
+  "Sunday for the week opening hours."
   sunday: OpeningHoursDetails!
 }
 
+"Input values for activate resources operations."
 input ActivateResourcesInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifiers of the records to include in the operation."
   ids: [String!]!
 }
 
+"Input values for add floor plan operations."
 input AddFloorPlanInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String
+  "Identifier of the location to which the request applies."
   locationId: String!
+  "Display name to assign to the record."
   name: String!
+  "Image value to set on the add floor plan request."
   image: CdnImageFileInput!
+  "Resource positions value to set on the add floor plan request."
   resourcePositions: [ResourcePositionInput!]
 }
 
+"Input values for add location operations."
 input AddLocationInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String
+  "Display name to assign to the record."
   name: String!
+  "Identifier of the organization to which the request applies."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
+  "Timezone value to set on the add location request."
   timezone: String
+  "Type value to set on the add location request."
   type: LocationType!
+  "Tag ids value to set on the add location request."
   tagIds: [String!]!
+  "Images to show on the public listing."
   featureImages: [CdnImageFileInput!]
+  "Physical address value to set on the add location request."
   physicalAddress: LocationPhysicalAddressInput
+  "Extra metadata value to set on the add location request."
   extraMetadata: LocationExtraMetadataInput
+  "Week opening hours value to set on the add location request."
   weekOpeningHours: WeekOpeningHoursInput
+  "Listing metadata value to set on the add location request."
   listingMetadata: ListingMetadataInput
 }
 
+"Input values for add location physical address operations."
 input AddLocationPhysicalAddressInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String
+  "Identifier of the location to which the request applies."
   locationId: String!
+  "OpenStreetMap feature type for the address."
   osmType: String
+  "OpenStreetMap feature identifier for the address."
   osmId: String
+  "Place identifier returned by the geocoding provider."
   placeId: String
+  "Longitude coordinate of the location."
   longitude: Float
+  "Latitude coordinate of the location."
   latitude: Float
+  "Formatted address returned by the address provider."
   formattedAddress: String
+  "First line of the street address."
   addressLine1: String!
+  "Second line of the street address, if present."
   addressLine2: String
+  "Suburb or neighborhood for the address."
   suburb: String
+  "City for the address."
   city: String
+  "State or province for the address."
   province: String
+  "Postal code for the address."
   zipcode: String!
+  "Country for the address."
   country: String!
+  "Country code for the address."
   countryCode: String
 }
 
+"Input values for add location restricted information operations."
 input AddLocationRestrictedInformationInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifier of the location to which the request applies."
   locationId: String!
+  "Title value to set on the add location restricted information request."
   title: String!
+  "Booking category for the requested booking."
   category: LocationRestrictedInformationCategory!
+  "Content value to set on the add location restricted information request."
   content: String!
+  "Active value to set on the add location restricted information request."
   active: Boolean!
+  "Sort order value to set on the add location restricted information request."
   sortOrder: Int!
 }
 
+"Input values for add resource operations."
 input AddResourceInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String
+  "Display name to assign to the record."
   name: String!
+  "Inactive value to set on the add resource request."
   inactive: Boolean!
+  "Identifier of the location to which the request applies."
   locationId: String!
+  "Organization tag identifiers used to filter the results."
   customTagIds: [String!]!
+  "Zone identifiers used to filter the results."
   zoneIds: [String!]!
+  "Product tag identifiers used to filter the results."
   productTagIds: [String!]!
+  "Require booking approval value to set on the add resource request."
   requireBookingApproval: Boolean!
+  "Color value to set on the add resource request."
   color: String
+  "Capacity value to set on the add resource request."
   capacity: Int!
+  "Organization resource type id value to set on the add resource request."
   organizationResourceTypeId: String!
 }
 
+"Minimum and maximum area measurements in square meters."
 input AreaRangeInput {
+  "Minimum area in square meters."
   fromInSqm: String!
+  "Maximum area in square meters."
   toInSqm: String!
 }
 
+"Input values for bulk add resource row operations."
 input BulkAddResourceRowInput {
+  "Organization resource type tag id value to set on the bulk add resource row request."
   organizationResourceTypeTagId: String!
+  "Base name value to set on the bulk add resource row request."
   baseName: String
+  "Number of items or credits requested."
   quantity: Int!
+  "Organization tag identifiers used to filter the results."
   customTagIds: [String!]!
+  "Zone identifiers used to filter the results."
   zoneIds: [String!]!
+  "Product tag identifiers used to filter the results."
   productTagIds: [String!]!
 }
 
+"Input values for bulk add resources operations."
 input BulkAddResourcesInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifier of the location to which the request applies."
   locationId: String!
+  "Rows value to set on the bulk add resources request."
   rows: [BulkAddResourceRowInput!]!
 }
 
+"A file stored in the content delivery network, with its URL and optional dimensions."
 input CdnFileInput {
+  "The public URL where the file can be retrieved."
   url: String!
+  "The file height in pixels, when known."
   height: Int
+  "The file width in pixels, when known."
   width: Int
 }
 
+"An image file with original and thumbnail variants."
 input CdnImageFileInput {
+  "The original image file."
   original: CdnFileInput
+  "A smaller thumbnail variant of the image."
   thumbnail: CdnFileInput
 }
 
+"Input values for claim location ownership operations."
 input ClaimLocationOwnershipInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String
+  "Unique claim code value to set on the claim location ownership request."
   uniqueClaimCode: String!
+  "Identifier of the organization to which the request applies."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
 }
 
+"Contact people, email addresses, and phone numbers for a location."
 input ContactDetailsInput {
+  "Names or details of people to contact about the location."
   contactPeople: [String!]
+  "Email addresses for location contacts."
   contactEmails: [String!]
+  "Phone numbers for location contacts."
   contactPhones: [String!]
 }
 
+"Input values for deactivate resources operations."
 input DeactivateResourcesInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifiers of the records to include in the operation."
   ids: [String!]!
 }
 
+"Input values for delete floor plan operations."
 input DeleteFloorPlanInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
 }
 
+"Input values for delete location operations."
 input DeleteLocationInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
 }
 
+"Input values for delete location restricted information operations."
 input DeleteLocationRestrictedInformationInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
 }
 
+"Input values for delete resource operations."
 input DeleteResourceInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
 }
 
+"Input values for delete resources operations."
 input DeleteResourcesInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifiers of the records to include in the operation."
   ids: [String!]!
 }
 
+"Input values for floor plan order operations."
 input FloorPlanOrderInput {
+  "Direction in which to sort the results."
   direction: OrderDirection!
+  "Field by which to sort the results."
   field: FloorPlanOrderField!
 }
 
+"Input values for floor plan where operations."
 input FloorPlanWhereInput {
+  "Identifier of the location to which the request applies."
   locationId: String!
 }
 
+"Customer-facing title, description, and included features for a product listing."
 input ListingMetadataInput {
+  "Longer description shown on the product listing."
   about: String
+  "Title shown on the product listing."
   title: String
+  "Optional subtitle shown below the listing title."
   subTitle: String
+  "Features included with the product, shown on the listing."
   includedFeatures: [String!]
 }
 
+"Additional metadata associated with a location."
 input LocationExtraMetadataInput {
+  "Contact information displayed for the location."
   contactDetails: ContactDetailsInput
+  "Floor area range of the location."
   areaRange: AreaRangeInput
+  "Maximum occupancy of the location."
   peopleCapacity: PeopleCapacityInput
+  "Public website for the location."
   website: String
+  "Image URLs associated with the location."
   relatedImageLinks: [String!]
+  "Video URLs associated with the location."
   relatedVideoLinks: [String!]
+  "Additional links associated with the location."
   otherLinks: [String!]
 }
 
+"Input values for location order operations."
 input LocationOrderInput {
+  "Direction in which to sort the results."
   direction: OrderDirection!
+  "Field by which to sort the results."
   field: LocationOrderField!
 }
 
+"Input values for location physical address operations."
 input LocationPhysicalAddressInput {
+  "OpenStreetMap feature type for the address."
   osmType: String
+  "OpenStreetMap feature identifier for the address."
   osmId: String
+  "Place identifier returned by the geocoding provider."
   placeId: String
+  "Longitude coordinate of the location."
   longitude: Float
+  "Latitude coordinate of the location."
   latitude: Float
+  "Formatted address returned by the address provider."
   formattedAddress: String
+  "First line of the street address."
   addressLine1: String!
+  "Second line of the street address, if present."
   addressLine2: String
+  "Suburb or neighborhood for the address."
   suburb: String
+  "City for the address."
   city: String
+  "State or province for the address."
   province: String
+  "Postal code for the address."
   zipcode: String!
+  "Country for the address."
   country: String!
+  "Country code for the address."
   countryCode: String
 }
 
+"Input values for location where operations."
 input LocationWhereInput {
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
+  "Location ids value to set on the location where request."
   locationIds: [String!]
+  "Text that must appear in the record name."
   nameContains: String
+  "Organization tag identifiers used to filter the results."
   customTagIds: [String!]
+  "Zone identifiers used to filter the results."
   zoneIds: [String!]
+  "Types value to set on the location where request."
   types: [LocationType!]
+  "Search boundaries value to set on the location where request."
   searchBoundaries: PolygonInput
+  "Not contacted yet value to set on the location where request."
   notContactedYet: Boolean
+  "Resource type value to set on the location where request."
   resourceType: OrganizationTagType
+  "Product ids value to set on the location where request."
   productIds: [String!]
 }
 
+"Input values for marketplace location where operations."
 input MarketplaceLocationWhereInput {
+  "Identifier of the organization to which the request applies."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
+  "Location ids value to set on the marketplace location where request."
   locationIds: [String!]
+  "Text that must appear in the record name."
   nameContains: String
+  "Organization tag identifiers used to filter the results."
   customTagIds: [String!]
+  "Zone identifiers used to filter the results."
   zoneIds: [String!]
+  "Search boundaries value to set on the marketplace location where request."
   searchBoundaries: PolygonInput
+  "Resource type value to set on the marketplace location where request."
   resourceType: OrganizationTagType
+  "Product ids value to set on the marketplace location where request."
   productIds: [String!]
 }
 
+"A day of the week and its opening and closing times."
 input OpeningHoursDetailsInput {
+  "Closed for the opening hours."
   closed: Boolean!
+  "Open all day for the opening hours."
   openAllDay: Boolean!
+  "Start of the opening hours time range."
   from: String
+  "End of the opening hours time range."
   until: String
 }
 
+"Minimum and maximum people capacity for a location."
 input PeopleCapacityInput {
+  "Minimum number of people the location can accommodate."
   from: String!
+  "Maximum number of people the location can accommodate."
   to: String!
 }
 
@@ -675,417 +1220,769 @@ input PolygonInput {
   southWest: PointCoordinatesInput!
 }
 
+"Input values for resource order operations."
 input ResourceOrderInput {
+  "Direction in which to sort the results."
   direction: OrderDirection!
+  "Field by which to sort the results."
   field: ResourceOrderField!
 }
 
+"Input values for resource position operations."
 input ResourcePositionInput {
+  "Resource id value to set on the resource position request."
   resourceId: String!
+  "X value to set on the resource position request."
   x: Int!
+  "Y value to set on the resource position request."
   y: Int!
 }
 
+"Input values for resource where operations."
 input ResourceWhereInput {
+  "Text that must appear in the record name."
   nameContains: String
+  "Organization tag identifiers used to filter the results."
   customTagIds: [String!]
+  "Zone identifiers used to filter the results."
   zoneIds: [String!]
+  "Product tag identifiers used to filter the results."
   productTagIds: [String!]
+  "Floor plan id value to set on the resource where request."
   floorPlanId: String
 }
 
+"Input values for toggle contacted via call operations."
 input ToggleContactedViaCallInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifier of the location to which the request applies."
   locationId: String!
 }
 
+"Input values for toggle contacted via email operations."
 input ToggleContactedViaEmailInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifier of the location to which the request applies."
   locationId: String!
 }
 
+"Input values for toggle contacted via sms operations."
 input ToggleContactedViaSmsInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifier of the location to which the request applies."
   locationId: String!
 }
 
+"Input values for toggle contacted via whatsapp operations."
 input ToggleContactedViaWhatsappInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifier of the location to which the request applies."
   locationId: String!
 }
 
+"Input values for update floor plan operations."
 input UpdateFloorPlanInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
+  "Fields to update; omitted fields retain their current values."
   fieldsToUpdate: [FloorPlanPatchField!]!
+  "Display name to assign to the record."
   name: String!
+  "Image value to set on the update floor plan request."
   image: CdnImageFileInput!
+  "Resource positions value to set on the update floor plan request."
   resourcePositions: [ResourcePositionInput!]
 }
 
+"Input values for update location operations."
 input UpdateLocationInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
+  "Fields to update; omitted fields retain their current values."
   fieldsToUpdate: [LocationPatchField!]!
+  "Display name to assign to the record."
   name: String!
+  "Timezone value to set on the update location request."
   timezone: String
+  "Type value to set on the update location request."
   type: LocationType!
+  "Tag ids value to set on the update location request."
   tagIds: [String!]!
+  "Images to show on the public listing."
   featureImages: [CdnImageFileInput!]
+  "Extra metadata value to set on the update location request."
   extraMetadata: LocationExtraMetadataInput
+  "Listing metadata value to set on the update location request."
   listingMetadata: ListingMetadataInput
 }
 
+"Input values for update location opening hours operations."
 input UpdateLocationOpeningHoursInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
+  "Fields to update; omitted fields retain their current values."
   fieldsToUpdate: [LocationOpeningHoursPatchField!]!
+  "Week opening hours value to set on the update location opening hours request."
   weekOpeningHours: WeekOpeningHoursInput!
 }
 
+"Input values for update location physical address operations."
 input UpdateLocationPhysicalAddressInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
+  "Fields to update; omitted fields retain their current values."
   fieldsToUpdate: [LocationPhysicalAddressPatchField!]!
+  "OpenStreetMap feature type for the address."
   osmType: String
+  "OpenStreetMap feature identifier for the address."
   osmId: String
+  "Place identifier returned by the geocoding provider."
   placeId: String
+  "Longitude coordinate of the location."
   longitude: Float
+  "Latitude coordinate of the location."
   latitude: Float
+  "Formatted address returned by the address provider."
   formattedAddress: String
+  "First line of the street address."
   addressLine1: String!
+  "Second line of the street address, if present."
   addressLine2: String
+  "Suburb or neighborhood for the address."
   suburb: String
+  "City for the address."
   city: String
+  "State or province for the address."
   province: String
+  "Postal code for the address."
   zipcode: String!
+  "Country for the address."
   country: String!
+  "Country code for the address."
   countryCode: String
 }
 
+"Input values for update location resource available hours operations."
 input UpdateLocationResourceAvailableHoursInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
+  "Fields to update; omitted fields retain their current values."
   fieldsToUpdate: [LocationResourceAvailableHoursPatchField!]!
+  "Override available hours value to set on the update location resource available hours request."
   overrideAvailableHours: Boolean!
+  "Available hours value to set on the update location resource available hours request."
   availableHours: WeekOpeningHoursInput
 }
 
+"Input values for update location restricted information operations."
 input UpdateLocationRestrictedInformationInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
+  "Fields to update; omitted fields retain their current values."
   fieldsToUpdate: [LocationRestrictedInformationPatchField!]!
+  "Title value to set on the update location restricted information request."
   title: String!
+  "Booking category for the requested booking."
   category: LocationRestrictedInformationCategory!
+  "Content value to set on the update location restricted information request."
   content: String!
+  "Active value to set on the update location restricted information request."
   active: Boolean!
+  "Sort order value to set on the update location restricted information request."
   sortOrder: Int!
 }
 
+"Input values for update resource operations."
 input UpdateResourceInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
+  "Fields to update; omitted fields retain their current values."
   fieldsToUpdate: [ResourcePatchField!]!
+  "Display name to assign to the record."
   name: String!
+  "Inactive value to set on the update resource request."
   inactive: Boolean!
+  "Require booking approval value to set on the update resource request."
   requireBookingApproval: Boolean!
+  "Color value to set on the update resource request."
   color: String
+  "Capacity value to set on the update resource request."
   capacity: Int!
+  "Organization tag identifiers used to filter the results."
   customTagIds: [String!]!
+  "Zone identifiers used to filter the results."
   zoneIds: [String!]!
+  "Product tag identifiers used to filter the results."
   productTagIds: [String!]!
+  "Organization resource type id value to set on the update resource request."
   organizationResourceTypeId: String!
 }
 
+"Input values for update resource positions operations."
 input UpdateResourcePositionsInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Floor plan id value to set on the update resource positions request."
   floorPlanId: String!
+  "Fields to update; omitted fields retain their current values."
   fieldsToUpdate: [ResourcePositionsPatchField!]!
+  "Resource positions value to set on the update resource positions request."
   resourcePositions: [ResourcePositionInput!]!
 }
 
+"Opening hours for each day of a week."
 input WeekOpeningHoursInput {
+  "Monday for the week opening hours."
   monday: OpeningHoursDetailsInput!
+  "Tuesday for the week opening hours."
   tuesday: OpeningHoursDetailsInput!
+  "Wednesday for the week opening hours."
   wednesday: OpeningHoursDetailsInput!
+  "Thursday for the week opening hours."
   thursday: OpeningHoursDetailsInput!
+  "Friday for the week opening hours."
   friday: OpeningHoursDetailsInput!
+  "Saturday for the week opening hours."
   saturday: OpeningHoursDetailsInput!
+  "Sunday for the week opening hours."
   sunday: OpeningHoursDetailsInput!
 }
 
+"Fields that can be used to sort floor plans."
 enum FloorPlanOrderField {
+  "Sort floor plans by name."
   NAME
 }
 
+"Floor plan fields that can be updated."
 enum FloorPlanPatchField {
+  "Update the floor plan name."
   NAME
+  "Update the floor plan image."
   IMAGE
+  "Update positions of resources on the floor plan."
   RESOURCE_POSITIONS
 }
 
+"Opening-hours sections that can be updated."
 enum LocationOpeningHoursPatchField {
+  "Update the weekly opening hours."
   WEEK_OPENING_HOURS
 }
 
+"Fields that can be used to sort locations."
 enum LocationOrderField {
+  "Sort locations by name."
   NAME
+  "Sort locations by time zone."
   TIMEZONE
+  "Sort locations by location type."
   TYPE
 }
 
+"Location fields that can be updated."
 enum LocationPatchField {
+  "Update the location name."
   NAME
+  "Update the location time zone."
   TIMEZONE
+  "Update the owning organization."
   ORGANIZATION
+  "Update location tags."
   TAGS
+  "Update location profile images."
   FEATURE_IMAGES
+  "Update additional location metadata."
   EXTRA_METADATA
+  "Update customer-facing listing information."
   LISTING_METADATA
+  "Update the physical address."
   PHYSICAL_ADDRESS
+  "Update the location ownership claim code."
   UNIQUE_CLAIM_CODE
 }
 
+"Physical address fields that can be updated."
 enum LocationPhysicalAddressPatchField {
+  "Update the location address."
   ADDRESS
 }
 
+"Resource availability sections that can be updated."
 enum LocationResourceAvailableHoursPatchField {
+  "Update the resource available hours."
   AVAILABLE_HOURS
 }
 
+"Categories used to organize restricted location information."
 enum LocationRestrictedInformationCategory {
+  "Other restricted location guidance."
   OTHER
+  "Wi-Fi access details."
   WIFI
+  "Building or location access instructions."
   ACCESS
+  "Parking information."
   PARKING
+  "Check-in instructions."
   CHECK_IN
+  "Check-out instructions."
   CHECK_OUT
+  "Instructions for access outside normal hours."
   AFTER_HOURS
+  "Delivery instructions."
   DELIVERIES
+  "Guest policies and instructions."
   GUESTS
+  "Equipment information."
   EQUIPMENT
+  "Kitchen access and use information."
   KITCHEN
+  "Meeting room information."
   MEETING_ROOMS
+  "Noise policies and guidance."
   NOISE
+  "Maintenance information."
   MAINTENANCE
+  "Accessibility information."
   ACCESSIBILITY
+  "Storage information."
   STORAGE
+  "Cleaning instructions."
   CLEANING
+  "Waste and recycling instructions."
   WASTE
+  "Security instructions."
   SECURITY
+  "Emergency evacuation instructions."
   EVACUATION
+  "Pet policies and instructions."
   PETS
+  "Smoking policies and instructions."
   SMOKING
+  "General location rules."
   HOUSE_RULES
 }
 
+"Restricted information fields that can be updated."
 enum LocationRestrictedInformationPatchField {
+  "Update the heading for this information."
   TITLE
+  "Update the information category."
   CATEGORY
+  "Update the information content."
   CONTENT
+  "Change whether this information is active."
   ACTIVE
+  "Change the display order."
   SORT_ORDER
 }
 
+"Categories of locations supported by the platform."
 enum LocationType {
+  "A private location managed for an organization."
   PRIVATE
+  "A location listed for Marketplace discovery."
   MARKETPLACE
 }
 
+"The direction in which results are sorted."
 enum OrderDirection {
+  "Sort from the lowest or earliest value to the highest or latest value."
   ASCENDING
+  "Sort from the highest or latest value to the lowest or earliest value."
   DESCENDING
 }
 
+"Categories used to label organizations, locations, resources, and amenities."
 enum OrganizationTagType {
+  "A custom organization-defined tag."
   CUSTOM
+  "Organization tag category for Zone."
   ZONE
+  "Organization tag category for Product."
   PRODUCT
+  "Organization tag category for Desk."
   RESOURCE_DESK
+  "Organization tag category for Room."
   RESOURCE_ROOM
+  "Organization tag category for Parking."
   RESOURCE_PARKING
+  "Organization tag category for Others."
   RESOURCE_OTHERS
+  "Organization tag category for Entire Location."
   RESOURCE_ENTIRE_LOCATION
+  "Organization tag category for Car Park Space."
   LOCATION_SPACE_TYPE_CAR_PARK_SPACE
+  "Organization tag category for Event Space."
   LOCATION_SPACE_TYPE_EVENT_SPACE
+  "Organization tag category for Meeting Space."
   LOCATION_SPACE_TYPE_MEETING_SPACE
+  "Organization tag category for Office Space."
   LOCATION_SPACE_TYPE_OFFICE_SPACE
+  "Organization tag category for Retail Space."
   LOCATION_SPACE_TYPE_RETAIL_SPACE
+  "Organization tag category for Storage Space."
   LOCATION_SPACE_TYPE_STORAGE_SPACE
+  "Organization tag category for Studio Space."
   LOCATION_SPACE_TYPE_STUDIO_SPACE
+  "Organization tag category for Commercial Kitchen."
   LOCATION_SPACE_TYPE_COMMERCIAL_KITCHEN
+  "Organization tag category for Shoot Location."
   LOCATION_SPACE_TYPE_SHOOT_LOCATION
+  "Organization tag category for Others."
   LOCATION_SPACE_TYPE_OTHERS
+  "Organization tag category for High Speed WiFi."
   AMENITY_HIGH_SPEED_WIFI
+  "Organization tag category for Dedicated VLAN."
   AMENITY_DEDICATED_VLAN
+  "Organization tag category for Wired Ethernet."
   AMENITY_WIRED_ETHERNET
+  "Organization tag category for Guest Network."
   AMENITY_GUEST_NETWORK
+  "Organization tag category for VPN Support."
   AMENITY_VPN_SUPPORT
+  "Organization tag category for Backup Internet."
   AMENITY_BACKUP_INTERNET
+  "Organization tag category for Network Printing."
   AMENITY_NETWORK_PRINTING
+  "Organization tag category for Secure SSID."
   AMENITY_SECURE_SSID
+  "Organization tag category for Public IP Option."
   AMENITY_PUBLIC_IP_OPTION
+  "Organization tag category for Standard Power Outlets."
   AMENITY_STANDARD_POWER_OUTLETS
+  "Organization tag category for USB-A Ports."
   AMENITY_USB_A_PORTS
+  "Organization tag category for USB-C Ports."
   AMENITY_USB_C_PORTS
+  "Organization tag category for Wireless Charging."
   AMENITY_WIRELESS_CHARGING
+  "Organization tag category for Power Strips."
   AMENITY_POWER_STRIPS
+  "Organization tag category for UPS Backed Power."
   AMENITY_UPS_BACKED_POWER
+  "Organization tag category for Monitor Docking Station."
   AMENITY_MONITOR_DOCKING_STATION
+  "Organization tag category for Laptop Stand Availability."
   AMENITY_LAPTOP_STAND_AVAILABILITY
+  "Organization tag category for Adjustable Desk."
   AMENITY_ADJUSTABLE_DESK
+  "Organization tag category for Standing Desk."
   AMENITY_STANDING_DESK
+  "Organization tag category for Fixed Desk."
   AMENITY_FIXED_DESK
+  "Organization tag category for Ergonomic Chair."
   AMENITY_ERGONOMIC_CHAIR
+  "Organization tag category for Executive Chair."
   AMENITY_EXECUTIVE_CHAIR
+  "Organization tag category for Dual Monitor Setup."
   AMENITY_DUAL_MONITOR_SETUP
+  "Organization tag category for Privacy Desk Divider."
   AMENITY_PRIVACY_DESK_DIVIDER
+  "Organization tag category for Lockable Pedestal."
   AMENITY_LOCKABLE_PEDESTAL
+  "Organization tag category for Whiteboard at Desk."
   AMENITY_WHITEBOARD_AT_DESK
+  "Organization tag category for Task Lamp."
   AMENITY_TASK_LAMP
+  "Organization tag category for Whiteboard."
   AMENITY_WHITEBOARD
+  "Organization tag category for Glass Board."
   AMENITY_GLASS_BOARD
+  "Organization tag category for Flip Chart."
   AMENITY_FLIP_CHART
+  "Organization tag category for Markers Included."
   AMENITY_MARKERS_INCLUDED
+  "Organization tag category for Projector."
   AMENITY_PROJECTOR
+  "Organization tag category for Large Display."
   AMENITY_LARGE_DISPLAY
+  "Organization tag category for HDMI USB-C Casting."
   AMENITY_HDMI_USB_C_CASTING
+  "Organization tag category for Video Conferencing Kit."
   AMENITY_VIDEO_CONFERENCING_KIT
+  "Organization tag category for Speakerphone."
   AMENITY_SPEAKERPHONE
+  "Organization tag category for Room Camera."
   AMENITY_ROOM_CAMERA
+  "Organization tag category for Conference Table."
   AMENITY_CONFERENCE_TABLE
+  "Organization tag category for Breakout Area."
   AMENITY_BREAKOUT_AREA
+  "Organization tag category for Acoustic Treatment."
   AMENITY_ACOUSTIC_TREATMENT
+  "Organization tag category for Soundproof Room."
   AMENITY_SOUNDPROOF_ROOM
+  "Organization tag category for Phone Booth."
   AMENITY_PHONE_BOOTH
+  "Organization tag category for Quiet Zone."
   AMENITY_QUIET_ZONE
+  "Organization tag category for Focus Room."
   AMENITY_FOCUS_ROOM
+  "Organization tag category for Confidential Meeting Room."
   AMENITY_CONFIDENTIAL_MEETING_ROOM
+  "Organization tag category for Noise Cancelling Panels."
   AMENITY_NOISE_CANCELLING_PANELS
+  "Organization tag category for Air Conditioning."
   AMENITY_AIR_CONDITIONING
+  "Organization tag category for Heating."
   AMENITY_HEATING
+  "Organization tag category for Fresh Air Ventilation."
   AMENITY_FRESH_AIR_VENTILATION
+  "Organization tag category for Operable Windows."
   AMENITY_OPERABLE_WINDOWS
+  "Organization tag category for Natural Light."
   AMENITY_NATURAL_LIGHT
+  "Organization tag category for Blackout Blinds."
   AMENITY_BLACKOUT_BLINDS
+  "Organization tag category for Ambient Lighting Controls."
   AMENITY_AMBIENT_LIGHTING_CONTROLS
+  "Organization tag category for Temperature Controls."
   AMENITY_TEMPERATURE_CONTROLS
+  "Organization tag category for Air Purifier."
   AMENITY_AIR_PURIFIER
+  "Organization tag category for Humidity Control."
   AMENITY_HUMIDITY_CONTROL
+  "Organization tag category for Coffee Machine."
   AMENITY_COFFEE_MACHINE
+  "Organization tag category for Tea Station."
   AMENITY_TEA_STATION
+  "Organization tag category for Filtered Water."
   AMENITY_FILTERED_WATER
+  "Organization tag category for Sparkling Water."
   AMENITY_SPARKLING_WATER
+  "Organization tag category for Snack Bar."
   AMENITY_SNACK_BAR
+  "Organization tag category for Kitchenette."
   AMENITY_KITCHENETTE
+  "Organization tag category for Full Kitchen."
   AMENITY_FULL_KITCHEN
+  "Organization tag category for Refrigerator."
   AMENITY_REFRIGERATOR
+  "Organization tag category for Microwave."
   AMENITY_MICROWAVE
+  "Organization tag category for Dishwasher."
   AMENITY_DISHWASHER
+  "Organization tag category for Catering Support."
   AMENITY_CATERING_SUPPORT
+  "Organization tag category for Wheelchair Accessible Entrance."
   AMENITY_WHEELCHAIR_ACCESSIBLE_ENTRANCE
+  "Organization tag category for Elevator Access."
   AMENITY_ELEVATOR_ACCESS
+  "Organization tag category for Accessible Restroom."
   AMENITY_ACCESSIBLE_RESTROOM
+  "Organization tag category for Accessible Desk Height."
   AMENITY_ACCESSIBLE_DESK_HEIGHT
+  "Organization tag category for Braille Signage."
   AMENITY_BRAILLE_SIGNAGE
+  "Organization tag category for Hearing Loop."
   AMENITY_HEARING_LOOP
+  "Organization tag category for Step Free Path."
   AMENITY_STEP_FREE_PATH
+  "Organization tag category for Wide Doorways."
   AMENITY_WIDE_DOORWAYS
+  "Organization tag category for Gender Neutral Restroom."
   AMENITY_GENDER_NEUTRAL_RESTROOM
+  "Organization tag category for Prayer Room."
   AMENITY_PRAYER_ROOM
+  "Organization tag category for 24/7 Access."
   AMENITY_ACCESS247
+  "Organization tag category for Business Hours Access."
   AMENITY_BUSINESS_HOURS_ACCESS
+  "Organization tag category for Keycard Entry."
   AMENITY_KEYCARD_ENTRY
+  "Organization tag category for Biometric Entry."
   AMENITY_BIOMETRIC_ENTRY
+  "Organization tag category for Reception Desk."
   AMENITY_RECEPTION_DESK
+  "Organization tag category for Visitor Management."
   AMENITY_VISITOR_MANAGEMENT
+  "Organization tag category for CCTV."
   AMENITY_CCTV
+  "Organization tag category for On Site Security."
   AMENITY_ON_SITE_SECURITY
+  "Organization tag category for Lockable Room."
   AMENITY_LOCKABLE_ROOM
+  "Organization tag category for Locker Storage."
   AMENITY_LOCKER_STORAGE
+  "Organization tag category for Alarm System."
   AMENITY_ALARM_SYSTEM
+  "Organization tag category for Restrooms Nearby."
   AMENITY_RESTROOMS_NEARBY
+  "Organization tag category for Shower Facilities."
   AMENITY_SHOWER_FACILITIES
+  "Organization tag category for End of Trip Facilities."
   AMENITY_END_OF_TRIP_FACILITIES
+  "Organization tag category for Bike Storage."
   AMENITY_BIKE_STORAGE
+  "Organization tag category for Loading Dock Access."
   AMENITY_LOADING_DOCK_ACCESS
+  "Organization tag category for Freight Elevator."
   AMENITY_FREIGHT_ELEVATOR
+  "Organization tag category for Mail Handling."
   AMENITY_MAIL_HANDLING
+  "Organization tag category for Package Receiving."
   AMENITY_PACKAGE_RECEIVING
+  "Organization tag category for Storage Room."
   AMENITY_STORAGE_ROOM
+  "Organization tag category for Waste Recycling Station."
   AMENITY_WASTE_RECYCLING_STATION
+  "Organization tag category for On Site Parking."
   AMENITY_ON_SITE_PARKING
+  "Organization tag category for Reserved Parking."
   AMENITY_RESERVED_PARKING
+  "Organization tag category for EV Charging."
   AMENITY_EV_CHARGING
+  "Organization tag category for Street Parking Nearby."
   AMENITY_STREET_PARKING_NEARBY
+  "Organization tag category for Public Transit Nearby."
   AMENITY_PUBLIC_TRANSIT_NEARBY
+  "Organization tag category for Taxi Rideshare Zone."
   AMENITY_TAXI_RIDESHARE_ZONE
+  "Organization tag category for Bicycle Friendly Access."
   AMENITY_BICYCLE_FRIENDLY_ACCESS
+  "Organization tag category for Gym Access."
   AMENITY_GYM_ACCESS
+  "Organization tag category for Wellness Room."
   AMENITY_WELLNESS_ROOM
+  "Organization tag category for Nap Pod Room."
   AMENITY_NAP_POD_ROOM
+  "Organization tag category for Outdoor Terrace."
   AMENITY_OUTDOOR_TERRACE
+  "Organization tag category for Garden Patio."
   AMENITY_GARDEN_PATIO
+  "Organization tag category for Game Lounge Area."
   AMENITY_GAME_LOUNGE_AREA
+  "Organization tag category for Standing Meeting Zone."
   AMENITY_STANDING_MEETING_ZONE
+  "Organization tag category for Meditation Room."
   AMENITY_MEDITATION_ROOM
+  "Organization tag category for Childcare Nearby."
   AMENITY_CHILDCARE_NEARBY
+  "Organization tag category for Family Room."
   AMENITY_FAMILY_ROOM
+  "Organization tag category for Lactation Room."
   AMENITY_LACTATION_ROOM
+  "Organization tag category for Pet Friendly."
   AMENITY_PET_FRIENDLY
+  "Organization tag category for Service Animal Ready."
   AMENITY_SERVICE_ANIMAL_READY
+  "Organization tag category for IT Support On Site."
   AMENITY_IT_SUPPORT_ON_SITE
+  "Organization tag category for Front Desk Support."
   AMENITY_FRONT_DESK_SUPPORT
+  "Organization tag category for Community Manager."
   AMENITY_COMMUNITY_MANAGER
+  "Organization tag category for Cleaning Service."
   AMENITY_CLEANING_SERVICE
+  "Organization tag category for After Hours Support."
   AMENITY_AFTER_HOURS_SUPPORT
+  "Organization tag category for Facilities Helpdesk."
   AMENITY_FACILITIES_HELPDESK
+  "Organization tag category for On Demand Setup."
   AMENITY_ON_DEMAND_SETUP
+  "Organization tag category for Hourly Bookable."
   AMENITY_HOURLY_BOOKABLE
+  "Organization tag category for Daily Pass."
   AMENITY_DAILY_PASS
+  "Organization tag category for Monthly Membership."
   AMENITY_MONTHLY_MEMBERSHIP
+  "Organization tag category for Minimum Booking Duration."
   AMENITY_MINIMUM_BOOKING_DURATION
+  "Organization tag category for Max Capacity."
   AMENITY_MAX_CAPACITY
+  "Organization tag category for Cancellation Flexibility."
   AMENITY_CANCELLATION_FLEXIBILITY
+  "Organization tag category for Refundable Booking."
   AMENITY_REFUNDABLE_BOOKING
+  "Organization tag category for Deposit Required."
   AMENITY_DEPOSIT_REQUIRED
+  "Organization tag category for Lead Time Requirement."
   AMENITY_LEAD_TIME_REQUIREMENT
+  "Organization tag category for Check In Required."
   AMENITY_CHECK_IN_REQUIRED
+  "Organization tag category for Host Approval Required."
   AMENITY_HOST_APPROVAL_REQUIRED
+  "Organization tag category for Desk Phone."
   AMENITY_DESK_PHONE
+  "Organization tag category for Keyboard Mouse Included."
   AMENITY_KEYBOARD_MOUSE_INCLUDED
+  "Organization tag category for Monitor Arm."
   AMENITY_MONITOR_ARM
+  "Organization tag category for Boardroom Layout."
   AMENITY_BOARDROOM_LAYOUT
+  "Organization tag category for Classroom Layout."
   AMENITY_CLASSROOM_LAYOUT
+  "Organization tag category for Hybrid Ready."
   AMENITY_HYBRID_READY
+  "Organization tag category for Recording Enabled."
   AMENITY_RECORDING_ENABLED
+  "Organization tag category for Stage."
   AMENITY_STAGE
+  "Organization tag category for PA System."
   AMENITY_PA_SYSTEM
+  "Organization tag category for Lighting Rig."
   AMENITY_LIGHTING_RIG
+  "Organization tag category for Movable Seating."
   AMENITY_MOVABLE_SEATING
+  "Organization tag category for Event Staff Support."
   AMENITY_EVENT_STAFF_SUPPORT
+  "Organization tag category for Sound Booth."
   AMENITY_SOUND_BOOTH
+  "Organization tag category for Green Screen."
   AMENITY_GREEN_SCREEN
+  "Organization tag category for Specialized Tools Equipment."
   AMENITY_SPECIALIZED_TOOLS_EQUIPMENT
+  "Organization tag category for Safety Compliance Kit."
   AMENITY_SAFETY_COMPLIANCE_KIT
 }
 
+"Fields that can be used to sort resources."
 enum ResourceOrderField {
+  "Sort resources by name."
   NAME
 }
 
+"Resource fields that can be updated."
 enum ResourcePatchField {
+  "Update the resource name."
   NAME
+  "Change whether the resource is inactive."
   INACTIVE
+  "Change whether bookings require approval."
   REQUIRE_BOOKING_APPROVAL
+  "Update the resource display color."
   COLOR
+  "Update the resource capacity."
   CAPACITY
+  "Update resource tags."
   TAGS
+  "Update the resource type."
   RESOURCE_TYPE
 }
 
+"Resource position collections that can be updated."
 enum ResourcePositionsPatchField {
+  "Replace resource positions on the floor plan."
   RESOURCE_POSITIONS
 }
 

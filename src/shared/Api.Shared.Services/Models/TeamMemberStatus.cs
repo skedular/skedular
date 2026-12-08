@@ -1,8 +1,14 @@
-﻿namespace Api.Shared.Services.Models;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Models;
+
+[GraphQLDescription("Lifecycle states for a team membership.")]
 public enum TeamMemberStatus
 {
+    [GraphQLDescription("The membership is active.")]
     Active,
+
+    [GraphQLDescription("The membership is inactive.")]
     Inactive,
 }
 
