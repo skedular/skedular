@@ -7,10 +7,13 @@ using Organization.Api.Services;
 namespace Organization.Api.GraphQL.Offering;
 
 [MutationType]
+[GraphQLDescription("Organization GraphQL mutation operations.")]
 public class RootMutation
 {
     [UseResolverScope]
+    [GraphQLDescription("Updates organization offering and returns the updated result with any validation errors.")]
     public async Task<UpdateOrganizationOfferingPayload> UpdateOrganizationOfferingAsync(
+        [GraphQLDescription("Input values for the updateOrganizationOffering operation.")]
         UpdateOrganizationOfferingInput input,
         [Service]
         IOrganizationOfferingService organizationOfferingService,
@@ -30,7 +33,9 @@ public class RootMutation
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Cancels organization offering and returns the updated result with any validation errors.")]
     public async Task<CancelOrganizationOfferingPayload> CancelOrganizationOfferingAsync(
+        [GraphQLDescription("Input values for the cancelOrganizationOffering operation.")]
         CancelOrganizationOfferingInput input,
         [Service]
         IOrganizationOfferingService organizationOfferingService,

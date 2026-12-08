@@ -1,21 +1,26 @@
-﻿namespace Api.Shared.Services.Models;
+﻿using HotChocolate;
+
+namespace Api.Shared.Services.Models;
 
 /// <summary>
 ///     Controls whether Skedular should route invoice creation and delivery through Xero for an organization.
 ///     Stripe still remains the card payment processor when card payments are used.
 ///     The database stores the string constants, while the application, GraphQL, and UI use this enum.
 /// </summary>
+[GraphQLDescription("Organization xero billing mode value and display label.")]
 public enum OrganizationXeroBillingMode
 {
     /// <summary>
     ///     Xero is connected but not used for invoicing. Skedular keeps using its local invoice flow.
     /// </summary>
+    [GraphQLDescription("Disabled.")]
     Disabled,
 
     /// <summary>
     ///     Xero owns invoicing for all supported invoiceable flows. This includes bank-transfer invoices
     ///     and invoices for card-paid flows, while Stripe still handles the card payment collection itself.
     /// </summary>
+    [GraphQLDescription("Enabled.")]
     Enabled,
 
     /// <summary>
@@ -23,6 +28,7 @@ public enum OrganizationXeroBillingMode
     ///     in-arrears bookings, the repeating schedule follows the organization's billing cycle. For other recurring
     ///     bookings, the repeating schedule follows the recurring membership term.
     /// </summary>
+    [GraphQLDescription("Repeating invoices.")]
     RepeatingInvoices,
 }
 

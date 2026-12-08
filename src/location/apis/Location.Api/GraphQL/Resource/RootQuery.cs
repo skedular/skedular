@@ -8,17 +8,21 @@ using Location.Api.Services;
 namespace Location.Api.GraphQL.Resource;
 
 [QueryType]
+[GraphQLDescription("Queries for locations, floor plans, resources, analytics, and location choices.")]
 public class RootQuery(IGraphQlMapper graphQlMapper)
 {
     [UseResolverScope]
-    public async Task<ResourceDetails?> ResourceAsync(string id, [Service] IResourceService resourceService, CancellationToken cancellationToken) =>
+    [GraphQLDescription("Returns the resource matching the supplied resource ID.")]
+    public async Task<ResourceDetails?> ResourceAsync([GraphQLDescription("Unique identifier of the record requested by this operation.")] string id,
+        [Service] IResourceService resourceService, CancellationToken cancellationToken) =>
         graphQlMapper.MapTo(await resourceService.GetByIdAsync(id, false, cancellationToken));
 
     [UseResolverScope]
     [Lookup]
     [Internal]
+    [GraphQLDescription("Resolves a resource entity by its global identifier for internal federated lookups.")]
     public async Task<ResourceDetails?> ResourceByIdAsync(
-        [ID]
+        [GraphQLDescription("Unique identifier of the record requested by this operation.")] [ID]
         string id,
         [Service]
         IResourceService resourceService,

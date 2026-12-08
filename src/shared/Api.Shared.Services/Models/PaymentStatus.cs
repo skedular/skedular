@@ -1,13 +1,29 @@
-﻿namespace Api.Shared.Services.Models;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Models;
+
+[GraphQLDescription("Values that describe payment in the Booking API.")]
 public enum PaymentStatus
 {
+    [GraphQLDescription("Indicates that the item is not set.")]
     NotSet,
+
+    [GraphQLDescription("Pending.")]
     Pending,
+
+    [GraphQLDescription("Indicates that the item is rejected.")]
     Rejected,
+
+    [GraphQLDescription("Confirmed.")]
     Confirmed,
+
+    [GraphQLDescription("Indicates that the item is expired.")]
     Expired,
+
+    [GraphQLDescription("Record never created.")]
     RecordNeverCreated,
+
+    [GraphQLDescription("Indicates that the item is no payment required.")]
     NoPaymentRequired,
 }
 

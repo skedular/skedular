@@ -16,32 +16,76 @@ using HotChocolate.Types;
 namespace Booking.Api.GraphQL.EntitlementPurchase;
 
 [GraphQLName("EntitlementPurchaseDetails")]
+[GraphQLDescription("Detailed information about entitlement purchase.")]
 public class EntitlementPurchaseDetails
 {
+    [GraphQLDescription("Stable identifier for this operation.")]
     public string Id { get; set; } = string.Empty;
+
+    [GraphQLDescription("Whether the entitlement purchase renews automatically.")]
     public bool AutoRenew { get; set; }
+
+    [GraphQLDescription("Payment state of the entitlement purchase.")]
     public string PaymentStatus { get; set; } = string.Empty;
+
+    [GraphQLDescription("Lifecycle state for the entitlement purchase.")]
     public string LifecycleState { get; set; } = string.Empty;
+
+    [GraphQLDescription("Payment method used for the entitlement purchase.")]
     public string PaymentMethod { get; set; } = string.Empty;
+
+    [GraphQLDescription("Payment expiry for the entitlement purchase.")]
     public DateTimeOffset PaymentExpiry { get; set; }
+
+    [GraphQLDescription("Service start at for the entitlement purchase.")]
     public DateTimeOffset ServiceStartAt { get; set; }
+
+    [GraphQLDescription("Monetary amount associated with the entitlement purchase.")]
     public decimal Amount { get; set; }
+
+    [GraphQLDescription("Currency used for the entitlement purchase amount.")]
     public string Currency { get; set; } = string.Empty;
+
+    [GraphQLDescription("Identifiers for the related pricing record.")]
     public string PricingId { get; set; } = string.Empty;
+
+    [GraphQLDescription("Number of credits recorded for the entitlement purchase.")]
     public int CreditQuantity { get; set; }
+
+    [GraphQLDescription("Validity days for the entitlement purchase.")]
     public int ValidityDays { get; set; }
+
+    [GraphQLDescription("Identifiers for the related customer record.")]
     public string CustomerId { get; set; } = string.Empty;
 
+
+    [GraphQLDescription("Identifiers for the related organization record.")]
     public string OrganizationId { get; set; } = string.Empty;
+
     public string ProductVersionId { get; set; } = string.Empty;
+
+    [GraphQLDescription("Identifiers for the related entitlement record.")]
     public string? EntitlementId { get; set; }
+
+    [GraphQLDescription("Checkout return url for the entitlement purchase.")]
     public string? CheckoutReturnUrl { get; set; }
+
+    [GraphQLDescription("Invoice number associated with the entitlement purchase.")]
     public string? InvoiceNumber { get; set; }
+
+    [GraphQLDescription("URL for the invoice associated with the entitlement purchase.")]
     public string? InvoiceUrl { get; set; }
+
+    [GraphQLDescription("Payment instructions for the entitlement purchase.")]
     public string? PaymentInstructions { get; set; }
+
+    [GraphQLDescription("Payment action for the entitlement purchase.")]
     public string? PaymentAction { get; set; }
+
+    [GraphQLDescription("Invoice email list for the entitlement purchase.")]
     public IReadOnlyList<string> InvoiceEmailList { get; set; } = [];
 
+    [GraphQLDescription("Returns automatic payment status for this EntitlementPurchase.")]
     [GraphQLName("automaticPaymentStatus")]
     public async Task<MarketplaceAutomaticPaymentStatusDetails?> GetAutomaticPaymentStatusAsync(
         [Service]
@@ -51,11 +95,16 @@ public class EntitlementPurchaseDetails
             ? MarketplaceAutomaticPaymentStatusDetails.From(status)
             : null;
 
+    [GraphQLDescription("Returns history for this EntitlementPurchase.")]
     [GraphQLName("history")]
     public async Task<Connection<MarketplacePurchaseHistoryEventEdge>> GetHistoryAsync(
+        [GraphQLDescription("Cursor after which to continue the purchase history.")]
         string? after,
+        [GraphQLDescription("Maximum number of results to return after the cursor.")]
         int? first,
+        [GraphQLDescription("Cursor before which to continue the purchase history.")]
         string? before,
+        [GraphQLDescription("Maximum number of results to return before the cursor.")]
         int? last,
         [Service]
         IMarketplacePurchaseHistoryService historyService,
@@ -95,6 +144,7 @@ public class EntitlementPurchaseDetails
         };
     }
 
+    [GraphQLDescription("Returns customer name for this EntitlementPurchase.")]
     public async Task<string?> CustomerNameAsync(
         [Service]
         ICachedCustomerService cachedCustomerService,
@@ -104,6 +154,7 @@ public class EntitlementPurchaseDetails
         return customer?.ToDisplayableName();
     }
 
+    [GraphQLDescription("Returns entitlement for this EntitlementPurchase.")]
     public async Task<EntitlementDetails?> EntitlementAsync(
         [Service]
         IEntitlementReadService entitlementReadService,
@@ -132,10 +183,15 @@ public class EntitlementPurchaseDetails
         return entitlement is null ? null : graphQlMapper.MapTo(entitlement);
     }
 
+    [GraphQLDescription("Returns linked bookings for this EntitlementPurchase.")]
     public async Task<Connection<BookingEdge>> LinkedBookingsAsync(
+        [GraphQLDescription("Cursor after which to continue the result set.")]
         string? after,
+        [GraphQLDescription("Maximum number of results to return after the cursor.")]
         int? first,
+        [GraphQLDescription("Cursor before which to continue the result set.")]
         string? before,
+        [GraphQLDescription("Maximum number of results to return before the cursor.")]
         int? last,
         [Service]
         IEntitlementReadService entitlementReadService,
@@ -206,5 +262,6 @@ public static partial class EntitlementPurchaseDetailsType
 {
     static partial void Configure(IObjectTypeDescriptor<EntitlementPurchaseDetails> descriptor) => descriptor.Ignore(item => item.ProductVersionId);
 
+    [GraphQLDescription("Returns product version for this EntitlementPurchase.")]
     public static ProductVersionDetails GetProductVersion([Parent] EntitlementPurchaseDetails item) => new(item.ProductVersionId);
 }

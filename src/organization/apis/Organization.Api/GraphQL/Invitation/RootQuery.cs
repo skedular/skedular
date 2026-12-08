@@ -12,8 +12,10 @@ using Organization.Shared.Services.Cache;
 namespace Organization.Api.GraphQL.Invitation;
 
 [QueryType]
+[GraphQLDescription("Organization GraphQL query operations.")]
 public class RootQuery(IGraphQlMapper graphQlMapper)
 {
+    [GraphQLDescription("Lists the available invitation status choices.")]
     public IEnumerable<OrganizationInvitationStatusDetails> OrganizationInvitationStatuses() =>
     [
         new()
@@ -44,6 +46,7 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
     ];
 
     [UseResolverScope]
+    [GraphQLDescription("Returns pending organization invitations count using the supplied identifiers and current caller access.")]
     public async Task<int> PendingOrganizationInvitationsCountAsync(
         [Service]
         ICachedCustomerService cachedCustomerService,
@@ -55,12 +58,19 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
             : 0;
 
     [UseResolverScope]
+    [GraphQLDescription("Returns records belonging to the current customer, subject to organization access.")]
     public async Task<Connection<OrganizationJoinInvitationEdge>> MyInvitationsToJoinOrganizationsAsync(
+        [GraphQLDescription("Pagination cursor after which to return results.")]
         string? after,
+        [GraphQLDescription("Maximum number of results to return after the cursor.")]
         int? first,
+        [GraphQLDescription("Pagination cursor before which to return results.")]
         string? before,
+        [GraphQLDescription("Maximum number of results to return before the cursor.")]
         int? last,
+        [GraphQLDescription("Filters to apply to the results.")]
         MyInvitationsToJoinOrganizationsWhereInput where,
+        [GraphQLDescription("Ordering rules for the results.")]
         IEnumerable<JoinOrganizationInvitationOrder>? orderBy,
         [Service]
         IInvitationService teamInvitationService,

@@ -8,10 +8,13 @@ using Location.Api.Services;
 namespace Location.Api.GraphQL.Resource;
 
 [MutationType]
+[GraphQLDescription("Operations that manage locations, floor plans, resources, addresses, and contact settings.")]
 public class RootMutation(IGraphQlMapper graphQlMapper)
 {
     [UseResolverScope]
+    [GraphQLDescription("Creates a resource at a location.")]
     public async Task<ResourcePayload> AddResourceAsync(
+        [GraphQLDescription("Input values for the addResource operation.")]
         AddResourceInput input,
         [Service]
         IResourceService resourceService,
@@ -23,7 +26,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
         };
 
     [UseResolverScope]
+    [GraphQLDescription("Updates the supplied resource fields.")]
     public async Task<ResourcePayload> UpdateResourceAsync(
+        [GraphQLDescription("Input values for the updateResource operation.")]
         UpdateResourceInput input,
         [Service]
         IResourceService resourceService,
@@ -38,7 +43,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
         };
 
     [UseResolverScope]
+    [GraphQLDescription("Deletes the specified resource.")]
     public async Task<ResourcePayload> DeleteResourceAsync(
+        [GraphQLDescription("Input values for the deleteResource operation.")]
         DeleteResourceInput input,
         [Service]
         IResourceService resourceService,
@@ -50,7 +57,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
         };
 
     [UseResolverScope]
+    [GraphQLDescription("Deletes multiple resources.")]
     public async Task<ResourcesPayload> DeleteResourcesAsync(
+        [GraphQLDescription("Input values for the deleteResources operation.")]
         DeleteResourcesInput input,
         [Service]
         IResourceService resourceService,
@@ -65,7 +74,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Marks the specified resources as active.")]
     public async Task<ResourcesPayload> ActivateResourcesAsync(
+        [GraphQLDescription("Input values for the activateResources operation.")]
         ActivateResourcesInput input,
         [Service]
         IResourceService resourceService,
@@ -80,7 +91,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Marks the specified resources as inactive.")]
     public async Task<ResourcesPayload> DeactivateResourcesAsync(
+        [GraphQLDescription("Input values for the deactivateResources operation.")]
         DeactivateResourcesInput input,
         [Service]
         IResourceService resourceService,
@@ -95,7 +108,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Updates the available hours for a resource at a location.")]
     public async Task<ResourcePayload> UpdateLocationResourceAvailableHoursAsync(
+        [GraphQLDescription("Input values for the updateLocationResourceAvailableHours operation.")]
         UpdateLocationResourceAvailableHoursInput input,
         [Service]
         IResourceAvailableHoursService resourceAvailableHoursService,
@@ -114,7 +129,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
         };
 
     [UseResolverScope]
+    [GraphQLDescription("Creates multiple resources at a location from the supplied resource data.")]
     public async Task<BulkAddResourcesPayload> BulkAddResourcesAsync(
+        [GraphQLDescription("Input values for the bulkAddResources operation.")]
         BulkAddResourcesInput input,
         [Service]
         IBulkAddResourcesService bulkAddResourcesService,

@@ -1,11 +1,14 @@
 ﻿using Api.Shared.Services.Models;
+using HotChocolate;
 using HotChocolate.Types;
 
 namespace Organization.Api.GraphQL.Member;
 
 [QueryType]
+[GraphQLDescription("Organization GraphQL query operations.")]
 public class RootQuery
 {
+    [GraphQLDescription("Lists the available organization member roles.")]
     public IEnumerable<OrganizationMemberRoleDetails> OrganizationMemberRoles() =>
     [
         new()
@@ -25,6 +28,7 @@ public class RootQuery
         },
     ];
 
+    [GraphQLDescription("Lists the available organization member statuses.")]
     public IEnumerable<OrganizationMemberStatusDetails> OrganizationMemberStatuses() =>
     [
         new()

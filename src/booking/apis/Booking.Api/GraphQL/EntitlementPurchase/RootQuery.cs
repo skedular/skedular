@@ -7,10 +7,13 @@ using HotChocolate.Types;
 namespace Booking.Api.GraphQL.EntitlementPurchase;
 
 [QueryType]
+[GraphQLDescription("Queries for bookings, refunds, entitlements, subscriptions, payments, and resource availability.")]
 public sealed class RootQuery
 {
     [UseResolverScope]
+    [GraphQLDescription("Returns entitlement purchase matching the supplied criteria.")]
     public async Task<EntitlementPurchaseDetails?> EntitlementPurchaseAsync(
+        [GraphQLDescription("Identifier used to scope or select the purchase record.")]
         string purchaseId,
         [Service]
         ICachedCustomerService cachedCustomerService,
@@ -26,6 +29,7 @@ public sealed class RootQuery
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Returns entitlement purchases matching the supplied criteria.")]
     public async Task<IReadOnlyList<EntitlementPurchaseDetails>> EntitlementPurchasesAsync(
         [Service]
         ICachedCustomerService cachedCustomerService,
@@ -41,7 +45,9 @@ public sealed class RootQuery
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Returns organization entitlement purchases matching the supplied criteria.")]
     public async Task<IReadOnlyList<EntitlementPurchaseDetails>> OrganizationEntitlementPurchasesAsync(
+        [GraphQLDescription("Identifier of the organization used to scope the request.")]
         string organizationId,
         [Service]
         ICachedCustomerService cachedCustomerService,

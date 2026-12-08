@@ -1,9 +1,17 @@
-﻿namespace Api.Shared.Services.Models;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Models;
+
+[GraphQLDescription("Organization type value and display label.")]
 public enum OrganizationType
 {
+    [GraphQLDescription("Private.")]
     Private,
+
+    [GraphQLDescription("Marketplace.")]
     Marketplace,
+
+    [GraphQLDescription("Host.")]
     Host,
 }
 

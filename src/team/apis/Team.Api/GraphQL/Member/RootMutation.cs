@@ -8,10 +8,13 @@ using Team.Api.Services;
 namespace Team.Api.GraphQL.Member;
 
 [MutationType]
+[GraphQLDescription("Operations that manage teams, team membership, and invitations.")]
 public class RootMutation(IGraphQlMapper graphQlMapper, ILogger<RootMutation> logger)
 {
+    [GraphQLDescription("Replaces the members associated with a team using the supplied patch fields.")]
     [UseResolverScope]
     public async Task<TeamPayload> UpdateTeamMembersAsync(
+        [GraphQLDescription("Team identifier, member changes, and fields to update.")]
         UpdateTeamMembersInput input,
         [Service]
         ITeamMemberService teamMemberService,
@@ -37,8 +40,10 @@ public class RootMutation(IGraphQlMapper graphQlMapper, ILogger<RootMutation> lo
         }
     }
 
+    [GraphQLDescription("Adds a customer as a member of a team.")]
     [UseResolverScope]
     public async Task<TeamMemberPayload> AddTeamMemberAsync(
+        [GraphQLDescription("Team and customer details for the membership to create.")]
         AddTeamMemberInput input,
         [Service]
         ITeamMemberService teamMemberService,
@@ -63,8 +68,10 @@ public class RootMutation(IGraphQlMapper graphQlMapper, ILogger<RootMutation> lo
         }
     }
 
+    [GraphQLDescription("Removes a member from a team.")]
     [UseResolverScope]
     public async Task<TeamMemberPayload> RemoveTeamMemberAsync(
+        [GraphQLDescription("Identifier of the team membership to remove.")]
         RemoveTeamMemberInput input,
         [Service]
         ITeamMemberService teamMemberService,
@@ -89,8 +96,10 @@ public class RootMutation(IGraphQlMapper graphQlMapper, ILogger<RootMutation> lo
         }
     }
 
+    [GraphQLDescription("Changes the role assigned to a team member.")]
     [UseResolverScope]
     public async Task<TeamMemberDetailsPayload> ChangeTeamMemberRoleAsync(
+        [GraphQLDescription("Membership identifier and the role to assign.")]
         ChangeTeamMemberRoleInput input,
         [Service]
         ITeamMemberService teamMemberService,
@@ -115,8 +124,10 @@ public class RootMutation(IGraphQlMapper graphQlMapper, ILogger<RootMutation> lo
         }
     }
 
+    [GraphQLDescription("Changes the status of the specified team memberships.")]
     [UseResolverScope]
     public async Task<TeamMembersDetailsPayload> ChangeTeamMembersStatusAsync(
+        [GraphQLDescription("Membership identifiers and the status to apply.")]
         ChangeTeamMembersStatusInput input,
         [Service]
         ITeamMemberService organizationMemberService,
@@ -144,8 +155,10 @@ public class RootMutation(IGraphQlMapper graphQlMapper, ILogger<RootMutation> lo
         }
     }
 
+    [GraphQLDescription("Removes multiple members from a team.")]
     [UseResolverScope]
     public async Task<TeamMembersDetailsPayload> RemoveTeamMembersAsync(
+        [GraphQLDescription("Team membership identifiers to remove.")]
         RemoveTeamMembersInput input,
         [Service]
         ITeamMemberService teamMemberService,

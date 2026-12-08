@@ -1,4 +1,5 @@
 ﻿using Enterprise.Shared.Pagination;
+using HotChocolate;
 
 namespace Organization.Shared.Models;
 
@@ -10,7 +11,9 @@ public record OrganizationStripeConnectAccountSearchCriteria(
 
 public record OrganizationStripeConnectAccountOrder(OrderDirection Direction, OrganizationStripeConnectAccountOrderField Field);
 
+[GraphQLDescription("Detailed information about organization stripe connect account order field.")]
 public enum OrganizationStripeConnectAccountOrderField
 {
+    [GraphQLDescription("Name.")]
     Name,
 }

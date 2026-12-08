@@ -9,13 +9,19 @@ using Location.Shared.Models;
 namespace Location.Api.GraphQL.Analytics;
 
 [QueryType]
+[GraphQLDescription("Queries for locations, floor plans, resources, analytics, and location choices.")]
 public class RootQuery(IGraphQlMapper graphQlMapper)
 {
     [UseResolverScope]
+    [GraphQLDescription("Returns analytics for locations matching the supplied organization and date filters.")]
     public async Task<IEnumerable<LocationAnalytics>> LocationsAnalyticsAsync(
+        [GraphQLDescription("Inclusive start of the requested time range.")]
         DateTimeOffset from,
+        [GraphQLDescription("Exclusive end of the requested time range.")]
         DateTimeOffset until,
+        [GraphQLDescription("Filters to apply to the results.")]
         LocationWhereInput? where,
+        [GraphQLDescription("Ordering rules for the results.")]
         IEnumerable<LocationOrderInput>? orderBy,
         [Service]
         ILocationAnalyticsService locationAnalyticsService,

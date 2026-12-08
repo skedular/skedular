@@ -8,10 +8,13 @@ using HotChocolate.Types;
 namespace Booking.Api.GraphQL.Entitlement;
 
 [MutationType]
+[GraphQLDescription("Operations that manage bookings, refunds, entitlements, subscriptions, and payment state.")]
 public sealed class RootMutation
 {
     [UseResolverScope]
+    [GraphQLDescription("Cancels entitlement.")]
     public async Task<CancelEntitlementPayload> CancelEntitlementAsync(
+        [GraphQLDescription("Input values for this operation.")]
         CancelEntitlementInput input,
         [Service]
         IEntitlementReadService entitlementReadService,

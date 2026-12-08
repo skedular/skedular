@@ -5,21 +5,49 @@ using Organization.Shared.Models;
 namespace Organization.Api.Models;
 
 [GraphQLName("OrganizationPatchField")]
+[GraphQLDescription("Detailed information about organization patch field.")]
 public enum OrganizationPatchField
 {
+    [GraphQLDescription("Name.")]
     Name,
+
+    [GraphQLDescription("Custom domain.")]
     CustomDomain,
+
+    [GraphQLDescription("Website.")]
     Website,
+
+    [GraphQLDescription("Logo url.")]
     LogoUrl,
+
+    [GraphQLDescription("Customer facing terms and conditions url.")]
     CustomerFacingTermsAndConditionsUrl,
+
+    [GraphQLDescription("Billing cycle.")]
     BillingCycle,
+
+    [GraphQLDescription("Invoice due in days.")]
     InvoiceDueInDays,
+
+    [GraphQLDescription("Contact email.")]
     ContactEmail,
+
+    [GraphQLDescription("Contact phone.")]
     ContactPhone,
+
+    [GraphQLDescription("Refund notification emails.")]
     RefundNotificationEmails,
+
+    [GraphQLDescription("Industry sub categories.")]
     IndustrySubCategories,
+
+    [GraphQLDescription("Feature images.")]
     FeatureImages,
+
+    [GraphQLDescription("Marketplace listing metadata.")]
     MarketplaceListingMetadata,
+
+    [GraphQLDescription("Physical address.")]
     PhysicalAddress,
 }
 

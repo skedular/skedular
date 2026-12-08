@@ -1,8 +1,14 @@
-﻿namespace Api.Shared.Services.Models;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Models;
+
+[GraphQLDescription("Categories of locations supported by the platform.")]
 public enum LocationType
 {
+    [GraphQLDescription("A private location managed for an organization.")]
     Private,
+
+    [GraphQLDescription("A location listed for Marketplace discovery.")]
     Marketplace,
 }
 

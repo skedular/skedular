@@ -1,8 +1,14 @@
-﻿namespace Api.Shared.Services.Models;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Models;
+
+[GraphQLDescription("Categories of Marketplace products.")]
 public enum ProductType
 {
+    [GraphQLDescription("A product that books the required matching resources.")]
     Resource,
+
+    [GraphQLDescription("A product that books all matching resources for an event.")]
     Event,
 }
 

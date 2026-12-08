@@ -1,8 +1,14 @@
-﻿namespace Api.Shared.Services.Models;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Models;
+
+[GraphQLDescription("Currency codes accepted for product pricing.")]
 public enum Currency
 {
+    [GraphQLDescription("New Zealand dollar.")]
     Nzd = 0,
+
+    [GraphQLDescription("United States dollar.")]
     Usd = 1,
 }
 

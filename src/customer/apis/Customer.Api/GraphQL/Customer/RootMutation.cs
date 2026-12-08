@@ -8,10 +8,13 @@ using HotChocolate.Types;
 namespace Customer.Api.GraphQL.Customer;
 
 [MutationType]
+[GraphQLDescription("Customer profile updates and API key management.")]
 public class RootMutation(IGraphQlMapper graphQlMapper)
 {
+    [GraphQLDescription("Creates an API key for the signed-in customer. Requires bearer authentication; the credential is returned only once.")]
     [UseResolverScope]
     public async Task<CreateMyApiKeyPayload> CreateMyApiKeyAsync(
+        [GraphQLDescription("The label and optional expiration for the new key.")]
         CreateMyApiKeyInput input,
         [Service]
         ICustomerApiKeyService apiKeyService,
@@ -34,8 +37,10 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
         };
     }
 
+    [GraphQLDescription("Revokes an API key owned by the signed-in customer. Requires bearer authentication.")]
     [UseResolverScope]
     public async Task<RevokeMyApiKeyPayload> RevokeMyApiKeyAsync(
+        [GraphQLDescription("The key identifier to revoke.")]
         RevokeMyApiKeyInput input,
         [Service]
         ICustomerApiKeyService apiKeyService,
@@ -50,7 +55,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Updates the signed-in customer's profile fields selected in fieldsToUpdate.")]
     public async Task<CustomerPayload> UpdateMyCustomerDetailsAsync(
+        [GraphQLDescription("The selected profile fields and their replacement values.")]
         UpdateMyCustomerDetailsInput input,
         [Service]
         ICustomerDetailsService customerDetailsService,
@@ -65,7 +72,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Updates a customer profile when the caller has permission to manage that customer.")]
     public async Task<CustomerPayload> UpdateCustomerDetailsAsync(
+        [GraphQLDescription("The customer identifier and selected profile fields with their replacement values.")]
         UpdateCustomerDetailsInput input,
         [Service]
         ICustomerDetailsService customerDetailsService,

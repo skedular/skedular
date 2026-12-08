@@ -3,619 +3,1144 @@ schema {
   mutation: Mutation
 }
 
+"Customer readiness and service metadata queries."
 type Query {
+  "Lists the visibility choices customers can select for personal information in their profile."
   personalInformationVisibilityTypes: [PersonalInformationVisibilityDetails!]!
+  "Returns the profile of the signed-in customer, including preferences and available payment methods."
   me: CustomerDetails! @cost(weight: "10")
-  customer(id: String!): CustomerDetails @cost(weight: "10")
-  customerById(id: ID!): CustomerDetails @lookup @internal @cost(weight: "10")
+  "Returns a customer profile by its identifier when the caller is authorized to view it."
+  customer("The stable identifier of the customer to retrieve." id: String!): CustomerDetails
+    @cost(weight: "10")
+  "Resolves a customer entity by its stable identifier for federated schema execution."
+  customerById(
+    "The stable identifier used to resolve the federated customer entity."
+    id: ID!
+  ): CustomerDetails @lookup @internal @cost(weight: "10")
+  "Lists API key metadata for the signed-in customer without exposing key secrets."
   myApiKeys: [CustomerApiKey!]! @cost(weight: "10")
+  "Returns the deployed Customer API version as major, minor, build, and revision components."
   customerVersion: Version!
+  "Indicates whether the signed-in customer's required cross-domain profile data is synchronized and available."
   customerReadinessSynced: Boolean! @cost(weight: "10")
+  "Returns a paginated list of customers who prefer the specified location, with optional name filtering and ordering."
   customersByPreferredLocation(
+    "Cursor after which to return results."
     after: String
+    "Maximum number of results to return after the cursor."
     first: Int
+    "Cursor before which to return results."
     before: String
+    "Maximum number of results to return before the cursor."
     last: Int
+    "Location identifier and optional customer-name filter."
     where: CustomersByPreferredLocationWhereInput!
+    "Optional fields and directions used to order the matching customers."
     orderBy: [CustomerOrderInput!]
   ): ConnectionOfCustomerEdge! @cost(weight: "10")
 }
 
+"Customer profile updates and API key management."
 type Mutation {
-  addMyBillingDetails(input: AddMyBillingDetailsInput!): CustomerPayload!
+  "Adds billing contact and address details for the signed-in customer."
+  addMyBillingDetails(
+    "The billing contact and address details to add."
+    input: AddMyBillingDetailsInput!
+  ): CustomerPayload! @cost(weight: "10")
+  "Updates billing contact and address details for the signed-in customer. Only fields named in fieldsToUpdate are changed."
+  updateMyBillingDetails(
+    "The billing fields selected for update and their new values."
+    input: UpdateMyBillingDetailsInput!
+  ): CustomerPayload! @cost(weight: "10")
+  "Creates an API key for the signed-in customer. Requires bearer authentication; the credential is returned only once."
+  createMyApiKey(
+    "The label and optional expiration for the new key."
+    input: CreateMyApiKeyInput!
+  ): CreateMyApiKeyPayload! @cost(weight: "10")
+  "Revokes an API key owned by the signed-in customer. Requires bearer authentication."
+  revokeMyApiKey("The key identifier to revoke." input: RevokeMyApiKeyInput!): RevokeMyApiKeyPayload!
     @cost(weight: "10")
-  updateMyBillingDetails(input: UpdateMyBillingDetailsInput!): CustomerPayload!
-    @cost(weight: "10")
-  createMyApiKey(input: CreateMyApiKeyInput!): CreateMyApiKeyPayload!
-    @cost(weight: "10")
-  revokeMyApiKey(input: RevokeMyApiKeyInput!): RevokeMyApiKeyPayload!
-    @cost(weight: "10")
-  updateMyCustomerDetails(input: UpdateMyCustomerDetailsInput!): CustomerPayload!
-    @cost(weight: "10")
-  updateCustomerDetails(input: UpdateCustomerDetailsInput!): CustomerPayload!
-    @cost(weight: "10")
-  submitCustomerFeedback(input: SubmitCustomerFeedbackInput!): SubmitCustomerFeedbackPayload!
-    @cost(weight: "10")
-  addCustomerPaymentMethodIntent(input: AddCustomerPaymentMethodIntentInput!): AddCustomerPaymentMethodIntentPayload!
-    @cost(weight: "10")
-  removeCustomerPaymentMethod(input: RemoveCustomerPaymentMethodInput!): RemoveCustomerPaymentMethodPayload!
-    @cost(weight: "10")
-  completeOnboarding(input: CompleteOrganizationOnboardingInput!): CustomerPayload!
-    @cost(weight: "10")
-  addCustomerPreferredLocation(input: AddCustomerPreferredLocationInput!): CustomerPayload!
-    @cost(weight: "10")
-  removeCustomerPreferredLocation(input: RemoveCustomerPreferredLocationInput!): CustomerPayload!
-    @cost(weight: "10")
-  setCustomerDefaultOrganization(input: SetCustomerDefaultOrganizationInput!): CustomerPayload!
-    @cost(weight: "10")
+  "Updates the signed-in customer's profile fields selected in fieldsToUpdate."
+  updateMyCustomerDetails(
+    "The selected profile fields and their replacement values."
+    input: UpdateMyCustomerDetailsInput!
+  ): CustomerPayload! @cost(weight: "10")
+  "Updates a customer profile when the caller has permission to manage that customer."
+  updateCustomerDetails(
+    "The customer identifier and selected profile fields with their replacement values."
+    input: UpdateCustomerDetailsInput!
+  ): CustomerPayload! @cost(weight: "10")
+  "Submits feedback from the signed-in customer with the selected channel and feedback content."
+  submitCustomerFeedback(
+    "The feedback message and channel to submit."
+    input: SubmitCustomerFeedbackInput!
+  ): SubmitCustomerFeedbackPayload! @cost(weight: "10")
+  "Creates a payment-method setup intent for the signed-in customer. The returned client secret is used by the payment provider's client SDK to collect card details."
+  addCustomerPaymentMethodIntent(
+    "Client mutation metadata for creating the payment-method setup intent."
+    input: AddCustomerPaymentMethodIntentInput!
+  ): AddCustomerPaymentMethodIntentPayload! @cost(weight: "10")
+  "Removes a saved payment method belonging to the signed-in customer."
+  removeCustomerPaymentMethod(
+    "The saved payment method to remove."
+    input: RemoveCustomerPaymentMethodInput!
+  ): RemoveCustomerPaymentMethodPayload! @cost(weight: "10")
+  "Marks organization onboarding as complete for the signed-in customer."
+  completeOnboarding(
+    "Client mutation metadata for marking organization onboarding complete."
+    input: CompleteOrganizationOnboardingInput!
+  ): CustomerPayload! @cost(weight: "10")
+  "Adds a location to the signed-in customer's preferred locations."
+  addCustomerPreferredLocation(
+    "The location to add to the customer’s preferred locations."
+    input: AddCustomerPreferredLocationInput!
+  ): CustomerPayload! @cost(weight: "10")
+  "Removes a location from the signed-in customer's preferred locations."
+  removeCustomerPreferredLocation(
+    "The location to remove from the customer’s preferred locations."
+    input: RemoveCustomerPreferredLocationInput!
+  ): CustomerPayload! @cost(weight: "10")
+  "Sets the signed-in customer's default organization using an organization ID or custom domain."
+  setCustomerDefaultOrganization(
+    "The organization to set as the customer’s default."
+    input: SetCustomerDefaultOrganizationInput!
+  ): CustomerPayload! @cost(weight: "10")
+  "Clears the signed-in customer's default organization."
   clearCustomerDefaultOrganization(
+    "Client mutation metadata for clearing the customer’s default organization."
     input: ClearCustomerDefaultOrganizationInput!
   ): CustomerPayload! @cost(weight: "10")
+  "Adds an organization tag to the signed-in customer's preferred tags."
   addCustomerPreferredOrganizationTag(
+    "The organization tag to add to the customer’s preferred tags."
     input: AddCustomerPreferredOrganizationTagInput!
   ): CustomerPayload! @cost(weight: "10")
+  "Removes an organization tag from the signed-in customer's preferred tags."
   removeCustomerPreferredOrganizationTag(
+    "The organization tag to remove from the customer’s preferred tags."
     input: RemoveCustomerPreferredOrganizationTagInput!
   ): CustomerPayload! @cost(weight: "10")
-  addCustomerPreferredResource(input: AddCustomerPreferredResourceInput!): CustomerPayload!
-    @cost(weight: "10")
-  removeCustomerPreferredResource(input: RemoveCustomerPreferredResourceInput!): CustomerPayload!
-    @cost(weight: "10")
-  addCustomerFavouriteLocation(input: AddCustomerFavouriteLocationInput!): CustomerPayload!
-    @cost(weight: "10")
-  removeCustomerFavouriteLocation(input: RemoveCustomerFavouriteLocationInput!): CustomerPayload!
-    @cost(weight: "10")
+  "Adds a resource to the signed-in customer's preferred resources."
+  addCustomerPreferredResource(
+    "The resource to add to the customer’s preferred resources."
+    input: AddCustomerPreferredResourceInput!
+  ): CustomerPayload! @cost(weight: "10")
+  "Removes a resource from the signed-in customer's preferred resources."
+  removeCustomerPreferredResource(
+    "The resource to remove from the customer’s preferred resources."
+    input: RemoveCustomerPreferredResourceInput!
+  ): CustomerPayload! @cost(weight: "10")
+  "Adds a location to the signed-in customer's favorite locations."
+  addCustomerFavouriteLocation(
+    "The location to mark as a favorite for the customer."
+    input: AddCustomerFavouriteLocationInput!
+  ): CustomerPayload! @cost(weight: "10")
+  "Removes a location from the signed-in customer's favorite locations."
+  removeCustomerFavouriteLocation(
+    "The location to remove from the customer’s favorites."
+    input: RemoveCustomerFavouriteLocationInput!
+  ): CustomerPayload! @cost(weight: "10")
 }
 
+"The published payment-provider configuration needed to set up a saved payment method."
 type AddCustomerPaymentMethodIntentPayload {
+  "The client-provided identifier returned with the mutation, if supplied."
   clientMutationId: String
+  "Public payment-provider configuration used by the client SDK."
   publishedKeys: String!
+  "The one-time setup intent secret used by the payment-provider client SDK to collect card details."
   clientSecret: String!
 }
 
+"A paginated result containing edges, page cursors, and the total matching item count."
 type ConnectionOfCustomerEdge {
+  "Cursor information indicating whether more results are available."
   pageInfo: PageInfo!
+  "The items in this page, each paired with its cursor."
   edges: [CustomerEdge!]!
+  "The total number of matching items across all pages."
   totalCount: Int!
 }
 
+"The created API key and its one-time secret."
 type CreateMyApiKeyPayload {
+  "Metadata for the created key."
   key: CustomerApiKey!
+  "The credential to send as Authorization: ApiKey <secret>. It is shown only once and must be stored securely."
   secret: String!
+  "The client-provided mutation identifier, if supplied."
   clientMutationId: String
 }
 
+"Metadata for a customer-owned API key. The secret is only returned when the key is created."
 type CustomerApiKey {
+  "The identifier used to manage and revoke this key."
   id: String!
+  "The customer-provided label for identifying this key."
   label: String!
+  "When the key was created."
   createdAt: DateTime!
+  "When the key expires, or null if it has no expiration."
   expiresAt: DateTime
+  "When the key was revoked, or null if it has not been revoked."
   revokedAt: DateTime
 }
 
+"Billing contact and address information associated with a customer."
 type CustomerBillingDetails {
+  "The company name used for billing, when provided."
   companyName: String
+  "The billing contact email address."
   email: String!
+  "The OpenStreetMap object type for the selected billing address."
   osmType: String
+  "The OpenStreetMap identifier for the selected billing address."
   osmId: String
+  "The place-provider identifier for the selected billing address."
   placeId: String
+  "The longitude coordinate of the billing address."
   longitude: Float
+  "The latitude coordinate of the billing address."
   latitude: Float
+  "The billing address formatted as a single line."
   formattedAddress: String
+  "The billing address formatted across multiple lines."
   multilinesFormattedAddress: String
+  "The first line of the billing street address."
   addressLine1: String!
+  "The second line of the billing street address, if needed."
   addressLine2: String
+  "The billing address suburb or district."
   suburb: String
+  "The city for the billing address."
   city: String
+  "The state, province, or region for the billing address."
   province: String
+  "The postal or ZIP code for the billing address."
   zipcode: String!
+  "The country name for the billing address."
   country: String!
+  "The country code for the billing address, when available."
   countryCode: String
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"A customer's profile, organization preferences, contact details, and payment methods."
 type CustomerDetails @key(fields: "id") {
+  "The customer's default organization, if one has been selected."
   organization: OrganizationDetails
+  "Locations the customer has selected as preferred."
   preferredLocations: [LocationDetails!]!
+  "Resources the customer has selected as preferred."
   preferredResources: [ResourceDetails!]!
+  "Locations the customer has marked as favorites."
   favouriteLocations: [LocationDetails!]!
+  "Whether the customer has a saved payment method attached."
   hasAttachedPaymentMethod: Boolean! @cost(weight: "10")
+  "Saved payment methods available to the customer."
   paymentMethods: [CustomerPaymentMethod!]! @cost(weight: "10")
+  "Billing contact and address details for the customer."
   billingDetails: CustomerBillingDetails @cost(weight: "10")
+  "When the customer profile was created."
   createdAt: DateTime!
+  "The customer's primary email address, if available."
   email: String
+  "Email addresses associated with the customer's identity providers."
   emails: [String!]!
+  "Identity-provider accounts linked to the customer."
   identities: [CustomerIdentity!]!
+  "The customer's professional designation, if provided."
   designation: String
+  "The customer's preferred title, if provided."
   title: String
+  "The customer's display name."
   name: String
+  "The customer's given name."
   givenName: String
+  "The customer's middle name, if provided."
   middleName: String
+  "The customer's family name."
   familyName: String
+  "The URL of the customer's profile photo."
   photoUrl: String
+  "The profile photo URL sized to 24 pixels."
   photoUrl24: String
+  "The profile photo URL sized to 32 pixels."
   photoUrl32: String
+  "The profile photo URL sized to 48 pixels."
   photoUrl48: String
+  "The profile photo URL sized to 72 pixels."
   photoUrl72: String
+  "The profile photo URL sized to 192 pixels."
   photoUrl192: String
+  "The profile photo URL sized to 512 pixels."
   photoUrl512: String
+  "The customer's preferred time zone."
   timezone: String
+  "The customer's preferred language and regional format."
   locale: String
+  "The customer's phone number, if provided."
   phoneNumber: String
+  "Whether the customer is a guest or a registered user."
   type: CustomerType!
+  "Whether the customer has completed the required onboarding steps."
   isOnboardingDone: Boolean!
+  "Organization zones the customer has selected as preferred."
   preferredZones: [OrganizationTagDetails!]!
+  "Custom organization tags the customer has selected as preferred."
   preferredCustomTags: [OrganizationTagDetails!]!
+  "The customer's selected visibility for personal information."
   personalInformationVisibility: PersonalInformationVisibilityDetails!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"A customer record paired with its pagination cursor."
 type CustomerEdge {
   node: CustomerDetails!
   cursor: String!
 }
 
+"An identity-provider account linked to a customer."
 type CustomerIdentity {
+  "The email address associated with this identity-provider account."
   email: String
+  "Whether the identity provider has verified the email address."
   verified: Boolean!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"The updated customer record and optional client mutation identifier."
 type CustomerPayload {
+  "The client-provided identifier returned with the mutation, if supplied."
   clientMutationId: String
+  "The customer profile after the requested update."
   customer: CustomerDetails!
 }
 
+"Non-sensitive card details for a saved customer payment method."
 type CustomerPaymentMethod {
+  "The card network or brand, when available."
   cardBrand: String
+  "The country where the card was issued."
   cardCountry: String
+  "The payment provider's display description of the card."
   cardDescription: String
+  "The card expiration month, from 1 through 12."
   cardExpiryMonth: Int
+  "The card expiration year."
   cardExpiryYear: Int
+  "A payment-provider fingerprint used to identify the card without exposing its number."
   cardFingerprint: String
+  "The card funding type, such as credit, debit, or prepaid."
   cardFunding: String
+  "The issuing bank or financial institution, when available."
   cardIssuer: String
+  "The last four digits of the card number."
   cardLastFourDigit: String
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"A location referenced by its stable identifier."
 type LocationDetails @key(fields: "id") {
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"An organization referenced by its stable identifier and custom domain."
 type OrganizationDetails @key(fields: "id") @shareable {
+  "The organization's custom domain, when configured."
   customDomain: String
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"A customer preference tag with its display name, category, and color."
 type OrganizationTagDetails @key(fields: "id") @shareable {
+  "The display name of the organization tag."
   name: String!
+  "The category that identifies the kind of organization tag."
   type: OrganizationTagType
+  "The tag's display color, when one is configured."
   color: String
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Cursor metadata for navigating a paginated result set."
 type PageInfo @shareable {
+  "Whether another page exists after the current page."
   hasNextPage: Boolean!
+  "Whether a page exists before the current page."
   hasPreviousPage: Boolean!
+  "Cursor of the first item in the current page, when present."
   startCursor: String
+  "Cursor of the last item in the current page, when present."
   endCursor: String
 }
 
+"A personal-information visibility option and its display name."
 type PersonalInformationVisibilityDetails {
+  "The visibility choice identifier."
   type: PersonalInformationVisibility!
+  "The display label for this visibility choice."
   name: String!
 }
 
+"The result of removing a saved payment method."
 type RemoveCustomerPaymentMethodPayload {
+  "The client-provided identifier returned with this mutation, if supplied."
   clientMutationId: String
 }
 
+"A resource referenced by its stable identifier."
 type ResourceDetails @key(fields: "id") {
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"The revoked API key metadata."
 type RevokeMyApiKeyPayload {
+  "Metadata for the revoked key."
   key: CustomerApiKey!
+  "The client-provided mutation identifier, if supplied."
   clientMutationId: String
 }
 
+"The identifier and client mutation metadata for submitted feedback."
 type SubmitCustomerFeedbackPayload {
+  "The identifier assigned to the submitted feedback."
   id: ID!
+  "The client-provided identifier returned with this mutation, if supplied."
   clientMutationId: String
 }
 
+"The deployed service version, split into numeric components."
 type Version @shareable {
+  "The major version component."
   major: Int!
+  "The minor version component."
   minor: Int!
+  "The build version component."
   build: Int!
+  "The revision version component."
   revision: Int!
 }
 
+"The location to mark as a favorite for the signed-in customer."
 input AddCustomerFavouriteLocationInput {
+  "The client-provided identifier echoed in the mutation payload, if supplied."
   clientMutationId: String
+  "The identifier of the location to add, remove, or search for."
   locationId: String!
 }
 
+"Client mutation metadata for creating a payment-method setup intent."
 input AddCustomerPaymentMethodIntentInput {
+  "The client-provided identifier echoed in the mutation payload, if supplied."
   clientMutationId: String
 }
 
+"The location to add to the signed-in customer’s preferred locations."
 input AddCustomerPreferredLocationInput {
+  "The client-provided identifier echoed in the mutation payload, if supplied."
   clientMutationId: String
+  "The identifier of the location to add, remove, or search for."
   locationId: String!
 }
 
+"The organization tag to add to the signed-in customer’s preferred tags."
 input AddCustomerPreferredOrganizationTagInput {
+  "The client-provided identifier echoed in the mutation payload, if supplied."
   clientMutationId: String
+  "The identifier of the organization tag to add or remove."
   organizationTagId: String!
 }
 
+"The resource to add to the signed-in customer’s preferred resources."
 input AddCustomerPreferredResourceInput {
+  "The client-provided identifier echoed in the mutation payload, if supplied."
   clientMutationId: String
+  "The identifier of the resource to add or remove."
   resourceId: String!
 }
 
+"Billing contact and address details to add to the signed-in customer’s profile."
 input AddMyBillingDetailsInput {
+  "The client-provided identifier echoed in the mutation payload, if supplied."
   clientMutationId: String
+  "Optional identifier for the billing record."
   id: String
+  "The company name to use for billing."
   companyName: String
+  "The billing contact email address."
   email: String!
+  "The OpenStreetMap object type for the selected address."
   osmType: String
+  "The OpenStreetMap object identifier for the selected address."
   osmId: String
+  "The place-provider identifier for the selected address."
   placeId: String
+  "The longitude coordinate of the address."
   longitude: Float
+  "The latitude coordinate of the address."
   latitude: Float
+  "The address formatted as a single line."
   formattedAddress: String
+  "The first line of the street address."
   addressLine1: String!
+  "The second line of the street address, if needed."
   addressLine2: String
+  "The suburb or district of the address."
   suburb: String
+  "The city of the address."
   city: String
+  "The state, province, or region of the address."
   province: String
+  "The postal or ZIP code of the address."
   zipcode: String!
+  "The country name of the address."
   country: String!
+  "The country code of the address, when available."
   countryCode: String
 }
 
+"Client mutation metadata for clearing the signed-in customer’s default organization."
 input ClearCustomerDefaultOrganizationInput {
+  "The client-provided identifier echoed in the mutation payload, if supplied."
   clientMutationId: String
 }
 
+"Client mutation metadata for completing organization onboarding."
 input CompleteOrganizationOnboardingInput {
+  "The client-provided identifier echoed in the mutation payload, if supplied."
   clientMutationId: String
 }
 
+"The label and optional expiration for a new customer API key."
 input CreateMyApiKeyInput {
+  "A label used to identify the key."
   label: String!
+  "An optional future expiration time. Omit it for a key without an expiration."
   expiresAt: DateTime
+  "An optional client-provided identifier returned in the mutation payload."
   clientMutationId: String
 }
 
+"A customer field and direction to use when ordering search results."
 input CustomerOrderInput {
+  "The sort direction for the selected customer field."
   direction: OrderDirection!
+  "The customer field to use for sorting."
   field: CustomerOrderField!
 }
 
+"Required location and optional name criteria for searching customers by preferred location."
 input CustomersByPreferredLocationWhereInput {
+  "The identifier of the preferred location to match."
   locationId: String!
+  "Optional text that must appear in the customer name."
   nameContains: String
 }
 
+"The location to remove from the signed-in customer’s favorites."
 input RemoveCustomerFavouriteLocationInput {
+  "The client-provided identifier echoed in the mutation payload, if supplied."
   clientMutationId: String
+  "The identifier of the location to add, remove, or search for."
   locationId: String!
 }
 
+"The saved payment-method identifier to remove."
 input RemoveCustomerPaymentMethodInput {
+  "The client-provided identifier echoed in the mutation payload, if supplied."
   clientMutationId: String
+  "The identifier of the customer, billing record, payment method, or key targeted by this input."
   id: String!
 }
 
+"The location to remove from the signed-in customer’s preferred locations."
 input RemoveCustomerPreferredLocationInput {
+  "The client-provided identifier echoed in the mutation payload, if supplied."
   clientMutationId: String
+  "The identifier of the location to add, remove, or search for."
   locationId: String!
 }
 
+"The organization tag to remove from the signed-in customer’s preferred tags."
 input RemoveCustomerPreferredOrganizationTagInput {
+  "The client-provided identifier echoed in the mutation payload, if supplied."
   clientMutationId: String
+  "The identifier of the organization tag to add or remove."
   organizationTagId: String!
 }
 
+"The resource to remove from the signed-in customer’s preferred resources."
 input RemoveCustomerPreferredResourceInput {
+  "The client-provided identifier echoed in the mutation payload, if supplied."
   clientMutationId: String
+  "The identifier of the resource to add or remove."
   resourceId: String!
 }
 
+"Identifies a customer API key to revoke."
 input RevokeMyApiKeyInput {
+  "The identifier of the key to revoke."
   id: String!
+  "An optional client-provided identifier returned in the mutation payload."
   clientMutationId: String
 }
 
+"The organization identifier or custom domain to set as the signed-in customer’s default."
 input SetCustomerDefaultOrganizationInput {
+  "The client-provided identifier echoed in the mutation payload, if supplied."
   clientMutationId: String
+  "The identifier of the organization to set as the default."
   organizationId: String
+  "The custom domain of the organization to set as the default."
   organizationCustomDomain: String
 }
 
+"Feedback channel and message submitted by the signed-in customer."
 input SubmitCustomerFeedbackInput {
+  "The client-provided identifier echoed in the mutation payload, if supplied."
   clientMutationId: String
+  "The identifier of the customer, billing record, payment method, or key targeted by this input."
   id: String
+  "The feedback message to submit."
   feedbackContent: String!
+  "The channel through which the feedback is being submitted."
   channel: FeedbackChannelType!
 }
 
+"The customer identifier and profile fields selected for update."
 input UpdateCustomerDetailsInput {
+  "The client-provided identifier echoed in the mutation payload, if supplied."
   clientMutationId: String
+  "The identifier of the customer to update."
   id: String!
+  "The profile or billing fields that should be changed."
   fieldsToUpdate: [CustomerDetailsPatchField!]!
+  "The replacement time zone for the customer."
   timezone: String
+  "The replacement professional designation for the customer."
   designation: String
+  "The replacement title for the customer."
   title: String
+  "The replacement display name for the customer."
   name: String
+  "The replacement given name for the customer."
   givenName: String
+  "The replacement middle name for the customer."
   middleName: String
+  "The replacement family name for the customer."
   familyName: String
+  "The replacement phone number for the customer."
   phoneNumber: String
+  "The replacement visibility choice for personal information."
   personalInformationVisibility: PersonalInformationVisibility!
 }
 
+"The billing fields selected for update and their replacement values."
 input UpdateMyBillingDetailsInput {
+  "The client-provided identifier echoed in the mutation payload, if supplied."
   clientMutationId: String
+  "The identifier of the billing record to update."
   id: String!
+  "The profile or billing fields that should be changed."
   fieldsToUpdate: [CustomerBillingDetailsPatchField!]!
+  "The company name to use for billing."
   companyName: String
+  "The billing contact email address."
   email: String!
+  "The OpenStreetMap object type for the selected address."
   osmType: String
+  "The OpenStreetMap object identifier for the selected address."
   osmId: String
+  "The place-provider identifier for the selected address."
   placeId: String
+  "The longitude coordinate of the address."
   longitude: Float
+  "The latitude coordinate of the address."
   latitude: Float
+  "The address formatted as a single line."
   formattedAddress: String
+  "The first line of the street address."
   addressLine1: String!
+  "The second line of the street address, if needed."
   addressLine2: String
+  "The suburb or district of the address."
   suburb: String
+  "The city of the address."
   city: String
+  "The state, province, or region of the address."
   province: String
+  "The postal or ZIP code of the address."
   zipcode: String!
+  "The country name of the address."
   country: String!
+  "The country code of the address, when available."
   countryCode: String
 }
 
+"The profile fields selected for update and their replacement values."
 input UpdateMyCustomerDetailsInput {
+  "The client-provided identifier echoed in the mutation payload, if supplied."
   clientMutationId: String
+  "The profile fields that should be changed."
   fieldsToUpdate: [CustomerDetailsPatchField!]!
+  "The replacement time zone for the customer."
   timezone: String
+  "The replacement professional designation for the customer."
   designation: String
+  "The replacement title for the customer."
   title: String
+  "The replacement display name for the customer."
   name: String
+  "The replacement given name for the customer."
   givenName: String
+  "The replacement middle name for the customer."
   middleName: String
+  "The replacement family name for the customer."
   familyName: String
+  "The replacement phone number for the customer."
   phoneNumber: String
+  "The replacement visibility choice for personal information."
   personalInformationVisibility: PersonalInformationVisibility!
 }
 
+"Billing fields that can be selected for a partial update."
 enum CustomerBillingDetailsPatchField {
+  "The company name used for billing."
   COMPANY_NAME
+  "The billing contact email address."
   EMAIL
+  "The billing address fields."
   BILLING_ADDRESS
 }
 
+"Customer profile fields that can be selected for a partial update."
 enum CustomerDetailsPatchField {
+  "The customer's preferred time zone."
   TIMEZONE
+  "The customer's professional designation."
   DESIGNATION
+  "The customer's title."
   TITLE
+  "The customer's display name."
   NAME
+  "The customer's given name."
   GIVEN_NAME
+  "The customer's middle name."
   MIDDLE_NAME
+  "The customer's family name."
   FAMILY_NAME
+  "The customer's phone number."
   PHONE_NUMBER
+  "The customer's personal-information visibility setting."
   PERSONAL_INFORMATION_VISIBILITY
 }
 
+"Customer profile fields available for sorting customer search results."
 enum CustomerOrderField {
+  "Sort by professional designation."
   DESIGNATION
+  "Sort by title."
   TITLE
+  "Sort by display name."
   NAME
+  "Sort by given name."
   GIVEN_NAME
+  "Sort by middle name."
   MIDDLE_NAME
+  "Sort by family name."
   FAMILY_NAME
+  "Sort by time zone."
   TIMEZONE
+  "Sort by locale."
   LOCALE
+  "Sort by phone number."
   PHONE_NUMBER
 }
 
+"The customer account category, distinguishing a guest from a registered user."
 enum CustomerType {
+  "A guest customer who has not registered an account."
   GUEST
+  "A customer with a registered account."
   REGISTERED
 }
 
+"The product channel from which customer feedback was submitted."
 enum FeedbackChannelType {
+  "Feedback submitted through the Skedular web application."
   WEB
+  "Feedback submitted through Slack."
   SLACK
+  "Feedback submitted through Microsoft Teams."
   MS_TEAMS
 }
 
+"The direction in which results are sorted."
 enum OrderDirection {
+  "Sort from the lowest or earliest value to the highest or latest value."
   ASCENDING
+  "Sort from the highest or latest value to the lowest or earliest value."
   DESCENDING
 }
 
+"Categories used to label organizations, locations, resources, and amenities."
 enum OrganizationTagType {
+  "A custom organization-defined tag."
   CUSTOM
+  "Organization tag category for Zone."
   ZONE
+  "Organization tag category for Product."
   PRODUCT
+  "Organization tag category for Desk."
   RESOURCE_DESK
+  "Organization tag category for Room."
   RESOURCE_ROOM
+  "Organization tag category for Parking."
   RESOURCE_PARKING
+  "Organization tag category for Others."
   RESOURCE_OTHERS
+  "Organization tag category for Entire Location."
   RESOURCE_ENTIRE_LOCATION
+  "Organization tag category for Car Park Space."
   LOCATION_SPACE_TYPE_CAR_PARK_SPACE
+  "Organization tag category for Event Space."
   LOCATION_SPACE_TYPE_EVENT_SPACE
+  "Organization tag category for Meeting Space."
   LOCATION_SPACE_TYPE_MEETING_SPACE
+  "Organization tag category for Office Space."
   LOCATION_SPACE_TYPE_OFFICE_SPACE
+  "Organization tag category for Retail Space."
   LOCATION_SPACE_TYPE_RETAIL_SPACE
+  "Organization tag category for Storage Space."
   LOCATION_SPACE_TYPE_STORAGE_SPACE
+  "Organization tag category for Studio Space."
   LOCATION_SPACE_TYPE_STUDIO_SPACE
+  "Organization tag category for Commercial Kitchen."
   LOCATION_SPACE_TYPE_COMMERCIAL_KITCHEN
+  "Organization tag category for Shoot Location."
   LOCATION_SPACE_TYPE_SHOOT_LOCATION
+  "Organization tag category for Others."
   LOCATION_SPACE_TYPE_OTHERS
+  "Organization tag category for High Speed WiFi."
   AMENITY_HIGH_SPEED_WIFI
+  "Organization tag category for Dedicated VLAN."
   AMENITY_DEDICATED_VLAN
+  "Organization tag category for Wired Ethernet."
   AMENITY_WIRED_ETHERNET
+  "Organization tag category for Guest Network."
   AMENITY_GUEST_NETWORK
+  "Organization tag category for VPN Support."
   AMENITY_VPN_SUPPORT
+  "Organization tag category for Backup Internet."
   AMENITY_BACKUP_INTERNET
+  "Organization tag category for Network Printing."
   AMENITY_NETWORK_PRINTING
+  "Organization tag category for Secure SSID."
   AMENITY_SECURE_SSID
+  "Organization tag category for Public IP Option."
   AMENITY_PUBLIC_IP_OPTION
+  "Organization tag category for Standard Power Outlets."
   AMENITY_STANDARD_POWER_OUTLETS
+  "Organization tag category for USB-A Ports."
   AMENITY_USB_A_PORTS
+  "Organization tag category for USB-C Ports."
   AMENITY_USB_C_PORTS
+  "Organization tag category for Wireless Charging."
   AMENITY_WIRELESS_CHARGING
+  "Organization tag category for Power Strips."
   AMENITY_POWER_STRIPS
+  "Organization tag category for UPS Backed Power."
   AMENITY_UPS_BACKED_POWER
+  "Organization tag category for Monitor Docking Station."
   AMENITY_MONITOR_DOCKING_STATION
+  "Organization tag category for Laptop Stand Availability."
   AMENITY_LAPTOP_STAND_AVAILABILITY
+  "Organization tag category for Adjustable Desk."
   AMENITY_ADJUSTABLE_DESK
+  "Organization tag category for Standing Desk."
   AMENITY_STANDING_DESK
+  "Organization tag category for Fixed Desk."
   AMENITY_FIXED_DESK
+  "Organization tag category for Ergonomic Chair."
   AMENITY_ERGONOMIC_CHAIR
+  "Organization tag category for Executive Chair."
   AMENITY_EXECUTIVE_CHAIR
+  "Organization tag category for Dual Monitor Setup."
   AMENITY_DUAL_MONITOR_SETUP
+  "Organization tag category for Privacy Desk Divider."
   AMENITY_PRIVACY_DESK_DIVIDER
+  "Organization tag category for Lockable Pedestal."
   AMENITY_LOCKABLE_PEDESTAL
+  "Organization tag category for Whiteboard at Desk."
   AMENITY_WHITEBOARD_AT_DESK
+  "Organization tag category for Task Lamp."
   AMENITY_TASK_LAMP
+  "Organization tag category for Whiteboard."
   AMENITY_WHITEBOARD
+  "Organization tag category for Glass Board."
   AMENITY_GLASS_BOARD
+  "Organization tag category for Flip Chart."
   AMENITY_FLIP_CHART
+  "Organization tag category for Markers Included."
   AMENITY_MARKERS_INCLUDED
+  "Organization tag category for Projector."
   AMENITY_PROJECTOR
+  "Organization tag category for Large Display."
   AMENITY_LARGE_DISPLAY
+  "Organization tag category for HDMI USB-C Casting."
   AMENITY_HDMI_USB_C_CASTING
+  "Organization tag category for Video Conferencing Kit."
   AMENITY_VIDEO_CONFERENCING_KIT
+  "Organization tag category for Speakerphone."
   AMENITY_SPEAKERPHONE
+  "Organization tag category for Room Camera."
   AMENITY_ROOM_CAMERA
+  "Organization tag category for Conference Table."
   AMENITY_CONFERENCE_TABLE
+  "Organization tag category for Breakout Area."
   AMENITY_BREAKOUT_AREA
+  "Organization tag category for Acoustic Treatment."
   AMENITY_ACOUSTIC_TREATMENT
+  "Organization tag category for Soundproof Room."
   AMENITY_SOUNDPROOF_ROOM
+  "Organization tag category for Phone Booth."
   AMENITY_PHONE_BOOTH
+  "Organization tag category for Quiet Zone."
   AMENITY_QUIET_ZONE
+  "Organization tag category for Focus Room."
   AMENITY_FOCUS_ROOM
+  "Organization tag category for Confidential Meeting Room."
   AMENITY_CONFIDENTIAL_MEETING_ROOM
+  "Organization tag category for Noise Cancelling Panels."
   AMENITY_NOISE_CANCELLING_PANELS
+  "Organization tag category for Air Conditioning."
   AMENITY_AIR_CONDITIONING
+  "Organization tag category for Heating."
   AMENITY_HEATING
+  "Organization tag category for Fresh Air Ventilation."
   AMENITY_FRESH_AIR_VENTILATION
+  "Organization tag category for Operable Windows."
   AMENITY_OPERABLE_WINDOWS
+  "Organization tag category for Natural Light."
   AMENITY_NATURAL_LIGHT
+  "Organization tag category for Blackout Blinds."
   AMENITY_BLACKOUT_BLINDS
+  "Organization tag category for Ambient Lighting Controls."
   AMENITY_AMBIENT_LIGHTING_CONTROLS
+  "Organization tag category for Temperature Controls."
   AMENITY_TEMPERATURE_CONTROLS
+  "Organization tag category for Air Purifier."
   AMENITY_AIR_PURIFIER
+  "Organization tag category for Humidity Control."
   AMENITY_HUMIDITY_CONTROL
+  "Organization tag category for Coffee Machine."
   AMENITY_COFFEE_MACHINE
+  "Organization tag category for Tea Station."
   AMENITY_TEA_STATION
+  "Organization tag category for Filtered Water."
   AMENITY_FILTERED_WATER
+  "Organization tag category for Sparkling Water."
   AMENITY_SPARKLING_WATER
+  "Organization tag category for Snack Bar."
   AMENITY_SNACK_BAR
+  "Organization tag category for Kitchenette."
   AMENITY_KITCHENETTE
+  "Organization tag category for Full Kitchen."
   AMENITY_FULL_KITCHEN
+  "Organization tag category for Refrigerator."
   AMENITY_REFRIGERATOR
+  "Organization tag category for Microwave."
   AMENITY_MICROWAVE
+  "Organization tag category for Dishwasher."
   AMENITY_DISHWASHER
+  "Organization tag category for Catering Support."
   AMENITY_CATERING_SUPPORT
+  "Organization tag category for Wheelchair Accessible Entrance."
   AMENITY_WHEELCHAIR_ACCESSIBLE_ENTRANCE
+  "Organization tag category for Elevator Access."
   AMENITY_ELEVATOR_ACCESS
+  "Organization tag category for Accessible Restroom."
   AMENITY_ACCESSIBLE_RESTROOM
+  "Organization tag category for Accessible Desk Height."
   AMENITY_ACCESSIBLE_DESK_HEIGHT
+  "Organization tag category for Braille Signage."
   AMENITY_BRAILLE_SIGNAGE
+  "Organization tag category for Hearing Loop."
   AMENITY_HEARING_LOOP
+  "Organization tag category for Step Free Path."
   AMENITY_STEP_FREE_PATH
+  "Organization tag category for Wide Doorways."
   AMENITY_WIDE_DOORWAYS
+  "Organization tag category for Gender Neutral Restroom."
   AMENITY_GENDER_NEUTRAL_RESTROOM
+  "Organization tag category for Prayer Room."
   AMENITY_PRAYER_ROOM
+  "Organization tag category for 24/7 Access."
   AMENITY_ACCESS247
+  "Organization tag category for Business Hours Access."
   AMENITY_BUSINESS_HOURS_ACCESS
+  "Organization tag category for Keycard Entry."
   AMENITY_KEYCARD_ENTRY
+  "Organization tag category for Biometric Entry."
   AMENITY_BIOMETRIC_ENTRY
+  "Organization tag category for Reception Desk."
   AMENITY_RECEPTION_DESK
+  "Organization tag category for Visitor Management."
   AMENITY_VISITOR_MANAGEMENT
+  "Organization tag category for CCTV."
   AMENITY_CCTV
+  "Organization tag category for On Site Security."
   AMENITY_ON_SITE_SECURITY
+  "Organization tag category for Lockable Room."
   AMENITY_LOCKABLE_ROOM
+  "Organization tag category for Locker Storage."
   AMENITY_LOCKER_STORAGE
+  "Organization tag category for Alarm System."
   AMENITY_ALARM_SYSTEM
+  "Organization tag category for Restrooms Nearby."
   AMENITY_RESTROOMS_NEARBY
+  "Organization tag category for Shower Facilities."
   AMENITY_SHOWER_FACILITIES
+  "Organization tag category for End of Trip Facilities."
   AMENITY_END_OF_TRIP_FACILITIES
+  "Organization tag category for Bike Storage."
   AMENITY_BIKE_STORAGE
+  "Organization tag category for Loading Dock Access."
   AMENITY_LOADING_DOCK_ACCESS
+  "Organization tag category for Freight Elevator."
   AMENITY_FREIGHT_ELEVATOR
+  "Organization tag category for Mail Handling."
   AMENITY_MAIL_HANDLING
+  "Organization tag category for Package Receiving."
   AMENITY_PACKAGE_RECEIVING
+  "Organization tag category for Storage Room."
   AMENITY_STORAGE_ROOM
+  "Organization tag category for Waste Recycling Station."
   AMENITY_WASTE_RECYCLING_STATION
+  "Organization tag category for On Site Parking."
   AMENITY_ON_SITE_PARKING
+  "Organization tag category for Reserved Parking."
   AMENITY_RESERVED_PARKING
+  "Organization tag category for EV Charging."
   AMENITY_EV_CHARGING
+  "Organization tag category for Street Parking Nearby."
   AMENITY_STREET_PARKING_NEARBY
+  "Organization tag category for Public Transit Nearby."
   AMENITY_PUBLIC_TRANSIT_NEARBY
+  "Organization tag category for Taxi Rideshare Zone."
   AMENITY_TAXI_RIDESHARE_ZONE
+  "Organization tag category for Bicycle Friendly Access."
   AMENITY_BICYCLE_FRIENDLY_ACCESS
+  "Organization tag category for Gym Access."
   AMENITY_GYM_ACCESS
+  "Organization tag category for Wellness Room."
   AMENITY_WELLNESS_ROOM
+  "Organization tag category for Nap Pod Room."
   AMENITY_NAP_POD_ROOM
+  "Organization tag category for Outdoor Terrace."
   AMENITY_OUTDOOR_TERRACE
+  "Organization tag category for Garden Patio."
   AMENITY_GARDEN_PATIO
+  "Organization tag category for Game Lounge Area."
   AMENITY_GAME_LOUNGE_AREA
+  "Organization tag category for Standing Meeting Zone."
   AMENITY_STANDING_MEETING_ZONE
+  "Organization tag category for Meditation Room."
   AMENITY_MEDITATION_ROOM
+  "Organization tag category for Childcare Nearby."
   AMENITY_CHILDCARE_NEARBY
+  "Organization tag category for Family Room."
   AMENITY_FAMILY_ROOM
+  "Organization tag category for Lactation Room."
   AMENITY_LACTATION_ROOM
+  "Organization tag category for Pet Friendly."
   AMENITY_PET_FRIENDLY
+  "Organization tag category for Service Animal Ready."
   AMENITY_SERVICE_ANIMAL_READY
+  "Organization tag category for IT Support On Site."
   AMENITY_IT_SUPPORT_ON_SITE
+  "Organization tag category for Front Desk Support."
   AMENITY_FRONT_DESK_SUPPORT
+  "Organization tag category for Community Manager."
   AMENITY_COMMUNITY_MANAGER
+  "Organization tag category for Cleaning Service."
   AMENITY_CLEANING_SERVICE
+  "Organization tag category for After Hours Support."
   AMENITY_AFTER_HOURS_SUPPORT
+  "Organization tag category for Facilities Helpdesk."
   AMENITY_FACILITIES_HELPDESK
+  "Organization tag category for On Demand Setup."
   AMENITY_ON_DEMAND_SETUP
+  "Organization tag category for Hourly Bookable."
   AMENITY_HOURLY_BOOKABLE
+  "Organization tag category for Daily Pass."
   AMENITY_DAILY_PASS
+  "Organization tag category for Monthly Membership."
   AMENITY_MONTHLY_MEMBERSHIP
+  "Organization tag category for Minimum Booking Duration."
   AMENITY_MINIMUM_BOOKING_DURATION
+  "Organization tag category for Max Capacity."
   AMENITY_MAX_CAPACITY
+  "Organization tag category for Cancellation Flexibility."
   AMENITY_CANCELLATION_FLEXIBILITY
+  "Organization tag category for Refundable Booking."
   AMENITY_REFUNDABLE_BOOKING
+  "Organization tag category for Deposit Required."
   AMENITY_DEPOSIT_REQUIRED
+  "Organization tag category for Lead Time Requirement."
   AMENITY_LEAD_TIME_REQUIREMENT
+  "Organization tag category for Check In Required."
   AMENITY_CHECK_IN_REQUIRED
+  "Organization tag category for Host Approval Required."
   AMENITY_HOST_APPROVAL_REQUIRED
+  "Organization tag category for Desk Phone."
   AMENITY_DESK_PHONE
+  "Organization tag category for Keyboard Mouse Included."
   AMENITY_KEYBOARD_MOUSE_INCLUDED
+  "Organization tag category for Monitor Arm."
   AMENITY_MONITOR_ARM
+  "Organization tag category for Boardroom Layout."
   AMENITY_BOARDROOM_LAYOUT
+  "Organization tag category for Classroom Layout."
   AMENITY_CLASSROOM_LAYOUT
+  "Organization tag category for Hybrid Ready."
   AMENITY_HYBRID_READY
+  "Organization tag category for Recording Enabled."
   AMENITY_RECORDING_ENABLED
+  "Organization tag category for Stage."
   AMENITY_STAGE
+  "Organization tag category for PA System."
   AMENITY_PA_SYSTEM
+  "Organization tag category for Lighting Rig."
   AMENITY_LIGHTING_RIG
+  "Organization tag category for Movable Seating."
   AMENITY_MOVABLE_SEATING
+  "Organization tag category for Event Staff Support."
   AMENITY_EVENT_STAFF_SUPPORT
+  "Organization tag category for Sound Booth."
   AMENITY_SOUND_BOOTH
+  "Organization tag category for Green Screen."
   AMENITY_GREEN_SCREEN
+  "Organization tag category for Specialized Tools Equipment."
   AMENITY_SPECIALIZED_TOOLS_EQUIPMENT
+  "Organization tag category for Safety Compliance Kit."
   AMENITY_SAFETY_COMPLIANCE_KIT
 }
 
+"A customer's selected visibility for personal information."
 enum PersonalInformationVisibility {
+  "Personal information is visible to authorized viewers."
   VISIBLE
+  "Personal information is redacted from viewers."
   REDACTED
 }
 

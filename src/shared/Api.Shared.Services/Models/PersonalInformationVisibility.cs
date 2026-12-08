@@ -1,8 +1,14 @@
-﻿namespace Api.Shared.Services.Models;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Models;
+
+[GraphQLDescription("A customer's selected visibility for personal information.")]
 public enum PersonalInformationVisibility
 {
+    [GraphQLDescription("Personal information is visible to authorized viewers.")]
     Visible,
+
+    [GraphQLDescription("Personal information is redacted from viewers.")]
     Redacted,
 }
 

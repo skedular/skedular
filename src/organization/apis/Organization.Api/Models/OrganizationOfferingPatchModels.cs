@@ -4,8 +4,10 @@ using HotChocolate;
 namespace Organization.Api.Models;
 
 [GraphQLName("OrganizationOfferingPatchField")]
+[GraphQLDescription("Detailed information about organization offering patch field.")]
 public enum OrganizationOfferingPatchField
 {
+    [GraphQLDescription("Offering code.")]
     OfferingCode,
 }
 

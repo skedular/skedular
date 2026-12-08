@@ -19,8 +19,10 @@ namespace Booking.Api.GraphQL.MarketplaceBookingSubscription;
 // LOG-003: LogInformation when filter option queries (MarketplaceBookingSubscriptionStatuses / MarketplaceBookingPaymentStatuses) resolve successfully — includes option count.
 
 [QueryType]
+[GraphQLDescription("Queries for bookings, refunds, entitlements, subscriptions, payments, and resource availability.")]
 public class RootQuery(IGraphQlMapper graphQlMapper, ILogger<RootQuery> logger)
 {
+    [GraphQLDescription("Lists the available Marketplace subscription cancellation modes.")]
     public IEnumerable<MarketplaceBookingSubscriptionCancellationModeDetails> MarketplaceBookingSubscriptionCancellationModes() =>
     [
         new()
@@ -35,6 +37,8 @@ public class RootQuery(IGraphQlMapper graphQlMapper, ILogger<RootQuery> logger)
         },
     ];
 
+
+    [GraphQLDescription("Lists the available Marketplace subscription statuses.")]
     public IEnumerable<MarketplaceBookingSubscriptionStatusDetails> MarketplaceBookingSubscriptionStatuses()
     {
         var statuses = new[]
@@ -53,6 +57,8 @@ public class RootQuery(IGraphQlMapper graphQlMapper, ILogger<RootQuery> logger)
         return statuses;
     }
 
+
+    [GraphQLDescription("Lists the available Marketplace booking payment statuses.")]
     public IEnumerable<MarketplaceBookingPaymentStatusDetails> MarketplaceBookingPaymentStatuses()
     {
         var statuses = new[]
@@ -71,7 +77,9 @@ public class RootQuery(IGraphQlMapper graphQlMapper, ILogger<RootQuery> logger)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Returns marketplace booking subscription matching the supplied criteria.")]
     public async Task<MarketplaceBookingSubscriptionDetails?> MarketplaceBookingSubscriptionAsync(
+        [GraphQLDescription("Identifier of the item to retrieve or modify.")]
         string id,
         [Service]
         IMarketplaceBookingSubscriptionService marketplaceBookingSubscriptionService,
@@ -81,8 +89,9 @@ public class RootQuery(IGraphQlMapper graphQlMapper, ILogger<RootQuery> logger)
     [UseResolverScope]
     [Lookup]
     [Internal]
+    [GraphQLDescription("Returns marketplace booking subscription by id matching the supplied criteria.")]
     public async Task<MarketplaceBookingSubscriptionDetails?> MarketplaceBookingSubscriptionByIdAsync(
-        [ID]
+        [ID] [GraphQLDescription("Identifier of the item to retrieve or modify.")]
         string id,
         [Service]
         IMarketplaceBookingSubscriptionService marketplaceBookingSubscriptionService,
@@ -90,12 +99,19 @@ public class RootQuery(IGraphQlMapper graphQlMapper, ILogger<RootQuery> logger)
         await MarketplaceBookingSubscriptionAsync(id, marketplaceBookingSubscriptionService, cancellationToken);
 
     [UseResolverScope]
+    [GraphQLDescription("Returns marketplace booking subscriptions matching the supplied criteria.")]
     public async Task<Connection<MarketplaceBookingSubscriptionEdge>> MarketplaceBookingSubscriptionsAsync(
+        [GraphQLDescription("Cursor after which to return results.")]
         string? after,
+        [GraphQLDescription("Maximum number of results to return after the cursor.")]
         int? first,
+        [GraphQLDescription("Cursor before which to return results.")]
         string? before,
+        [GraphQLDescription("Maximum number of results to return before the cursor.")]
         int? last,
+        [GraphQLDescription("Filters to apply to the results.")]
         MarketplaceBookingSubscriptionWhereInput where,
+        [GraphQLDescription("Ordering rules for the results.")]
         IEnumerable<MarketplaceBookingSubscriptionOrderInput>? orderBy,
         [Service]
         IMarketplaceBookingSubscriptionService marketplaceBookingSubscriptionService,
@@ -179,7 +195,9 @@ public class RootQuery(IGraphQlMapper graphQlMapper, ILogger<RootQuery> logger)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Returns all marketplace booking subscriptions matching the supplied criteria.")]
     public async Task<IEnumerable<MarketplaceBookingSubscriptionDetails>> AllMarketplaceBookingSubscriptionsAsync(
+        [GraphQLDescription("Filters to apply to the results.")]
         MarketplaceBookingSubscriptionWhereInput where,
         [Service]
         IMarketplaceBookingSubscriptionService marketplaceBookingSubscriptionService,

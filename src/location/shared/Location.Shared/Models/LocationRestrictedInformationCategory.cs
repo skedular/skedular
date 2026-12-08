@@ -1,29 +1,77 @@
-﻿namespace Location.Shared.Models;
+﻿using HotChocolate;
 
+namespace Location.Shared.Models;
+
+[GraphQLDescription("Categories used to organize restricted location information.")]
 public enum LocationRestrictedInformationCategory
 {
+    [GraphQLDescription("Other restricted location guidance.")]
     Other,
+
+    [GraphQLDescription("Wi-Fi access details.")]
     Wifi,
+
+    [GraphQLDescription("Building or location access instructions.")]
     Access,
+
+    [GraphQLDescription("Parking information.")]
     Parking,
+
+    [GraphQLDescription("Check-in instructions.")]
     CheckIn,
+
+    [GraphQLDescription("Check-out instructions.")]
     CheckOut,
+
+    [GraphQLDescription("Instructions for access outside normal hours.")]
     AfterHours,
+
+    [GraphQLDescription("Delivery instructions.")]
     Deliveries,
+
+    [GraphQLDescription("Guest policies and instructions.")]
     Guests,
+
+    [GraphQLDescription("Equipment information.")]
     Equipment,
+
+    [GraphQLDescription("Kitchen access and use information.")]
     Kitchen,
+
+    [GraphQLDescription("Meeting room information.")]
     MeetingRooms,
+
+    [GraphQLDescription("Noise policies and guidance.")]
     Noise,
+
+    [GraphQLDescription("Maintenance information.")]
     Maintenance,
+
+    [GraphQLDescription("Accessibility information.")]
     Accessibility,
+
+    [GraphQLDescription("Storage information.")]
     Storage,
+
+    [GraphQLDescription("Cleaning instructions.")]
     Cleaning,
+
+    [GraphQLDescription("Waste and recycling instructions.")]
     Waste,
+
+    [GraphQLDescription("Security instructions.")]
     Security,
+
+    [GraphQLDescription("Emergency evacuation instructions.")]
     Evacuation,
+
+    [GraphQLDescription("Pet policies and instructions.")]
     Pets,
+
+    [GraphQLDescription("Smoking policies and instructions.")]
     Smoking,
+
+    [GraphQLDescription("General location rules.")]
     HouseRules,
 }
 

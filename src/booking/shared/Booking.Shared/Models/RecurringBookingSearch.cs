@@ -1,5 +1,6 @@
 ﻿using Api.Shared.Services.Models;
 using Enterprise.Shared.Pagination;
+using HotChocolate;
 
 namespace Booking.Shared.Models;
 
@@ -28,10 +29,18 @@ public record RecurringBookingAccessScope(
 
 public record RecurringBookingOrder(OrderDirection Direction, RecurringBookingOrderField Field);
 
+[GraphQLDescription("Values that describe recurring booking in the Booking API.")]
 public enum RecurringBookingOrderField
 {
+    [GraphQLDescription("Sort results by from.")]
     From,
+
+    [GraphQLDescription("To.")]
     To,
+
+    [GraphQLDescription("Category.")]
     Category,
+
+    [GraphQLDescription("Channel.")]
     Channel,
 }

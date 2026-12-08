@@ -3,1806 +3,3244 @@ schema {
   mutation: Mutation
 }
 
+"Organization GraphQL query operations."
 type Query {
+  "Indicates whether azure tenant installed is enabled for the current organization."
   isAzureTenantInstalled: Boolean! @cost(weight: "10")
+  "Returns azure tenant admin consent url using the supplied identifiers and current caller access."
   azureTenantAdminConsentUrl: String! @cost(weight: "10")
+  "Returns azure tenant organization using the supplied identifiers and current caller access."
   azureTenantOrganization: OrganizationDetails @cost(weight: "10")
-  organizationBankAccount(id: String!): OrganizationBankAccountDetails
-    @cost(weight: "10")
-  organizationBankAccountById(id: ID!): OrganizationBankAccountDetails
-    @lookup
-    @internal
-    @cost(weight: "10")
+  "Returns organization bank account using the supplied identifiers and current caller access."
+  organizationBankAccount(
+    "Identifier used to scope or select the  record."
+    id: String!
+  ): OrganizationBankAccountDetails @cost(weight: "10")
+  "Returns organization bank account by id using the supplied identifiers and current caller access."
+  organizationBankAccountById(
+    "Identifier used to scope or select the  record."
+    id: ID!
+  ): OrganizationBankAccountDetails @lookup @internal @cost(weight: "10")
+  "Returns organization bank accounts using the supplied identifiers and current caller access."
   organizationBankAccounts(
+    "Pagination cursor after which to return results."
     after: String
+    "Maximum number of results to return after the cursor."
     first: Int
+    "Pagination cursor before which to return results."
     before: String
+    "Maximum number of results to return before the cursor."
     last: Int
+    "Filters to apply to the results."
     where: OrganizationBankAccountWhereInput!
+    "Ordering rules for the results."
     orderBy: [OrganizationBankAccountOrderInput!]
   ): ConnectionOfOrganizationBankAccountEdge! @cost(weight: "10")
+  "Lists the available invitation status choices."
   organizationInvitationStatuses: [OrganizationInvitationStatusDetails!]!
+  "Returns pending organization invitations count using the supplied identifiers and current caller access."
   pendingOrganizationInvitationsCount: Int! @cost(weight: "10")
+  "Returns records belonging to the current customer, subject to organization access."
   myInvitationsToJoinOrganizations(
+    "Pagination cursor after which to return results."
     after: String
+    "Maximum number of results to return after the cursor."
     first: Int
+    "Pagination cursor before which to return results."
     before: String
+    "Maximum number of results to return before the cursor."
     last: Int
+    "Filters to apply to the results."
     where: MyInvitationsToJoinOrganizationsWhereInput!
+    "Ordering rules for the results."
     orderBy: [JoinOrganizationInvitationOrderInput!]
   ): ConnectionOfOrganizationJoinInvitationEdge! @cost(weight: "10")
+  "Lists the available organization member roles."
   organizationMemberRoles: [OrganizationMemberRoleDetails!]!
+  "Lists the available organization member statuses."
   organizationMemberStatuses: [OrganizationMemberStatusDetails!]!
-  organizationOffering(code: String!): OrganizationOfferingDetails!
+  "Returns the organization offering matching the supplied offering code."
+  organizationOffering("Code of the offering to retrieve." code: String!): OrganizationOfferingDetails!
+  "Lists the available organization types."
   organizationTypes: [OrganizationTypeDetails!]!
+  "Lists the available organization billing cycles."
   organizationBillingCycles: [OrganizationBillingCycleDetails!]!
+  "Lists the available Xero billing modes."
   organizationXeroBillingModes: [OrganizationXeroBillingModeDetails!]!
+  "Returns active organization terms of use using the supplied identifiers and current caller access."
   activeOrganizationTermsOfUse: OrganizationTermsOfUse! @cost(weight: "10")
+  "Returns organization industry main categories references using the supplied identifiers and current caller access."
   organizationIndustryMainCategoriesReferences: [OrganizationIndustryMainCategoryReferenceDetails!]!
     @cost(weight: "10")
-  organization(id: String, customDomain: String): OrganizationDetails
-    @cost(weight: "10")
-  organizationPublic(id: String, customDomain: String): OrganizationPublicDetails
-    @cost(weight: "10")
-  organizationById(id: ID!): OrganizationDetails
+  "Returns organization using the supplied identifiers and current caller access."
+  organization(
+    "Identifier used to scope or select the  record."
+    id: String
+    "Value used to select matching results."
+    customDomain: String
+  ): OrganizationDetails @cost(weight: "10")
+  "Returns organization public using the supplied identifiers and current caller access."
+  organizationPublic(
+    "Identifier used to scope or select the  record."
+    id: String
+    "Value used to select matching results."
+    customDomain: String
+  ): OrganizationPublicDetails @cost(weight: "10")
+  "Returns organization by id using the supplied identifiers and current caller access."
+  organizationById("Identifier used to scope or select the  record." id: ID!): OrganizationDetails
     @lookup
     @internal
     @cost(weight: "10")
+  "Returns organizations using the supplied identifiers and current caller access."
   organizations(
+    "Pagination cursor after which to return results."
     after: String
+    "Maximum number of results to return after the cursor."
     first: Int
+    "Pagination cursor before which to return results."
     before: String
+    "Maximum number of results to return before the cursor."
     last: Int
+    "Filters to apply to the results."
     where: OrganizationWhereInput!
+    "Ordering rules for the results."
     orderBy: [OrganizationOrderInput!]
   ): ConnectionOfOrganizationEdge! @cost(weight: "10")
-  myOrganizations(types: [OrganizationType!]): [MyOrganizationDetails!]!
-    @cost(weight: "10")
-  pricingCatalog(productOfferingCode: PricingCatalogProductOfferingCode): PricingCatalogDetails!
-  organizationTeamsSubscription(organizationId: String!): OrganizationTeamsSubscriptionDetails
-    @cost(weight: "10")
-  organizationSpacesSubscription(organizationId: String!): OrganizationSpacesSubscriptionDetails
-    @cost(weight: "10")
+  "Returns records belonging to the current customer, subject to organization access."
+  myOrganizations(
+    "Types used to select myOrganizations."
+    types: [OrganizationType!]
+  ): [MyOrganizationDetails!]! @cost(weight: "10")
+  "Returns the pricing catalog matching the selected product offering."
+  pricingCatalog(
+    "Product offering code used to select the pricing catalog."
+    productOfferingCode: PricingCatalogProductOfferingCode
+  ): PricingCatalogDetails!
+  "Returns organization teams subscription using the supplied identifiers and current caller access."
+  organizationTeamsSubscription(
+    "Identifier used to scope or select the organization record."
+    organizationId: String!
+  ): OrganizationTeamsSubscriptionDetails @cost(weight: "10")
+  "Returns organization spaces subscription using the supplied identifiers and current caller access."
+  organizationSpacesSubscription(
+    "Identifier used to scope or select the organization record."
+    organizationId: String!
+  ): OrganizationSpacesSubscriptionDetails @cost(weight: "10")
+  "Lists product offerings available in the pricing catalog."
   pricingCatalogProductOfferings: [PricingCatalogProductOfferingDetails!]!
+  "Lists subscription plans available in the pricing catalog."
   pricingCatalogSubscriptionPlans: [PricingCatalogSubscriptionPlanDetails!]!
+  "Lists the availability options supported by pricing plans."
   pricingCatalogPlanAvailabilities: [PricingCatalogPlanAvailabilityDetails!]!
+  "Lists the available organization offering plan statuses."
   organizationOfferingPlanStatuses: [OrganizationOfferingPlanStatusDetails!]!
+  "Lists the available entitlement reason codes."
   pricingEntitlementReasonCodes: [PricingEntitlementReasonCodeDetails!]!
+  "Lists the available Spaces subscription statuses."
   spacesSubscriptionStatuses: [SpacesSubscriptionStatusDetails!]!
+  "Lists the available Spaces access reasons."
   spacesAccessReasons: [SpacesAccessReasonDetails!]!
+  "Returns the current Organization API version."
   organizationVersion: Version!
+  "Returns the configured booking slot size in minutes."
   bookingSlotSizeInMinutes: Int!
+  "Lists the available resource types."
   resourceTypes: [OrganizationTagTypeDetails!]!
+  "Lists the available location space types."
   locationSpaceTypes: [OrganizationTagTypeDetails!]!
+  "Lists email addresses that receive the latest capability announcements."
   emailsToShowLatestCapabilities: [String!]!
+  "Lists email addresses excluded from observability notifications."
   emailsToIgnoreObservability: [String!]!
-  organizationStripeConnectAccount(id: String!): OrganizationStripeConnectAccountDetails
-    @cost(weight: "10")
-  organizationStripeConnectAccountById(id: ID!): OrganizationStripeConnectAccountDetails
+  "Returns organization stripe connect account using the supplied identifiers and current caller access."
+  organizationStripeConnectAccount(
+    "Identifier used to scope or select the  record."
+    id: String!
+  ): OrganizationStripeConnectAccountDetails @cost(weight: "10")
+  "Returns organization stripe connect account by id using the supplied identifiers and current caller access."
+  organizationStripeConnectAccountById(
+    "Identifier used to scope or select the  record."
+    id: ID!
+  ): OrganizationStripeConnectAccountDetails
     @lookup
     @internal
     @cost(weight: "10")
+  "Returns organization stripe connect accounts using the supplied identifiers and current caller access."
   organizationStripeConnectAccounts(
+    "Pagination cursor after which to return results."
     after: String
+    "Maximum number of results to return after the cursor."
     first: Int
+    "Pagination cursor before which to return results."
     before: String
+    "Maximum number of results to return before the cursor."
     last: Int
+    "Filters to apply to the results."
     where: OrganizationStripeConnectAccountWhereInput!
+    "Ordering rules for the results."
     orderBy: [OrganizationStripeConnectAccountOrderInput!]
   ): ConnectionOfOrganizationStripeConnectAccountEdge! @cost(weight: "10")
+  "Returns the configured desk resource type."
   deskResourceType: OrganizationTagType!
+  "Returns the resource type used for meeting rooms."
   roomResourceType: OrganizationTagType!
+  "Returns the configured parking resource type."
   parkingResourceType: OrganizationTagType!
+  "Returns the resource type used for other resources."
   otherResourceType: OrganizationTagType!
+  "Returns the configured entire-location resource type."
   entireLocationResourceType: OrganizationTagType!
-  customTag(id: String!): OrganizationTagDetails @cost(weight: "10")
-  customTagById(id: ID!): OrganizationTagDetails
+  "Returns the custom tag identified by the supplied ID."
+  customTag("Identifier used to scope or select the  record." id: String!): OrganizationTagDetails
+    @cost(weight: "10")
+  "Returns custom tag by id using the supplied identifiers and current caller access."
+  customTagById("Identifier used to scope or select the  record." id: ID!): OrganizationTagDetails
     @lookup
     @internal
     @cost(weight: "10")
-  zone(id: String!): OrganizationTagDetails @cost(weight: "10")
-  zoneById(id: ID!): OrganizationTagDetails
+  "Returns the zone identified by the supplied ID."
+  zone("Identifier used to scope or select the  record." id: String!): OrganizationTagDetails
+    @cost(weight: "10")
+  "Returns zone by id using the supplied identifiers and current caller access."
+  zoneById("Identifier used to scope or select the  record." id: ID!): OrganizationTagDetails
     @lookup
     @internal
     @cost(weight: "10")
-  productTag(id: String!): OrganizationTagDetails @cost(weight: "10")
-  productTagById(id: ID!): OrganizationTagDetails
+  "Returns the product tag identified by the supplied ID."
+  productTag("Identifier used to scope or select the  record." id: String!): OrganizationTagDetails
+    @cost(weight: "10")
+  "Returns product tag by id using the supplied identifiers and current caller access."
+  productTagById("Identifier used to scope or select the  record." id: ID!): OrganizationTagDetails
     @lookup
     @internal
     @cost(weight: "10")
 }
 
+"Organization GraphQL mutation operations."
 type Mutation {
-  addOrganizationBankAccount(input: AddOrganizationBankAccountInput!): OrganizationBankAccountPayload!
-    @cost(weight: "10")
-  updateOrganizationBankAccount(input: UpdateOrganizationBankAccountInput!): OrganizationBankAccountPayload!
-    @cost(weight: "10")
-  deleteOrganizationBankAccount(input: DeleteOrganizationBankAccountInput!): OrganizationBankAccountPayload!
-    @cost(weight: "10")
-  deleteOrganizationBankAccounts(input: DeleteOrganizationBankAccountsInput!): OrganizationBankAccountsPayload!
-    @cost(weight: "10")
+  "Creates organization bank account and returns the updated result with any validation errors."
+  addOrganizationBankAccount(
+    "Input values for the addOrganizationBankAccount operation."
+    input: AddOrganizationBankAccountInput!
+  ): OrganizationBankAccountPayload! @cost(weight: "10")
+  "Updates organization bank account and returns the updated result with any validation errors."
+  updateOrganizationBankAccount(
+    "Input values for the updateOrganizationBankAccount operation."
+    input: UpdateOrganizationBankAccountInput!
+  ): OrganizationBankAccountPayload! @cost(weight: "10")
+  "Deletes organization bank account and returns the updated result with any validation errors."
+  deleteOrganizationBankAccount(
+    "Input values for the deleteOrganizationBankAccount operation."
+    input: DeleteOrganizationBankAccountInput!
+  ): OrganizationBankAccountPayload! @cost(weight: "10")
+  "Deletes organization bank accounts and returns the updated result with any validation errors."
+  deleteOrganizationBankAccounts(
+    "Input values for the deleteOrganizationBankAccounts operation."
+    input: DeleteOrganizationBankAccountsInput!
+  ): OrganizationBankAccountsPayload! @cost(weight: "10")
+  "Sets organization bank account as default and returns the updated result with any validation errors."
   setOrganizationBankAccountAsDefault(
+    "Input values for the setOrganizationBankAccountAsDefault operation."
     input: SetOrganizationBankAccountAsDefaultInput!
   ): OrganizationBankAccountPayload! @cost(weight: "10")
+  "Updates organization billing details and returns the updated result with any validation errors."
   updateOrganizationBillingDetails(
+    "Input values for the updateOrganizationBillingDetails operation."
     input: UpdateOrganizationBillingDetailsInput!
   ): OrganizationPayload! @cost(weight: "10")
+  "Sends an invitation to customers to join organization and returns the updated result with any validation errors."
   inviteCustomersToJoinOrganization(
+    "Input values for the inviteCustomersToJoinOrganization operation."
     input: InviteCustomersToJoinOrganizationInput!
   ): InvitationsToJoinOrganizationPayload! @cost(weight: "10")
+  "Accepts invitation to join organization and returns the updated result with any validation errors."
   acceptInvitationToJoinOrganization(
+    "Input values for the acceptInvitationToJoinOrganization operation."
     input: AcceptInvitationToJoinOrganizationInput!
   ): InvitationToJoinOrganizationPayload! @cost(weight: "10")
+  "Rejects invitation to join organization and returns the updated result with any validation errors."
   rejectInvitationToJoinOrganization(
+    "Input values for the rejectInvitationToJoinOrganization operation."
     input: RejectInvitationToJoinOrganizationInput!
   ): InvitationToJoinOrganizationPayload! @cost(weight: "10")
+  "Cancels invitation to join organization and returns the updated result with any validation errors."
   cancelInvitationToJoinOrganization(
+    "Input values for the cancelInvitationToJoinOrganization operation."
     input: CancelInvitationToJoinOrganizationInput!
   ): InvitationToJoinOrganizationPayload! @cost(weight: "10")
-  changeOrganizationMemberRole(input: ChangeOrganizationMemberRoleInput!): OrganizationMemberDetailsPayload!
-    @cost(weight: "10")
-  changeOrganizationMembersStatus(input: ChangeOrganizationMembersStatusInput!): OrganizationMembersDetailsPayload!
-    @cost(weight: "10")
-  removeOrganizationMembers(input: RemoveOrganizationMembersInput!): OrganizationMembersDetailsPayload!
-    @cost(weight: "10")
+  "Changes organization member role and returns the updated result with any validation errors."
+  changeOrganizationMemberRole(
+    "Input values for the changeOrganizationMemberRole operation."
+    input: ChangeOrganizationMemberRoleInput!
+  ): OrganizationMemberDetailsPayload! @cost(weight: "10")
+  "Changes organization members status and returns the updated result with any validation errors."
+  changeOrganizationMembersStatus(
+    "Input values for the changeOrganizationMembersStatus operation."
+    input: ChangeOrganizationMembersStatusInput!
+  ): OrganizationMembersDetailsPayload! @cost(weight: "10")
+  "Removes organization members and returns the updated result with any validation errors."
+  removeOrganizationMembers(
+    "Input values for the removeOrganizationMembers operation."
+    input: RemoveOrganizationMembersInput!
+  ): OrganizationMembersDetailsPayload! @cost(weight: "10")
+  "Processes organization member onboarding and returns the updated result with any validation errors."
   completeOrganizationMemberOnboarding(
+    "Input values for the completeOrganizationMemberOnboarding operation."
     input: CompleteOrganizationMemberOnboardingInput!
   ): OrganizationMemberPayload! @cost(weight: "10")
-  updateOrganizationOffering(input: UpdateOrganizationOfferingInput!): UpdateOrganizationOfferingPayload!
-    @cost(weight: "10")
-  cancelOrganizationOffering(input: CancelOrganizationOfferingInput!): CancelOrganizationOfferingPayload!
-    @cost(weight: "10")
-  addOrganization(input: AddOrganizationInput!): OrganizationPayload!
-    @cost(weight: "10")
-  updateOrganization(input: UpdateOrganizationInput!): OrganizationPayload!
-    @cost(weight: "10")
-  deleteOrganization(input: DeleteOrganizationInput!): OrganizationPayload!
-    @cost(weight: "10")
+  "Updates organization offering and returns the updated result with any validation errors."
+  updateOrganizationOffering(
+    "Input values for the updateOrganizationOffering operation."
+    input: UpdateOrganizationOfferingInput!
+  ): UpdateOrganizationOfferingPayload! @cost(weight: "10")
+  "Cancels organization offering and returns the updated result with any validation errors."
+  cancelOrganizationOffering(
+    "Input values for the cancelOrganizationOffering operation."
+    input: CancelOrganizationOfferingInput!
+  ): CancelOrganizationOfferingPayload! @cost(weight: "10")
+  "Creates organization and returns the updated result with any validation errors."
+  addOrganization(
+    "Input values for the addOrganization operation."
+    input: AddOrganizationInput!
+  ): OrganizationPayload! @cost(weight: "10")
+  "Updates organization and returns the updated result with any validation errors."
+  updateOrganization(
+    "Input values for the updateOrganization operation."
+    input: UpdateOrganizationInput!
+  ): OrganizationPayload! @cost(weight: "10")
+  "Deletes organization and returns the updated result with any validation errors."
+  deleteOrganization(
+    "Input values for the deleteOrganization operation."
+    input: DeleteOrganizationInput!
+  ): OrganizationPayload! @cost(weight: "10")
+  "Creates organization payment method intent and returns the updated result with any validation errors."
   addOrganizationPaymentMethodIntent(
+    "Input values for the addOrganizationPaymentMethodIntent operation."
     input: AddOrganizationPaymentMethodIntentInput!
   ): AddOrganizationPaymentMethodIntentPayload! @cost(weight: "10")
-  removeOrganizationPaymentMethod(input: RemoveOrganizationPaymentMethodInput!): RemoveOrganizationPaymentMethodPayload!
-    @cost(weight: "10")
+  "Removes organization payment method and returns the updated result with any validation errors."
+  removeOrganizationPaymentMethod(
+    "Input values for the removeOrganizationPaymentMethod operation."
+    input: RemoveOrganizationPaymentMethodInput!
+  ): RemoveOrganizationPaymentMethodPayload! @cost(weight: "10")
+  "Updates organization teams subscription and returns the updated result with any validation errors."
   updateOrganizationTeamsSubscription(
+    "Input values for the updateOrganizationTeamsSubscription operation."
     input: UpdateOrganizationTeamsSubscriptionInput!
   ): UpdateOrganizationTeamsSubscriptionPayload! @cost(weight: "10")
+  "Updates organization spaces subscription and returns the updated result with any validation errors."
   updateOrganizationSpacesSubscription(
+    "Input values for the updateOrganizationSpacesSubscription operation."
     input: UpdateOrganizationSpacesSubscriptionInput!
   ): UpdateOrganizationSpacesSubscriptionPayload! @cost(weight: "10")
-  updateOrganizationSsoSettings(input: UpdateOrganizationSsoSettingsInput!): OrganizationPayload!
-    @cost(weight: "10")
-  removeOrganizationSsoSettings(input: RemoveOrganizationSsoSettingsInput!): OrganizationPayload!
-    @cost(weight: "10")
+  "Updates organization sso settings and returns the updated result with any validation errors."
+  updateOrganizationSsoSettings(
+    "Input values for the updateOrganizationSsoSettings operation."
+    input: UpdateOrganizationSsoSettingsInput!
+  ): OrganizationPayload! @cost(weight: "10")
+  "Removes organization sso settings and returns the updated result with any validation errors."
+  removeOrganizationSsoSettings(
+    "Input values for the removeOrganizationSsoSettings operation."
+    input: RemoveOrganizationSsoSettingsInput!
+  ): OrganizationPayload! @cost(weight: "10")
+  "Creates organization stripe connect account and returns the updated result with any validation errors."
   addOrganizationStripeConnectAccount(
+    "Input values for the addOrganizationStripeConnectAccount operation."
     input: AddOrganizationStripeConnectAccountInput!
   ): OrganizationStripeConnectAccountPayload! @cost(weight: "10")
+  "Updates organization stripe connect account and returns the updated result with any validation errors."
   updateOrganizationStripeConnectAccount(
+    "Input values for the updateOrganizationStripeConnectAccount operation."
     input: UpdateOrganizationStripeConnectAccountInput!
   ): OrganizationStripeConnectAccountPayload! @cost(weight: "10")
+  "Deletes organization stripe connect account and returns the updated result with any validation errors."
   deleteOrganizationStripeConnectAccount(
+    "Input values for the deleteOrganizationStripeConnectAccount operation."
     input: DeleteOrganizationStripeConnectAccountInput!
   ): OrganizationStripeConnectAccountPayload! @cost(weight: "10")
+  "Deletes organization stripe connect accounts and returns the updated result with any validation errors."
   deleteOrganizationStripeConnectAccounts(
+    "Input values for the deleteOrganizationStripeConnectAccounts operation."
     input: DeleteOrganizationStripeConnectAccountsInput!
   ): OrganizationStripeConnectAccountsPayload! @cost(weight: "10")
+  "Sets organization stripe connect account as default and returns the updated result with any validation errors."
   setOrganizationStripeConnectAccountAsDefault(
+    "Input values for the setOrganizationStripeConnectAccountAsDefault operation."
     input: SetOrganizationStripeConnectAccountAsDefaultInput!
   ): OrganizationStripeConnectAccountPayload! @cost(weight: "10")
-  addCustomTag(input: AddCustomTagInput!): OrganizationTagPayload!
+  "Creates custom tag and returns the updated result with any validation errors."
+  addCustomTag(
+    "Input values for the addCustomTag operation."
+    input: AddCustomTagInput!
+  ): OrganizationTagPayload! @cost(weight: "10")
+  "Updates custom tag and returns the updated result with any validation errors."
+  updateCustomTag(
+    "Input values for the updateCustomTag operation."
+    input: UpdateOrganizationTagInput!
+  ): OrganizationTagPayload! @cost(weight: "10")
+  "Deletes custom tag and returns the updated result with any validation errors."
+  deleteCustomTag(
+    "Input values for the deleteCustomTag operation."
+    input: DeleteCustomTagInput!
+  ): OrganizationTagPayload! @cost(weight: "10")
+  "Deletes custom tags and returns the updated result with any validation errors."
+  deleteCustomTags(
+    "Input values for the deleteCustomTags operation."
+    input: DeleteCustomTagsInput!
+  ): OrganizationTagsPayload! @cost(weight: "10")
+  "Creates zone and returns the updated result with any validation errors."
+  addZone("Input values for the addZone operation." input: AddZoneInput!): OrganizationTagPayload!
     @cost(weight: "10")
-  updateCustomTag(input: UpdateOrganizationTagInput!): OrganizationTagPayload!
-    @cost(weight: "10")
-  deleteCustomTag(input: DeleteCustomTagInput!): OrganizationTagPayload!
-    @cost(weight: "10")
-  deleteCustomTags(input: DeleteCustomTagsInput!): OrganizationTagsPayload!
-    @cost(weight: "10")
-  addZone(input: AddZoneInput!): OrganizationTagPayload! @cost(weight: "10")
-  updateZone(input: UpdateOrganizationTagInput!): OrganizationTagPayload!
-    @cost(weight: "10")
-  deleteZone(input: DeleteZoneInput!): OrganizationTagPayload!
-    @cost(weight: "10")
-  deleteZones(input: DeleteZonesInput!): OrganizationTagsPayload!
-    @cost(weight: "10")
-  addProductTag(input: AddProductTagInput!): OrganizationTagPayload!
-    @cost(weight: "10")
-  updateProductTag(input: UpdateOrganizationTagInput!): OrganizationTagPayload!
-    @cost(weight: "10")
-  deleteProductTag(input: DeleteProductTagInput!): OrganizationTagPayload!
-    @cost(weight: "10")
-  deleteProductTags(input: DeleteProductTagsInput!): OrganizationTagsPayload!
-    @cost(weight: "10")
-  updateOrganizationTaxDetails(input: UpdateOrganizationTaxDetailsInput!): OrganizationPayload!
-    @cost(weight: "10")
-  removeOrganizationTaxDetails(input: RemoveOrganizationTaxDetailsInput!): OrganizationPayload!
-    @cost(weight: "10")
+  "Updates zone and returns the updated result with any validation errors."
+  updateZone(
+    "Input values for the updateZone operation."
+    input: UpdateOrganizationTagInput!
+  ): OrganizationTagPayload! @cost(weight: "10")
+  "Deletes zone and returns the updated result with any validation errors."
+  deleteZone(
+    "Input values for the deleteZone operation."
+    input: DeleteZoneInput!
+  ): OrganizationTagPayload! @cost(weight: "10")
+  "Deletes zones and returns the updated result with any validation errors."
+  deleteZones(
+    "Input values for the deleteZones operation."
+    input: DeleteZonesInput!
+  ): OrganizationTagsPayload! @cost(weight: "10")
+  "Creates product tag and returns the updated result with any validation errors."
+  addProductTag(
+    "Input values for the addProductTag operation."
+    input: AddProductTagInput!
+  ): OrganizationTagPayload! @cost(weight: "10")
+  "Updates product tag and returns the updated result with any validation errors."
+  updateProductTag(
+    "Input values for the updateProductTag operation."
+    input: UpdateOrganizationTagInput!
+  ): OrganizationTagPayload! @cost(weight: "10")
+  "Deletes product tag and returns the updated result with any validation errors."
+  deleteProductTag(
+    "Input values for the deleteProductTag operation."
+    input: DeleteProductTagInput!
+  ): OrganizationTagPayload! @cost(weight: "10")
+  "Deletes product tags and returns the updated result with any validation errors."
+  deleteProductTags(
+    "Input values for the deleteProductTags operation."
+    input: DeleteProductTagsInput!
+  ): OrganizationTagsPayload! @cost(weight: "10")
+  "Updates organization tax details and returns the updated result with any validation errors."
+  updateOrganizationTaxDetails(
+    "Input values for the updateOrganizationTaxDetails operation."
+    input: UpdateOrganizationTaxDetailsInput!
+  ): OrganizationPayload! @cost(weight: "10")
+  "Removes organization tax details and returns the updated result with any validation errors."
+  removeOrganizationTaxDetails(
+    "Input values for the removeOrganizationTaxDetails operation."
+    input: RemoveOrganizationTaxDetailsInput!
+  ): OrganizationPayload! @cost(weight: "10")
+  "Updates organization xero connection and returns the updated result with any validation errors."
   updateOrganizationXeroConnection(
+    "Input values for the updateOrganizationXeroConnection operation."
     input: UpdateOrganizationXeroConnectionInput!
   ): OrganizationPayload! @cost(weight: "10")
+  "Processes organization xero connection and returns the updated result with any validation errors."
   disconnectOrganizationXeroConnection(
+    "Input values for the disconnectOrganizationXeroConnection operation."
     input: DisconnectOrganizationXeroConnectionInput!
   ): OrganizationPayload! @cost(weight: "10")
 }
 
+"Result returned by add organization payment method intent mutations, including any operation errors."
 type AddOrganizationPaymentMethodIntentPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Published keys for the add organization payment method intent payload."
   publishedKeys: String!
+  "Client secret for the add organization payment method intent payload."
   clientSecret: String!
 }
 
+"Result returned by cancel organization offering mutations, including any operation errors."
 type CancelOrganizationOfferingPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
 }
 
+"Detailed information about catalog version."
 type CatalogVersionDetails @shareable {
+  "Classification used to distinguish this catalog version."
   type: CatalogVersion!
+  "Display name shown for the catalog version."
   name: String!
 }
 
+"A file stored in the content delivery network, with its URL and optional dimensions."
 type CdnFile @shareable {
+  "The public URL where the file can be retrieved."
   url: String!
+  "The file height in pixels, when known."
   height: Int
+  "The file width in pixels, when known."
   width: Int
 }
 
+"An image file with original and thumbnail variants."
 type CdnImageFile @shareable {
+  "The original image file."
   original: CdnFile
+  "A smaller thumbnail variant of the image."
   thumbnail: CdnFile
 }
 
+"A paginated result containing edges, page cursors, and the total matching item count."
 type ConnectionOfOrganizationBankAccountEdge {
+  "Cursor information indicating whether more results are available."
   pageInfo: PageInfo!
+  "The items in this page, each paired with its cursor."
   edges: [OrganizationBankAccountEdge!]!
+  "The total number of matching items across all pages."
   totalCount: Int!
 }
 
+"A paginated result containing edges, page cursors, and the total matching item count."
 type ConnectionOfOrganizationEdge {
+  "Cursor information indicating whether more results are available."
   pageInfo: PageInfo!
+  "The items in this page, each paired with its cursor."
   edges: [OrganizationEdge!]!
+  "The total number of matching items across all pages."
   totalCount: Int!
 }
 
+"A paginated result containing edges, page cursors, and the total matching item count."
 type ConnectionOfOrganizationJoinInvitationEdge {
+  "Cursor information indicating whether more results are available."
   pageInfo: PageInfo!
+  "The items in this page, each paired with its cursor."
   edges: [OrganizationJoinInvitationEdge!]!
+  "The total number of matching items across all pages."
   totalCount: Int!
 }
 
+"A paginated result containing edges, page cursors, and the total matching item count."
 type ConnectionOfOrganizationMemberEdge {
+  "Cursor information indicating whether more results are available."
   pageInfo: PageInfo!
+  "The items in this page, each paired with its cursor."
   edges: [OrganizationMemberEdge!]!
+  "The total number of matching items across all pages."
   totalCount: Int!
 }
 
+"A paginated result containing edges, page cursors, and the total matching item count."
 type ConnectionOfOrganizationStripeConnectAccountEdge {
+  "Cursor information indicating whether more results are available."
   pageInfo: PageInfo!
+  "The items in this page, each paired with its cursor."
   edges: [OrganizationStripeConnectAccountEdge!]!
+  "The total number of matching items across all pages."
   totalCount: Int!
 }
 
+"A paginated result containing edges, page cursors, and the total matching item count."
 type ConnectionOfOrganizationTagEdge {
+  "Cursor information indicating whether more results are available."
   pageInfo: PageInfo!
+  "The items in this page, each paired with its cursor."
   edges: [OrganizationTagEdge!]!
+  "The total number of matching items across all pages."
   totalCount: Int!
 }
 
+"Detailed information about currency."
 type CurrencyDetails @shareable {
+  "Classification used to distinguish this currency."
   type: Currency!
+  "Display name shown for the currency."
   name: String!
 }
 
+"Detailed information about customer."
 type CustomerDetails @key(fields: "id") {
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Result returned by invitations to join organization mutations, including any operation errors."
 type InvitationsToJoinOrganizationPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Invites customers to join organization for the invitations to join organization payload."
   invitesCustomersToJoinOrganization: [InviteCustomerToJoinOrganizationDetails!]!
 }
 
+"Result returned by invitation to join organization mutations, including any operation errors."
 type InvitationToJoinOrganizationPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Invite customer to join organization for the invitation to join organization payload."
   inviteCustomerToJoinOrganization: InviteCustomerToJoinOrganizationDetails!
 }
 
+"Detailed information about invite customer to join organization."
 type InviteCustomerToJoinOrganizationDetails {
+  "Returns created by for this InviteCustomerToJoinOrganization."
   createdBy: CustomerDetails!
+  "Returns invitee for this InviteCustomerToJoinOrganization."
   invitee: CustomerDetails
+  "Email address associated with the invite customer to join organization."
   email: String
+  "Current lifecycle status of the invite customer to join organization."
   status: OrganizationInvitationStatusDetails!
+  "Role for the invite customer to join organization."
   role: OrganizationMemberRole!
+  "Organization that owns or scopes the invite customer to join organization."
   organization: OrganizationDetails!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Customer-facing title, description, and included features for a product listing."
 type ListingMetadata @shareable {
+  "Longer description shown on the product listing."
   about: String
+  "Title shown on the product listing."
   title: String
+  "Optional subtitle shown below the listing title."
   subTitle: String
+  "Features included with the product, shown on the listing."
   includedFeatures: [String!]
 }
 
+"Detailed information about my organization."
 type MyOrganizationDetails {
+  "Stable identifier of the organization."
   uniqueId: String!
+  "Custom domain configured for the my organization."
   customDomain: String
+  "Display name shown for the my organization."
   name: String!
+  "Website for the my organization."
   website: String
+  "Customer facing terms and conditions url for the my organization."
   customerFacingTermsAndConditionsUrl: String
+  "Logo url for the my organization."
   logoUrl: String
+  "Classification used to distinguish this my organization."
   type: OrganizationTypeDetails!
+  "Contact email for the my organization."
   contactEmail: String
+  "Contact phone for the my organization."
   contactPhone: String
+  "Is my onboarding done for the my organization."
   isMyOnboardingDone: Boolean!
+  "Images displayed for the my organization listing."
   featureImages: [CdnImageFile!]!
 }
 
+"Detailed information about organization active offering."
 type OrganizationActiveOfferingDetails {
+  "Stable code used to identify the organization active offering."
   code: String!
+  "Is enterprise for the organization active offering."
   isEnterprise: Boolean!
+  "Display name shown for the organization active offering."
   name: String!
+  "Start for the organization active offering."
   start: DateTime!
+  "End for the organization active offering."
   end: DateTime!
+  "Unit price for the organization active offering."
   unitPrice: Int
+  "Fixed price for the organization active offering."
   fixedPrice: Int
+  "Discount percentage for the organization active offering."
   discountPercentage: Int!
+  "Currency used for the organization active offering amount."
   currency: CurrencyDetails!
+  "Catalog version for the organization active offering."
   catalogVersion: CatalogVersionDetails
+  "Purchased user capacity for the organization active offering."
   purchasedUserCapacity: Int
+  "Purchased location capacity for the organization active offering."
   purchasedLocationCapacity: Int
+  "Purchased team capacity for the organization active offering."
   purchasedTeamCapacity: Int
+  "Under price lines for the organization active offering."
   underPriceLines: [String!]!
+  "Feature set for the organization active offering."
   featureSet: [String!]!
+  "Free for the organization active offering."
   free: Boolean!
+  "Early bird for the organization active offering."
   earlyBird: Boolean!
+  "Can cancel for the organization active offering."
   canCancel: Boolean!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Booking and attendance metrics calculated for an organization and time range."
 type OrganizationAnalytics {
+  "Attendance percentages for organization members during the selected period."
   memberAttendancePercentage: [OrganizationMemberAttendancePercentage!]!
+  "Daily booking totals for the requested period."
   dailyBookingsTotals: [OrganizationDailyBookingsTotal!]!
 }
 
+"Detailed information about organization bank account."
 type OrganizationBankAccountDetails @key(fields: "id") {
+  "Whether the organization bank account is the default selection."
   isDefault: Boolean!
+  "Display name shown for the organization bank account."
   name: String!
+  "Bank name for the organization bank account."
   bankName: String!
+  "Account holder name for the organization bank account."
   accountHolderName: String!
+  "Account number for the organization bank account."
   accountNumber: String!
+  "Country in which the organization bank account is located."
   country: String!
+  "Country code for the organization bank account address."
   countryCode: String
+  "Organization that owns or scopes the organization bank account."
   organization: OrganizationDetails!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Paginated organization bank account item with its cursor."
 type OrganizationBankAccountEdge {
   node: OrganizationBankAccountDetails!
   cursor: String!
 }
 
+"Result returned by organization bank account mutations, including any operation errors."
 type OrganizationBankAccountPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Organization bank account for the organization bank account payload."
   organizationBankAccount: OrganizationBankAccountDetails!
 }
 
+"Result returned by organization bank accounts mutations, including any operation errors."
 type OrganizationBankAccountsPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Organization bank accounts for the organization bank accounts payload."
   organizationBankAccounts: [OrganizationBankAccountDetails!]!
 }
 
+"Detailed information about organization billing cycle."
 type OrganizationBillingCycleDetails {
+  "Classification used to distinguish this organization billing cycle."
   type: OrganizationBillingCycle!
+  "Display name shown for the organization billing cycle."
   name: String!
 }
 
+"Detailed information about organization billing."
 type OrganizationBillingDetails {
+  "Company name for the organization billing."
   companyName: String
+  "Email address associated with the organization billing."
   email: String!
+  "Osm type for the organization billing."
   osmType: String
+  "Osm id for the organization billing."
   osmId: String
+  "Place id for the organization billing."
   placeId: String
+  "Longitude for the organization billing."
   longitude: Float
+  "Latitude for the organization billing."
   latitude: Float
+  "Formatted address for the organization billing."
   formattedAddress: String
+  "Multilines formatted address for the organization billing."
   multilinesFormattedAddress: String
+  "Address line1 for the organization billing."
   addressLine1: String!
+  "Address line2 for the organization billing."
   addressLine2: String
+  "Suburb for the organization billing."
   suburb: String
+  "City for the organization billing."
   city: String
+  "Province for the organization billing."
   province: String
+  "Zipcode for the organization billing."
   zipcode: String!
+  "Country in which the organization billing is located."
   country: String!
+  "Country code for the organization billing address."
   countryCode: String
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Detailed information about organization daily bookings total."
 type OrganizationDailyBookingsTotal {
+  "Date associated with the organization daily bookings total event."
   date: DateTime!
+  "Total for the organization daily bookings total."
   total: Int!
 }
 
+"Detailed information about organization."
 type OrganizationDetails @key(fields: "id") @shareable {
+  "Returns members for this Organization."
   members(
+    "Cursor after which to continue the result set."
     after: String
+    "Maximum number of results to return after the cursor."
     first: Int
+    "Cursor before which to continue the result set."
     before: String
+    "Maximum number of results to return before the cursor."
     last: Int
+    "Filters to apply to the result set."
     where: OrganizationMemberWhereInput
+    "Ordering rules for the result set."
     orderBy: [OrganizationMemberOrderInput!]
   ): ConnectionOfOrganizationMemberEdge! @cost(weight: "10")
+  "Returns custom tags for this Organization."
   customTags(
+    "Cursor after which to continue the result set."
     after: String
+    "Maximum number of results to return after the cursor."
     first: Int
+    "Cursor before which to continue the result set."
     before: String
+    "Maximum number of results to return before the cursor."
     last: Int
+    "Filters to apply to the result set."
     where: CustomTagOrganizationTagWhereInput
+    "Ordering rules for the result set."
     orderBy: [OrganizationTagOrderInput!]
   ): ConnectionOfOrganizationTagEdge! @cost(weight: "10")
+  "Returns zones for this Organization."
   zones(
+    "Cursor after which to continue the result set."
     after: String
+    "Maximum number of results to return after the cursor."
     first: Int
+    "Cursor before which to continue the result set."
     before: String
+    "Maximum number of results to return before the cursor."
     last: Int
+    "Filters to apply to the result set."
     where: ZoneOrganizationTagWhereInput
+    "Ordering rules for the result set."
     orderBy: [OrganizationTagOrderInput!]
   ): ConnectionOfOrganizationTagEdge! @cost(weight: "10")
+  "Returns product tags for this Organization."
   productTags(
+    "Cursor after which to continue the result set."
     after: String
+    "Maximum number of results to return after the cursor."
     first: Int
+    "Cursor before which to continue the result set."
     before: String
+    "Maximum number of results to return before the cursor."
     last: Int
+    "Filters to apply to the result set."
     where: ProductTagOrganizationTagWhereInput
+    "Ordering rules for the result set."
     orderBy: [OrganizationTagOrderInput!]
   ): ConnectionOfOrganizationTagEdge! @cost(weight: "10")
-  analytics(from: DateTime!, until: DateTime!): OrganizationAnalytics!
-    @cost(weight: "10")
+  "Returns analytics for this Organization."
+  analytics(
+    "Start of the time range to include."
+    from: DateTime!
+    "End of the time range to include."
+    until: DateTime!
+  ): OrganizationAnalytics! @cost(weight: "10")
+  "Returns is sso token valid for this Organization."
   isSsoTokenValid: Boolean! @cost(weight: "10")
-  ssoLoginUrl(redirectUrl: String!): String! @cost(weight: "10")
+  "Returns sso login url for this Organization."
+  ssoLoginUrl(
+    "URL to which the identity provider should return the caller."
+    redirectUrl: String!
+  ): String! @cost(weight: "10")
+  "Custom domain configured for the organization."
   customDomain: String
+  "Display name shown for the organization."
   name: String!
+  "Website for the organization."
   website: String
+  "Customer facing terms and conditions url for the organization."
   customerFacingTermsAndConditionsUrl: String
+  "Logo url for the organization."
   logoUrl: String
+  "Classification used to distinguish this organization."
   type: OrganizationTypeDetails!
+  "Agreed to terms of use for the organization."
   agreedToTermsOfUse: Boolean!
+  "Terms of use for the organization."
   termsOfUse: OrganizationTermsOfUse
+  "Contact email for the organization."
   contactEmail: String
+  "Contact phone for the organization."
   contactPhone: String
+  "Refund notification emails for the organization."
   refundNotificationEmails: [String!]!
+  "Is ownership verified for the organization."
   isOwnershipVerified: Boolean!
+  "Physical address for the organization."
   physicalAddress: OrganizationPhysicalAddressDetails
+  "Billing details for the organization."
   billingDetails: OrganizationBillingDetails
+  "Available offerings for the organization."
   availableOfferings: [OrganizationOfferingDetails!]!
+  "Active offering for the organization."
   activeOffering: OrganizationActiveOfferingDetails!
+  "Can modify for the organization."
   canModify: Boolean!
+  "Can delete for the organization."
   canDelete: Boolean!
+  "Can invite people for the organization."
   canInvitePeople: Boolean!
+  "Can view analytics for the organization."
   canViewAnalytics: Boolean!
+  "Is my onboarding done for the organization."
   isMyOnboardingDone: Boolean!
+  "Resource types for the organization."
   resourceTypes: [OrganizationTagDetails!]!
+  "Location space types for the organization."
   locationSpaceTypes: [OrganizationTagDetails!]!
+  "Amenities for the organization."
   amenities: [OrganizationTagDetails!]!
+  "Payment methods for the organization."
   paymentMethods: [OrganizationPaymentMethod!]!
+  "Sso settings for the organization."
   ssoSettings: OrganizationSsoSettingsDetails
+  "Tax details for the organization."
   taxDetails: OrganizationTaxDetails
+  "Xero connection for the organization."
   xeroConnection: OrganizationXeroConnection
+  "Images displayed for the organization listing."
   featureImages: [CdnImageFile!]!
+  "Industry sub categories for the organization."
   industrySubCategories: [OrganizationIndustrySubCategoryReferenceDetails!]!
+  "Stripe authorize existing connect account url for the organization."
   stripeAuthorizeExistingConnectAccountUrl: String!
+  "Has attached payment method for the organization."
   hasAttachedPaymentMethod: Boolean!
+  "Marketplace listing metadata for the organization."
   marketplaceListingMetadata: ListingMetadata!
+  "Billing cycle for the organization."
   billingCycle: OrganizationBillingCycleDetails!
+  "Invoice due in days for the organization."
   invoiceDueInDays: Int!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Paginated organization item with its cursor."
 type OrganizationEdge {
   node: OrganizationDetails!
   cursor: String!
 }
 
+"Organization industry main category reference value and display label."
 type OrganizationIndustryMainCategoryReferenceDetails {
+  "Display name shown for the organization industry main category reference."
   name: String!
+  "Sub categories for the organization industry main category reference."
   subCategories: [OrganizationIndustrySubCategoryReferenceDetails!]!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Organization industry sub category reference value and display label."
 type OrganizationIndustrySubCategoryReferenceDetails {
+  "Display name shown for the organization industry sub category reference."
   name: String!
+  "Main category name for the organization industry sub category reference."
   mainCategoryName: String!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Organization invitation status value and display label."
 type OrganizationInvitationStatusDetails {
+  "Classification used to distinguish this organization invitation status."
   type: InvitationStatus!
+  "Display name shown for the organization invitation status."
   name: String!
 }
 
+"Paginated organization join invitation item with its cursor."
 type OrganizationJoinInvitationEdge {
   node: InviteCustomerToJoinOrganizationDetails!
   cursor: String!
 }
 
+"Member attendance percentage for a reporting date."
 type OrganizationMemberAttendancePercentage {
+  "Date for which the attendance percentage was calculated."
   date: DateTime!
+  "Percentage of the member's expected attendance completed on this date."
   percentage: Float!
 }
 
+"Detailed information about organization member."
 type OrganizationMemberDetails {
+  "Returns customer for this OrganizationMember."
   customer: CustomerDetails!
+  "Role for the organization member."
   role: OrganizationMemberRoleDetails!
+  "Current lifecycle status of the organization member."
   status: OrganizationMemberStatusDetails!
+  "Is organization onboarding done for the organization member."
   isOrganizationOnboardingDone: Boolean!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Result returned by organization member details mutations, including any operation errors."
 type OrganizationMemberDetailsPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Member for the organization member details payload."
   member: OrganizationMemberDetails
 }
 
+"Paginated organization member item with its cursor."
 type OrganizationMemberEdge {
   node: OrganizationMemberDetails!
   cursor: String!
 }
 
+"Result returned by organization member mutations, including any operation errors."
 type OrganizationMemberPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
 }
 
+"Organization member role value and display label."
 type OrganizationMemberRoleDetails {
+  "Classification used to distinguish this organization member role."
   type: OrganizationMemberRole!
+  "Display name shown for the organization member role."
   name: String!
 }
 
+"Result returned by organization members details mutations, including any operation errors."
 type OrganizationMembersDetailsPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Members for the organization members details payload."
   members: [OrganizationMemberDetails!]!
 }
 
+"Organization member status value and display label."
 type OrganizationMemberStatusDetails {
+  "Classification used to distinguish this organization member status."
   type: OrganizationMemberStatus!
+  "Display name shown for the organization member status."
   name: String!
 }
 
+"Detailed information about organization offering."
 type OrganizationOfferingDetails {
+  "Stable code used to identify the organization offering."
   code: String!
+  "Is enterprise for the organization offering."
   isEnterprise: Boolean!
+  "Display name shown for the organization offering."
   name: String!
+  "Unit price for the organization offering."
   unitPrice: Int
+  "Fixed price for the organization offering."
   fixedPrice: Int
+  "Currency used for the organization offering amount."
   currency: CurrencyDetails!
+  "Purchased user capacity for the organization offering."
   purchasedUserCapacity: Int
+  "Purchased location capacity for the organization offering."
   purchasedLocationCapacity: Int
+  "Purchased team capacity for the organization offering."
   purchasedTeamCapacity: Int
+  "Under price lines for the organization offering."
   underPriceLines: [String!]!
+  "Feature set for the organization offering."
   featureSet: [String!]!
+  "Free for the organization offering."
   free: Boolean!
+  "Early bird for the organization offering."
   earlyBird: Boolean!
+  "Host commission percentage for the organization offering."
   hostCommissionPercentage: Decimal!
 }
 
+"Organization offering plan status value and display label."
 type OrganizationOfferingPlanStatusDetails {
+  "Classification used to distinguish this organization offering plan status."
   type: OrganizationOfferingPlanStatus!
+  "Display name shown for the organization offering plan status."
   name: String!
 }
 
+"Result returned by organization mutations, including any operation errors."
 type OrganizationPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Organization that owns or scopes the organization payload."
   organization: OrganizationDetails!
 }
 
+"Detailed information about organization payment method."
 type OrganizationPaymentMethod {
+  "Card brand for the organization payment method."
   cardBrand: String
+  "Card country for the organization payment method."
   cardCountry: String
+  "Card description for the organization payment method."
   cardDescription: String
+  "Card expiry month for the organization payment method."
   cardExpiryMonth: Int
+  "Card expiry year for the organization payment method."
   cardExpiryYear: Int
+  "Card fingerprint for the organization payment method."
   cardFingerprint: String
+  "Card funding for the organization payment method."
   cardFunding: String
+  "Card issuer for the organization payment method."
   cardIssuer: String
+  "Card last four digit for the organization payment method."
   cardLastFourDigit: String
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Detailed information about organization physical address."
 type OrganizationPhysicalAddressDetails {
+  "Osm type for the organization physical address."
   osmType: String
+  "Osm id for the organization physical address."
   osmId: String
+  "Place id for the organization physical address."
   placeId: String
+  "Longitude for the organization physical address."
   longitude: Float
+  "Latitude for the organization physical address."
   latitude: Float
+  "Formatted address for the organization physical address."
   formattedAddress: String
+  "Multilines formatted address for the organization physical address."
   multilinesFormattedAddress: String
+  "Address line1 for the organization physical address."
   addressLine1: String!
+  "Address line2 for the organization physical address."
   addressLine2: String
+  "Suburb for the organization physical address."
   suburb: String
+  "City for the organization physical address."
   city: String
+  "Province for the organization physical address."
   province: String
+  "Zipcode for the organization physical address."
   zipcode: String!
+  "Country in which the organization physical address is located."
   country: String!
+  "Country code for the organization physical address address."
   countryCode: String
+  "Organization that owns or scopes the organization physical address."
   organization: OrganizationDetails!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Detailed information about organization public."
 type OrganizationPublicDetails {
+  "Returns custom tags for this OrganizationPublic."
   customTags(
+    "Cursor after which to continue the result set."
     after: String
+    "Maximum number of results to return after the cursor."
     first: Int
+    "Cursor before which to continue the result set."
     before: String
+    "Maximum number of results to return before the cursor."
     last: Int
+    "Filters to apply to the returned tags or zones."
     where: CustomTagOrganizationTagWhereInput
+    "Ordering rules for the returned items."
     orderBy: [OrganizationTagOrderInput!]
   ): ConnectionOfOrganizationTagEdge! @cost(weight: "10")
+  "Returns zones for this OrganizationPublic."
   zones(
+    "Cursor after which to continue the result set."
     after: String
+    "Maximum number of results to return after the cursor."
     first: Int
+    "Cursor before which to continue the result set."
     before: String
+    "Maximum number of results to return before the cursor."
     last: Int
+    "Filters to apply to the returned tags or zones."
     where: ZoneOrganizationTagWhereInput
+    "Ordering rules for the returned items."
     orderBy: [OrganizationTagOrderInput!]
   ): ConnectionOfOrganizationTagEdge! @cost(weight: "10")
+  "Stable identifier of the organization."
   uniqueId: String!
+  "Custom domain configured for the organization public."
   customDomain: String
+  "Display name shown for the organization public."
   name: String!
+  "Website for the organization public."
   website: String
+  "Customer facing terms and conditions url for the organization public."
   customerFacingTermsAndConditionsUrl: String
+  "Logo url for the organization public."
   logoUrl: String
+  "Industry sub categories for the organization public."
   industrySubCategories: [OrganizationIndustrySubCategoryReferenceDetails!]!
+  "Contact email for the organization public."
   contactEmail: String
+  "Contact phone for the organization public."
   contactPhone: String
+  "Physical address for the organization public."
   physicalAddress: OrganizationPhysicalAddressDetails
+  "Resource types for the organization public."
   resourceTypes: [OrganizationTagDetails!]!
+  "Location space types for the organization public."
   locationSpaceTypes: [OrganizationTagDetails!]!
+  "Amenities for the organization public."
   amenities: [OrganizationTagDetails!]!
+  "Images displayed for the organization public listing."
   featureImages: [CdnImageFile!]!
+  "Marketplace listing metadata for the organization public."
   marketplaceListingMetadata: ListingMetadata!
 }
 
+"Detailed information about organization spaces subscription."
 type OrganizationSpacesSubscriptionDetails {
+  "Stable identifier for this record."
   id: String!
+  "Organization id for the organization spaces subscription."
   organizationId: String!
+  "Pricing plan code selected for the organization spaces subscription."
   planCode: PricingCatalogSubscriptionPlanCode!
+  "Commercial model for the organization spaces subscription."
   commercialModel: PricingCatalogCommercialModel!
+  "Current period start utc for the organization spaces subscription."
   currentPeriodStartUtc: DateTime!
+  "Current period end utc for the organization spaces subscription."
   currentPeriodEndUtc: DateTime!
+  "Usage limit for the organization spaces subscription."
   usageLimit: Int
+  "Rollover date for the organization spaces subscription."
   rolloverDate: DateTime
+  "Custom capacity for the organization spaces subscription."
   customCapacity: Int
+  "Catalog version code for the organization spaces subscription."
   catalogVersionCode: String!
+  "Current lifecycle status of the organization spaces subscription."
   status: OrganizationOfferingPlanStatus!
+  "Subscription status for the organization spaces subscription."
   subscriptionStatus: SpacesSubscriptionStatus!
+  "Access reason for the organization spaces subscription."
   accessReason: SpacesAccessReasonCode!
+  "Trial started at for the organization spaces subscription."
   trialStartedAt: DateTime
+  "Trial ends at for the organization spaces subscription."
   trialEndsAt: DateTime
+  "Remaining trial days for the organization spaces subscription."
   remainingTrialDays: Int!
+  "Can use product for the organization spaces subscription."
   canUseProduct: Boolean!
+  "Can accept bookings for the organization spaces subscription."
   canAcceptBookings: Boolean!
+  "Can protect existing commitments for the organization spaces subscription."
   canProtectExistingCommitments: Boolean!
+  "Upgrade required for the organization spaces subscription."
   upgradeRequired: Boolean!
+  "Is complimentary bridge for the organization spaces subscription."
   isComplimentaryBridge: Boolean!
+  "Next billing at for the organization spaces subscription."
   nextBillingAt: DateTime
+  "Time when the organization spaces subscription was created."
   createdAt: DateTime!
+  "Updated at for the organization spaces subscription."
   updatedAt: DateTime!
 }
 
+"Detailed information about organization sso settings."
 type OrganizationSsoSettingsDetails {
+  "Whether the organization sso settings is active."
   isActive: Boolean!
+  "Entity id for the organization sso settings."
   entityId: String!
+  "Login url for the organization sso settings."
   loginUrl: String!
+  "App federation metadata url for the organization sso settings."
   appFederationMetadataUrl: String!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Detailed information about organization stripe connect account."
 type OrganizationStripeConnectAccountDetails @key(fields: "id") {
+  "Whether the organization stripe connect account is the default selection."
   isDefault: Boolean!
+  "Display name shown for the organization stripe connect account."
   name: String!
+  "Charges enabled for the organization stripe connect account."
   chargesEnabled: Boolean!
+  "Payouts enabled for the organization stripe connect account."
   payoutsEnabled: Boolean!
+  "Classification used to distinguish this organization stripe connect account."
   type: String!
+  "Country in which the organization stripe connect account is located."
   country: String
+  "Default currency for the organization stripe connect account."
   defaultCurrency: String
+  "Business type for the organization stripe connect account."
   businessType: String
+  "Company name for the organization stripe connect account."
   companyName: String
+  "URL associated with the organization stripe connect account."
   url: String
+  "Support url for the organization stripe connect account."
   supportUrl: String
+  "Contact email for the organization stripe connect account."
   contactEmail: String
+  "Contact phone for the organization stripe connect account."
   contactPhone: String
+  "Details submitted for the organization stripe connect account."
   detailsSubmitted: Boolean!
+  "Capabilities transfers for the organization stripe connect account."
   capabilitiesTransfers: String!
+  "Capabilities card payments for the organization stripe connect account."
   capabilitiesCardPayments: String!
+  "Onboarding url for the organization stripe connect account."
   onboardingUrl: String!
+  "Is onboarding completed for the organization stripe connect account."
   isOnboardingCompleted: Boolean!
+  "Is authorized for the organization stripe connect account."
   isAuthorized: Boolean!
+  "Organization that owns or scopes the organization stripe connect account."
   organization: OrganizationDetails!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Paginated organization stripe connect account item with its cursor."
 type OrganizationStripeConnectAccountEdge {
   node: OrganizationStripeConnectAccountDetails!
   cursor: String!
 }
 
+"Result returned by organization stripe connect account mutations, including any operation errors."
 type OrganizationStripeConnectAccountPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Organization stripe connect account for the organization stripe connect account payload."
   organizationStripeConnectAccount: OrganizationStripeConnectAccountDetails!
 }
 
+"Result returned by organization stripe connect accounts mutations, including any operation errors."
 type OrganizationStripeConnectAccountsPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Organization stripe connect accounts for the organization stripe connect accounts payload."
   organizationStripeConnectAccounts: [OrganizationStripeConnectAccountDetails!]!
 }
 
+"Detailed information about organization tag."
 type OrganizationTagDetails @key(fields: "id") @shareable {
+  "Display name shown for the organization tag."
   name: String!
+  "Description of the organization tag."
   description: String
+  "Classification used to distinguish this organization tag."
   type: OrganizationTagType!
+  "Display color assigned to the organization tag."
   color: String
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Paginated organization tag item with its cursor."
 type OrganizationTagEdge {
   node: OrganizationTagDetails!
   cursor: String!
 }
 
+"Result returned by organization tag mutations, including any operation errors."
 type OrganizationTagPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Organization tag for the organization tag payload."
   organizationTag: OrganizationTagDetails!
 }
 
+"Result returned by organization tags mutations, including any operation errors."
 type OrganizationTagsPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Organization tags for the organization tags payload."
   organizationTags: [OrganizationTagDetails!]!
 }
 
+"Organization tag type value and display label."
 type OrganizationTagTypeDetails {
+  "Classification used to distinguish this organization tag type."
   type: OrganizationTagType!
+  "Display name shown for the organization tag type."
   name: String!
 }
 
+"Detailed information about organization tax."
 type OrganizationTaxDetails {
+  "Is registered for the organization tax."
   isRegistered: Boolean!
+  "Tax id for the organization tax."
   taxId: String!
+  "Tax rate percentage for the organization tax."
   taxRatePercentage: Decimal!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Detailed information about organization teams subscription."
 type OrganizationTeamsSubscriptionDetails {
+  "Stable identifier for this record."
   id: String!
+  "Organization id for the organization teams subscription."
   organizationId: String!
+  "Product offering code for the organization teams subscription."
   productOfferingCode: PricingCatalogProductOfferingCode!
+  "Pricing plan code selected for the organization teams subscription."
   planCode: PricingCatalogSubscriptionPlanCode!
+  "Unit price for the organization teams subscription."
   unitPrice: Int
+  "Fixed price for the organization teams subscription."
   fixedPrice: Int
+  "Currency used for the organization teams subscription amount."
   currency: Currency!
+  "Purchased user capacity for the organization teams subscription."
   purchasedUserCapacity: Int
+  "Purchased location capacity for the organization teams subscription."
   purchasedLocationCapacity: Int
+  "Purchased team capacity for the organization teams subscription."
   purchasedTeamCapacity: Int
+  "Catalog version code for the organization teams subscription."
   catalogVersionCode: String!
+  "Current lifecycle status of the organization teams subscription."
   status: OrganizationOfferingPlanStatus!
+  "Effective from for the organization teams subscription."
   effectiveFrom: DateTime!
+  "Effective until for the organization teams subscription."
   effectiveUntil: DateTime
+  "Whether the organization teams subscription renews automatically."
   autoRenew: Boolean!
 }
 
+"Detailed information about organization terms of use."
 type OrganizationTermsOfUse {
+  "Terms for the organization terms of use."
   terms: String!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Organization type value and display label."
 type OrganizationTypeDetails {
+  "Classification used to distinguish this organization type."
   type: OrganizationType!
+  "Display name shown for the organization type."
   name: String!
 }
 
+"Organization xero billing mode value and display label."
 type OrganizationXeroBillingModeDetails {
+  "Classification used to distinguish this organization xero billing mode."
   type: OrganizationXeroBillingMode!
+  "Display name shown for the organization xero billing mode."
   name: String!
 }
 
+"Xero connection settings and synchronization state for an organization."
 type OrganizationXeroConnection {
+  "Xero tenant identifier linked to the organization."
   tenantId: String!
+  "Display name of the linked Xero tenant."
   tenantName: String!
+  "Billing mode used for invoices exported to Xero."
   billingMode: OrganizationXeroBillingMode!
+  "OAuth scopes granted to the Xero connection."
   scopes: String
+  "Whether the Xero connection is active."
   isActive: Boolean!
+  "Whether booking invoices are sent through Xero."
   sendInvoicesViaXero: Boolean!
+  "Whether Xero payments are reconciled automatically."
   autoReconcilePayments: Boolean!
+  "Default Xero sales account code for exported invoices."
   defaultSalesAccountCode: String
+  "Default Xero receivables account code for exported invoices."
   defaultReceivablesAccountCode: String
+  "Default first Xero tracking category for exported invoices."
   defaultTrackingCategory1: String
+  "Default second Xero tracking category for exported invoices."
   defaultTrackingCategory2: String
+  "Default Xero branding theme identifier for exported invoices."
   defaultBrandingThemeId: String
+  "Prefix applied to references on exported invoices."
   defaultReferencePrefix: String
+  "Expiration time of the current Xero access token."
   accessTokenExpiresAt: DateTime
+  "Expiration time of the current Xero refresh token."
   refreshTokenExpiresAt: DateTime
+  "Time of the most recent successful Xero synchronization."
   lastSuccessfulSyncAt: DateTime
+  "Most recent Xero synchronization error, if one occurred."
   lastError: String
+  "Whether an access token is stored for the connection."
   hasAccessToken: Boolean!
+  "Whether a refresh token is stored for the connection."
   hasRefreshToken: Boolean!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Cursor metadata for navigating a paginated result set."
 type PageInfo @shareable {
+  "Whether another page exists after the current page."
   hasNextPage: Boolean!
+  "Whether a page exists before the current page."
   hasPreviousPage: Boolean!
+  "Cursor of the first item in the current page, when present."
   startCursor: String
+  "Cursor of the last item in the current page, when present."
   endCursor: String
 }
 
+"Detailed information about pricing capacity option."
 type PricingCapacityOptionDetails {
+  "Stable code used to identify the pricing capacity option."
   code: String!
+  "User capacity for the pricing capacity option."
   userCapacity: Int
+  "Label for the pricing capacity option."
   label: String!
+  "Price for the pricing capacity option."
   price: PricingPlanPriceDetails
+  "Availability for the pricing capacity option."
   availability: PricingCatalogPlanAvailability!
+  "Display order for the pricing capacity option."
   displayOrder: Int!
 }
 
+"Detailed information about pricing catalog."
 type PricingCatalogDetails {
+  "Stable identifier for this record."
   id: String!
+  "Active version for the pricing catalog."
   activeVersion: PricingCatalogVersionDetails!
+  "Product offerings for the pricing catalog."
   productOfferings: [PricingProductOfferingDetails!]!
+  "Generated at for the pricing catalog."
   generatedAt: DateTime!
 }
 
+"Detailed information about pricing catalog plan availability."
 type PricingCatalogPlanAvailabilityDetails {
+  "Classification used to distinguish this pricing catalog plan availability."
   type: PricingCatalogPlanAvailability!
+  "Display name shown for the pricing catalog plan availability."
   name: String!
 }
 
+"Detailed information about pricing catalog product offering."
 type PricingCatalogProductOfferingDetails {
+  "Classification used to distinguish this pricing catalog product offering."
   type: PricingCatalogProductOfferingCode!
+  "Display name shown for the pricing catalog product offering."
   name: String!
 }
 
+"Detailed information about pricing catalog subscription plan."
 type PricingCatalogSubscriptionPlanDetails {
+  "Classification used to distinguish this pricing catalog subscription plan."
   type: PricingCatalogSubscriptionPlanCode!
+  "Display name shown for the pricing catalog subscription plan."
   name: String!
 }
 
+"Detailed information about pricing catalog version."
 type PricingCatalogVersionDetails {
+  "Stable code used to identify the pricing catalog version."
   code: String!
+  "Current lifecycle status of the pricing catalog version."
   status: PricingCatalogVersionStatus!
+  "Effective from for the pricing catalog version."
   effectiveFrom: DateTime!
+  "Effective until for the pricing catalog version."
   effectiveUntil: DateTime
+  "Compatibility notes for the pricing catalog version."
   compatibilityNotes: String
 }
 
+"Pricing entitlement reason code value and display label."
 type PricingEntitlementReasonCodeDetails {
+  "Classification used to distinguish this pricing entitlement reason code."
   type: EntitlementReasonCode!
+  "Display name shown for the pricing entitlement reason code."
   name: String!
 }
 
+"Detailed information about pricing plan feature."
 type PricingPlanFeatureDetails {
+  "Stable code used to identify the pricing plan feature."
   code: String!
+  "Display name shown for the pricing plan feature."
   name: String!
+  "Display order for the pricing plan feature."
   displayOrder: Int!
 }
 
+"Detailed information about pricing plan limit."
 type PricingPlanLimitDetails {
+  "Stable code used to identify the pricing plan limit."
   code: String!
+  "Display name shown for the pricing plan limit."
   name: String!
+  "Limit for the pricing plan limit."
   limit: Int
+  "Unlimited for the pricing plan limit."
   unlimited: Boolean!
 }
 
+"Detailed information about pricing plan price."
 type PricingPlanPriceDetails {
+  "Currency used for the pricing plan price amount."
   currency: Currency!
+  "Monetary amount associated with the pricing plan price."
   amount: Decimal!
+  "Cadence for the pricing plan price."
   cadence: String!
+  "Tax inclusive for the pricing plan price."
   taxInclusive: Boolean!
 }
 
+"Detailed information about pricing product offering."
 type PricingProductOfferingDetails {
+  "Stable code used to identify the pricing product offering."
   code: PricingCatalogProductOfferingCode!
+  "Display name shown for the pricing product offering."
   name: String!
+  "Description of the pricing product offering."
   description: String!
+  "Visibility for the pricing product offering."
   visibility: PricingCatalogVisibility!
+  "Plans for the pricing product offering."
   plans: [PricingSubscriptionPlanDetails!]!
 }
 
+"Detailed information about pricing subscription plan."
 type PricingSubscriptionPlanDetails {
+  "Stable code used to identify the pricing subscription plan."
   code: PricingCatalogSubscriptionPlanCode!
+  "Display name shown for the pricing subscription plan."
   name: String!
+  "Description of the pricing subscription plan."
   description: String!
+  "Commercial model for the pricing subscription plan."
   commercialModel: PricingCatalogCommercialModel!
+  "Features for the pricing subscription plan."
   features: [PricingPlanFeatureDetails!]!
+  "Limits for the pricing subscription plan."
   limits: [PricingPlanLimitDetails!]!
+  "Prices for the pricing subscription plan."
   prices: [PricingPlanPriceDetails!]!
+  "Capacity options for the pricing subscription plan."
   capacityOptions: [PricingCapacityOptionDetails!]!
+  "Availability for the pricing subscription plan."
   availability: PricingCatalogPlanAvailability!
+  "Recommended for the pricing subscription plan."
   recommended: Boolean!
+  "Display order for the pricing subscription plan."
   displayOrder: Int!
 }
 
+"Result returned by remove organization payment method mutations, including any operation errors."
 type RemoveOrganizationPaymentMethodPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
 }
 
+"Detailed information about spaces access reason."
 type SpacesAccessReasonDetails {
+  "Classification used to distinguish this spaces access reason."
   type: SpacesAccessReasonCode!
+  "Display name shown for the spaces access reason."
   name: String!
 }
 
+"Spaces subscription status value and display label."
 type SpacesSubscriptionStatusDetails {
+  "Classification used to distinguish this spaces subscription status."
   type: SpacesSubscriptionStatus!
+  "Display name shown for the spaces subscription status."
   name: String!
 }
 
+"Result returned by update organization offering mutations, including any operation errors."
 type UpdateOrganizationOfferingPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
 }
 
+"Result returned by update organization spaces subscription mutations, including any operation errors."
 type UpdateOrganizationSpacesSubscriptionPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Organization spaces subscription for the update organization spaces subscription payload."
   organizationSpacesSubscription: OrganizationSpacesSubscriptionDetails!
 }
 
+"Result returned by update organization teams subscription mutations, including any operation errors."
 type UpdateOrganizationTeamsSubscriptionPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Organization teams subscription for the update organization teams subscription payload."
   organizationTeamsSubscription: OrganizationTeamsSubscriptionDetails!
 }
 
+"The deployed service version, split into numeric components."
 type Version @shareable {
+  "The major version component."
   major: Int!
+  "The minor version component."
   minor: Int!
+  "The build version component."
   build: Int!
+  "The revision version component."
   revision: Int!
 }
 
+"Input values for accept invitation to join organization operations."
 input AcceptInvitationToJoinOrganizationInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
 }
 
+"Input values for add custom tag operations."
 input AddCustomTagInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String
+  "Display name to assign to the record."
   name: String!
+  "Description value to set on the add custom tag request."
   description: String
+  "Color value to set on the add custom tag request."
   color: String
+  "Identifier of the organization to which the request applies."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
 }
 
+"Input values for add organization bank account operations."
 input AddOrganizationBankAccountInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String
+  "Identifier of the organization to which the request applies."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
+  "Display name to assign to the record."
   name: String!
+  "Bank name value to set on the add organization bank account request."
   bankName: String!
+  "Account holder name value to set on the add organization bank account request."
   accountHolderName: String!
+  "Account number value to set on the add organization bank account request."
   accountNumber: String!
+  "Country for the address."
   country: String!
+  "Country code for the address."
   countryCode: String
 }
 
+"Input values for add organization operations."
 input AddOrganizationInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String
+  "Custom domain value to set on the add organization request."
   customDomain: String
+  "Display name to assign to the record."
   name: String!
+  "Website value to set on the add organization request."
   website: String
+  "Logo url value to set on the add organization request."
   logoUrl: String
+  "Customer facing terms and conditions url value to set on the add organization request."
   customerFacingTermsAndConditionsUrl: String
+  "Type value to set on the add organization request."
   type: OrganizationType!
+  "Billing cycle value to set on the add organization request."
   billingCycle: OrganizationBillingCycle!
+  "Invoice due in days value to set on the add organization request."
   invoiceDueInDays: Int!
+  "Contact email value to set on the add organization request."
   contactEmail: String
+  "Contact phone value to set on the add organization request."
   contactPhone: String
+  "Refund notification emails value to set on the add organization request."
   refundNotificationEmails: [String!]!
+  "Agreed to terms of use value to set on the add organization request."
   agreedToTermsOfUse: Boolean!
+  "Terms of use id value to set on the add organization request."
   termsOfUseId: String!
+  "Industry sub category ids value to set on the add organization request."
   industrySubCategoryIds: [String!]!
+  "Images to show on the public listing."
   featureImages: [CdnImageFileInput!]
+  "Marketplace listing metadata value to set on the add organization request."
   marketplaceListingMetadata: ListingMetadataInput
 }
 
+"Input values for add organization payment method intent operations."
 input AddOrganizationPaymentMethodIntentInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifier of the organization to which the request applies."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
 }
 
+"Input values for add organization stripe connect account operations."
 input AddOrganizationStripeConnectAccountInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String
+  "Identifier of the organization to which the request applies."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
+  "Display name to assign to the record."
   name: String!
+  "URL to which the identity provider returns the caller."
   redirectUrl: String!
 }
 
+"Input values for add product tag operations."
 input AddProductTagInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String
+  "Display name to assign to the record."
   name: String!
+  "Description value to set on the add product tag request."
   description: String
+  "Identifier of the organization to which the request applies."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
+  "Color value to set on the add product tag request."
   color: String
 }
 
+"Input values for add zone operations."
 input AddZoneInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String
+  "Display name to assign to the record."
   name: String!
+  "Description value to set on the add zone request."
   description: String
+  "Identifier of the organization to which the request applies."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
+  "Color value to set on the add zone request."
   color: String
 }
 
+"Input values for cancel invitation to join organization operations."
 input CancelInvitationToJoinOrganizationInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
 }
 
+"Input values for cancel organization offering operations."
 input CancelOrganizationOfferingInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifier of the organization to which the request applies."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
 }
 
+"A file stored in the content delivery network, with its URL and optional dimensions."
 input CdnFileInput {
+  "The public URL where the file can be retrieved."
   url: String!
+  "The file height in pixels, when known."
   height: Int
+  "The file width in pixels, when known."
   width: Int
 }
 
+"An image file with original and thumbnail variants."
 input CdnImageFileInput {
+  "The original image file."
   original: CdnFileInput
+  "A smaller thumbnail variant of the image."
   thumbnail: CdnFileInput
 }
 
+"Input values for change organization member role operations."
 input ChangeOrganizationMemberRoleInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
+  "Role value to set on the change organization member role request."
   role: OrganizationMemberRole!
 }
 
+"Input values for change organization members status operations."
 input ChangeOrganizationMembersStatusInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifiers of the records to include in the operation."
   ids: [String!]!
+  "Lifecycle status used to filter or update the record."
   status: OrganizationMemberStatus!
 }
 
+"Input values for complete organization member onboarding operations."
 input CompleteOrganizationMemberOnboardingInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifier of the organization to which the request applies."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
 }
 
+"Input values for custom tag organization tag where operations."
 input CustomTagOrganizationTagWhereInput {
+  "Text that must appear in the record name."
   nameContains: String
 }
 
+"Input values for delete custom tag operations."
 input DeleteCustomTagInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
 }
 
+"Input values for delete custom tags operations."
 input DeleteCustomTagsInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifiers of the records to include in the operation."
   ids: [String!]!
 }
 
+"Input values for delete organization bank account operations."
 input DeleteOrganizationBankAccountInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
 }
 
+"Input values for delete organization bank accounts operations."
 input DeleteOrganizationBankAccountsInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifiers of the records to include in the operation."
   ids: [String!]!
 }
 
+"Input values for delete organization operations."
 input DeleteOrganizationInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String
+  "Custom domain value to set on the delete organization request."
   customDomain: String
 }
 
+"Input values for delete organization stripe connect account operations."
 input DeleteOrganizationStripeConnectAccountInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
 }
 
+"Input values for delete organization stripe connect accounts operations."
 input DeleteOrganizationStripeConnectAccountsInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifiers of the records to include in the operation."
   ids: [String!]!
 }
 
+"Input values for delete product tag operations."
 input DeleteProductTagInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
 }
 
+"Input values for delete product tags operations."
 input DeleteProductTagsInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifiers of the records to include in the operation."
   ids: [String!]!
 }
 
+"Input values for delete zone operations."
 input DeleteZoneInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
 }
 
+"Input values for delete zones operations."
 input DeleteZonesInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifiers of the records to include in the operation."
   ids: [String!]!
 }
 
+"Input values for disconnect organization xero connection operations."
 input DisconnectOrganizationXeroConnectionInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifier of the organization to which the request applies."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
 }
 
+"Input values for invite customers to join organization operations."
 input InviteCustomersToJoinOrganizationInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifier of the organization to which the request applies."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
+  "Emails value to set on the invite customers to join organization request."
   emails: [String!]!
 }
 
+"Ordering rule for invitations to join an organization."
 input JoinOrganizationInvitationOrderInput {
+  "Direction in which to order the invitations."
   direction: OrderDirection!
+  "Invitation field used for ordering."
   field: JoinOrganizationInvitationOrderField!
 }
 
+"Customer-facing title, description, and included features for a product listing."
 input ListingMetadataInput {
+  "Longer description shown on the product listing."
   about: String
+  "Title shown on the product listing."
   title: String
+  "Optional subtitle shown below the listing title."
   subTitle: String
+  "Features included with the product, shown on the listing."
   includedFeatures: [String!]
 }
 
+"Input values for my invitations to join organizations where operations."
 input MyInvitationsToJoinOrganizationsWhereInput {
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
+  "Lifecycle status used to filter or update the record."
   status: InvitationStatus
 }
 
+"Input values for organization bank account order operations."
 input OrganizationBankAccountOrderInput {
+  "Direction in which to sort the results."
   direction: OrderDirection!
+  "Field by which to sort the results."
   field: OrganizationBankAccountOrderField!
 }
 
+"Input values for organization bank account where operations."
 input OrganizationBankAccountWhereInput {
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String!
+  "Text that must appear in the record name."
   nameContains: String
+  "Onboarding completed value to set on the organization bank account where request."
   onboardingCompleted: Boolean
 }
 
+"Input values for organization member order operations."
 input OrganizationMemberOrderInput {
+  "Direction in which to sort the results."
   direction: OrderDirection!
+  "Field by which to sort the results."
   field: OrganizationMemberOrderField!
 }
 
+"Input values for organization member where operations."
 input OrganizationMemberWhereInput {
+  "Text that must appear in the record name."
   nameContains: String
+  "Customer id value to set on the organization member where request."
   customerId: String
 }
 
+"Input values for organization order operations."
 input OrganizationOrderInput {
+  "Direction in which to sort the results."
   direction: OrderDirection!
+  "Field by which to sort the results."
   field: OrganizationOrderField!
 }
 
+"Input values for organization physical address patch operations."
 input OrganizationPhysicalAddressPatchInput {
+  "OpenStreetMap feature type for the address."
   osmType: String
+  "OpenStreetMap feature identifier for the address."
   osmId: String
+  "Place identifier returned by the geocoding provider."
   placeId: String
+  "Longitude coordinate of the location."
   longitude: Float
+  "Latitude coordinate of the location."
   latitude: Float
+  "Formatted address returned by the address provider."
   formattedAddress: String
+  "First line of the street address."
   addressLine1: String!
+  "Second line of the street address, if present."
   addressLine2: String
+  "Suburb or neighborhood for the address."
   suburb: String
+  "City for the address."
   city: String
+  "State or province for the address."
   province: String
+  "Postal code for the address."
   zipcode: String!
+  "Country for the address."
   country: String!
+  "Country code for the address."
   countryCode: String
 }
 
+"Input values for organization stripe connect account order operations."
 input OrganizationStripeConnectAccountOrderInput {
+  "Direction in which to sort the results."
   direction: OrderDirection!
+  "Field by which to sort the results."
   field: OrganizationStripeConnectAccountOrderField!
 }
 
+"Input values for organization stripe connect account where operations."
 input OrganizationStripeConnectAccountWhereInput {
+  "Identifier of the organization to which the request applies."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
+  "Text that must appear in the record name."
   nameContains: String
+  "Onboarding completed value to set on the organization stripe connect account where request."
   onboardingCompleted: Boolean
 }
 
+"Input values for organization tag order operations."
 input OrganizationTagOrderInput {
+  "Direction in which to sort the results."
   direction: OrderDirection!
+  "Field by which to sort the results."
   field: OrganizationTagOrderField!
 }
 
+"Input values for organization where operations."
 input OrganizationWhereInput {
+  "Text that must appear in the record name."
   nameContains: String
 }
 
+"Input values for product tag organization tag where operations."
 input ProductTagOrganizationTagWhereInput {
+  "Text that must appear in the record name."
   nameContains: String
 }
 
+"Input values for reject invitation to join organization operations."
 input RejectInvitationToJoinOrganizationInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
 }
 
+"Input values for remove organization members operations."
 input RemoveOrganizationMembersInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifiers of the records to include in the operation."
   ids: [String!]!
 }
 
+"Input values for remove organization payment method operations."
 input RemoveOrganizationPaymentMethodInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
 }
 
+"Input values for remove organization sso settings operations."
 input RemoveOrganizationSsoSettingsInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifier of the organization to which the request applies."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
 }
 
+"Input values for remove organization tax details operations."
 input RemoveOrganizationTaxDetailsInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifier of the organization to which the request applies."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
 }
 
+"Input values for set organization bank account as default operations."
 input SetOrganizationBankAccountAsDefaultInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
 }
 
+"Input values for set organization stripe connect account as default operations."
 input SetOrganizationStripeConnectAccountAsDefaultInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
 }
 
+"Input values for update organization bank account operations."
 input UpdateOrganizationBankAccountInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
+  "Fields to update; omitted fields retain their current values."
   fieldsToUpdate: [OrganizationBankAccountPatchField!]!
+  "Display name to assign to the record."
   name: String
+  "Bank name value to set on the update organization bank account request."
   bankName: String
+  "Account holder name value to set on the update organization bank account request."
   accountHolderName: String
+  "Account number value to set on the update organization bank account request."
   accountNumber: String
+  "Country for the address."
   country: String
 }
 
+"Input values for update organization billing details operations."
 input UpdateOrganizationBillingDetailsInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifier of the organization to which the request applies."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
+  "Fields to update; omitted fields retain their current values."
   fieldsToUpdate: [OrganizationBillingDetailsPatchField!]!
+  "Company name value to set on the update organization billing details request."
   companyName: String
+  "Email value to set on the update organization billing details request."
   email: String
+  "OpenStreetMap feature type for the address."
   osmType: String
+  "OpenStreetMap feature identifier for the address."
   osmId: String
+  "Place identifier returned by the geocoding provider."
   placeId: String
+  "Longitude coordinate of the location."
   longitude: Float
+  "Latitude coordinate of the location."
   latitude: Float
+  "Formatted address returned by the address provider."
   formattedAddress: String
+  "First line of the street address."
   addressLine1: String
+  "Second line of the street address, if present."
   addressLine2: String
+  "Suburb or neighborhood for the address."
   suburb: String
+  "City for the address."
   city: String
+  "State or province for the address."
   province: String
+  "Postal code for the address."
   zipcode: String
+  "Country for the address."
   country: String
+  "Country code for the address."
   countryCode: String
 }
 
+"Input values for update organization operations."
 input UpdateOrganizationInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String
+  "Custom domain value to set on the update organization request."
   customDomain: String
+  "Fields to update; omitted fields retain their current values."
   fieldsToUpdate: [OrganizationPatchField!]!
+  "Display name to assign to the record."
   name: String
+  "Website value to set on the update organization request."
   website: String
+  "Logo url value to set on the update organization request."
   logoUrl: String
+  "Customer facing terms and conditions url value to set on the update organization request."
   customerFacingTermsAndConditionsUrl: String
+  "Billing cycle value to set on the update organization request."
   billingCycle: OrganizationBillingCycle
+  "Invoice due in days value to set on the update organization request."
   invoiceDueInDays: Int
+  "Contact email value to set on the update organization request."
   contactEmail: String
+  "Contact phone value to set on the update organization request."
   contactPhone: String
+  "Refund notification emails value to set on the update organization request."
   refundNotificationEmails: [String!]
+  "Industry sub category ids value to set on the update organization request."
   industrySubCategoryIds: [String!]
+  "Images to show on the public listing."
   featureImages: [CdnImageFileInput!]
+  "Marketplace listing metadata value to set on the update organization request."
   marketplaceListingMetadata: ListingMetadataInput
+  "Physical address value to set on the update organization request."
   physicalAddress: OrganizationPhysicalAddressPatchInput
 }
 
+"Input values for update organization offering operations."
 input UpdateOrganizationOfferingInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifier of the organization to which the request applies."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
+  "Fields to update; omitted fields retain their current values."
   fieldsToUpdate: [OrganizationOfferingPatchField!]!
+  "Offering code value to set on the update organization offering request."
   offeringCode: String
 }
 
+"Input values for update organization spaces subscription operations."
 input UpdateOrganizationSpacesSubscriptionInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifier of the organization to which the request applies."
   organizationId: String!
+  "Plan code value to set on the update organization spaces subscription request."
   planCode: PricingCatalogSubscriptionPlanCode!
+  "Custom capacity value to set on the update organization spaces subscription request."
   customCapacity: Int
 }
 
+"Input values for update organization sso settings operations."
 input UpdateOrganizationSsoSettingsInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifier of the organization to which the request applies."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
+  "Fields to update; omitted fields retain their current values."
   fieldsToUpdate: [OrganizationSsoSettingsPatchField!]!
+  "Entity id value to set on the update organization sso settings request."
   entityId: String!
+  "Login url value to set on the update organization sso settings request."
   loginUrl: String!
+  "App federation metadata url value to set on the update organization sso settings request."
   appFederationMetadataUrl: String!
+  "Is active value to set on the update organization sso settings request."
   isActive: Boolean!
 }
 
+"Input values for update organization stripe connect account operations."
 input UpdateOrganizationStripeConnectAccountInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
+  "Fields to update; omitted fields retain their current values."
   fieldsToUpdate: [OrganizationStripeConnectAccountPatchField!]!
+  "Display name to assign to the record."
   name: String
 }
 
+"Input values for update organization tag operations."
 input UpdateOrganizationTagInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this record."
   id: String!
+  "Fields to update; omitted fields retain their current values."
   fieldsToUpdate: [OrganizationTagPatchField!]!
+  "Display name to assign to the record."
   name: String
+  "Description value to set on the update organization tag request."
   description: String
+  "Color value to set on the update organization tag request."
   color: String
 }
 
+"Input values for update organization tax details operations."
 input UpdateOrganizationTaxDetailsInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifier of the organization to which the request applies."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
+  "Fields to update; omitted fields retain their current values."
   fieldsToUpdate: [OrganizationTaxDetailsPatchField!]!
+  "Is registered value to set on the update organization tax details request."
   isRegistered: Boolean
+  "Tax id value to set on the update organization tax details request."
   taxId: String
+  "Tax rate percentage value to set on the update organization tax details request."
   taxRatePercentage: Decimal
 }
 
+"Input values for update organization teams subscription operations."
 input UpdateOrganizationTeamsSubscriptionInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifier of the organization to which the request applies."
   organizationId: String!
+  "Plan code value to set on the update organization teams subscription request."
   planCode: PricingCatalogSubscriptionPlanCode!
+  "Purchased user capacity value to set on the update organization teams subscription request."
   purchasedUserCapacity: Int
+  "Purchased location capacity value to set on the update organization teams subscription request."
   purchasedLocationCapacity: Int
+  "Purchased team capacity value to set on the update organization teams subscription request."
   purchasedTeamCapacity: Int
 }
 
+"Input values for update organization xero connection operations."
 input UpdateOrganizationXeroConnectionInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifier of the organization to which the request applies."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
+  "Fields to update; omitted fields retain their current values."
   fieldsToUpdate: [OrganizationXeroConnectionPatchField!]!
+  "Tenant id value to set on the update organization xero connection request."
   tenantId: String
+  "Tenant name value to set on the update organization xero connection request."
   tenantName: String
+  "Billing mode value to set on the update organization xero connection request."
   billingMode: OrganizationXeroBillingMode
+  "Scopes value to set on the update organization xero connection request."
   scopes: String
+  "Is active value to set on the update organization xero connection request."
   isActive: Boolean
+  "Send invoices via xero value to set on the update organization xero connection request."
   sendInvoicesViaXero: Boolean
+  "Auto reconcile payments value to set on the update organization xero connection request."
   autoReconcilePayments: Boolean
+  "Default sales account code value to set on the update organization xero connection request."
   defaultSalesAccountCode: String
+  "Default receivables account code value to set on the update organization xero connection request."
   defaultReceivablesAccountCode: String
+  "Default tracking category1 value to set on the update organization xero connection request."
   defaultTrackingCategory1: String
+  "Default tracking category2 value to set on the update organization xero connection request."
   defaultTrackingCategory2: String
+  "Default branding theme id value to set on the update organization xero connection request."
   defaultBrandingThemeId: String
+  "Default reference prefix value to set on the update organization xero connection request."
   defaultReferencePrefix: String
 }
 
+"Input values for zone organization tag where operations."
 input ZoneOrganizationTagWhereInput {
+  "Text that must appear in the record name."
   nameContains: String
 }
 
+"Detailed information about catalog version."
 enum CatalogVersion {
+  "Teams v1."
   TEAMS_V1
+  "Spaces v1."
   SPACES_V1
+  "Host v1."
   HOST_V1
 }
 
+"Currency codes accepted for product pricing."
 enum Currency {
+  "New Zealand dollar."
   NZD
+  "United States dollar."
   USD
 }
 
+"Entitlement reason code value and display label."
 enum EntitlementReasonCode {
+  "Not set."
   NOT_SET
+  "Allowed."
   ALLOWED
+  "Free active user limit reached."
   FREE_ACTIVE_USER_LIMIT_REACHED
+  "Free team limit reached."
   FREE_TEAM_LIMIT_REACHED
+  "Free location limit reached."
   FREE_LOCATION_LIMIT_REACHED
+  "Enterprise capacity reached."
   ENTERPRISE_CAPACITY_REACHED
+  "Offering not found."
   OFFERING_NOT_FOUND
+  "Offering not effective."
   OFFERING_NOT_EFFECTIVE
+  "Contact us required."
   CONTACT_US_REQUIRED
+  "Legacy offering unchanged."
   LEGACY_OFFERING_UNCHANGED
+  "Spaces booking quota reached."
   SPACES_BOOKING_QUOTA_REACHED
+  "Spaces offering state missing."
   SPACES_OFFERING_STATE_MISSING
 }
 
+"Lifecycle states for an invitation to join a team."
 enum InvitationStatus {
+  "The invitation has been sent and awaits the invitee response."
   PENDING
+  "The invitee accepted the invitation."
   ACCEPTED
+  "The invitee rejected the invitation."
   REJECTED
+  "The invitation was canceled before acceptance."
   CANCELLED
+  "The invitation expired before acceptance."
   EXPIRED
 }
 
+"Detailed information about join organization invitation order field."
 enum JoinOrganizationInvitationOrderField {
+  "Created at."
   CREATED_AT
+  "Status."
   STATUS
 }
 
+"The direction in which results are sorted."
 enum OrderDirection {
+  "Sort from the lowest or earliest value to the highest or latest value."
   ASCENDING
+  "Sort from the highest or latest value to the lowest or earliest value."
   DESCENDING
 }
 
+"Detailed information about organization bank account order field."
 enum OrganizationBankAccountOrderField {
+  "Name."
   NAME
 }
 
+"Detailed information about organization bank account patch field."
 enum OrganizationBankAccountPatchField {
+  "Name."
   NAME
+  "Bank name."
   BANK_NAME
+  "Account holder name."
   ACCOUNT_HOLDER_NAME
+  "Account number."
   ACCOUNT_NUMBER
+  "Country."
   COUNTRY
 }
 
+"Detailed information about organization billing cycle."
 enum OrganizationBillingCycle {
+  "Weekly."
   WEEKLY
+  "Fortnightly."
   FORTNIGHTLY
+  "Monthly."
   MONTHLY
 }
 
+"Detailed information about organization billing details patch field."
 enum OrganizationBillingDetailsPatchField {
+  "Company name."
   COMPANY_NAME
+  "Email."
   EMAIL
+  "Billing address."
   BILLING_ADDRESS
 }
 
+"Detailed information about organization member order field."
 enum OrganizationMemberOrderField {
+  "Role."
   ROLE
+  "Status."
   STATUS
+  "Name."
   NAME
+  "Given name."
   GIVEN_NAME
+  "Middle name."
   MIDDLE_NAME
+  "Family name."
   FAMILY_NAME
+  "Phone number."
   PHONE_NUMBER
 }
 
+"Organization member role value and display label."
 enum OrganizationMemberRole {
+  "Owner."
   OWNER
+  "Administrator."
   ADMINISTRATOR
+  "Member."
   MEMBER
 }
 
+"Organization member status value and display label."
 enum OrganizationMemberStatus {
+  "Active."
   ACTIVE
+  "Inactive."
   INACTIVE
 }
 
+"Detailed information about organization offering patch field."
 enum OrganizationOfferingPatchField {
+  "Offering code."
   OFFERING_CODE
 }
 
+"Organization offering plan status value and display label."
 enum OrganizationOfferingPlanStatus {
+  "Not set."
   NOT_SET
+  "Pending."
   PENDING
+  "Active."
   ACTIVE
+  "Scheduled change."
   SCHEDULED_CHANGE
+  "Canceled."
   CANCELED
+  "Expired."
   EXPIRED
+  "Legacy."
   LEGACY
 }
 
+"Detailed information about organization order field."
 enum OrganizationOrderField {
+  "Name."
   NAME
 }
 
+"Detailed information about organization patch field."
 enum OrganizationPatchField {
+  "Name."
   NAME
+  "Custom domain."
   CUSTOM_DOMAIN
+  "Website."
   WEBSITE
+  "Logo url."
   LOGO_URL
+  "Customer facing terms and conditions url."
   CUSTOMER_FACING_TERMS_AND_CONDITIONS_URL
+  "Billing cycle."
   BILLING_CYCLE
+  "Invoice due in days."
   INVOICE_DUE_IN_DAYS
+  "Contact email."
   CONTACT_EMAIL
+  "Contact phone."
   CONTACT_PHONE
+  "Refund notification emails."
   REFUND_NOTIFICATION_EMAILS
+  "Industry sub categories."
   INDUSTRY_SUB_CATEGORIES
+  "Feature images."
   FEATURE_IMAGES
+  "Marketplace listing metadata."
   MARKETPLACE_LISTING_METADATA
+  "Physical address."
   PHYSICAL_ADDRESS
 }
 
+"Detailed information about organization sso settings patch field."
 enum OrganizationSsoSettingsPatchField {
+  "Sso settings."
   SSO_SETTINGS
 }
 
+"Detailed information about organization stripe connect account order field."
 enum OrganizationStripeConnectAccountOrderField {
+  "Name."
   NAME
 }
 
+"Detailed information about organization stripe connect account patch field."
 enum OrganizationStripeConnectAccountPatchField {
+  "Name."
   NAME
 }
 
+"Detailed information about organization tag order field."
 enum OrganizationTagOrderField {
+  "Name."
   NAME
+  "Description."
   DESCRIPTION
+  "Type."
   TYPE
 }
 
+"Detailed information about organization tag patch field."
 enum OrganizationTagPatchField {
+  "Name."
   NAME
+  "Description."
   DESCRIPTION
+  "Color."
   COLOR
 }
 
+"Categories used to label organizations, locations, resources, and amenities."
 enum OrganizationTagType {
+  "A custom organization-defined tag."
   CUSTOM
+  "Organization tag category for Zone."
   ZONE
+  "Organization tag category for Product."
   PRODUCT
+  "Organization tag category for Desk."
   RESOURCE_DESK
+  "Organization tag category for Room."
   RESOURCE_ROOM
+  "Organization tag category for Parking."
   RESOURCE_PARKING
+  "Organization tag category for Others."
   RESOURCE_OTHERS
+  "Organization tag category for Entire Location."
   RESOURCE_ENTIRE_LOCATION
+  "Organization tag category for Car Park Space."
   LOCATION_SPACE_TYPE_CAR_PARK_SPACE
+  "Organization tag category for Event Space."
   LOCATION_SPACE_TYPE_EVENT_SPACE
+  "Organization tag category for Meeting Space."
   LOCATION_SPACE_TYPE_MEETING_SPACE
+  "Organization tag category for Office Space."
   LOCATION_SPACE_TYPE_OFFICE_SPACE
+  "Organization tag category for Retail Space."
   LOCATION_SPACE_TYPE_RETAIL_SPACE
+  "Organization tag category for Storage Space."
   LOCATION_SPACE_TYPE_STORAGE_SPACE
+  "Organization tag category for Studio Space."
   LOCATION_SPACE_TYPE_STUDIO_SPACE
+  "Organization tag category for Commercial Kitchen."
   LOCATION_SPACE_TYPE_COMMERCIAL_KITCHEN
+  "Organization tag category for Shoot Location."
   LOCATION_SPACE_TYPE_SHOOT_LOCATION
+  "Organization tag category for Others."
   LOCATION_SPACE_TYPE_OTHERS
+  "Organization tag category for High Speed WiFi."
   AMENITY_HIGH_SPEED_WIFI
+  "Organization tag category for Dedicated VLAN."
   AMENITY_DEDICATED_VLAN
+  "Organization tag category for Wired Ethernet."
   AMENITY_WIRED_ETHERNET
+  "Organization tag category for Guest Network."
   AMENITY_GUEST_NETWORK
+  "Organization tag category for VPN Support."
   AMENITY_VPN_SUPPORT
+  "Organization tag category for Backup Internet."
   AMENITY_BACKUP_INTERNET
+  "Organization tag category for Network Printing."
   AMENITY_NETWORK_PRINTING
+  "Organization tag category for Secure SSID."
   AMENITY_SECURE_SSID
+  "Organization tag category for Public IP Option."
   AMENITY_PUBLIC_IP_OPTION
+  "Organization tag category for Standard Power Outlets."
   AMENITY_STANDARD_POWER_OUTLETS
+  "Organization tag category for USB-A Ports."
   AMENITY_USB_A_PORTS
+  "Organization tag category for USB-C Ports."
   AMENITY_USB_C_PORTS
+  "Organization tag category for Wireless Charging."
   AMENITY_WIRELESS_CHARGING
+  "Organization tag category for Power Strips."
   AMENITY_POWER_STRIPS
+  "Organization tag category for UPS Backed Power."
   AMENITY_UPS_BACKED_POWER
+  "Organization tag category for Monitor Docking Station."
   AMENITY_MONITOR_DOCKING_STATION
+  "Organization tag category for Laptop Stand Availability."
   AMENITY_LAPTOP_STAND_AVAILABILITY
+  "Organization tag category for Adjustable Desk."
   AMENITY_ADJUSTABLE_DESK
+  "Organization tag category for Standing Desk."
   AMENITY_STANDING_DESK
+  "Organization tag category for Fixed Desk."
   AMENITY_FIXED_DESK
+  "Organization tag category for Ergonomic Chair."
   AMENITY_ERGONOMIC_CHAIR
+  "Organization tag category for Executive Chair."
   AMENITY_EXECUTIVE_CHAIR
+  "Organization tag category for Dual Monitor Setup."
   AMENITY_DUAL_MONITOR_SETUP
+  "Organization tag category for Privacy Desk Divider."
   AMENITY_PRIVACY_DESK_DIVIDER
+  "Organization tag category for Lockable Pedestal."
   AMENITY_LOCKABLE_PEDESTAL
+  "Organization tag category for Whiteboard at Desk."
   AMENITY_WHITEBOARD_AT_DESK
+  "Organization tag category for Task Lamp."
   AMENITY_TASK_LAMP
+  "Organization tag category for Whiteboard."
   AMENITY_WHITEBOARD
+  "Organization tag category for Glass Board."
   AMENITY_GLASS_BOARD
+  "Organization tag category for Flip Chart."
   AMENITY_FLIP_CHART
+  "Organization tag category for Markers Included."
   AMENITY_MARKERS_INCLUDED
+  "Organization tag category for Projector."
   AMENITY_PROJECTOR
+  "Organization tag category for Large Display."
   AMENITY_LARGE_DISPLAY
+  "Organization tag category for HDMI USB-C Casting."
   AMENITY_HDMI_USB_C_CASTING
+  "Organization tag category for Video Conferencing Kit."
   AMENITY_VIDEO_CONFERENCING_KIT
+  "Organization tag category for Speakerphone."
   AMENITY_SPEAKERPHONE
+  "Organization tag category for Room Camera."
   AMENITY_ROOM_CAMERA
+  "Organization tag category for Conference Table."
   AMENITY_CONFERENCE_TABLE
+  "Organization tag category for Breakout Area."
   AMENITY_BREAKOUT_AREA
+  "Organization tag category for Acoustic Treatment."
   AMENITY_ACOUSTIC_TREATMENT
+  "Organization tag category for Soundproof Room."
   AMENITY_SOUNDPROOF_ROOM
+  "Organization tag category for Phone Booth."
   AMENITY_PHONE_BOOTH
+  "Organization tag category for Quiet Zone."
   AMENITY_QUIET_ZONE
+  "Organization tag category for Focus Room."
   AMENITY_FOCUS_ROOM
+  "Organization tag category for Confidential Meeting Room."
   AMENITY_CONFIDENTIAL_MEETING_ROOM
+  "Organization tag category for Noise Cancelling Panels."
   AMENITY_NOISE_CANCELLING_PANELS
+  "Organization tag category for Air Conditioning."
   AMENITY_AIR_CONDITIONING
+  "Organization tag category for Heating."
   AMENITY_HEATING
+  "Organization tag category for Fresh Air Ventilation."
   AMENITY_FRESH_AIR_VENTILATION
+  "Organization tag category for Operable Windows."
   AMENITY_OPERABLE_WINDOWS
+  "Organization tag category for Natural Light."
   AMENITY_NATURAL_LIGHT
+  "Organization tag category for Blackout Blinds."
   AMENITY_BLACKOUT_BLINDS
+  "Organization tag category for Ambient Lighting Controls."
   AMENITY_AMBIENT_LIGHTING_CONTROLS
+  "Organization tag category for Temperature Controls."
   AMENITY_TEMPERATURE_CONTROLS
+  "Organization tag category for Air Purifier."
   AMENITY_AIR_PURIFIER
+  "Organization tag category for Humidity Control."
   AMENITY_HUMIDITY_CONTROL
+  "Organization tag category for Coffee Machine."
   AMENITY_COFFEE_MACHINE
+  "Organization tag category for Tea Station."
   AMENITY_TEA_STATION
+  "Organization tag category for Filtered Water."
   AMENITY_FILTERED_WATER
+  "Organization tag category for Sparkling Water."
   AMENITY_SPARKLING_WATER
+  "Organization tag category for Snack Bar."
   AMENITY_SNACK_BAR
+  "Organization tag category for Kitchenette."
   AMENITY_KITCHENETTE
+  "Organization tag category for Full Kitchen."
   AMENITY_FULL_KITCHEN
+  "Organization tag category for Refrigerator."
   AMENITY_REFRIGERATOR
+  "Organization tag category for Microwave."
   AMENITY_MICROWAVE
+  "Organization tag category for Dishwasher."
   AMENITY_DISHWASHER
+  "Organization tag category for Catering Support."
   AMENITY_CATERING_SUPPORT
+  "Organization tag category for Wheelchair Accessible Entrance."
   AMENITY_WHEELCHAIR_ACCESSIBLE_ENTRANCE
+  "Organization tag category for Elevator Access."
   AMENITY_ELEVATOR_ACCESS
+  "Organization tag category for Accessible Restroom."
   AMENITY_ACCESSIBLE_RESTROOM
+  "Organization tag category for Accessible Desk Height."
   AMENITY_ACCESSIBLE_DESK_HEIGHT
+  "Organization tag category for Braille Signage."
   AMENITY_BRAILLE_SIGNAGE
+  "Organization tag category for Hearing Loop."
   AMENITY_HEARING_LOOP
+  "Organization tag category for Step Free Path."
   AMENITY_STEP_FREE_PATH
+  "Organization tag category for Wide Doorways."
   AMENITY_WIDE_DOORWAYS
+  "Organization tag category for Gender Neutral Restroom."
   AMENITY_GENDER_NEUTRAL_RESTROOM
+  "Organization tag category for Prayer Room."
   AMENITY_PRAYER_ROOM
+  "Organization tag category for 24/7 Access."
   AMENITY_ACCESS247
+  "Organization tag category for Business Hours Access."
   AMENITY_BUSINESS_HOURS_ACCESS
+  "Organization tag category for Keycard Entry."
   AMENITY_KEYCARD_ENTRY
+  "Organization tag category for Biometric Entry."
   AMENITY_BIOMETRIC_ENTRY
+  "Organization tag category for Reception Desk."
   AMENITY_RECEPTION_DESK
+  "Organization tag category for Visitor Management."
   AMENITY_VISITOR_MANAGEMENT
+  "Organization tag category for CCTV."
   AMENITY_CCTV
+  "Organization tag category for On Site Security."
   AMENITY_ON_SITE_SECURITY
+  "Organization tag category for Lockable Room."
   AMENITY_LOCKABLE_ROOM
+  "Organization tag category for Locker Storage."
   AMENITY_LOCKER_STORAGE
+  "Organization tag category for Alarm System."
   AMENITY_ALARM_SYSTEM
+  "Organization tag category for Restrooms Nearby."
   AMENITY_RESTROOMS_NEARBY
+  "Organization tag category for Shower Facilities."
   AMENITY_SHOWER_FACILITIES
+  "Organization tag category for End of Trip Facilities."
   AMENITY_END_OF_TRIP_FACILITIES
+  "Organization tag category for Bike Storage."
   AMENITY_BIKE_STORAGE
+  "Organization tag category for Loading Dock Access."
   AMENITY_LOADING_DOCK_ACCESS
+  "Organization tag category for Freight Elevator."
   AMENITY_FREIGHT_ELEVATOR
+  "Organization tag category for Mail Handling."
   AMENITY_MAIL_HANDLING
+  "Organization tag category for Package Receiving."
   AMENITY_PACKAGE_RECEIVING
+  "Organization tag category for Storage Room."
   AMENITY_STORAGE_ROOM
+  "Organization tag category for Waste Recycling Station."
   AMENITY_WASTE_RECYCLING_STATION
+  "Organization tag category for On Site Parking."
   AMENITY_ON_SITE_PARKING
+  "Organization tag category for Reserved Parking."
   AMENITY_RESERVED_PARKING
+  "Organization tag category for EV Charging."
   AMENITY_EV_CHARGING
+  "Organization tag category for Street Parking Nearby."
   AMENITY_STREET_PARKING_NEARBY
+  "Organization tag category for Public Transit Nearby."
   AMENITY_PUBLIC_TRANSIT_NEARBY
+  "Organization tag category for Taxi Rideshare Zone."
   AMENITY_TAXI_RIDESHARE_ZONE
+  "Organization tag category for Bicycle Friendly Access."
   AMENITY_BICYCLE_FRIENDLY_ACCESS
+  "Organization tag category for Gym Access."
   AMENITY_GYM_ACCESS
+  "Organization tag category for Wellness Room."
   AMENITY_WELLNESS_ROOM
+  "Organization tag category for Nap Pod Room."
   AMENITY_NAP_POD_ROOM
+  "Organization tag category for Outdoor Terrace."
   AMENITY_OUTDOOR_TERRACE
+  "Organization tag category for Garden Patio."
   AMENITY_GARDEN_PATIO
+  "Organization tag category for Game Lounge Area."
   AMENITY_GAME_LOUNGE_AREA
+  "Organization tag category for Standing Meeting Zone."
   AMENITY_STANDING_MEETING_ZONE
+  "Organization tag category for Meditation Room."
   AMENITY_MEDITATION_ROOM
+  "Organization tag category for Childcare Nearby."
   AMENITY_CHILDCARE_NEARBY
+  "Organization tag category for Family Room."
   AMENITY_FAMILY_ROOM
+  "Organization tag category for Lactation Room."
   AMENITY_LACTATION_ROOM
+  "Organization tag category for Pet Friendly."
   AMENITY_PET_FRIENDLY
+  "Organization tag category for Service Animal Ready."
   AMENITY_SERVICE_ANIMAL_READY
+  "Organization tag category for IT Support On Site."
   AMENITY_IT_SUPPORT_ON_SITE
+  "Organization tag category for Front Desk Support."
   AMENITY_FRONT_DESK_SUPPORT
+  "Organization tag category for Community Manager."
   AMENITY_COMMUNITY_MANAGER
+  "Organization tag category for Cleaning Service."
   AMENITY_CLEANING_SERVICE
+  "Organization tag category for After Hours Support."
   AMENITY_AFTER_HOURS_SUPPORT
+  "Organization tag category for Facilities Helpdesk."
   AMENITY_FACILITIES_HELPDESK
+  "Organization tag category for On Demand Setup."
   AMENITY_ON_DEMAND_SETUP
+  "Organization tag category for Hourly Bookable."
   AMENITY_HOURLY_BOOKABLE
+  "Organization tag category for Daily Pass."
   AMENITY_DAILY_PASS
+  "Organization tag category for Monthly Membership."
   AMENITY_MONTHLY_MEMBERSHIP
+  "Organization tag category for Minimum Booking Duration."
   AMENITY_MINIMUM_BOOKING_DURATION
+  "Organization tag category for Max Capacity."
   AMENITY_MAX_CAPACITY
+  "Organization tag category for Cancellation Flexibility."
   AMENITY_CANCELLATION_FLEXIBILITY
+  "Organization tag category for Refundable Booking."
   AMENITY_REFUNDABLE_BOOKING
+  "Organization tag category for Deposit Required."
   AMENITY_DEPOSIT_REQUIRED
+  "Organization tag category for Lead Time Requirement."
   AMENITY_LEAD_TIME_REQUIREMENT
+  "Organization tag category for Check In Required."
   AMENITY_CHECK_IN_REQUIRED
+  "Organization tag category for Host Approval Required."
   AMENITY_HOST_APPROVAL_REQUIRED
+  "Organization tag category for Desk Phone."
   AMENITY_DESK_PHONE
+  "Organization tag category for Keyboard Mouse Included."
   AMENITY_KEYBOARD_MOUSE_INCLUDED
+  "Organization tag category for Monitor Arm."
   AMENITY_MONITOR_ARM
+  "Organization tag category for Boardroom Layout."
   AMENITY_BOARDROOM_LAYOUT
+  "Organization tag category for Classroom Layout."
   AMENITY_CLASSROOM_LAYOUT
+  "Organization tag category for Hybrid Ready."
   AMENITY_HYBRID_READY
+  "Organization tag category for Recording Enabled."
   AMENITY_RECORDING_ENABLED
+  "Organization tag category for Stage."
   AMENITY_STAGE
+  "Organization tag category for PA System."
   AMENITY_PA_SYSTEM
+  "Organization tag category for Lighting Rig."
   AMENITY_LIGHTING_RIG
+  "Organization tag category for Movable Seating."
   AMENITY_MOVABLE_SEATING
+  "Organization tag category for Event Staff Support."
   AMENITY_EVENT_STAFF_SUPPORT
+  "Organization tag category for Sound Booth."
   AMENITY_SOUND_BOOTH
+  "Organization tag category for Green Screen."
   AMENITY_GREEN_SCREEN
+  "Organization tag category for Specialized Tools Equipment."
   AMENITY_SPECIALIZED_TOOLS_EQUIPMENT
+  "Organization tag category for Safety Compliance Kit."
   AMENITY_SAFETY_COMPLIANCE_KIT
 }
 
+"Detailed information about organization tax details patch field."
 enum OrganizationTaxDetailsPatchField {
+  "Is registered."
   IS_REGISTERED
+  "Tax id."
   TAX_ID
+  "Tax rate percentage."
   TAX_RATE_PERCENTAGE
 }
 
+"Organization type value and display label."
 enum OrganizationType {
+  "Private."
   PRIVATE
+  "Marketplace."
   MARKETPLACE
+  "Host."
   HOST
 }
 
+"Organization xero billing mode value and display label."
 enum OrganizationXeroBillingMode {
+  "Disabled."
   DISABLED
+  "Enabled."
   ENABLED
+  "Repeating invoices."
   REPEATING_INVOICES
 }
 
+"Detailed information about organization xero connection patch field."
 enum OrganizationXeroConnectionPatchField {
+  "Tenant id."
   TENANT_ID
+  "Tenant name."
   TENANT_NAME
+  "Billing mode."
   BILLING_MODE
+  "Scopes."
   SCOPES
+  "Is active."
   IS_ACTIVE
+  "Send invoices via xero."
   SEND_INVOICES_VIA_XERO
+  "Auto reconcile payments."
   AUTO_RECONCILE_PAYMENTS
+  "Default sales account code."
   DEFAULT_SALES_ACCOUNT_CODE
+  "Default receivables account code."
   DEFAULT_RECEIVABLES_ACCOUNT_CODE
+  "Default tracking category1."
   DEFAULT_TRACKING_CATEGORY1
+  "Default tracking category2."
   DEFAULT_TRACKING_CATEGORY2
+  "Default branding theme id."
   DEFAULT_BRANDING_THEME_ID
+  "Default reference prefix."
   DEFAULT_REFERENCE_PREFIX
 }
 
+"Pricing catalog commercial model value and display label."
 enum PricingCatalogCommercialModel {
+  "Free."
   FREE
+  "Usage based."
   USAGE_BASED
+  "Capacity based."
   CAPACITY_BASED
 }
 
+"Detailed information about pricing catalog plan availability."
 enum PricingCatalogPlanAvailability {
+  "Not set."
   NOT_SET
+  "Self service."
   SELF_SERVICE
+  "Contact us."
   CONTACT_US
+  "Hidden."
   HIDDEN
+  "Deprecated."
   DEPRECATED
+  "Unavailable."
   UNAVAILABLE
+  "Existing customers only."
   EXISTING_CUSTOMERS_ONLY
 }
 
+"Pricing catalog product offering code value and display label."
 enum PricingCatalogProductOfferingCode {
+  "Not set."
   NOT_SET
+  "Teams."
   TEAMS
+  "Spaces."
   SPACES
+  "Host."
   HOST
 }
 
+"Pricing catalog subscription plan code value and display label."
 enum PricingCatalogSubscriptionPlanCode {
+  "Not set."
   NOT_SET
+  "Free."
   FREE
+  "Pay as you go."
   PAY_AS_YOU_GO
+  "Enterprise capacity."
   ENTERPRISE_CAPACITY
+  "Legacy early bird."
   LEGACY_EARLY_BIRD
+  "Growth."
   GROWTH
+  "Business."
   BUSINESS
+  "Contact us."
   CONTACT_US
 }
 
+"Pricing catalog version status value and display label."
 enum PricingCatalogVersionStatus {
+  "Active."
   ACTIVE
 }
 
+"Detailed information about pricing catalog visibility."
 enum PricingCatalogVisibility {
+  "Public."
   PUBLIC
 }
 
@@ -1815,29 +3253,51 @@ enum ScalarSerializationType {
   LIST
 }
 
+"Values that describe spaces access in the Booking API."
 enum SpacesAccessReasonCode {
+  "Indicates not set as the reason for the access or quota decision."
   NOT_SET
+  "Indicates allowed trial as the reason for the access or quota decision."
   ALLOWED_TRIAL
+  "Indicates allowed paid as the reason for the access or quota decision."
   ALLOWED_PAID
+  "Indicates allowed complimentary bridge as the reason for the access or quota decision."
   ALLOWED_COMPLIMENTARY_BRIDGE
+  "Indicates allowed protective action as the reason for the access or quota decision."
   ALLOWED_PROTECTIVE_ACTION
+  "Indicates allowed read or recovery as the reason for the access or quota decision."
   ALLOWED_READ_OR_RECOVERY
+  "Indicates trial expired as the reason for the access or quota decision."
   TRIAL_EXPIRED
+  "Indicates paid inactive as the reason for the access or quota decision."
   PAID_INACTIVE
+  "Indicates missing trial state as the reason for the access or quota decision."
   MISSING_TRIAL_STATE
+  "Indicates missing offering state as the reason for the access or quota decision."
   MISSING_OFFERING_STATE
+  "Indicates action not allowed as the reason for the access or quota decision."
   ACTION_NOT_ALLOWED
 }
 
+"Values that describe spaces subscription in the Booking API."
 enum SpacesSubscriptionStatus {
+  "Indicates that the item is not set."
   NOT_SET
+  "Trial active."
   TRIAL_ACTIVE
+  "Indicates that the item is trial expiring."
   TRIAL_EXPIRING
+  "Trial expired."
   TRIAL_EXPIRED
+  "Indicates that the item is complimentary bridge."
   COMPLIMENTARY_BRIDGE
+  "Indicates that the item is paid active."
   PAID_ACTIVE
+  "Indicates that the item is paid inactive."
   PAID_INACTIVE
+  "Indicates that the item is legacy active."
   LEGACY_ACTIVE
+  "Missing state."
   MISSING_STATE
 }
 

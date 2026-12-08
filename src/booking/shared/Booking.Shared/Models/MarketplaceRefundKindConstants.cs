@@ -1,6 +1,16 @@
-﻿namespace Booking.Shared.Models;
+﻿using HotChocolate;
 
-public enum MarketplaceRefundKind { Cancellation, Modification, Partial, EntitlementExpiry }
+namespace Booking.Shared.Models;
+
+[GraphQLDescription("Values that describe marketplace refund in the Booking API.")]
+public enum MarketplaceRefundKind
+{
+    [GraphQLDescription("Cancellation.")]
+    Cancellation, [GraphQLDescription("Modification.")]
+    Modification, [GraphQLDescription("Partial.")]
+    Partial, [GraphQLDescription("Entitlement expiry.")]
+    EntitlementExpiry,
+}
 
 public static class MarketplaceRefundKindConstants
 {

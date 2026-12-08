@@ -4,2169 +4,3981 @@ schema {
   subscription: Subscription
 }
 
+"Queries for Marketplace refunds and external refund reconciliation."
 type Query {
-  marketplaceBookingRefundPreview(bookingId: String!): MarketplaceRefundPreviewDetails!
-    @cost(weight: "10")
-  marketplaceBookingSubscriptionRefundPreview(subscriptionId: String!): MarketplaceRefundPreviewDetails!
-    @cost(weight: "10")
-  marketplaceRefund(id: String!): MarketplaceRefundDetails @cost(weight: "10")
-  marketplaceRefunds(organizationCustomDomain: String!, statuses: [String!]): [MarketplaceRefundDetails!]!
-    @cost(weight: "10")
+  "Returns marketplace booking refund preview."
+  marketplaceBookingRefundPreview(
+    "Identifier used to scope or select the booking record."
+    bookingId: String!
+  ): MarketplaceRefundPreviewDetails! @cost(weight: "10")
+  "Returns marketplace booking subscription refund preview."
+  marketplaceBookingSubscriptionRefundPreview(
+    "Identifier used to scope or select the subscription record."
+    subscriptionId: String!
+  ): MarketplaceRefundPreviewDetails! @cost(weight: "10")
+  "Returns marketplace refund."
+  marketplaceRefund(
+    "Identifier used to scope or select the  record."
+    id: String!
+  ): MarketplaceRefundDetails @cost(weight: "10")
+  "Returns marketplace refunds."
+  marketplaceRefunds(
+    "Value used to select matching results."
+    organizationCustomDomain: String!
+    "Statuses for the query."
+    statuses: [String!]
+  ): [MarketplaceRefundDetails!]! @cost(weight: "10")
+  "Returns marketplace refund queue."
   marketplaceRefundQueue(
+    "Pagination cursor after which to return results."
     after: String
+    "Maximum number of results to return after the cursor."
     first: Int
+    "Pagination cursor before which to return results."
     before: String
+    "Maximum number of results to return before the cursor."
     last: Int
+    "Filters to apply to the results."
     where: MarketplaceRefundWhereInput!
   ): ConnectionOfMarketplaceRefundEdge! @cost(weight: "10")
+  "Returns marketplace external refund reconciliations."
   marketplaceExternalRefundReconciliations(
+    "Value used to select matching results."
     organizationCustomDomain: String!
+    "Pagination cursor after which to return results."
     after: String
+    "Maximum number of results to return after the cursor."
     first: Int
+    "Pagination cursor before which to return results."
     before: String
+    "Maximum number of results to return before the cursor."
     last: Int
+    "Provider for the query."
     provider: String
+    "Current lifecycle status of the query."
     status: String
   ): ConnectionOfMarketplaceExternalRefundReconciliationEdge!
     @cost(weight: "10")
+  "Returns marketplace unassigned external refund reconciliations."
   marketplaceUnassignedExternalRefundReconciliations(
+    "Pagination cursor after which to return results."
     after: String
+    "Maximum number of results to return after the cursor."
     first: Int
+    "Pagination cursor before which to return results."
     before: String
+    "Maximum number of results to return before the cursor."
     last: Int
+    "Provider for the query."
     provider: String
+    "Current lifecycle status of the query."
     status: String
   ): ConnectionOfMarketplaceExternalRefundReconciliationEdge!
     @cost(weight: "10")
+  "Returns marketplace refund statuses."
   marketplaceRefundStatuses: [MarketplaceRefundStatusDetails!]!
+  "Returns marketplace refund kinds."
   marketplaceRefundKinds: [MarketplaceRefundKindDetails!]!
+  "Returns marketplace refund event types."
   marketplaceRefundEventTypes: [MarketplaceRefundEventTypeDetails!]!
+  "Returns spaces public booking availability by organization custom domain matching the supplied criteria."
   spacesPublicBookingAvailabilityByOrganizationCustomDomain(
+    "Custom domain of the organization used to scope the request."
     organizationCustomDomain: String!
   ): SpacesPublicBookingAvailabilityDetails! @cost(weight: "10")
+  "Returns marketplace booking failures matching the supplied criteria."
   marketplaceBookingFailures: [MarketplaceBookingFailureDetails!]!
     @cost(weight: "10")
+  "Lists categories available for private bookings."
   bookingCategories: [BookingCategoryDetails!]!
+  "Lists categories available for Marketplace bookings."
   marketplaceBookingCategories: [BookingCategoryDetails!]!
-  booking(id: String!): BookingDetails @cost(weight: "10")
-  bookingSpacesQuotaStatus(organizationId: String!): BookingSpacesQuotaStatusDetails!
+  "Returns the booking identified by the supplied booking ID."
+  booking("Identifier used to scope or select the  record." id: String!): BookingDetails
     @cost(weight: "10")
-  bookingById(id: ID!): BookingDetails @lookup @internal @cost(weight: "10")
-  organizationById(id: ID!): OrganizationDetails @lookup @internal
+  "Returns booking spaces quota status matching the supplied criteria."
+  bookingSpacesQuotaStatus(
+    "Identifier of the organization used to scope the request."
+    organizationId: String!
+  ): BookingSpacesQuotaStatusDetails! @cost(weight: "10")
+  "Returns booking by id matching the supplied criteria."
+  bookingById("Identifier of the item to retrieve or modify." id: ID!): BookingDetails
+    @lookup
+    @internal
+    @cost(weight: "10")
+  "Returns organization by id matching the supplied criteria."
+  organizationById(
+    "Identifier of the record to use for this organizationById operation."
+    id: ID!
+  ): OrganizationDetails @lookup @internal
+  "Returns bookings matching the supplied criteria."
   bookings(
+    "Cursor after which to return results."
     after: String
+    "Maximum number of results to return after the cursor."
     first: Int
+    "Cursor before which to return results."
     before: String
+    "Maximum number of results to return before the cursor."
     last: Int
+    "Filters to apply to the results."
     where: BookingWhereInput!
+    "Ordering rules for the results."
     orderBy: [BookingOrderInput!]
   ): ConnectionOfBookingEdge! @cost(weight: "10")
-  allBookings(where: BookingWhereInput!): [BookingDetails!]! @cost(weight: "10")
+  "Returns all bookings matching the supplied criteria."
+  allBookings("Filters to apply to the results." where: BookingWhereInput!): [BookingDetails!]!
+    @cost(weight: "10")
+  "Returns my entitlements matching the supplied criteria."
   myEntitlements: [EntitlementDetails!]! @cost(weight: "10")
-  entitlement(id: String!): EntitlementDetails @cost(weight: "10")
-  entitlementsByCustomer(customerId: String!): [EntitlementDetails!]!
+  "Returns entitlement matching the supplied criteria."
+  entitlement("Identifier of the item to retrieve or modify." id: String!): EntitlementDetails
     @cost(weight: "10")
-  organizationEntitlements(organizationId: String!): [EntitlementDetails!]!
-    @cost(weight: "10")
-  entitlementPurchase(purchaseId: String!): EntitlementPurchaseDetails
-    @cost(weight: "10")
+  "Returns entitlements by customer matching the supplied criteria."
+  entitlementsByCustomer(
+    "Identifier of the customer used to scope the request."
+    customerId: String!
+  ): [EntitlementDetails!]! @cost(weight: "10")
+  "Returns organization entitlements matching the supplied criteria."
+  organizationEntitlements(
+    "Identifier of the organization used to scope the request."
+    organizationId: String!
+  ): [EntitlementDetails!]! @cost(weight: "10")
+  "Returns entitlement purchase matching the supplied criteria."
+  entitlementPurchase(
+    "Identifier used to scope or select the purchase record."
+    purchaseId: String!
+  ): EntitlementPurchaseDetails @cost(weight: "10")
+  "Returns entitlement purchases matching the supplied criteria."
   entitlementPurchases: [EntitlementPurchaseDetails!]! @cost(weight: "10")
-  organizationEntitlementPurchases(organizationId: String!): [EntitlementPurchaseDetails!]!
-    @cost(weight: "10")
+  "Returns organization entitlement purchases matching the supplied criteria."
+  organizationEntitlementPurchases(
+    "Identifier of the organization used to scope the request."
+    organizationId: String!
+  ): [EntitlementPurchaseDetails!]! @cost(weight: "10")
+  "Lists the available Marketplace subscription cancellation modes."
   marketplaceBookingSubscriptionCancellationModes: [MarketplaceBookingSubscriptionCancellationModeDetails!]!
+  "Lists the available Marketplace subscription statuses."
   marketplaceBookingSubscriptionStatuses: [MarketplaceBookingSubscriptionStatusDetails!]!
+  "Lists the available Marketplace booking payment statuses."
   marketplaceBookingPaymentStatuses: [MarketplaceBookingPaymentStatusDetails!]!
-  marketplaceBookingSubscription(id: String!): MarketplaceBookingSubscriptionDetails
-    @cost(weight: "10")
-  marketplaceBookingSubscriptionById(id: ID!): MarketplaceBookingSubscriptionDetails
-    @lookup
-    @internal
-    @cost(weight: "10")
+  "Returns marketplace booking subscription matching the supplied criteria."
+  marketplaceBookingSubscription(
+    "Identifier of the item to retrieve or modify."
+    id: String!
+  ): MarketplaceBookingSubscriptionDetails @cost(weight: "10")
+  "Returns marketplace booking subscription by id matching the supplied criteria."
+  marketplaceBookingSubscriptionById(
+    "Identifier of the item to retrieve or modify."
+    id: ID!
+  ): MarketplaceBookingSubscriptionDetails @lookup @internal @cost(weight: "10")
+  "Returns marketplace booking subscriptions matching the supplied criteria."
   marketplaceBookingSubscriptions(
+    "Cursor after which to return results."
     after: String
+    "Maximum number of results to return after the cursor."
     first: Int
+    "Cursor before which to return results."
     before: String
+    "Maximum number of results to return before the cursor."
     last: Int
+    "Filters to apply to the results."
     where: MarketplaceBookingSubscriptionWhereInput!
+    "Ordering rules for the results."
     orderBy: [MarketplaceBookingSubscriptionOrderInput!]
   ): ConnectionOfMarketplaceBookingSubscriptionEdge! @cost(weight: "10")
+  "Returns all marketplace booking subscriptions matching the supplied criteria."
   allMarketplaceBookingSubscriptions(
+    "Filters to apply to the results."
     where: MarketplaceBookingSubscriptionWhereInput!
   ): [MarketplaceBookingSubscriptionDetails!]! @cost(weight: "10")
+  "Returns marketplace purchases matching the supplied criteria."
   marketplacePurchases(
+    "Cursor after which to return results."
     after: String
+    "Maximum number of results to return after the cursor."
     first: Int
+    "Cursor before which to return results."
     before: String
+    "Maximum number of results to return before the cursor."
     last: Int
+    "Filters to apply to the results."
     where: MarketplacePurchaseHistoryWhereInput!
+    "Ordering rules for the results."
     orderBy: [MarketplacePurchaseHistoryOrderInput!]
   ): ConnectionOfMarketplacePurchaseHistoryEdge! @cost(weight: "10")
+  "Lists payment methods supported for bookings."
   paymentMethodTypes: [PaymentMethodTypeDetails!]!
+  "Lists the available booking payment statuses."
   paymentStatuses: [PaymentStatusDetails!]!
+  "Returns organization booking permissions matching the supplied criteria."
   organizationBookingPermissions(
+    "Identifier of the organization used to scope the request."
     organizationId: String
+    "Custom domain of the organization used to scope the request."
     organizationCustomDomain: String
   ): OrganizationBookingPermissions! @cost(weight: "10")
-  teamBookingPermissions(teamId: String!): TeamBookingPermissions!
-    @cost(weight: "10")
-  recurringBooking(id: String!): RecurringBookingDetails @cost(weight: "10")
-  recurringBookingById(id: ID!): RecurringBookingDetails
+  "Returns team booking permissions matching the supplied criteria."
+  teamBookingPermissions(
+    "Identifier of the team used to scope the request."
+    teamId: String!
+  ): TeamBookingPermissions! @cost(weight: "10")
+  "Returns the recurring booking identified by the supplied booking ID."
+  recurringBooking(
+    "Identifier used to scope or select the  record."
+    id: String!
+  ): RecurringBookingDetails @cost(weight: "10")
+  "Returns recurring booking by id matching the supplied criteria."
+  recurringBookingById("Identifier of the item to retrieve or modify." id: ID!): RecurringBookingDetails
     @lookup
     @internal
     @cost(weight: "10")
+  "Returns recurring bookings matching the supplied criteria."
   recurringBookings(
+    "Cursor after which to return results."
     after: String
+    "Maximum number of results to return after the cursor."
     first: Int
+    "Cursor before which to return results."
     before: String
+    "Maximum number of results to return before the cursor."
     last: Int
+    "Filters to apply to the results."
     where: RecurringBookingWhereInput!
+    "Ordering rules for the results."
     orderBy: [RecurringBookingOrderInput!]
   ): ConnectionOfRecurringBookingEdge! @cost(weight: "10")
-  allRecurringBookings(where: RecurringBookingWhereInput!): [RecurringBookingDetails!]!
-    @cost(weight: "10")
+  "Returns all recurring bookings matching the supplied criteria."
+  allRecurringBookings(
+    "Filters to apply to the results."
+    where: RecurringBookingWhereInput!
+  ): [RecurringBookingDetails!]! @cost(weight: "10")
+  "Lists the classifications used for resource availability."
   resourceAvailabilityStatuses: [ResourceAvailabilityClassificationDetails!]!
+  "Returns resource day views matching the supplied criteria."
   resourceDayViews(
+    "Filter used to select resourceDayViews."
     filter: ResourceAvailabilityFilterInput!
+    "Ordering rules for the results."
     orderBy: [ResourceAvailabilityOrderByInput!]!
   ): ResourceDayViewConnection! @cost(weight: "10")
-  availableResources(where: AvailableResourcesWhereInput!): [BookingResourceDetails!]!
-    @cost(weight: "10")
-  availableResourcesCount(where: AvailableResourcesCountWhereInput!): Int!
-    @cost(weight: "10")
+  "Returns available resources matching the supplied criteria."
+  availableResources(
+    "Filters to apply to the results."
+    where: AvailableResourcesWhereInput!
+  ): [BookingResourceDetails!]! @cost(weight: "10")
+  "Returns available resources count matching the supplied criteria."
+  availableResourcesCount(
+    "Filters to apply to the results."
+    where: AvailableResourcesCountWhereInput!
+  ): Int! @cost(weight: "10")
+  "Returns organization resources availability matching the supplied criteria."
   organizationResourcesAvailability(
+    "Filters to apply to the results."
     where: OrganizationAvailableResourcesWhereInput!
   ): OrganizationAvailableResources! @cost(weight: "10")
+  "Returns the deployed Booking API version."
   bookingVersion: Version!
 }
 
+"Operations that review, cancel, retry, and reconcile Marketplace refunds."
 type Mutation {
-  approveMarketplaceRefund(input: ApproveMarketplaceRefundInput!): MarketplaceRefundPayload!
-    @cost(weight: "10")
-  rejectMarketplaceRefund(input: RejectMarketplaceRefundInput!): MarketplaceRefundPayload!
-    @cost(weight: "10")
-  recordBankTransferRefundSent(input: RecordBankTransferRefundSentInput!): MarketplaceRefundPayload!
-    @cost(weight: "10")
+  "Approves marketplace refund."
+  approveMarketplaceRefund(
+    "Input values for the approveMarketplaceRefund operation."
+    input: ApproveMarketplaceRefundInput!
+  ): MarketplaceRefundPayload! @cost(weight: "10")
+  "Rejects marketplace refund."
+  rejectMarketplaceRefund(
+    "Input values for the rejectMarketplaceRefund operation."
+    input: RejectMarketplaceRefundInput!
+  ): MarketplaceRefundPayload! @cost(weight: "10")
+  "Records bank transfer refund sent."
+  recordBankTransferRefundSent(
+    "Input values for the recordBankTransferRefundSent operation."
+    input: RecordBankTransferRefundSentInput!
+  ): MarketplaceRefundPayload! @cost(weight: "10")
+  "Confirms bank transfer refund received."
   confirmBankTransferRefundReceived(
+    "Input values for the confirmBankTransferRefundReceived operation."
     input: ConfirmBankTransferRefundReceivedInput!
   ): MarketplaceRefundPayload! @cost(weight: "10")
-  retryMarketplaceRefund(input: RetryMarketplaceRefundInput!): MarketplaceRefundPayload!
-    @cost(weight: "10")
+  "Retries marketplace refund."
+  retryMarketplaceRefund(
+    "Input values for the retryMarketplaceRefund operation."
+    input: RetryMarketplaceRefundInput!
+  ): MarketplaceRefundPayload! @cost(weight: "10")
+  "Resolves refund reconciliation required."
   resolveRefundReconciliationRequired(
+    "Input values for the resolveRefundReconciliationRequired operation."
     input: ResolveRefundReconciliationRequiredInput!
   ): MarketplaceRefundPayload! @cost(weight: "10")
-  cancelMarketplaceRefund(input: CancelMarketplaceRefundInput!): MarketplaceRefundPayload!
-    @cost(weight: "10")
-  createPartialMarketplaceRefund(input: CreatePartialMarketplaceRefundInput!): MarketplaceRefundPayload!
-    @cost(weight: "10")
+  "Cancels marketplace refund."
+  cancelMarketplaceRefund(
+    "Input values for the cancelMarketplaceRefund operation."
+    input: CancelMarketplaceRefundInput!
+  ): MarketplaceRefundPayload! @cost(weight: "10")
+  "Creates partial marketplace refund."
+  createPartialMarketplaceRefund(
+    "Input values for the createPartialMarketplaceRefund operation."
+    input: CreatePartialMarketplaceRefundInput!
+  ): MarketplaceRefundPayload! @cost(weight: "10")
+  "Resolves marketplace external refund reconciliation."
   resolveMarketplaceExternalRefundReconciliation(
+    "Input values for the resolveMarketplaceExternalRefundReconciliation operation."
     input: ResolveMarketplaceExternalRefundReconciliationInput!
   ): MarketplaceExternalRefundReconciliationPayload! @cost(weight: "10")
+  "Resolves unassigned marketplace external refund reconciliation."
   resolveUnassignedMarketplaceExternalRefundReconciliation(
+    "Input values for the resolveUnassignedMarketplaceExternalRefundReconciliation operation."
     input: ResolveUnassignedMarketplaceExternalRefundReconciliationInput!
   ): MarketplaceExternalRefundReconciliationPayload! @cost(weight: "10")
-  adjustEntitlementCredit(input: AdjustEntitlementCreditInput!): AdjustEntitlementCreditPayload!
-    @cost(weight: "10")
-  consumeEntitlementCredit(input: ConsumeEntitlementCreditInput!): ConsumeEntitlementCreditPayload!
-    @cost(weight: "10")
-  acceptPartialMarketplaceBooking(input: ResolvePartialMarketplaceBookingInput!): MarketplaceBookingFailureDetails!
-    @cost(weight: "10")
-  declinePartialMarketplaceBooking(
+  "Adjusts entitlement credit."
+  adjustEntitlementCredit(
+    "Input values for this operation."
+    input: AdjustEntitlementCreditInput!
+  ): AdjustEntitlementCreditPayload! @cost(weight: "10")
+  "Consumes entitlement credit."
+  consumeEntitlementCredit(
+    "Input values for this operation."
+    input: ConsumeEntitlementCreditInput!
+  ): ConsumeEntitlementCreditPayload! @cost(weight: "10")
+  "Accepts partial marketplace booking."
+  acceptPartialMarketplaceBooking(
+    "Input values for this operation."
     input: ResolvePartialMarketplaceBookingInput!
   ): MarketplaceBookingFailureDetails! @cost(weight: "10")
-  addPrivateBooking(input: AddPrivateBookingInput!): BookingPayload!
-    @cost(weight: "10")
-  updatePrivateBooking(input: UpdatePrivateBookingInput!): BookingPayload!
-    @cost(weight: "10")
-  deletePrivateBooking(input: DeletePrivateBookingInput!): BookingPayload!
-    @cost(weight: "10")
-  addMarketplaceBooking(input: AddMarketplaceBookingInput!): BookingPayload!
-    @cost(weight: "10")
-  addMarketplaceCreditBookings(input: AddMarketplaceBookingInput!): MarketplaceCreditBookingsPayload!
-    @cost(weight: "10")
-  updateMarketplaceBooking(input: UpdateMarketplaceBookingInput!): BookingPayload!
-    @cost(weight: "10")
-  modifyMarketplaceBooking(input: ModifyMarketplaceBookingInput!): ModifyMarketplaceBookingPayload!
-    @cost(weight: "10")
-  deleteMarketplaceBooking(input: DeleteMarketplaceBookingInput!): BookingPayload!
-    @cost(weight: "10")
-  cancelEntitlement(input: CancelEntitlementInput!): CancelEntitlementPayload!
-    @cost(weight: "10")
+  "Declines partial marketplace booking."
+  declinePartialMarketplaceBooking(
+    "Input values for this operation."
+    input: ResolvePartialMarketplaceBookingInput!
+  ): MarketplaceBookingFailureDetails! @cost(weight: "10")
+  "Creates private booking."
+  addPrivateBooking(
+    "Input values for this operation."
+    input: AddPrivateBookingInput!
+  ): BookingPayload! @cost(weight: "10")
+  "Updates private booking."
+  updatePrivateBooking(
+    "Input values for this operation."
+    input: UpdatePrivateBookingInput!
+  ): BookingPayload! @cost(weight: "10")
+  "Deletes private booking."
+  deletePrivateBooking(
+    "Input values for this operation."
+    input: DeletePrivateBookingInput!
+  ): BookingPayload! @cost(weight: "10")
+  "Creates marketplace booking."
+  addMarketplaceBooking(
+    "Input values for this operation."
+    input: AddMarketplaceBookingInput!
+  ): BookingPayload! @cost(weight: "10")
+  "Creates marketplace credit bookings."
+  addMarketplaceCreditBookings(
+    "Input values for this operation."
+    input: AddMarketplaceBookingInput!
+  ): MarketplaceCreditBookingsPayload! @cost(weight: "10")
+  "Updates marketplace booking."
+  updateMarketplaceBooking(
+    "Input values for this operation."
+    input: UpdateMarketplaceBookingInput!
+  ): BookingPayload! @cost(weight: "10")
+  "Returns modify marketplace booking matching the supplied criteria."
+  modifyMarketplaceBooking(
+    "Input values for this operation."
+    input: ModifyMarketplaceBookingInput!
+  ): ModifyMarketplaceBookingPayload! @cost(weight: "10")
+  "Deletes marketplace booking."
+  deleteMarketplaceBooking(
+    "Input values for this operation."
+    input: DeleteMarketplaceBookingInput!
+  ): BookingPayload! @cost(weight: "10")
+  "Cancels entitlement."
+  cancelEntitlement(
+    "Input values for this operation."
+    input: CancelEntitlementInput!
+  ): CancelEntitlementPayload! @cost(weight: "10")
+  "Creates entitlement automatic payment recovery."
   createEntitlementAutomaticPaymentRecovery(
+    "Input values for this operation."
     input: CreateEntitlementAutomaticPaymentRecoveryInput!
   ): EntitlementPurchasePayload! @cost(weight: "10")
-  createEntitlementPurchase(input: CreateEntitlementPurchaseInput!): EntitlementPurchasePayload!
-    @cost(weight: "10")
-  confirmEntitlementPurchase(input: ConfirmEntitlementPurchaseInput!): EntitlementPurchasePayload!
-    @cost(weight: "10")
-  rejectEntitlementPurchase(input: RejectEntitlementPurchaseInput!): EntitlementPurchasePayload!
-    @cost(weight: "10")
+  "Creates entitlement purchase."
+  createEntitlementPurchase(
+    "Input values for this operation."
+    input: CreateEntitlementPurchaseInput!
+  ): EntitlementPurchasePayload! @cost(weight: "10")
+  "Confirms entitlement purchase."
+  confirmEntitlementPurchase(
+    "Input values for this operation."
+    input: ConfirmEntitlementPurchaseInput!
+  ): EntitlementPurchasePayload! @cost(weight: "10")
+  "Rejects entitlement purchase."
+  rejectEntitlementPurchase(
+    "Input values for this operation."
+    input: RejectEntitlementPurchaseInput!
+  ): EntitlementPurchasePayload! @cost(weight: "10")
+  "Marks the related payment as not required."
   makeEntitlementPurchasePaymentNotRequired(
+    "Input values for this operation."
     input: MakeEntitlementPurchasePaymentNotRequiredInput!
   ): EntitlementPurchasePayload! @cost(weight: "10")
+  "Creates marketplace booking subscription automatic payment recovery."
   createMarketplaceBookingSubscriptionAutomaticPaymentRecovery(
+    "Input values for this operation."
     input: CreateMarketplaceBookingSubscriptionAutomaticPaymentRecoveryInput!
   ): MarketplaceBookingSubscriptionPayload! @cost(weight: "10")
+  "Creates marketplace booking subscription."
   addMarketplaceBookingSubscription(
+    "Input values for this operation."
     input: AddMarketplaceBookingSubscriptionInput!
   ): MarketplaceBookingSubscriptionPayload! @cost(weight: "10")
+  "Deletes marketplace booking subscription."
   deleteMarketplaceBookingSubscription(
+    "Input values for this operation."
     input: DeleteMarketplaceBookingSubscriptionInput!
   ): MarketplaceBookingSubscriptionPayload! @cost(weight: "10")
-  confirmBookingPayment(input: ConfirmBookingPaymentInput!): BookingPayload!
-    @cost(weight: "10")
-  rejectBookingPayment(input: RejectBookingPaymentInput!): BookingPayload!
-    @cost(weight: "10")
-  makeBookingPaymentNotRequired(input: MakeBookingPaymentNotRequiredInput!): BookingPayload!
-    @cost(weight: "10")
-  confirmRecurringBookingPayment(input: ConfirmRecurringBookingPaymentInput!): RecurringBookingPayload!
-    @cost(weight: "10")
-  rejectRecurringBookingPayment(input: RejectRecurringBookingPaymentInput!): RecurringBookingPayload!
-    @cost(weight: "10")
+  "Confirms booking payment."
+  confirmBookingPayment(
+    "Input values for this operation."
+    input: ConfirmBookingPaymentInput!
+  ): BookingPayload! @cost(weight: "10")
+  "Rejects booking payment."
+  rejectBookingPayment(
+    "Input values for this operation."
+    input: RejectBookingPaymentInput!
+  ): BookingPayload! @cost(weight: "10")
+  "Marks the related payment as not required."
+  makeBookingPaymentNotRequired(
+    "Input values for this operation."
+    input: MakeBookingPaymentNotRequiredInput!
+  ): BookingPayload! @cost(weight: "10")
+  "Confirms recurring booking payment."
+  confirmRecurringBookingPayment(
+    "Input values for this operation."
+    input: ConfirmRecurringBookingPaymentInput!
+  ): RecurringBookingPayload! @cost(weight: "10")
+  "Rejects recurring booking payment."
+  rejectRecurringBookingPayment(
+    "Input values for this operation."
+    input: RejectRecurringBookingPaymentInput!
+  ): RecurringBookingPayload! @cost(weight: "10")
+  "Marks the related payment as not required."
   makeRecurringBookingPaymentNotRequired(
+    "Input values for this operation."
     input: MakeRecurringBookingPaymentNotRequiredInput!
   ): RecurringBookingPayload! @cost(weight: "10")
-  addPrivateRecurringBooking(input: AddPrivateRecurringBookingInput!): RecurringBookingPayload!
-    @cost(weight: "10")
-  updatePrivateRecurringBooking(input: UpdatePrivateRecurringBookingInput!): RecurringBookingPayload!
-    @cost(weight: "10")
-  deletePrivateRecurringBooking(input: DeletePrivateRecurringBookingInput!): RecurringBookingPayload!
-    @cost(weight: "10")
+  "Creates private recurring booking."
+  addPrivateRecurringBooking(
+    "Input values for this operation."
+    input: AddPrivateRecurringBookingInput!
+  ): RecurringBookingPayload! @cost(weight: "10")
+  "Updates private recurring booking."
+  updatePrivateRecurringBooking(
+    "Input values for this operation."
+    input: UpdatePrivateRecurringBookingInput!
+  ): RecurringBookingPayload! @cost(weight: "10")
+  "Deletes private recurring booking."
+  deletePrivateRecurringBooking(
+    "Input values for this operation."
+    input: DeletePrivateRecurringBookingInput!
+  ): RecurringBookingPayload! @cost(weight: "10")
 }
 
+"Subscriptions that stream booking, entitlement, and resource availability updates."
 type Subscription {
-  booking(id: String!): BookingDetails!
-  entitlementPurchase(purchaseId: String!): EntitlementPurchaseDetails!
-  marketplaceBookingSubscription(id: String!): MarketplaceBookingSubscriptionDetails!
+  "Returns booking matching the supplied criteria."
+  booking("Identifier of the item to retrieve or modify." id: String!): BookingDetails!
+  "Returns entitlement purchase matching the supplied criteria."
+  entitlementPurchase(
+    "Identifier of the entitlement purchase to monitor."
+    purchaseId: String!
+  ): EntitlementPurchaseDetails!
+  "Returns marketplace booking subscription matching the supplied criteria."
+  marketplaceBookingSubscription(
+    "Identifier of the item to retrieve or modify."
+    id: String!
+  ): MarketplaceBookingSubscriptionDetails!
+  "Returns resource availability matching the supplied criteria."
   resourceAvailability(
+    "Key used to identify the resource availability subscription."
     subscriptionKey: String!
+    "Availability criteria used to produce subscription updates."
     filter: ResourceAvailabilityFilterInput!
   ): ResourceDayViewConnection!
 }
 
+"Result returned by adjust entitlement credit mutations, including any operation errors."
 type AdjustEntitlementCreditPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Ledger entry for the adjust entitlement credit payload."
   ledgerEntry: CreditLedgerEntryDetails
+  "Error details returned for the adjust entitlement credit payload operation."
   error: String
 }
 
+"Location identity fields returned with a booking."
 type Booking_LocationDetails {
+  "Stable identifier of the location."
   uniqueId: String!
+  "Display name of the location."
   name: String!
 }
 
+"Detailed information about booking availability error."
 type BookingAvailabilityErrorDetails {
+  "Human-readable message describing the booking availability error result."
   message: String!
+  "Identifiers for the related unavailable resource record."
   unavailableResourceIds: [String!]!
 }
 
+"Booking category value and display label."
 type BookingCategoryDetails {
+  "Category assigned to the booking category."
   category: BookingCategory!
+  "Display name shown for the booking category."
   name: String!
 }
 
+"Booking channel value and display label."
 type BookingChannelDetails {
+  "Channel through which the booking channel was created."
   channel: BookingChannel!
+  "Display name shown for the booking channel."
   name: String!
 }
 
+"Detailed information about booking checkout session."
 type BookingCheckoutSessionDetails {
+  "Identifiers for the related unique record."
   uniqueId: String!
+  "Checkout url for the booking checkout session."
   checkoutUrl: String!
 }
 
+"Detailed information about booking."
 type BookingDetails @key(fields: "id") {
+  "Returns involved customers for this Booking."
   involvedCustomers: [CustomerDetails!]!
+  "Returns created by customer for this Booking."
   createdByCustomer: CustomerDetails
+  "Returns last modified by customer for this Booking."
   lastModifiedByCustomer: CustomerDetails
+  "Returns deleted by customer for this Booking."
   deletedByCustomer: CustomerDetails
+  "Returns involved organizations for this Booking."
   involvedOrganizations: [OrganizationDetails!]!
+  "Returns involved teams for this Booking."
   involvedTeams: [TeamDetails!]!
+  "Returns failure for this Booking."
   failure: MarketplaceBookingFailureDetails @cost(weight: "10")
+  "Returns cancellation availability for this Booking."
   cancellationAvailability: MarketplaceCancellationAvailabilityDetails!
     @cost(weight: "10")
+  "Returns arrears invoices for this Booking."
   arrearsInvoices: [OrganizationArrearsInvoiceDetails!]! @cost(weight: "10")
+  "Returns marketplace booking modifications for this Booking."
   marketplaceBookingModifications: [MarketplaceBookingModificationDetails!]!
     @cost(weight: "10")
+  "Returns marketplace booking resource selection for this Booking."
   marketplaceBookingResourceSelection(
+    "Start of the period for which resource selection is requested."
     from: DateTime
+    "End of the period for which resource selection is requested."
     until: DateTime
+    "Optional location identifier used to filter eligible resources."
     locationId: String
   ): MarketplaceBookingResourceSelectionDetails! @cost(weight: "10")
+  "Entity framework version for the booking."
   entityFrameworkVersion: UnsignedInt!
+  "Time boundary for from."
   from: DateTime!
+  "Time boundary for until."
   until: DateTime!
+  "Notes for the booking."
   notes: String
+  "Category assigned to the booking."
   category: BookingCategoryDetails!
+  "Channel through which the booking was created."
   channel: BookingChannelDetails!
+  "Booking resources for the booking."
   bookingResources: [BookingResourceDetails!]!
+  "Involved locations for the booking."
   involvedLocations: [Booking_LocationDetails!]!
+  "Recurring booking for the booking."
   recurringBooking: RecurringBookingDetails
+  "Marketplace booking linked to the booking."
   marketplaceBooking: MarketplaceBookingDetails
+  "Cancellation policy overridden for the booking."
   cancellationPolicyOverridden: Boolean!
+  "Cancellation override reason for the booking."
   cancellationOverrideReason: String
+  "Has recurring instance overrides for the booking."
   hasRecurringInstanceOverrides: Boolean
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Paginated booking item with its cursor."
 type BookingEdge {
   node: BookingDetails!
   cursor: String!
 }
 
+"Booking frequency value and display label."
 type BookingFrequencyDetails {
+  "Frequency for the booking frequency."
   frequency: BookingFrequency!
+  "Display name shown for the booking frequency."
   name: String!
 }
 
+"Result returned by booking mutations, including any operation errors."
 type BookingPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Booking for the booking payload."
   booking: BookingDetails
+  "Quota error for the booking payload."
   quotaError: BookingSpacesQuotaErrorDetails
+  "Access denial details for the booking payload."
   accessError: SpacesAccessErrorDetails
+  "Availability error for the booking payload."
   availabilityError: BookingAvailabilityErrorDetails
+  "Failure for the booking payload."
   failure: MarketplaceBookingFailureDetails
+  "Cancellation error for the booking payload."
   cancellationError: CancellationErrorDetails
 }
 
+"Booking recurrence end type value and display label."
 type BookingRecurrenceEndTypeDetails {
+  "End type for the booking recurrence end type."
   endType: RecurringBookingEndType!
+  "Display name shown for the booking recurrence end type."
   name: String!
 }
 
+"Detailed information about booking resource."
 type BookingResourceDetails {
+  "Returns customers for this BookingResource."
   customers: [CustomerDetails!]!
+  "Resource assigned to the booking resource."
   resource: ResourceDetails!
+  "Location for the booking resource."
   location: Booking_LocationDetails
 }
 
+"Detailed information about booking spaces quota error."
 type BookingSpacesQuotaErrorDetails {
+  "Error code for the booking spaces quota error."
   errorCode: String!
+  "Coded reason for the booking spaces quota error decision."
   reasonCode: SpacesQuotaReasonCodeDetails
+  "Current usage for the booking spaces quota error."
   currentUsage: Int!
+  "Quota limit for the booking spaces quota error."
   quotaLimit: Int!
+  "Attempted current period count for the booking spaces quota error."
   attemptedCurrentPeriodCount: Int!
+  "Excluded out of period count for the booking spaces quota error."
   excludedOutOfPeriodCount: Int!
+  "Total attempted instance count for the booking spaces quota error."
   totalAttemptedInstanceCount: Int!
+  "Remaining quota for the booking spaces quota error."
   remainingQuota: Int!
+  "Upgrade plans for the booking spaces quota error."
   upgradePlans: [UpgradePlanDetails!]!
 }
 
+"Booking spaces quota status value and display label."
 type BookingSpacesQuotaStatusDetails {
+  "Identifiers for the related organization record."
   organizationId: String!
+  "Current period start utc for the booking spaces quota status."
   currentPeriodStartUtc: DateTime!
+  "Current period end utc for the booking spaces quota status."
   currentPeriodEndUtc: DateTime!
+  "Pricing plan code selected for the booking spaces quota status."
   planCode: Int
+  "Quota limit for the booking spaces quota status."
   quotaLimit: Int
+  "Current usage for the booking spaces quota status."
   currentUsage: Int!
+  "Attempted current period count for the booking spaces quota status."
   attemptedCurrentPeriodCount: Int!
+  "Excluded out of period count for the booking spaces quota status."
   excludedOutOfPeriodCount: Int!
+  "Total attempted instance count for the booking spaces quota status."
   totalAttemptedInstanceCount: Int!
+  "Remaining quota for the booking spaces quota status."
   remainingQuota: Int
+  "Quota exceeded for the booking spaces quota status."
   quotaExceeded: Boolean!
+  "Coded reason for the booking spaces quota status decision."
   reasonCode: SpacesQuotaReasonCodeDetails
+  "Upgrade plans for the booking spaces quota status."
   upgradePlans: [UpgradePlanDetails!]!
 }
 
+"Detailed information about booking window."
 type BookingWindowDetails {
+  "Identifiers for the related booking record."
   bookingId: String!
+  "Time boundary for from."
   from: DateTime!
+  "Time boundary for until."
   until: DateTime!
+  "Is recurring for the booking window."
   isRecurring: Boolean!
+  "Is checked in for the booking window."
   isCheckedIn: Boolean!
+  "Booked by name for the booking window."
   bookedByName: String
+  "Identifiers for the related booked by user record."
   bookedByUserId: String
+  "Notes for the booking window."
   notes: String
 }
 
+"Result returned by cancel entitlement mutations, including any operation errors."
 type CancelEntitlementPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Entitlement for the cancel entitlement payload."
   entitlement: EntitlementDetails
+  "Error details returned for the cancel entitlement payload operation."
   error: String
 }
 
+"Detailed information about cancellation error."
 type CancellationErrorDetails {
+  "Stable code used to identify the cancellation error."
   code: CancellationErrorCode!
+  "Human-readable message describing the cancellation error result."
   message: String!
 }
 
+"A paginated result containing edges, page cursors, and the total matching item count."
 type ConnectionOfBookingEdge {
+  "Cursor information indicating whether more results are available."
   pageInfo: PageInfo!
+  "The items in this page, each paired with its cursor."
   edges: [BookingEdge!]!
+  "The total number of matching items across all pages."
   totalCount: Int!
 }
 
+"A paginated result containing edges, page cursors, and the total matching item count."
 type ConnectionOfMarketplaceBookingInstanceEdge {
+  "Cursor information indicating whether more results are available."
   pageInfo: PageInfo!
+  "The items in this page, each paired with its cursor."
   edges: [MarketplaceBookingInstanceEdge!]!
+  "The total number of matching items across all pages."
   totalCount: Int!
 }
 
+"A paginated result containing edges, page cursors, and the total matching item count."
 type ConnectionOfMarketplaceBookingSubscriptionEdge {
+  "Cursor information indicating whether more results are available."
   pageInfo: PageInfo!
+  "The items in this page, each paired with its cursor."
   edges: [MarketplaceBookingSubscriptionEdge!]!
+  "The total number of matching items across all pages."
   totalCount: Int!
 }
 
+"A paginated result containing edges, page cursors, and the total matching item count."
 type ConnectionOfMarketplaceExternalRefundReconciliationEdge {
+  "Cursor information indicating whether more results are available."
   pageInfo: PageInfo!
+  "The items in this page, each paired with its cursor."
   edges: [MarketplaceExternalRefundReconciliationEdge!]!
+  "The total number of matching items across all pages."
   totalCount: Int!
 }
 
+"A paginated result containing edges, page cursors, and the total matching item count."
 type ConnectionOfMarketplacePurchaseHistoryEdge {
+  "Cursor information indicating whether more results are available."
   pageInfo: PageInfo!
+  "The items in this page, each paired with its cursor."
   edges: [MarketplacePurchaseHistoryEdge!]!
+  "The total number of matching items across all pages."
   totalCount: Int!
 }
 
+"A paginated result containing edges, page cursors, and the total matching item count."
 type ConnectionOfMarketplacePurchaseHistoryEventEdge {
+  "Cursor information indicating whether more results are available."
   pageInfo: PageInfo!
+  "The items in this page, each paired with its cursor."
   edges: [MarketplacePurchaseHistoryEventEdge!]!
+  "The total number of matching items across all pages."
   totalCount: Int!
 }
 
+"A paginated result containing edges, page cursors, and the total matching item count."
 type ConnectionOfMarketplaceRefundEdge {
+  "Cursor information indicating whether more results are available."
   pageInfo: PageInfo!
+  "The items in this page, each paired with its cursor."
   edges: [MarketplaceRefundEdge!]!
+  "The total number of matching items across all pages."
   totalCount: Int!
 }
 
+"A paginated result containing edges, page cursors, and the total matching item count."
 type ConnectionOfRecurringBookingEdge {
+  "Cursor information indicating whether more results are available."
   pageInfo: PageInfo!
+  "The items in this page, each paired with its cursor."
   edges: [RecurringBookingEdge!]!
+  "The total number of matching items across all pages."
   totalCount: Int!
 }
 
+"Result returned by consume entitlement credit mutations, including any operation errors."
 type ConsumeEntitlementCreditPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Ledger entry for the consume entitlement credit payload."
   ledgerEntry: CreditLedgerEntryDetails
+  "Error details returned for the consume entitlement credit payload operation."
   error: String
 }
 
+"Detailed information about credit ledger entry."
 type CreditLedgerEntryDetails {
+  "Stable identifier for this operation."
   id: String!
+  "Identifiers for the related booking record."
   bookingId: String
+  "Quantity associated with the credit ledger entry."
   quantity: Int!
+  "Transaction type for the credit ledger entry."
   transactionType: CreditLedgerTransactionType!
+  "Reference key for the credit ledger entry."
   referenceKey: String!
+  "Time when the credit ledger entry was created."
   createdAt: DateTime!
 }
 
+"Detailed information about currency."
 type CurrencyDetails @shareable {
+  "Classification used to distinguish this currency."
   type: Currency!
+  "Display name shown for the currency."
   name: String!
 }
 
+"Detailed information about customer."
 type CustomerDetails @key(fields: "id") {
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Detailed information about day of week."
 type DayOfWeekDetails {
+  "Day of week for the day of week."
   dayOfWeek: DayOfWeek!
+  "Display name shown for the day of week."
   name: String!
 }
 
+"Detailed information about entitlement."
 type EntitlementDetails {
+  "Stable identifier for this operation."
   id: String!
+  "Identifiers for the related customer record."
   customerId: String!
+  "Identifiers for the related organization record."
   organizationId: String!
+  "Organization custom domain for the entitlement."
   organizationCustomDomain: String!
+  "Purchase reference for the entitlement."
   purchaseReference: String!
+  "Identifiers for the related pricing record."
   pricingId: String!
+  "Identifiers for the related product record."
   productId: String!
+  "Granted quantity for the entitlement."
   grantedQuantity: Int!
+  "Available quantity for the entitlement."
   availableQuantity: Int!
+  "Remaining weekly redemptions for the entitlement."
   remainingWeeklyRedemptions: Int
+  "Activates at for the entitlement."
   activatesAt: DateTime!
+  "Expires at for the entitlement."
   expiresAt: DateTime!
+  "Current lifecycle status of the entitlement."
   status: EntitlementStatus!
+  "Currency used for the entitlement amount."
   currency: String!
+  "Restrictions for the entitlement."
   restrictions: EntitlementRestrictionsDetails
+  "Payment action for the entitlement."
   paymentAction: String
+  "Refund for the entitlement."
   refund: EntitlementRefundDetails
+  "Ledger for the entitlement."
   ledger: [CreditLedgerEntryDetails!]!
+  "Identifiers for the related linked booking record."
   linkedBookingIds: [String!]!
 }
 
+"Detailed information about entitlement purchase."
 type EntitlementPurchaseDetails {
+  "Returns product version for this EntitlementPurchase."
   productVersion: ProductVersionDetails!
+  "Returns automatic payment status for this EntitlementPurchase."
   automaticPaymentStatus: MarketplaceAutomaticPaymentStatusDetails
     @cost(weight: "10")
-  history(after: String, first: Int, before: String, last: Int): ConnectionOfMarketplacePurchaseHistoryEventEdge!
-    @cost(weight: "10")
+  "Returns history for this EntitlementPurchase."
+  history(
+    "Cursor after which to continue the purchase history."
+    after: String
+    "Maximum number of results to return after the cursor."
+    first: Int
+    "Cursor before which to continue the purchase history."
+    before: String
+    "Maximum number of results to return before the cursor."
+    last: Int
+  ): ConnectionOfMarketplacePurchaseHistoryEventEdge! @cost(weight: "10")
+  "Returns customer name for this EntitlementPurchase."
   customerName: String @cost(weight: "10")
+  "Returns entitlement for this EntitlementPurchase."
   entitlement: EntitlementDetails @cost(weight: "10")
-  linkedBookings(after: String, first: Int, before: String, last: Int): ConnectionOfBookingEdge!
-    @cost(weight: "10")
+  "Returns linked bookings for this EntitlementPurchase."
+  linkedBookings(
+    "Cursor after which to continue the result set."
+    after: String
+    "Maximum number of results to return after the cursor."
+    first: Int
+    "Cursor before which to continue the result set."
+    before: String
+    "Maximum number of results to return before the cursor."
+    last: Int
+  ): ConnectionOfBookingEdge! @cost(weight: "10")
+  "Stable identifier for this operation."
   id: String!
+  "Whether the entitlement purchase renews automatically."
   autoRenew: Boolean!
+  "Payment state of the entitlement purchase."
   paymentStatus: String!
+  "Lifecycle state for the entitlement purchase."
   lifecycleState: String!
+  "Payment method used for the entitlement purchase."
   paymentMethod: String!
+  "Payment expiry for the entitlement purchase."
   paymentExpiry: DateTime!
+  "Service start at for the entitlement purchase."
   serviceStartAt: DateTime!
+  "Monetary amount associated with the entitlement purchase."
   amount: Decimal!
+  "Currency used for the entitlement purchase amount."
   currency: String!
+  "Identifiers for the related pricing record."
   pricingId: String!
+  "Number of credits recorded for the entitlement purchase."
   creditQuantity: Int!
+  "Validity days for the entitlement purchase."
   validityDays: Int!
+  "Identifiers for the related customer record."
   customerId: String!
+  "Identifiers for the related organization record."
   organizationId: String!
+  "Identifiers for the related entitlement record."
   entitlementId: String
+  "Checkout return url for the entitlement purchase."
   checkoutReturnUrl: String
+  "Invoice number associated with the entitlement purchase."
   invoiceNumber: String
+  "URL for the invoice associated with the entitlement purchase."
   invoiceUrl: String
+  "Payment instructions for the entitlement purchase."
   paymentInstructions: String
+  "Payment action for the entitlement purchase."
   paymentAction: String
+  "Invoice email list for the entitlement purchase."
   invoiceEmailList: [String!]!
 }
 
+"Result returned by entitlement purchase mutations, including any operation errors."
 type EntitlementPurchasePayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Purchase for the entitlement purchase payload."
   purchase: EntitlementPurchaseDetails
+  "Error details returned for the entitlement purchase payload operation."
   error: String
+  "Automatic payment recovery url for the entitlement purchase payload."
   automaticPaymentRecoveryUrl: String
 }
 
+"Detailed information about entitlement refund."
 type EntitlementRefundDetails {
+  "Stable identifier for this operation."
   id: String!
+  "Monetary amount associated with the entitlement refund."
   amount: Decimal!
+  "Unused credit quantity for the entitlement refund."
   unusedCreditQuantity: Int!
+  "Current lifecycle status of the entitlement refund."
   status: MarketplaceRefundStatus!
+  "Payment refund status for the entitlement refund."
   paymentRefundStatus: String
 }
 
+"Detailed information about entitlement restrictions."
 type EntitlementRestrictionsDetails {
+  "Identifiers for the related product record."
   productId: String!
+  "Identifiers for the related product version record."
   productVersionId: String!
+  "Available days for the entitlement restrictions."
   availableDays: [DayOfWeek!]!
+  "Min duration minutes for the entitlement restrictions."
   minDurationMinutes: Int
+  "Max duration minutes for the entitlement restrictions."
   maxDurationMinutes: Int
+  "Number of resources to book for the entitlement restrictions."
   numberOfResourcesToBook: Int!
 }
 
+"Customer-facing title, description, and included features for a product listing."
 type ListingMetadata @shareable {
+  "Longer description shown on the product listing."
   about: String
+  "Title shown on the product listing."
   title: String
+  "Optional subtitle shown below the listing title."
   subTitle: String
+  "Features included with the product, shown on the listing."
   includedFeatures: [String!]
 }
 
+"Marketplace automatic payment status value and display label."
 type MarketplaceAutomaticPaymentStatusDetails {
+  "Configured for the marketplace automatic payment status."
   configured: Boolean!
+  "Current lifecycle status of the marketplace automatic payment status."
   status: MarketplaceAutomaticPaymentStatusType!
+  "Current period ends at for the marketplace automatic payment status."
   currentPeriodEndsAt: DateTime
+  "Cancel at period end for the marketplace automatic payment status."
   cancelAtPeriodEnd: Boolean!
 }
 
+"Detailed information about marketplace booking."
 type MarketplaceBookingDetails {
+  "Returns entitlement purchase id for this MarketplaceBooking."
   entitlementPurchaseId: String @cost(weight: "10")
+  "Returns paid by customer for this MarketplaceBooking."
   paidByCustomer: CustomerDetails
+  "Returns paid by organization for this MarketplaceBooking."
   paidByOrganization: OrganizationDetails
+  "Returns product version for this MarketplaceBooking."
   productVersion: ProductVersionDetails!
+  "Returns refund for this MarketplaceBooking."
   refund: MarketplaceRefundDetails @cost(weight: "10")
+  "Returns failure for this MarketplaceBooking."
   failure: MarketplaceBookingFailureDetails @cost(weight: "10")
+  "Quantity associated with the marketplace booking."
   quantity: Int!
+  "Identifiers for the related entitlement record."
   entitlementId: String
+  "Identifiers for the related consuming credit ledger entry record."
   consumingCreditLedgerEntryId: String
+  "Product pricing for the marketplace booking."
   productPricing: ProductPricing!
+  "Payment method used for the marketplace booking."
   paymentMethod: PaymentMethodTypeDetails!
+  "Total amount exclude tax for the marketplace booking."
   totalAmountExcludeTax: Decimal
+  "Total amount exclude tax to display for the marketplace booking."
   totalAmountExcludeTaxToDisplay: String!
+  "Tax amount for the marketplace booking."
   taxAmount: Decimal
+  "Tax amount to display for the marketplace booking."
   taxAmountToDisplay: String!
+  "Tax rate percentage for the marketplace booking."
   taxRatePercentage: Decimal
+  "Tax rate percentage to display for the marketplace booking."
   taxRatePercentageToDisplay: String!
+  "Total monetary amount for the marketplace booking."
   totalAmount: Decimal
+  "Host commission rate percentage for the marketplace booking."
   hostCommissionRatePercentage: Decimal
+  "Host commission amount for the marketplace booking."
   hostCommissionAmount: Decimal
+  "Host payout amount for the marketplace booking."
   hostPayoutAmount: Decimal
+  "Host gross proceeds amount for the marketplace booking."
   hostGrossProceedsAmount: Decimal
+  "Total amount to display for the marketplace booking."
   totalAmountToDisplay: String!
+  "Currency used for the marketplace booking amount."
   currency: CurrencyDetails
+  "Currency displayed for the marketplace booking price."
   currencyToDisplay: String!
+  "URL for the invoice associated with the marketplace booking."
   invoiceUrl: String
+  "Invoice number associated with the marketplace booking."
   invoiceNumber: String
+  "Invoice email list for the marketplace booking."
   invoiceEmailList: [String!]!
+  "Billing mode for the marketplace booking."
   billingMode: ProductPricingBillingMode!
+  "Is payment required for the marketplace booking."
   isPaymentRequired: Boolean!
+  "Booking checkout session for the marketplace booking."
   bookingCheckoutSession: BookingCheckoutSessionDetails
+  "Payment expiry for the marketplace booking."
   paymentExpiry: DateTime!
+  "Payment state of the marketplace booking."
   paymentStatus: PaymentStatusDetails!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Marketplace booking failure accounting cleanup status value and display label."
 type MarketplaceBookingFailureAccountingCleanupStatusDetails {
+  "Classification used to distinguish this marketplace booking failure accounting cleanup status."
   type: MarketplaceBookingFailureAccountingCleanupStatus!
+  "Display name shown for the marketplace booking failure accounting cleanup status."
   name: String!
 }
 
+"Marketplace booking failure choice value and display label."
 type MarketplaceBookingFailureChoiceDetails {
+  "Classification used to distinguish this marketplace booking failure choice."
   type: String!
+  "Display name shown for the marketplace booking failure choice."
   name: String!
 }
 
+"Detailed information about marketplace booking failure."
 type MarketplaceBookingFailureDetails {
+  "Stable identifier for this operation."
   id: String!
+  "Category assigned to the marketplace booking failure."
   category: MarketplaceBookingFailureChoiceDetails!
+  "Scope for the marketplace booking failure."
   scope: MarketplaceBookingFailureChoiceDetails!
+  "Finalized at for the marketplace booking failure."
   finalizedAt: DateTime!
+  "Requested from for the marketplace booking failure."
   requestedFrom: DateTime
+  "Requested until for the marketplace booking failure."
   requestedUntil: DateTime
+  "Customer action for the marketplace booking failure."
   customerAction: MarketplaceBookingFailureChoiceDetails!
+  "Resolution deadline at for the marketplace booking failure."
   resolutionDeadlineAt: DateTime
+  "Resolution decided at for the marketplace booking failure."
   resolutionDecidedAt: DateTime
+  "Resolution decision for the marketplace booking failure."
   resolutionDecision: String
+  "Allocated refund amount for the marketplace booking failure."
   allocatedRefundAmount: Decimal
+  "Resource release status for the marketplace booking failure."
   resourceReleaseStatus: MarketplaceBookingFailureResourceReleaseStatusDetails!
+  "Accounting cleanup status for the marketplace booking failure."
   accountingCleanupStatus: MarketplaceBookingFailureAccountingCleanupStatusDetails!
 }
 
+"Marketplace booking failure resource release status value and display label."
 type MarketplaceBookingFailureResourceReleaseStatusDetails {
+  "Classification used to distinguish this marketplace booking failure resource release status."
   type: MarketplaceBookingFailureResourceReleaseStatus!
+  "Display name shown for the marketplace booking failure resource release status."
   name: String!
 }
 
+"Paginated marketplace booking instance item with its cursor."
 type MarketplaceBookingInstanceEdge {
   node: RecurringBookingDetails!
   cursor: String!
 }
 
+"Detailed information about marketplace booking modification conflict error."
 type MarketplaceBookingModificationConflictErrorDetails {
+  "Stable code used to identify the marketplace booking modification conflict error."
   code: MarketplaceBookingModificationErrorCode!
+  "Human-readable message describing the marketplace booking modification conflict error result."
   message: String!
+  "Current booking for the marketplace booking modification conflict error."
   currentBooking: BookingDetails
 }
 
+"Detailed information about marketplace booking modification."
 type MarketplaceBookingModificationDetails {
+  "Stable identifier for this operation."
   id: String!
+  "Identifiers for the related booking record."
   bookingId: String!
+  "Occurred at for the marketplace booking modification."
   occurredAt: DateTime!
+  "Actor kind for the marketplace booking modification."
   actorKind: MarketplaceBookingModificationActorKind!
+  "Reason recorded for the marketplace booking modification decision."
   reason: String
+  "Original from for the marketplace booking modification."
   originalFrom: DateTime!
+  "Original until for the marketplace booking modification."
   originalUntil: DateTime!
+  "Result from for the marketplace booking modification."
   resultFrom: DateTime!
+  "Result until for the marketplace booking modification."
   resultUntil: DateTime!
+  "Identifiers for the related original resource record."
   originalResourceIds: [String!]!
+  "Identifiers for the related result resource record."
   resultResourceIds: [String!]!
+  "Original resource names for the marketplace booking modification."
   originalResourceNames: [String!]!
+  "Result resource names for the marketplace booking modification."
   resultResourceNames: [String!]!
+  "Subscription occurrence override for the marketplace booking modification."
   subscriptionOccurrenceOverride: Boolean!
 }
 
+"Detailed information about marketplace booking modification eligibility error."
 type MarketplaceBookingModificationEligibilityErrorDetails {
+  "Stable code used to identify the marketplace booking modification eligibility error."
   code: MarketplaceBookingModificationErrorCode!
+  "Human-readable message describing the marketplace booking modification eligibility error result."
   message: String!
 }
 
+"Marketplace booking payment status value and display label."
 type MarketplaceBookingPaymentStatusDetails {
+  "Classification used to distinguish this marketplace booking payment status."
   type: PaymentStatus!
+  "Display name shown for the marketplace booking payment status."
   name: String!
 }
 
+"Detailed information about marketplace booking resource selection."
 type MarketplaceBookingResourceSelectionDetails {
+  "Can select resources for the marketplace booking resource selection."
   canSelectResources: Boolean!
+  "Maximum resource count for the marketplace booking resource selection."
   maximumResourceCount: Int!
+  "Eligible resources for the marketplace booking resource selection."
   eligibleResources: [BookingResourceDetails!]!
+  "Identifiers for the related available resource record."
   availableResourceIds: [String!]!
+  "Eligible locations for the marketplace booking resource selection."
   eligibleLocations: [Booking_LocationDetails!]!
 }
 
+"Marketplace booking subscription cancellation mode value and display label."
 type MarketplaceBookingSubscriptionCancellationModeDetails {
+  "Classification used to distinguish this marketplace booking subscription cancellation mode."
   type: MarketplaceBookingSubscriptionCancellationMode!
+  "Display name shown for the marketplace booking subscription cancellation mode."
   name: String!
 }
 
+"Detailed information about marketplace booking subscription."
 type MarketplaceBookingSubscriptionDetails @key(fields: "id") {
+  "Returns involved customers for this MarketplaceBookingSubscription."
   involvedCustomers: [CustomerDetails!]!
+  "Returns created by customer for this MarketplaceBookingSubscription."
   createdByCustomer: CustomerDetails
+  "Returns last modified by customer for this MarketplaceBookingSubscription."
   lastModifiedByCustomer: CustomerDetails
+  "Returns deleted by customer for this MarketplaceBookingSubscription."
   deletedByCustomer: CustomerDetails
+  "Returns involved organizations for this MarketplaceBookingSubscription."
   involvedOrganizations: [OrganizationDetails!]!
+  "Returns involved teams for this MarketplaceBookingSubscription."
   involvedTeams: [TeamDetails!]!
+  "Returns refund for this MarketplaceBookingSubscription."
   refund: MarketplaceRefundDetails @cost(weight: "10")
+  "Returns failure for this MarketplaceBookingSubscription."
   failure: MarketplaceBookingFailureDetails @cost(weight: "10")
+  "Returns cancellation availability for this MarketplaceBookingSubscription."
   cancellationAvailability: MarketplaceSubscriptionCancellationAvailabilityDetails!
     @cost(weight: "10")
+  "Returns automatic payment status for this MarketplaceBookingSubscription."
   automaticPaymentStatus: MarketplaceAutomaticPaymentStatusDetails
     @cost(weight: "10")
-  history(after: String, first: Int, before: String, last: Int): ConnectionOfMarketplacePurchaseHistoryEventEdge!
-    @cost(weight: "10")
-  bookingInstances(
+  "Returns history for this MarketplaceBookingSubscription."
+  history(
+    "Cursor after which to continue the subscription result set."
     after: String
+    "Maximum number of results to return after the cursor."
     first: Int
+    "Cursor before which to continue the subscription result set."
     before: String
+    "Maximum number of results to return before the cursor."
     last: Int
+  ): ConnectionOfMarketplacePurchaseHistoryEventEdge! @cost(weight: "10")
+  "Returns booking instances for this MarketplaceBookingSubscription."
+  bookingInstances(
+    "Cursor after which to continue the subscription result set."
+    after: String
+    "Maximum number of results to return after the cursor."
+    first: Int
+    "Cursor before which to continue the subscription result set."
+    before: String
+    "Maximum number of results to return before the cursor."
+    last: Int
+    "Start of the date range for booking instances."
     from: DateTime
+    "End of the date range for booking instances."
     until: DateTime
   ): ConnectionOfMarketplaceBookingInstanceEdge! @cost(weight: "10")
-  linkedBookings(after: String, first: Int, before: String, last: Int): ConnectionOfBookingEdge!
-    @cost(weight: "10")
+  "Returns linked bookings for this MarketplaceBookingSubscription."
+  linkedBookings(
+    "Cursor after which to continue the subscription result set."
+    after: String
+    "Maximum number of results to return after the cursor."
+    first: Int
+    "Cursor before which to continue the subscription result set."
+    before: String
+    "Maximum number of results to return before the cursor."
+    last: Int
+  ): ConnectionOfBookingEdge! @cost(weight: "10")
+  "Returns arrears invoices for this MarketplaceBookingSubscription."
   arrearsInvoices: [OrganizationArrearsInvoiceDetails!]! @cost(weight: "10")
+  "Time boundary for started at."
   startedAt: DateTime!
+  "Cancelled at for the marketplace booking subscription."
   cancelledAt: DateTime
+  "Next renewal at for the marketplace booking subscription."
   nextRenewalAt: DateTime
+  "Current lifecycle status of the marketplace booking subscription."
   status: MarketplaceBookingSubscriptionStatusDetails!
+  "Whether the marketplace booking subscription renews automatically."
   autoRenew: Boolean!
+  "Cancel at period end for the marketplace booking subscription."
   cancelAtPeriodEnd: Boolean!
+  "Cancellation policy overridden for the marketplace booking subscription."
   cancellationPolicyOverridden: Boolean!
+  "Cancellation override reason for the marketplace booking subscription."
   cancellationOverrideReason: String
+  "Weekly selected days for the marketplace booking subscription."
   weeklySelectedDays: [DayOfWeek!]!
+  "Marketplace booking linked to the marketplace booking subscription."
   marketplaceBooking: MarketplaceBookingDetails!
+  "Recurring bookings for the marketplace booking subscription."
   recurringBookings: [RecurringBookingDetails!]!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Paginated marketplace booking subscription item with its cursor."
 type MarketplaceBookingSubscriptionEdge {
   node: MarketplaceBookingSubscriptionDetails!
   cursor: String!
 }
 
+"Result returned by marketplace booking subscription mutations, including any operation errors."
 type MarketplaceBookingSubscriptionPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Marketplace booking subscription for the marketplace booking subscription payload."
   marketplaceBookingSubscription: MarketplaceBookingSubscriptionDetails
+  "Access denial details for the marketplace booking subscription payload."
   accessError: SpacesAccessErrorDetails
+  "Cancellation error for the marketplace booking subscription payload."
   cancellationError: CancellationErrorDetails
+  "Automatic payment recovery url for the marketplace booking subscription payload."
   automaticPaymentRecoveryUrl: String
+  "Error details returned for the marketplace booking subscription payload operation."
   error: String
 }
 
+"Marketplace booking subscription status value and display label."
 type MarketplaceBookingSubscriptionStatusDetails {
+  "Classification used to distinguish this marketplace booking subscription status."
   type: MarketplaceBookingSubscriptionStatus!
+  "Display name shown for the marketplace booking subscription status."
   name: String!
 }
 
+"Detailed information about marketplace cancellation availability."
 type MarketplaceCancellationAvailabilityDetails {
+  "Can cancel for the marketplace cancellation availability."
   canCancel: Boolean!
+  "Requires reason for the marketplace cancellation availability."
   requiresReason: Boolean!
+  "Is policy override for the marketplace cancellation availability."
   isPolicyOverride: Boolean!
+  "Unavailable reason for the marketplace cancellation availability."
   unavailableReason: String
+  "Is credit funded for the marketplace cancellation availability."
   isCreditFunded: Boolean!
+  "Credit outcome for the marketplace cancellation availability."
   creditOutcome: String
 }
 
+"Result returned by marketplace credit bookings mutations, including any operation errors."
 type MarketplaceCreditBookingsPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Bookings for the marketplace credit bookings payload."
   bookings: [BookingDetails!]!
 }
 
+"Detailed information about marketplace external refund reconciliation."
 type MarketplaceExternalRefundReconciliationDetails {
+  "Stable identifier for this operation."
   id: String!
+  "Provider for the marketplace external refund reconciliation."
   provider: String!
+  "Identifiers for the related external refund record."
   externalRefundId: String!
+  "Monetary amount associated with the marketplace external refund reconciliation."
   amount: Decimal
+  "Currency used for the marketplace external refund reconciliation amount."
   currency: String
+  "Current lifecycle status of the marketplace external refund reconciliation."
   status: String!
+  "First seen at for the marketplace external refund reconciliation."
   firstSeenAt: DateTime!
+  "Last seen at for the marketplace external refund reconciliation."
   lastSeenAt: DateTime!
+  "Resolution reason for the marketplace external refund reconciliation."
   resolutionReason: String
+  "Identifiers for the related resolution actor customer record."
   resolutionActorCustomerId: String
+  "Identifiers for the related resolution correlation record."
   resolutionCorrelationId: String
 }
 
+"Paginated marketplace external refund reconciliation item with its cursor."
 type MarketplaceExternalRefundReconciliationEdge {
   node: MarketplaceExternalRefundReconciliationDetails!
   cursor: String!
 }
 
+"Result returned by marketplace external refund reconciliation mutations, including any operation errors."
 type MarketplaceExternalRefundReconciliationPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Reconciliation for the marketplace external refund reconciliation payload."
   reconciliation: MarketplaceExternalRefundReconciliationDetails!
 }
 
+"Detailed information about marketplace purchase history."
 type MarketplacePurchaseHistoryDetails {
+  "Returns customer for this MarketplacePurchaseHistory."
   customer: CustomerDetails
+  "Returns refund for this MarketplacePurchaseHistory."
   refund: MarketplaceRefundDetails @cost(weight: "10")
+  "Stable identifier for this operation."
   id: String!
+  "Identifiers for the related source record."
   sourceId: String!
+  "Source type for the marketplace purchase history."
   sourceType: MarketplacePurchaseSourceType!
+  "Source type name for the marketplace purchase history."
   sourceTypeName: String!
+  "Lifecycle state for the marketplace purchase history."
   lifecycleState: MarketplacePurchaseLifecycleState!
+  "Lifecycle state name for the marketplace purchase history."
   lifecycleStateName: String!
+  "Renewal state for the marketplace purchase history."
   renewalState: MarketplacePurchaseRenewalState!
+  "Renewal state name for the marketplace purchase history."
   renewalStateName: String!
+  "Purchased at for the marketplace purchase history."
   purchasedAt: DateTime!
+  "Activity at for the marketplace purchase history."
   activityAt: DateTime!
+  "Booking from for the marketplace purchase history."
   bookingFrom: DateTime
+  "Booking until for the marketplace purchase history."
   bookingUntil: DateTime
+  "Payment state of the marketplace purchase history."
   paymentStatus: PaymentStatus!
+  "Payment method used for the marketplace purchase history."
   paymentMethod: String
+  "Identifiers for the related product version record."
   productVersionId: String
+  "Product title for the marketplace purchase history."
   productTitle: String
+  "Total monetary amount for the marketplace purchase history."
   totalAmount: Decimal
+  "Currency used for the marketplace purchase history amount."
   currency: Currency
+  "Identifiers for the related customer record."
   customerId: String
+  "Identifiers for the related deleted by customer record."
   deletedByCustomerId: String
+  "Cancellation reason for the marketplace purchase history."
   cancellationReason: String
+  "Identifiers for the related refund record."
   refundId: String
+  "Identifiers for the related booking record."
   bookingId: String
+  "Entitlement status for the marketplace purchase history."
   entitlementStatus: EntitlementStatus
+  "Number of credits recorded for the marketplace purchase history."
   creditQuantity: Int!
+  "Granted quantity for the marketplace purchase history."
   grantedQuantity: Int!
+  "Available quantity for the marketplace purchase history."
   availableQuantity: Int!
+  "Is deleted for the marketplace purchase history."
   isDeleted: Boolean!
 }
 
+"Paginated marketplace purchase history item with its cursor."
 type MarketplacePurchaseHistoryEdge {
   node: MarketplacePurchaseHistoryDetails!
   cursor: String!
 }
 
+"Detailed information about marketplace purchase history event."
 type MarketplacePurchaseHistoryEventDetails {
+  "Stable identifier for this operation."
   id: String!
+  "Identifiers for the related source record."
   sourceId: String!
+  "Source type for the marketplace purchase history event."
   sourceType: MarketplacePurchaseHistoryEligibleSourceType!
+  "Classification used to distinguish this marketplace purchase history event."
   type: MarketplacePurchaseHistoryEventType!
+  "Display name shown for the marketplace purchase history event."
   name: String!
+  "Occurred at for the marketplace purchase history event."
   occurredAt: DateTime!
+  "Recorded at for the marketplace purchase history event."
   recordedAt: DateTime!
+  "Cancellation requested at for the marketplace purchase history event."
   cancellationRequestedAt: DateTime
+  "Cancellation effective at for the marketplace purchase history event."
   cancellationEffectiveAt: DateTime
+  "Previous payment status for the marketplace purchase history event."
   previousPaymentStatus: PaymentStatus
+  "Payment state of the marketplace purchase history event."
   paymentStatus: PaymentStatus
+  "Identifiers for the related refund record."
   refundId: String
+  "Previous refund status for the marketplace purchase history event."
   previousRefundStatus: MarketplaceRefundStatus
+  "Refund status for the marketplace purchase history event."
   refundStatus: MarketplaceRefundStatus
+  "Number of credits recorded for the marketplace purchase history event."
   creditQuantity: Int
+  "Remaining credit quantity for the marketplace purchase history event."
   remainingCreditQuantity: Int
+  "Monetary amount associated with the marketplace purchase history event."
   amount: Decimal
+  "Currency used for the marketplace purchase history event amount."
   currency: Currency
+  "Reason recorded for the marketplace purchase history event decision."
   reason: String
 }
 
+"Paginated marketplace purchase history event item with its cursor."
 type MarketplacePurchaseHistoryEventEdge {
   node: MarketplacePurchaseHistoryEventDetails!
   cursor: String!
 }
 
+"Detailed information about marketplace refund."
 type MarketplaceRefundDetails {
+  "Stable identifier for this operation."
   id: String!
+  "Local entity type for the marketplace refund."
   localEntityType: String!
+  "Purchase name for the marketplace refund."
   purchaseName: String
+  "Identifiers for the related local entity record."
   localEntityId: String!
+  "Current lifecycle status of the marketplace refund."
   status: MarketplaceRefundStatusDetails!
+  "Requested at for the marketplace refund."
   requestedAt: DateTime!
+  "Reference time for the marketplace refund."
   referenceTime: DateTime!
+  "Refund percentage for the marketplace refund."
   refundPercentage: Int!
+  "Applied rule minutes before for the marketplace refund."
   appliedRuleMinutesBefore: Int
+  "Base amount for the marketplace refund."
   baseAmount: Decimal
+  "Refund amount for the marketplace refund."
   refundAmount: Decimal
+  "Currency used for the marketplace refund amount."
   currency: CurrencyDetails
+  "Currency displayed for the marketplace refund price."
   currencyToDisplay: String!
+  "Reason recorded for the marketplace refund decision."
   reason: String
+  "Accounting provider for the marketplace refund."
   accountingProvider: String
+  "Identifiers for the related external refund record."
   externalRefundId: String
+  "External refund number for the marketplace refund."
   externalRefundNumber: String
+  "Last processed at for the marketplace refund."
   lastProcessedAt: DateTime
+  "Last error for the marketplace refund."
   lastError: String
+  "Payment provider for the marketplace refund."
   paymentProvider: String
+  "Identifiers for the related external payment refund record."
   externalPaymentRefundId: String
+  "Payment refund status for the marketplace refund."
   paymentRefundStatus: String
+  "Payment refund last processed at for the marketplace refund."
   paymentRefundLastProcessedAt: DateTime
+  "Payment refund last error for the marketplace refund."
   paymentRefundLastError: String
+  "Can process in xero for the marketplace refund."
   canProcessInXero: Boolean!
+  "Events for the marketplace refund."
   events: [MarketplaceRefundEventDetails!]!
+  "Identifiers for the related requested by customer record."
   requestedByCustomerId: String
+  "Requested by customer name for the marketplace refund."
   requestedByCustomerName: String
+  "Xero processing blocked reason for the marketplace refund."
   xeroProcessingBlockedReason: String
+  "Refund kind for the marketplace refund."
   refundKind: String!
+  "Idempotency key for the marketplace refund."
   idempotencyKey: String!
+  "Policy snapshot json for the marketplace refund."
   policySnapshotJson: String
+  "Calculation result json for the marketplace refund."
   calculationResultJson: String
+  "Identifiers for the related timezone record."
   timezoneId: String
+  "Retry count for the marketplace refund."
   retryCount: Int!
+  "Approved at for the marketplace refund."
   approvedAt: DateTime
+  "Identifiers for the related approved by customer record."
   approvedByCustomerId: String
+  "Rejected at for the marketplace refund."
   rejectedAt: DateTime
+  "Identifiers for the related rejected by customer record."
   rejectedByCustomerId: String
+  "Rejection reason for the marketplace refund."
   rejectionReason: String
+  "Cancelled at for the marketplace refund."
   cancelledAt: DateTime
+  "Cancellation reason for the marketplace refund."
   cancellationReason: String
+  "Bank transfer reference for the marketplace refund."
   bankTransferReference: String
+  "Bank transfer sent at for the marketplace refund."
   bankTransferSentAt: DateTime
+  "Reconciled at for the marketplace refund."
   reconciledAt: DateTime
+  "Reconciliation status for the marketplace refund."
   reconciliationStatus: String
+  "Payment allocations for the marketplace refund."
   paymentAllocations: [MarketplaceRefundPaymentAllocationDetails!]!
 }
 
+"Paginated marketplace refund item with its cursor."
 type MarketplaceRefundEdge {
   node: MarketplaceRefundDetails!
   cursor: String!
 }
 
+"Detailed information about marketplace refund event."
 type MarketplaceRefundEventDetails {
+  "Stable identifier for this operation."
   id: String!
+  "Event type for the marketplace refund event."
   eventType: MarketplaceRefundEventTypeDetails!
+  "Occurred at for the marketplace refund event."
   occurredAt: DateTime!
+  "Refund amount for the marketplace refund event."
   refundAmount: Decimal
+  "Currency displayed for the marketplace refund event price."
   currencyToDisplay: String!
+  "Reason recorded for the marketplace refund event decision."
   reason: String
+  "Accounting provider for the marketplace refund event."
   accountingProvider: String
+  "Identifiers for the related external refund record."
   externalRefundId: String
+  "External refund number for the marketplace refund event."
   externalRefundNumber: String
+  "Last error for the marketplace refund event."
   lastError: String
+  "Identifiers for the related actor customer record."
   actorCustomerId: String
+  "Actor name for the marketplace refund event."
   actorName: String
+  "Previous status for the marketplace refund event."
   previousStatus: String
+  "New status for the marketplace refund event."
   newStatus: String
+  "Identifiers for the related correlation record."
   correlationId: String
 }
 
+"Marketplace refund event type value and display label."
 type MarketplaceRefundEventTypeDetails {
+  "Classification used to distinguish this marketplace refund event type."
   type: MarketplaceRefundEventType!
+  "Display name shown for the marketplace refund event type."
   name: String!
 }
 
+"Detailed information about marketplace refund kind."
 type MarketplaceRefundKindDetails {
+  "Classification used to distinguish this marketplace refund kind."
   type: MarketplaceRefundKind!
+  "Display name shown for the marketplace refund kind."
   name: String!
 }
 
+"Result returned by marketplace refund mutations, including any operation errors."
 type MarketplaceRefundPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Marketplace refund for the marketplace refund payload."
   marketplaceRefund: MarketplaceRefundDetails!
 }
 
+"Detailed information about marketplace refund payment allocation."
 type MarketplaceRefundPaymentAllocationDetails {
+  "Source payment provider for the marketplace refund payment allocation."
   sourcePaymentProvider: String!
+  "Source payment reference for the marketplace refund payment allocation."
   sourcePaymentReference: String!
+  "Source payment amount for the marketplace refund payment allocation."
   sourcePaymentAmount: Decimal!
+  "Allocated refund amount for the marketplace refund payment allocation."
   allocatedRefundAmount: Decimal!
+  "Currency used for the marketplace refund payment allocation amount."
   currency: String!
 }
 
+"Detailed information about marketplace refund preview."
 type MarketplaceRefundPreviewDetails {
+  "Local entity type for the marketplace refund preview."
   localEntityType: String!
+  "Identifiers for the related local entity record."
   localEntityId: String!
+  "Requested at for the marketplace refund preview."
   requestedAt: DateTime!
+  "Reference time for the marketplace refund preview."
   referenceTime: DateTime!
+  "Is refundable for the marketplace refund preview."
   isRefundable: Boolean!
+  "Refund percentage for the marketplace refund preview."
   refundPercentage: Int!
+  "Applied rule minutes before for the marketplace refund preview."
   appliedRuleMinutesBefore: Int
+  "Base amount for the marketplace refund preview."
   baseAmount: Decimal
+  "Refund amount for the marketplace refund preview."
   refundAmount: Decimal
+  "Currency used for the marketplace refund preview amount."
   currency: CurrencyDetails
+  "Currency displayed for the marketplace refund preview price."
   currencyToDisplay: String!
 }
 
+"Marketplace refund status value and display label."
 type MarketplaceRefundStatusDetails {
+  "Classification used to distinguish this marketplace refund status."
   type: MarketplaceRefundStatus!
+  "Display name shown for the marketplace refund status."
   name: String!
 }
 
+"Detailed information about marketplace subscription cancellation availability."
 type MarketplaceSubscriptionCancellationAvailabilityDetails {
+  "Immediate for the marketplace subscription cancellation availability."
   immediate: MarketplaceCancellationAvailabilityDetails!
+  "At period end for the marketplace subscription cancellation availability."
   atPeriodEnd: MarketplaceCancellationAvailabilityDetails!
 }
 
+"Result returned by modify marketplace booking mutations, including any operation errors."
 type ModifyMarketplaceBookingPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Booking for the modify marketplace booking payload."
   booking: BookingDetails
+  "Modification for the modify marketplace booking payload."
   modification: MarketplaceBookingModificationDetails
+  "Eligibility error for the modify marketplace booking payload."
   eligibilityError: MarketplaceBookingModificationEligibilityErrorDetails
+  "Availability error for the modify marketplace booking payload."
   availabilityError: BookingAvailabilityErrorDetails
+  "Conflict error for the modify marketplace booking payload."
   conflictError: MarketplaceBookingModificationConflictErrorDetails
+  "Access denial details for the modify marketplace booking payload."
   accessError: SpacesAccessErrorDetails
 }
 
+"Detailed information about organization arrears invoice."
 type OrganizationArrearsInvoiceDetails {
+  "Invoice number associated with the organization arrears invoice."
   invoiceNumber: String!
+  "URL for the invoice associated with the organization arrears invoice."
   invoiceUrl: String!
+  "Billing period start inclusive for the organization arrears invoice."
   billingPeriodStartInclusive: DateTime!
+  "Billing period end exclusive for the organization arrears invoice."
   billingPeriodEndExclusive: DateTime!
+  "Currency used for the organization arrears invoice amount."
   currency: CurrencyDetails!
+  "Total monetary amount for the organization arrears invoice."
   totalAmount: Decimal!
+  "Total amount to display for the organization arrears invoice."
   totalAmountToDisplay: String!
+  "Time when the organization arrears invoice was created."
   createdAt: DateTime!
 }
 
+"Detailed information about organization available resources."
 type OrganizationAvailableResources {
+  "Resources count for the organization available resources."
   resourcesCount: Int!
+  "Available resources count for the organization available resources."
   availableResourcesCount: Int!
 }
 
+"Detailed information about organization booking permissions."
 type OrganizationBookingPermissions {
+  "Can view bookings for the organization booking permissions."
   canViewBookings: Boolean!
+  "Can add booking for the organization booking permissions."
   canAddBooking: Boolean!
+  "Can update booking for the organization booking permissions."
   canUpdateBooking: Boolean!
+  "Can delete booking for the organization booking permissions."
   canDeleteBooking: Boolean!
+  "Can modify payment method for the organization booking permissions."
   canModifyPaymentMethod: Boolean!
 }
 
+"Detailed information about organization."
 type OrganizationDetails @key(fields: "id") @shareable {
+  "Returns spaces public booking availability by organization custom domain for this Organization."
   spacesPublicBookingAvailabilityByOrganizationCustomDomain: SpacesPublicBookingAvailabilityDetails!
     @cost(weight: "10")
+  "Custom domain configured for the organization."
   customDomain: String
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Detailed information about organization tag."
 type OrganizationTagDetails @key(fields: "id") @shareable {
+  "Display name shown for the organization tag."
   name: String!
+  "Classification used to distinguish this organization tag."
   type: OrganizationTagType
+  "Display color assigned to the organization tag."
   color: String
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Cursor metadata for navigating a paginated result set."
 type PageInfo @shareable {
+  "Whether another page exists after the current page."
   hasNextPage: Boolean!
+  "Whether a page exists before the current page."
   hasPreviousPage: Boolean!
+  "Cursor of the first item in the current page, when present."
   startCursor: String
+  "Cursor of the last item in the current page, when present."
   endCursor: String
 }
 
+"Payment method type value and display label."
 type PaymentMethodTypeDetails @shareable {
+  "Classification used to distinguish this payment method type."
   type: PaymentMethod!
+  "Display name shown for the payment method type."
   name: String!
 }
 
+"Payment status value and display label."
 type PaymentStatusDetails {
+  "Classification used to distinguish this payment status."
   type: PaymentStatus!
+  "Display name shown for the payment status."
   name: String!
 }
 
+"Price, fulfillment, duration, cancellation, and payment settings for a product pricing option."
 type ProductPricing @shareable {
+  "Identifier of this pricing option."
   id: String!
+  "Position of this pricing option in the product ordering."
   index: Int!
+  "Customer-facing text for this pricing option."
   listingMetadata: ListingMetadata!
+  "Recurring membership term, when applicable."
   membershipTerm: MembershipTerm!
+  "Price charged for this pricing option."
   price: Decimal!
+  "Whether the price includes applicable taxes."
   isTaxInclusive: Boolean!
+  "Whether this pricing option can renew automatically as a subscription."
   supportsSubscriptionAutoRenewal: Boolean!
+  "Payment methods accepted for this pricing option."
   acceptedPaymentMethods: [PaymentMethod!]!
+  "Whether payment is collected upfront or in arrears."
   billingMode: ProductPricingBillingMode!
+  "Minimum bookable duration in minutes, when constrained."
   minDurationMinutes: Int
+  "Maximum bookable duration in minutes, when constrained."
   maxDurationMinutes: Int
+  "Maximum time resources may remain held while card payment is completed."
   maxAllowedResourcesLockTimePaidViaCard: Int!
+  "Maximum time resources may remain held while bank transfer payment is completed."
   maxAllowedResourcesLockTimePaidViaBankTransfer: Int!
+  "Number of matching resources required for a booking."
   numberOfResourcesToBook: Int!
+  "Cancellation and refund policy applied to this pricing option."
   cancellationPolicyType: ProductPricingCancellationPolicyType!
+  "Refund percentages available at the configured cancellation cutoffs."
   cancellationRefundRules: [ProductPricingCancellationRefundRule!]!
+  "Days of the week on which this pricing option can be booked."
   availableDays: [DayOfWeek!]
+  "Number of days per week required for this pricing option."
   requiredDaysPerWeek: Int
+  "Whether the purchase is fulfilled as a reservation or entitlement."
   fulfillmentType: ProductPricingFulfillmentType!
+  "Number of credits granted when fulfilled as an entitlement."
   entitlementCreditQuantity: Int
+  "Number of days an entitlement remains valid."
   entitlementValidityDays: Int
+  "Unit used to display the minimum duration."
   minDurationDisplayUnit: DurationDisplayUnit
+  "Unit used to display the maximum duration."
   maxDurationDisplayUnit: DurationDisplayUnit
+  "Unit used to display the card payment resource hold limit."
   maxAllowedResourcesLockTimePaidViaCardDisplayUnit: DurationDisplayUnit
+  "Unit used to display the bank transfer resource hold limit."
   maxAllowedResourcesLockTimePaidViaBankTransferDisplayUnit: DurationDisplayUnit
 }
 
+"A cancellation cutoff and the refund percentage available at that cutoff."
 type ProductPricingCancellationRefundRule @shareable {
+  "Number of minutes before the booking start time for this cancellation cutoff."
   minutesBefore: Int!
+  "Percentage of the price refunded when canceled before this cutoff."
   refundPercentage: Int!
+  "Unit used to interpret the cancellation cutoff."
   displayUnit: DurationDisplayUnit
 }
 
+"Detailed information about product version."
 type ProductVersionDetails @key(fields: "id") {
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Detailed information about recurring booking."
 type RecurringBookingDetails @key(fields: "id") {
+  "Returns involved customers for this RecurringBooking."
   involvedCustomers: [CustomerDetails!]!
+  "Returns created by customer for this RecurringBooking."
   createdByCustomer: CustomerDetails
+  "Returns last modified by customer for this RecurringBooking."
   lastModifiedByCustomer: CustomerDetails
+  "Returns deleted by customer for this RecurringBooking."
   deletedByCustomer: CustomerDetails
+  "Returns involved organizations for this RecurringBooking."
   involvedOrganizations: [OrganizationDetails!]!
+  "Returns involved teams for this RecurringBooking."
   involvedTeams: [TeamDetails!]!
+  "Returns failure for this RecurringBooking."
   failure: MarketplaceBookingFailureDetails @cost(weight: "10")
+  "Time boundary for from."
   from: DateTime!
+  "Time boundary for until."
   until: DateTime!
+  "Category assigned to the recurring booking."
   category: BookingCategoryDetails!
+  "Channel through which the recurring booking was created."
   channel: BookingChannelDetails!
+  "Frequency for the recurring booking."
   frequency: BookingFrequencyDetails!
+  "Interval for the recurring booking."
   interval: Int!
+  "By month day for the recurring booking."
   byMonthDay: Int
+  "By set position for the recurring booking."
   bySetPosition: Int
+  "By week days for the recurring booking."
   byWeekDays: [DayOfWeekDetails!]!
+  "End type for the recurring booking."
   endType: BookingRecurrenceEndTypeDetails!
+  "Time boundary for start date."
   startDate: DateTime!
+  "Time boundary for end date."
   endDate: DateTime
+  "Occurrence count for the recurring booking."
   occurrenceCount: Int
+  "Skipped dates for the recurring booking."
   skippedDates: [DateTime!]!
+  "Requested resources for the recurring booking."
   requestedResources: [ResourceDetails!]!
+  "Marketplace booking linked to the recurring booking."
   marketplaceBooking: MarketplaceBookingDetails
+  "Identifiers for the related marketplace booking subscription record."
   marketplaceBookingSubscriptionId: String
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Paginated recurring booking item with its cursor."
 type RecurringBookingEdge {
   node: RecurringBookingDetails!
   cursor: String!
 }
 
+"Result returned by recurring booking mutations, including any operation errors."
 type RecurringBookingPayload {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Recurring booking for the recurring booking payload."
   recurringBooking: RecurringBookingDetails
+  "Access denial details for the recurring booking payload."
   accessError: SpacesAccessErrorDetails
 }
 
+"Detailed information about resource availability classification."
 type ResourceAvailabilityClassificationDetails {
+  "Classification used to distinguish this resource availability classification."
   type: ResourceAvailabilityClassification!
+  "Display name shown for the resource availability classification."
   name: String!
 }
 
+"Paginated resource day view results with page information."
 type ResourceDayViewConnection {
+  "Items for the resource day view connection."
   items: [ResourceDayViewDetails!]!
+  "Subscription key for the resource day view connection."
   subscriptionKey: String!
 }
 
+"Detailed information about resource day view."
 type ResourceDayViewDetails {
+  "Identifiers for the related resource record."
   resourceId: String!
+  "Resource name for the resource day view."
   resourceName: String!
+  "Resource category assigned to the resource day view."
   resourceType: String!
+  "Identifiers for the related location record."
   locationId: String!
+  "Location name for the resource day view."
   locationName: String!
+  "Identifiers for the related floor record."
   floorId: String
+  "Floor name for the resource day view."
   floorName: String
+  "Identifiers for the related zone record."
   zoneId: String
+  "Zone name for the resource day view."
   zoneName: String
+  "Time boundary for date."
   date: LocalDate!
+  "Current lifecycle status of the resource day view."
   status: ResourceAvailabilityClassification!
+  "Opening from for the resource day view."
   openingFrom: LocalTime
+  "Opening until for the resource day view."
   openingUntil: LocalTime
+  "Total opening minutes for the resource day view."
   totalOpeningMinutes: Int!
+  "Booked minutes for the resource day view."
   bookedMinutes: Int!
+  "Booking windows for the resource day view."
   bookingWindows: [BookingWindowDetails!]!
 }
 
+"Detailed information about resource."
 type ResourceDetails @key(fields: "id") @shareable {
+  "Display name shown for the resource."
   name: String!
+  "Inactive for the resource."
   inactive: Boolean!
+  "Require booking approval for the resource."
   requireBookingApproval: Boolean!
+  "Display color assigned to the resource."
   color: String
+  "Capacity for the resource."
   capacity: Int!
+  "Is available hours overridden for the resource."
   isAvailableHoursOverridden: Boolean!
+  "Custom tags for the resource."
   customTags: [OrganizationTagDetails!]!
+  "Zones for the resource."
   zones: [OrganizationTagDetails!]!
+  "Product tags for the resource."
   productTags: [OrganizationTagDetails!]!
+  "Resource category assigned to the resource."
   resourceType: OrganizationTagDetails!
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Detailed information about spaces access error."
 type SpacesAccessErrorDetails {
+  "Error code for the spaces access error."
   errorCode: String!
+  "Current lifecycle status of the spaces access error."
   status: SpacesSubscriptionStatus!
+  "Coded reason for the spaces access error decision."
   reasonCode: SpacesAccessReasonCode!
+  "Upgrade required for the spaces access error."
   upgradeRequired: Boolean!
+  "Human-readable message describing the spaces access error result."
   message: String!
 }
 
+"Detailed information about spaces public booking availability."
 type SpacesPublicBookingAvailabilityDetails {
+  "Available for the spaces public booking availability."
   available: Boolean!
+  "Human-readable message describing the spaces public booking availability result."
   message: String!
 }
 
+"Spaces quota reason code value and display label."
 type SpacesQuotaReasonCodeDetails {
+  "Display name shown for the spaces quota reason code."
   name: String!
+  "Classification used to distinguish this spaces quota reason code."
   type: SpacesQuotaReasonCode!
 }
 
+"Detailed information about team booking permissions."
 type TeamBookingPermissions {
+  "Can add booking for the team booking permissions."
   canAddBooking: Boolean!
+  "Can update booking for the team booking permissions."
   canUpdateBooking: Boolean!
+  "Can delete booking for the team booking permissions."
   canDeleteBooking: Boolean!
 }
 
+"Detailed information about team."
 type TeamDetails @key(fields: "id") {
+  "The stable identifier of this entity."
   id: ID!
 }
 
+"Detailed information about upgrade plan."
 type UpgradePlanDetails {
+  "Pricing plan code selected for the upgrade plan."
   planCode: Int!
+  "Display name shown for the upgrade plan."
   name: String!
+  "Availability for the upgrade plan."
   availability: String!
+  "Price description for the upgrade plan."
   priceDescription: String
 }
 
+"The deployed service version, split into numeric components."
 type Version @shareable {
+  "The major version component."
   major: Int!
+  "The minor version component."
   minor: Int!
+  "The build version component."
   build: Int!
+  "The revision version component."
   revision: Int!
 }
 
+"Input values for add marketplace booking operations."
 input AddMarketplaceBookingInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this operation."
   id: String
+  "Identifiers for the related customer record."
   customerIds: [String!]!
+  "Identifiers for the related organization record."
   organizationIds: [String!]
+  "Organization custom domains used to scope the request."
   organizationCustomDomains: [String!]
+  "Identifiers for the related team record."
   teamIds: [String!]
+  "Time boundary for from."
   from: DateTime!
+  "Time boundary for until."
   until: DateTime!
+  "Notes attached to the booking or record."
   notes: String
+  "Booking category for the requested booking."
   category: BookingCategory
+  "Identifiers for the related resource record."
   resourceIds: [String!]
+  "Payment method selected for the purchase."
   paymentMethod: PaymentMethod!
+  "Email addresses that should receive invoices."
   invoiceEmailList: [String!]
+  "Number of items or credits requested."
   quantity: Int!
+  "Identifiers for the related product version record."
   productVersionId: String!
+  "Identifiers for the related pricing record."
   pricingId: String!
+  "Identifiers for the related entitlement record."
   entitlementId: String
+  "Checkout return url value to set on the add marketplace booking request."
   checkoutReturnUrl: String
 }
 
+"Input values for add marketplace booking subscription operations."
 input AddMarketplaceBookingSubscriptionInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this operation."
   id: String
+  "Identifiers for the related customer record."
   customerIds: [String!]!
+  "Identifiers for the related organization record."
   organizationIds: [String!]
+  "Organization custom domains used to scope the request."
   organizationCustomDomains: [String!]
+  "Identifiers for the related team record."
   teamIds: [String!]
+  "Identifiers for the related requested resource record."
   requestedResourceIds: [String!]
+  "Time boundary for started at."
   startedAt: DateTime!
+  "Time boundary for from."
   from: LocalTime!
+  "Time boundary for until."
   until: LocalTime!
+  "Whether the subscription renews automatically."
   autoRenew: Boolean!
+  "Whether to end the subscription at the current billing period boundary."
   cancelAtPeriodEnd: Boolean!
+  "Payment method selected for the purchase."
   paymentMethod: PaymentMethod!
+  "Email addresses that should receive invoices."
   invoiceEmailList: [String!]
+  "Number of items or credits requested."
   quantity: Int!
+  "Identifiers for the related product version record."
   productVersionId: String!
+  "Identifiers for the related pricing record."
   pricingId: String!
+  "Weekly selected days value to set on the add marketplace booking subscription request."
   weeklySelectedDays: [DayOfWeek!]
+  "Checkout return url value to set on the add marketplace booking subscription request."
   checkoutReturnUrl: String
 }
 
+"Input values for add private booking operations."
 input AddPrivateBookingInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this operation."
   id: String
+  "Identifiers for the related customer record."
   customerIds: [String!]!
+  "Identifiers for the related organization record."
   organizationIds: [String!]
+  "Organization custom domains used to scope the request."
   organizationCustomDomains: [String!]
+  "Identifiers for the related team record."
   teamIds: [String!]
+  "Time boundary for from."
   from: DateTime!
+  "Time boundary for until."
   until: DateTime!
+  "Full opening hours date value to set on the add private booking request."
   fullOpeningHoursDate: LocalDate
+  "Notes attached to the booking or record."
   notes: String
+  "Booking category for the requested booking."
   category: BookingCategory
+  "Identifiers for the related resource record."
   resourceIds: [String!]
 }
 
+"Input values for add private recurring booking operations."
 input AddPrivateRecurringBookingInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this operation."
   id: String
+  "Identifiers for the related customer record."
   customerIds: [String!]!
+  "Identifiers for the related organization record."
   organizationIds: [String!]
+  "Organization custom domains used to scope the request."
   organizationCustomDomains: [String!]
+  "Identifiers for the related team record."
   teamIds: [String!]
+  "Identifiers for the related requested resource record."
   requestedResourceIds: [String!]
+  "Time boundary for from."
   from: DateTime!
+  "Time boundary for until."
   until: DateTime!
+  "Frequency value to set on the add private recurring booking request."
   frequency: BookingFrequency!
+  "Interval value to set on the add private recurring booking request."
   interval: Int!
+  "By month day value to set on the add private recurring booking request."
   byMonthDay: Int
+  "By set position value to set on the add private recurring booking request."
   bySetPosition: Int
+  "By week days value to set on the add private recurring booking request."
   byWeekDays: [DayOfWeek!]!
+  "End type value to set on the add private recurring booking request."
   endType: RecurringBookingEndType!
+  "Time boundary for start date."
   startDate: DateTime!
+  "Time boundary for end date."
   endDate: DateTime
+  "Occurrence count value to set on the add private recurring booking request."
   occurrenceCount: Int
+  "Skipped dates value to set on the add private recurring booking request."
   skippedDates: [DateTime!]
+  "Booking category for the requested booking."
   category: BookingCategory
 }
 
+"Input values for adjust entitlement credit operations."
 input AdjustEntitlementCreditInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifiers for the related entitlement record."
   entitlementId: String!
+  "Number of items or credits requested."
   quantity: Int!
+  "Explanation for the requested change or decision."
   reason: String!
+  "Idempotency key value to set on the adjust entitlement credit request."
   idempotencyKey: String!
 }
 
+"Input values for approve marketplace refund operations."
 input ApproveMarketplaceRefundInput {
+  "Stable identifier for this operation."
   id: String!
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
 }
 
+"Input values for available resources count where operations."
 input AvailableResourcesCountWhereInput {
+  "Identifiers for the related organization record."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
+  "Identifiers for the related location record."
   locationId: String
+  "Identifiers for the related requested resource record."
   requestedResourceIds: [String!]
+  "Time boundary for from."
   from: DateTime!
+  "Time boundary for until."
   until: DateTime!
+  "Identifiers for the related custom tag record."
   customTagIds: [String!]
+  "Identifiers for the related zone record."
   zoneIds: [String!]
+  "Identifiers for the related product record."
   productId: String
 }
 
+"Input values for available resources where operations."
 input AvailableResourcesWhereInput {
+  "Identifiers for the related organization record."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
+  "Identifiers for the related location record."
   locationId: String
+  "Time boundary for from."
   from: DateTime!
+  "Time boundary for until."
   until: DateTime!
+  "Identifiers for the related custom tag record."
   customTagIds: [String!]
+  "Identifiers for the related zone record."
   zoneIds: [String!]
+  "Resource ids to include value to set on the available resources where request."
   resourceIdsToInclude: [String!]
+  "Identifiers for the related product record."
   productId: String
 }
 
+"Input values for booking order operations."
 input BookingOrderInput {
+  "Direction in which to sort the results."
   direction: OrderDirection!
+  "Field by which to sort the results."
   field: BookingOrderField!
 }
 
+"Input values for booking where operations."
 input BookingWhereInput {
+  "Upcoming at location value to set on the booking where request."
   upcomingAtLocation: Boolean
+  "Location time zone unresolved value to set on the booking where request."
   locationTimeZoneUnresolved: Boolean
+  "From gt value to set on the booking where request."
   fromGt: DateTime
+  "From gte value to set on the booking where request."
   fromGte: DateTime
+  "From lt value to set on the booking where request."
   fromLt: DateTime
+  "From lte value to set on the booking where request."
   fromLte: DateTime
+  "To gt value to set on the booking where request."
   toGt: DateTime
+  "To gte value to set on the booking where request."
   toGte: DateTime
+  "To lt value to set on the booking where request."
   toLt: DateTime
+  "To lte value to set on the booking where request."
   toLte: DateTime
+  "Notes contains value to set on the booking where request."
   notesContains: String
+  "Booking category for the requested booking."
   category: BookingCategory
+  "Channel value to set on the booking where request."
   channel: BookingChannel
+  "Payment statuses value to set on the booking where request."
   paymentStatuses: [PaymentStatus!]
+  "Text that must appear in the record name."
   nameContains: String
+  "Identifiers for the related organization record."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
+  "Identifiers for the related location record."
   locationIds: [String!]
+  "Identifiers for the related team record."
   teamIds: [String!]
+  "Identifiers for the related customer record."
   customerIds: [String!]
+  "Identifiers for the related recurring booking record."
   recurringBookingIds: [String!]
+  "Whether to limit results to records belonging to the current customer."
   includeMineOnly: Boolean
+  "Include future bookings only value to set on the booking where request."
   includeFutureBookingsOnly: Boolean
 }
 
+"Input values for cancel entitlement operations."
 input CancelEntitlementInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifiers for the related entitlement record."
   entitlementId: String!
+  "Explanation for the requested change or decision."
   reason: String!
 }
 
+"Input values for cancel marketplace refund operations."
 input CancelMarketplaceRefundInput {
+  "Stable identifier for this operation."
   id: String!
+  "Explanation for the requested change or decision."
   reason: String!
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
 }
 
+"Input values for confirm bank transfer refund received operations."
 input ConfirmBankTransferRefundReceivedInput {
+  "Stable identifier for this operation."
   id: String!
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
 }
 
+"Input values for confirm booking payment operations."
 input ConfirmBookingPaymentInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this operation."
   id: String!
 }
 
+"Input values for confirm entitlement purchase operations."
 input ConfirmEntitlementPurchaseInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifiers for the related purchase record."
   purchaseId: String!
 }
 
+"Input values for confirm recurring booking payment operations."
 input ConfirmRecurringBookingPaymentInput {
+  "Stable identifier for this operation."
   id: String!
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
 }
 
+"Input values for consume entitlement credit operations."
 input ConsumeEntitlementCreditInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifiers for the related booking record."
   bookingId: String!
+  "Idempotency key value to set on the consume entitlement credit request."
   idempotencyKey: String!
+  "Booking at value to set on the consume entitlement credit request."
   bookingAt: DateTime!
 }
 
+"Creates a secure payment recovery link for an entitlement purchase."
 input CreateEntitlementAutomaticPaymentRecoveryInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String!
+  "Identifier of the entitlement purchase whose payment needs recovery."
   purchaseId: String!
+  "URL to which the customer returns after completing payment."
   returnUrl: String!
 }
 
+"Input values for create entitlement purchase operations."
 input CreateEntitlementPurchaseInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifiers for the related organization record."
   organizationId: String!
+  "Identifiers for the related product version record."
   productVersionId: String!
+  "Identifiers for the related pricing record."
   pricingId: String!
+  "Payment method selected for the purchase."
   paymentMethod: PaymentMethod!
+  "Whether the subscription renews automatically."
   autoRenew: Boolean!
+  "Service start at value to set on the create entitlement purchase request."
   serviceStartAt: DateTime!
+  "Checkout return url value to set on the create entitlement purchase request."
   checkoutReturnUrl: String
+  "Email addresses that should receive invoices."
   invoiceEmailList: [String!]!
 }
 
+"Creates a secure payment recovery link for a marketplace booking subscription."
 input CreateMarketplaceBookingSubscriptionAutomaticPaymentRecoveryInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String!
+  "Identifier of the subscription whose payment needs recovery."
   subscriptionId: String!
+  "URL to which the customer returns after completing payment."
   returnUrl: String!
 }
 
+"Input values for create partial marketplace refund operations."
 input CreatePartialMarketplaceRefundInput {
+  "Identifiers for the related allocation record."
   allocationId: String!
+  "Amount value to set on the create partial marketplace refund request."
   amount: Decimal!
+  "Explanation for the requested change or decision."
   reason: String!
+  "Idempotency key value to set on the create partial marketplace refund request."
   idempotencyKey: String!
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
 }
 
+"Input values for delete marketplace booking operations."
 input DeleteMarketplaceBookingInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this operation."
   id: String!
+  "Cancellation override reason value to set on the delete marketplace booking request."
   cancellationOverrideReason: String
 }
 
+"Input values for delete marketplace booking subscription operations."
 input DeleteMarketplaceBookingSubscriptionInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this operation."
   id: String!
+  "Cancellation mode value to set on the delete marketplace booking subscription request."
   cancellationMode: MarketplaceBookingSubscriptionCancellationMode!
+  "Cancellation override reason value to set on the delete marketplace booking subscription request."
   cancellationOverrideReason: String
 }
 
+"Input values for delete private booking operations."
 input DeletePrivateBookingInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this operation."
   id: String!
 }
 
+"Input values for delete private recurring booking operations."
 input DeletePrivateRecurringBookingInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this operation."
   id: String!
 }
 
+"Input values for make booking payment not required operations."
 input MakeBookingPaymentNotRequiredInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this operation."
   id: String!
 }
 
+"Input values for make entitlement purchase payment not required operations."
 input MakeEntitlementPurchasePaymentNotRequiredInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifiers for the related purchase record."
   purchaseId: String!
 }
 
+"Input values for make recurring booking payment not required operations."
 input MakeRecurringBookingPaymentNotRequiredInput {
+  "Stable identifier for this operation."
   id: String!
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
 }
 
+"Input values for marketplace booking subscription order operations."
 input MarketplaceBookingSubscriptionOrderInput {
+  "Direction in which to sort the results."
   direction: OrderDirection!
+  "Field by which to sort the results."
   field: MarketplaceBookingSubscriptionOrderField!
 }
 
+"Input values for marketplace booking subscription where operations."
 input MarketplaceBookingSubscriptionWhereInput {
+  "Started at gt value to set on the marketplace booking subscription where request."
   startedAtGt: DateTime
+  "Started at gte value to set on the marketplace booking subscription where request."
   startedAtGte: DateTime
+  "Started at lt value to set on the marketplace booking subscription where request."
   startedAtLt: DateTime
+  "Started at lte value to set on the marketplace booking subscription where request."
   startedAtLte: DateTime
+  "Cancelled at gt value to set on the marketplace booking subscription where request."
   cancelledAtGt: DateTime
+  "Cancelled at gte value to set on the marketplace booking subscription where request."
   cancelledAtGte: DateTime
+  "Cancelled at lt value to set on the marketplace booking subscription where request."
   cancelledAtLt: DateTime
+  "Cancelled at lte value to set on the marketplace booking subscription where request."
   cancelledAtLte: DateTime
+  "Next renewal at gt value to set on the marketplace booking subscription where request."
   nextRenewalAtGt: DateTime
+  "Next renewal at gte value to set on the marketplace booking subscription where request."
   nextRenewalAtGte: DateTime
+  "Next renewal at lt value to set on the marketplace booking subscription where request."
   nextRenewalAtLt: DateTime
+  "Next renewal at lte value to set on the marketplace booking subscription where request."
   nextRenewalAtLte: DateTime
+  "Lifecycle status used to filter or update the record."
   status: MarketplaceBookingSubscriptionStatus
+  "Statuses value to set on the marketplace booking subscription where request."
   statuses: [MarketplaceBookingSubscriptionStatus!]
+  "Payment statuses value to set on the marketplace booking subscription where request."
   paymentStatuses: [PaymentStatus!]
+  "Text that must appear in the record name."
   nameContains: String
+  "Identifiers for the related organization record."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
+  "Identifiers for the related team record."
   teamIds: [String!]
+  "Identifiers for the related customer record."
   customerIds: [String!]
+  "Whether to limit results to records belonging to the current customer."
   includeMineOnly: Boolean
 }
 
+"Input values for marketplace purchase history order operations."
 input MarketplacePurchaseHistoryOrderInput {
+  "Field by which to sort the results."
   field: MarketplacePurchaseHistoryOrderField!
+  "Direction in which to sort the results."
   direction: OrderDirection!
 }
 
+"Input values for marketplace purchase history where operations."
 input MarketplacePurchaseHistoryWhereInput {
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
+  "Source types value to set on the marketplace purchase history where request."
   sourceTypes: [MarketplacePurchaseSourceType!]
+  "Lifecycle states value to set on the marketplace purchase history where request."
   lifecycleStates: [MarketplacePurchaseLifecycleState!]
+  "Payment statuses value to set on the marketplace purchase history where request."
   paymentStatuses: [PaymentStatus!]
+  "Identifiers for the related customer record."
   customerId: String
+  "Identifiers for the related product version record."
   productVersionId: String
+  "Activity from value to set on the marketplace purchase history where request."
   activityFrom: DateTime
+  "Activity until value to set on the marketplace purchase history where request."
   activityUntil: DateTime
+  "Booking from value to set on the marketplace purchase history where request."
   bookingFrom: DateTime
+  "Booking until value to set on the marketplace purchase history where request."
   bookingUntil: DateTime
+  "Whether to limit results to records belonging to the current customer."
   includeMineOnly: Boolean
 }
 
+"Input values for marketplace refund where operations."
 input MarketplaceRefundWhereInput {
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
+  "Search value to set on the marketplace refund where request."
   search: String
+  "Statuses value to set on the marketplace refund where request."
   statuses: [String!]
+  "Requested at gte value to set on the marketplace refund where request."
   requestedAtGte: DateTime
+  "Requested at lte value to set on the marketplace refund where request."
   requestedAtLte: DateTime
 }
 
+"Input values for modify marketplace booking operations."
 input ModifyMarketplaceBookingInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifiers for the related booking record."
   bookingId: String!
+  "Identifiers for the related entitlement record."
   entitlementId: String
+  "Expected version value to set on the modify marketplace booking request."
   expectedVersion: Int!
+  "Time boundary for from."
   from: DateTime!
+  "Time boundary for until."
   until: DateTime!
+  "Identifiers for the related resource record."
   resourceIds: [String!]
+  "Explanation for the requested change or decision."
   reason: String!
+  "Actor kind value to set on the modify marketplace booking request."
   actorKind: MarketplaceBookingModificationActorKind!
 }
 
+"Input values for organization available resources where operations."
 input OrganizationAvailableResourcesWhereInput {
+  "Identifiers for the related organization record."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
+  "Time boundary for from."
   from: DateTime!
+  "Time boundary for until."
   until: DateTime!
 }
 
+"Input values for record bank transfer refund sent operations."
 input RecordBankTransferRefundSentInput {
+  "Stable identifier for this operation."
   id: String!
+  "Bank transfer reference value to set on the record bank transfer refund sent request."
   bankTransferReference: String!
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
 }
 
+"Input values for recurring booking order operations."
 input RecurringBookingOrderInput {
+  "Direction in which to sort the results."
   direction: OrderDirection!
+  "Field by which to sort the results."
   field: RecurringBookingOrderField!
 }
 
+"Input values for recurring booking where operations."
 input RecurringBookingWhereInput {
+  "From gt value to set on the recurring booking where request."
   fromGt: DateTime
+  "From gte value to set on the recurring booking where request."
   fromGte: DateTime
+  "From lt value to set on the recurring booking where request."
   fromLt: DateTime
+  "From lte value to set on the recurring booking where request."
   fromLte: DateTime
+  "To gt value to set on the recurring booking where request."
   toGt: DateTime
+  "To gte value to set on the recurring booking where request."
   toGte: DateTime
+  "To lt value to set on the recurring booking where request."
   toLt: DateTime
+  "To lte value to set on the recurring booking where request."
   toLte: DateTime
+  "Booking category for the requested booking."
   category: BookingCategory
+  "Channel value to set on the recurring booking where request."
   channel: BookingChannel
+  "Text that must appear in the record name."
   nameContains: String
+  "Identifiers for the related organization record."
   organizationId: String
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String
+  "Identifiers for the related team record."
   teamIds: [String!]
+  "Identifiers for the related customer record."
   customerIds: [String!]
+  "Whether to limit results to records belonging to the current customer."
   includeMineOnly: Boolean
+  "Include future bookings only value to set on the recurring booking where request."
   includeFutureBookingsOnly: Boolean
 }
 
+"Input values for reject booking payment operations."
 input RejectBookingPaymentInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this operation."
   id: String!
 }
 
+"Input values for reject entitlement purchase operations."
 input RejectEntitlementPurchaseInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Identifiers for the related purchase record."
   purchaseId: String!
 }
 
+"Input values for reject marketplace refund operations."
 input RejectMarketplaceRefundInput {
+  "Stable identifier for this operation."
   id: String!
+  "Explanation for the requested change or decision."
   reason: String!
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
 }
 
+"Input values for reject recurring booking payment operations."
 input RejectRecurringBookingPaymentInput {
+  "Stable identifier for this operation."
   id: String!
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
 }
 
+"Input values for resolve marketplace external refund reconciliation operations."
 input ResolveMarketplaceExternalRefundReconciliationInput {
+  "Identifiers for the related organization record."
   organizationId: String!
+  "Provider value to set on the resolve marketplace external refund reconciliation request."
   provider: String!
+  "Identifiers for the related external refund record."
   externalRefundId: String!
+  "Lifecycle status used to filter or update the record."
   status: String!
+  "Explanation for the requested change or decision."
   reason: String!
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
 }
 
+"Input values for resolve partial marketplace booking operations."
 input ResolvePartialMarketplaceBookingInput {
+  "Stable identifier for this operation."
   id: String!
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
 }
 
+"Input values for resolve refund reconciliation required operations."
 input ResolveRefundReconciliationRequiredInput {
+  "Stable identifier for this operation."
   id: String!
+  "Completed value to set on the resolve refund reconciliation required request."
   completed: Boolean!
+  "Explanation for the requested change or decision."
   reason: String!
+  "Provider reference value to set on the resolve refund reconciliation required request."
   providerReference: String
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
 }
 
+"Input values for resolve unassigned marketplace external refund reconciliation operations."
 input ResolveUnassignedMarketplaceExternalRefundReconciliationInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Provider value to set on the resolve unassigned marketplace external refund reconciliation request."
   provider: String!
+  "Identifiers for the related external refund record."
   externalRefundId: String!
+  "Lifecycle status used to filter or update the record."
   status: String!
+  "Explanation for the requested change or decision."
   reason: String!
 }
 
+"Input values for resource availability filter operations."
 input ResourceAvailabilityFilterInput {
+  "Time boundary for date."
   date: LocalDate!
+  "Organization custom domain used to scope the request."
   organizationCustomDomain: String!
+  "Identifiers for the related location record."
   locationIds: [String!]!
+  "Identifiers for the related floor record."
   floorId: String
+  "Identifiers for the related zone record."
   zoneId: String
+  "Resource type value to set on the resource availability filter request."
   resourceType: String
+  "Statuses value to set on the resource availability filter request."
   statuses: [ResourceAvailabilityClassification!]!
 }
 
+"Input values for resource availability order by operations."
 input ResourceAvailabilityOrderByInput {
+  "Direction in which to sort the results."
   direction: OrderDirection!
+  "Field by which to sort the results."
   field: ResourceAvailabilityOrderByField!
 }
 
+"Input values for retry marketplace refund operations."
 input RetryMarketplaceRefundInput {
+  "Stable identifier for this operation."
   id: String!
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
 }
 
+"Input values for update marketplace booking operations."
 input UpdateMarketplaceBookingInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this operation."
   id: String!
+  "Fields to update; omitted fields retain their current values."
   fieldsToUpdate: [MarketplaceBookingPatchField!]!
+  "Identifiers for the related customer record."
   customerIds: [String!]!
+  "Identifiers for the related organization record."
   organizationIds: [String!]
+  "Organization custom domains used to scope the request."
   organizationCustomDomains: [String!]
+  "Identifiers for the related team record."
   teamIds: [String!]
+  "Notes attached to the booking or record."
   notes: String
+  "Booking category for the requested booking."
   category: BookingCategory
 }
 
+"Input values for update private booking operations."
 input UpdatePrivateBookingInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this operation."
   id: String!
+  "Fields to update; omitted fields retain their current values."
   fieldsToUpdate: [PrivateBookingPatchField!]!
+  "Identifiers for the related customer record."
   customerIds: [String!]!
+  "Identifiers for the related organization record."
   organizationIds: [String!]
+  "Organization custom domains used to scope the request."
   organizationCustomDomains: [String!]
+  "Identifiers for the related team record."
   teamIds: [String!]
+  "Time boundary for from."
   from: DateTime!
+  "Time boundary for until."
   until: DateTime!
+  "Notes attached to the booking or record."
   notes: String
+  "Booking category for the requested booking."
   category: BookingCategory
+  "Identifiers for the related resource record."
   resourceIds: [String!]
 }
 
+"Input values for update private recurring booking operations."
 input UpdatePrivateRecurringBookingInput {
+  "Optional client identifier echoed by the mutation payload."
   clientMutationId: String
+  "Stable identifier for this operation."
   id: String!
+  "Fields to update; omitted fields retain their current values."
   fieldsToUpdate: [PrivateRecurringBookingPatchField!]!
+  "Identifiers for the related customer record."
   customerIds: [String!]!
+  "Identifiers for the related organization record."
   organizationIds: [String!]
+  "Organization custom domains used to scope the request."
   organizationCustomDomains: [String!]
+  "Identifiers for the related team record."
   teamIds: [String!]
+  "Identifiers for the related requested resource record."
   requestedResourceIds: [String!]
+  "Time boundary for from."
   from: DateTime!
+  "Time boundary for until."
   until: DateTime!
+  "Frequency value to set on the update private recurring booking request."
   frequency: BookingFrequency!
+  "Interval value to set on the update private recurring booking request."
   interval: Int!
+  "By month day value to set on the update private recurring booking request."
   byMonthDay: Int
+  "By set position value to set on the update private recurring booking request."
   bySetPosition: Int
+  "By week days value to set on the update private recurring booking request."
   byWeekDays: [DayOfWeek!]!
+  "End type value to set on the update private recurring booking request."
   endType: RecurringBookingEndType!
+  "Time boundary for start date."
   startDate: DateTime!
+  "Time boundary for end date."
   endDate: DateTime
+  "Occurrence count value to set on the update private recurring booking request."
   occurrenceCount: Int
+  "Skipped dates value to set on the update private recurring booking request."
   skippedDates: [DateTime!]
+  "Booking category for the requested booking."
   category: BookingCategory
 }
 
+"Values that describe booking in the Booking API."
 enum BookingCategory {
+  "Classifies the booking as working from home."
   WORKING_FROM_HOME
+  "Classifies the booking as working from office."
   WORKING_FROM_OFFICE
+  "Working from coworking space."
   WORKING_FROM_COWORKING_SPACE
+  "Classifies the booking as sick leave."
   SICK_LEAVE
+  "Classifies the booking as annual leave."
   ANNUAL_LEAVE
+  "Classifies the booking as wellbeing leave."
   WELLBEING_LEAVE
+  "Client office."
   CLIENT_OFFICE
+  "Classifies the booking as vacation."
   VACATION
+  "Traveling for work."
   TRAVELING_FOR_WORK
+  "Non working day."
   NON_WORKING_DAY
 }
 
+"Values that describe booking in the Booking API."
 enum BookingChannel {
+  "Identifies private as the item's origin."
   PRIVATE
+  "Marketplace."
   MARKETPLACE
 }
 
+"Values that describe booking in the Booking API."
 enum BookingFrequency {
+  "Repeats the booking daily."
   DAILY
+  "Repeats the booking weekly."
   WEEKLY
+  "Monthly."
   MONTHLY
 }
 
+"Values that describe booking in the Booking API."
 enum BookingOrderField {
+  "Sort results by from."
   FROM
+  "To."
   TO
+  "Notes."
   NOTES
+  "Sort results by category."
   CATEGORY
+  "Channel."
   CHANNEL
 }
 
+"Values that describe cancellation in the Booking API."
 enum CancellationErrorCode {
+  "Indicates an error caused by policy restriction."
   POLICY_RESTRICTION
+  "Override reason required."
   OVERRIDE_REASON_REQUIRED
+  "Indicates an error caused by insufficient management permission."
   INSUFFICIENT_MANAGEMENT_PERMISSION
+  "Indicates an error caused by invalid terminal state."
   INVALID_TERMINAL_STATE
 }
 
+"Values that describe credit ledger in the Booking API."
 enum CreditLedgerTransactionType {
+  "Records a credit ledger transaction that is granted."
   GRANTED
+  "Records a credit ledger transaction that is consumed."
   CONSUMED
+  "Records a credit ledger transaction that is released."
   RELEASED
+  "Forfeited."
   FORFEITED
+  "Records a credit ledger transaction that is expired."
   EXPIRED
+  "Adjusted."
   ADJUSTED
 }
 
+"Currency codes accepted for product pricing."
 enum Currency {
+  "New Zealand dollar."
   NZD
+  "United States dollar."
   USD
 }
 
+"Days of the week on which a product pricing option can be available."
 enum DayOfWeek {
+  "Sunday."
   SUNDAY
+  "Monday."
   MONDAY
+  "Tuesday."
   TUESDAY
+  "Wednesday."
   WEDNESDAY
+  "Thursday."
   THURSDAY
+  "Friday."
   FRIDAY
+  "Saturday."
   SATURDAY
 }
 
+"Units available for displaying a duration."
 enum DurationDisplayUnit {
+  "Display a duration in minutes."
   MINUTES
+  "Display a duration in hours."
   HOURS
 }
 
+"Values that describe entitlement in the Booking API."
 enum EntitlementStatus {
+  "Indicates that the item is pending."
   PENDING
+  "Indicates that the item is active."
   ACTIVE
+  "Expired."
   EXPIRED
+  "Cancelled."
   CANCELLED
 }
 
+"Values that describe marketplace automatic payment status in the Booking API."
 enum MarketplaceAutomaticPaymentStatusType {
+  "Indicates that the item is unknown."
   UNKNOWN
+  "Pending."
   PENDING
+  "Indicates that the item is active."
   ACTIVE
+  "Indicates that the item is paused."
   PAUSED
+  "Past due."
   PAST_DUE
+  "Action required."
   ACTION_REQUIRED
+  "Indicates that the item is finalization failed."
   FINALIZATION_FAILED
+  "Indicates that the item is incomplete."
   INCOMPLETE
+  "Canceled."
   CANCELED
+  "Disconnected."
   DISCONNECTED
+  "Indicates that the item is failed."
   FAILED
 }
 
+"Values that describe marketplace booking failure accounting cleanup in the Booking API."
 enum MarketplaceBookingFailureAccountingCleanupStatus {
+  "Indicates that the item is unknown."
   UNKNOWN
+  "Not required."
   NOT_REQUIRED
+  "Pending."
   PENDING
+  "Indicates that the item is transition required."
   TRANSITION_REQUIRED
 }
 
+"Values that describe marketplace booking failure resource release in the Booking API."
 enum MarketplaceBookingFailureResourceReleaseStatus {
+  "Indicates that the item is unknown."
   UNKNOWN
+  "Pending."
   PENDING
+  "Indicates that the item is released."
   RELEASED
 }
 
+"Values that describe marketplace booking modification in the Booking API."
 enum MarketplaceBookingModificationActorKind {
+  "Classifies the item as customer."
   CUSTOMER
+  "Organization operator."
   ORGANIZATION_OPERATOR
 }
 
+"Values that describe marketplace booking modification in the Booking API."
 enum MarketplaceBookingModificationErrorCode {
+  "Indicates an error caused by invalid input."
   INVALID_INPUT
+  "Not eligible."
   NOT_ELIGIBLE
+  "Indicates an error caused by unauthorized."
   UNAUTHORIZED
+  "Indicates an error caused by operator reason required."
   OPERATOR_REASON_REQUIRED
+  "Indicates an error caused by stale version."
   STALE_VERSION
+  "Unavailable."
   UNAVAILABLE
+  "Indicates an error caused by invalid resource selection."
   INVALID_RESOURCE_SELECTION
+  "Indicates an error caused by outside subscription cycle."
   OUTSIDE_SUBSCRIPTION_CYCLE
 }
 
+"Values that describe marketplace booking in the Booking API."
 enum MarketplaceBookingPatchField {
+  "Update the participants field."
   PARTICIPANTS
+  "Update the notes field."
   NOTES
+  "Category."
   CATEGORY
 }
 
+"Values that describe marketplace booking subscription in the Booking API."
 enum MarketplaceBookingSubscriptionCancellationMode {
+  "Cancels the subscription immediate."
   IMMEDIATE
+  "Cancels the subscription at period end."
   AT_PERIOD_END
 }
 
+"Values that describe marketplace booking subscription in the Booking API."
 enum MarketplaceBookingSubscriptionOrderField {
+  "Sort results by started at."
   STARTED_AT
+  "Cancelled at."
   CANCELLED_AT
+  "Next renewal at."
   NEXT_RENEWAL_AT
+  "Sort results by status."
   STATUS
 }
 
+"Values that describe marketplace booking subscription in the Booking API."
 enum MarketplaceBookingSubscriptionStatus {
+  "Indicates that the item is active."
   ACTIVE
+  "Cancelled."
   CANCELLED
+  "Indicates that the item is expired."
   EXPIRED
+  "Renewal failed."
   RENEWAL_FAILED
+  "Paused."
   PAUSED
 }
 
+"Values that describe marketplace purchase history eligible in the Booking API."
 enum MarketplacePurchaseHistoryEligibleSourceType {
+  "Identifies subscription as the item's origin."
   SUBSCRIPTION
+  "Entitlement."
   ENTITLEMENT
 }
 
+"Values that describe marketplace purchase history in the Booking API."
 enum MarketplacePurchaseHistoryEventType {
+  "Represents the purchase created event in the aggregate history."
   PURCHASE_CREATED
+  "Represents the subscription started event in the aggregate history."
   SUBSCRIPTION_STARTED
+  "Represents the subscription renewed event in the aggregate history."
   SUBSCRIPTION_RENEWED
+  "Represents the cancellation scheduled event in the aggregate history."
   CANCELLATION_SCHEDULED
+  "Represents the cancellation completed event in the aggregate history."
   CANCELLATION_COMPLETED
+  "Represents the entitlement created event in the aggregate history."
   ENTITLEMENT_CREATED
+  "Represents the entitlement expired event in the aggregate history."
   ENTITLEMENT_EXPIRED
+  "Represents the credits consumed event in the aggregate history."
   CREDITS_CONSUMED
+  "Represents the payment state changed event in the aggregate history."
   PAYMENT_STATE_CHANGED
+  "Represents the refund state changed event in the aggregate history."
   REFUND_STATE_CHANGED
 }
 
+"Values that describe marketplace purchase history in the Booking API."
 enum MarketplacePurchaseHistoryOrderField {
+  "Sort results by activity at."
   ACTIVITY_AT
+  "Sort results by purchased at."
   PURCHASED_AT
+  "Booking from."
   BOOKING_FROM
+  "Sort results by booking until."
   BOOKING_UNTIL
 }
 
+"Values that describe marketplace purchase lifecycle in the Booking API."
 enum MarketplacePurchaseLifecycleState {
+  "Indicates that the purchase lifecycle is active."
   ACTIVE
+  "Cancelled."
   CANCELLED
+  "Indicates that the purchase lifecycle is deleted."
   DELETED
+  "Expired."
   EXPIRED
+  "Payment failed."
   PAYMENT_FAILED
+  "Indicates that the purchase lifecycle is pending."
   PENDING
 }
 
+"Values that describe marketplace purchase renewal in the Booking API."
 enum MarketplacePurchaseRenewalState {
+  "Indicates that the purchase lifecycle is not applicable."
   NOT_APPLICABLE
+  "Renews."
   RENEWS
+  "Indicates that the purchase lifecycle is does not renew."
   DOES_NOT_RENEW
 }
 
+"Values that describe marketplace purchase in the Booking API."
 enum MarketplacePurchaseSourceType {
+  "Identifies booking as the item's origin."
   BOOKING
+  "Identifies subscription as the item's origin."
   SUBSCRIPTION
+  "Identifies entitlement as the item's origin."
   ENTITLEMENT
 }
 
+"Values that describe marketplace refund in the Booking API."
 enum MarketplaceRefundEventType {
+  "Requested."
   REQUESTED
+  "Under review."
   UNDER_REVIEW
+  "Approved."
   APPROVED
+  "Rejected."
   REJECTED
+  "Provider pending."
   PROVIDER_PENDING
+  "Processing."
   PROCESSING
+  "Sent to xero."
   SENT_TO_XERO
+  "Accounting projected."
   ACCOUNTING_PROJECTED
+  "Accounting projection required."
   ACCOUNTING_PROJECTION_REQUIRED
+  "Completed."
   COMPLETED
+  "Failed."
   FAILED
+  "Cancelled."
   CANCELLED
+  "Reconciliation required."
   RECONCILIATION_REQUIRED
 }
 
+"Values that describe marketplace refund in the Booking API."
 enum MarketplaceRefundKind {
+  "Cancellation."
   CANCELLATION
+  "Modification."
   MODIFICATION
+  "Partial."
   PARTIAL
+  "Entitlement expiry."
   ENTITLEMENT_EXPIRY
 }
 
+"Values that describe marketplace refund in the Booking API."
 enum MarketplaceRefundStatus {
+  "Requested."
   REQUESTED
+  "Under review."
   UNDER_REVIEW
+  "Approved."
   APPROVED
+  "Rejected."
   REJECTED
+  "Processing."
   PROCESSING
+  "Provider pending."
   PROVIDER_PENDING
+  "Completed."
   COMPLETED
+  "Failed."
   FAILED
+  "Cancelled."
   CANCELLED
+  "Reconciliation required."
   RECONCILIATION_REQUIRED
 }
 
+"Recurring membership terms available for product pricing."
 enum MembershipTerm {
+  "No membership term is selected."
   NOT_SET
+  "Membership renews or applies for one day."
   DAILY
+  "Membership renews or applies for one week."
   WEEKLY
+  "Membership renews or applies every two weeks."
   FORTNIGHTLY
+  "Membership renews or applies for one month."
   MONTHLY
+  "Membership renews or applies for two months."
   TWO_MONTHS
+  "Membership renews or applies for three months."
   QUARTERLY
+  "Membership renews or applies for four months."
   FOUR_MONTHS
+  "Membership renews or applies for five months."
   FIVE_MONTHS
+  "Membership renews or applies for six months."
   SIX_MONTHS
+  "Membership renews or applies for one year."
   YEARLY
 }
 
+"The direction in which results are sorted."
 enum OrderDirection {
+  "Sort from the lowest or earliest value to the highest or latest value."
   ASCENDING
+  "Sort from the highest or latest value to the lowest or earliest value."
   DESCENDING
 }
 
+"Categories used to label organizations, locations, resources, and amenities."
 enum OrganizationTagType {
+  "A custom organization-defined tag."
   CUSTOM
+  "Organization tag category for Zone."
   ZONE
+  "Organization tag category for Product."
   PRODUCT
+  "Organization tag category for Desk."
   RESOURCE_DESK
+  "Organization tag category for Room."
   RESOURCE_ROOM
+  "Organization tag category for Parking."
   RESOURCE_PARKING
+  "Organization tag category for Others."
   RESOURCE_OTHERS
+  "Organization tag category for Entire Location."
   RESOURCE_ENTIRE_LOCATION
+  "Organization tag category for Car Park Space."
   LOCATION_SPACE_TYPE_CAR_PARK_SPACE
+  "Organization tag category for Event Space."
   LOCATION_SPACE_TYPE_EVENT_SPACE
+  "Organization tag category for Meeting Space."
   LOCATION_SPACE_TYPE_MEETING_SPACE
+  "Organization tag category for Office Space."
   LOCATION_SPACE_TYPE_OFFICE_SPACE
+  "Organization tag category for Retail Space."
   LOCATION_SPACE_TYPE_RETAIL_SPACE
+  "Organization tag category for Storage Space."
   LOCATION_SPACE_TYPE_STORAGE_SPACE
+  "Organization tag category for Studio Space."
   LOCATION_SPACE_TYPE_STUDIO_SPACE
+  "Organization tag category for Commercial Kitchen."
   LOCATION_SPACE_TYPE_COMMERCIAL_KITCHEN
+  "Organization tag category for Shoot Location."
   LOCATION_SPACE_TYPE_SHOOT_LOCATION
+  "Organization tag category for Others."
   LOCATION_SPACE_TYPE_OTHERS
+  "Organization tag category for High Speed WiFi."
   AMENITY_HIGH_SPEED_WIFI
+  "Organization tag category for Dedicated VLAN."
   AMENITY_DEDICATED_VLAN
+  "Organization tag category for Wired Ethernet."
   AMENITY_WIRED_ETHERNET
+  "Organization tag category for Guest Network."
   AMENITY_GUEST_NETWORK
+  "Organization tag category for VPN Support."
   AMENITY_VPN_SUPPORT
+  "Organization tag category for Backup Internet."
   AMENITY_BACKUP_INTERNET
+  "Organization tag category for Network Printing."
   AMENITY_NETWORK_PRINTING
+  "Organization tag category for Secure SSID."
   AMENITY_SECURE_SSID
+  "Organization tag category for Public IP Option."
   AMENITY_PUBLIC_IP_OPTION
+  "Organization tag category for Standard Power Outlets."
   AMENITY_STANDARD_POWER_OUTLETS
+  "Organization tag category for USB-A Ports."
   AMENITY_USB_A_PORTS
+  "Organization tag category for USB-C Ports."
   AMENITY_USB_C_PORTS
+  "Organization tag category for Wireless Charging."
   AMENITY_WIRELESS_CHARGING
+  "Organization tag category for Power Strips."
   AMENITY_POWER_STRIPS
+  "Organization tag category for UPS Backed Power."
   AMENITY_UPS_BACKED_POWER
+  "Organization tag category for Monitor Docking Station."
   AMENITY_MONITOR_DOCKING_STATION
+  "Organization tag category for Laptop Stand Availability."
   AMENITY_LAPTOP_STAND_AVAILABILITY
+  "Organization tag category for Adjustable Desk."
   AMENITY_ADJUSTABLE_DESK
+  "Organization tag category for Standing Desk."
   AMENITY_STANDING_DESK
+  "Organization tag category for Fixed Desk."
   AMENITY_FIXED_DESK
+  "Organization tag category for Ergonomic Chair."
   AMENITY_ERGONOMIC_CHAIR
+  "Organization tag category for Executive Chair."
   AMENITY_EXECUTIVE_CHAIR
+  "Organization tag category for Dual Monitor Setup."
   AMENITY_DUAL_MONITOR_SETUP
+  "Organization tag category for Privacy Desk Divider."
   AMENITY_PRIVACY_DESK_DIVIDER
+  "Organization tag category for Lockable Pedestal."
   AMENITY_LOCKABLE_PEDESTAL
+  "Organization tag category for Whiteboard at Desk."
   AMENITY_WHITEBOARD_AT_DESK
+  "Organization tag category for Task Lamp."
   AMENITY_TASK_LAMP
+  "Organization tag category for Whiteboard."
   AMENITY_WHITEBOARD
+  "Organization tag category for Glass Board."
   AMENITY_GLASS_BOARD
+  "Organization tag category for Flip Chart."
   AMENITY_FLIP_CHART
+  "Organization tag category for Markers Included."
   AMENITY_MARKERS_INCLUDED
+  "Organization tag category for Projector."
   AMENITY_PROJECTOR
+  "Organization tag category for Large Display."
   AMENITY_LARGE_DISPLAY
+  "Organization tag category for HDMI USB-C Casting."
   AMENITY_HDMI_USB_C_CASTING
+  "Organization tag category for Video Conferencing Kit."
   AMENITY_VIDEO_CONFERENCING_KIT
+  "Organization tag category for Speakerphone."
   AMENITY_SPEAKERPHONE
+  "Organization tag category for Room Camera."
   AMENITY_ROOM_CAMERA
+  "Organization tag category for Conference Table."
   AMENITY_CONFERENCE_TABLE
+  "Organization tag category for Breakout Area."
   AMENITY_BREAKOUT_AREA
+  "Organization tag category for Acoustic Treatment."
   AMENITY_ACOUSTIC_TREATMENT
+  "Organization tag category for Soundproof Room."
   AMENITY_SOUNDPROOF_ROOM
+  "Organization tag category for Phone Booth."
   AMENITY_PHONE_BOOTH
+  "Organization tag category for Quiet Zone."
   AMENITY_QUIET_ZONE
+  "Organization tag category for Focus Room."
   AMENITY_FOCUS_ROOM
+  "Organization tag category for Confidential Meeting Room."
   AMENITY_CONFIDENTIAL_MEETING_ROOM
+  "Organization tag category for Noise Cancelling Panels."
   AMENITY_NOISE_CANCELLING_PANELS
+  "Organization tag category for Air Conditioning."
   AMENITY_AIR_CONDITIONING
+  "Organization tag category for Heating."
   AMENITY_HEATING
+  "Organization tag category for Fresh Air Ventilation."
   AMENITY_FRESH_AIR_VENTILATION
+  "Organization tag category for Operable Windows."
   AMENITY_OPERABLE_WINDOWS
+  "Organization tag category for Natural Light."
   AMENITY_NATURAL_LIGHT
+  "Organization tag category for Blackout Blinds."
   AMENITY_BLACKOUT_BLINDS
+  "Organization tag category for Ambient Lighting Controls."
   AMENITY_AMBIENT_LIGHTING_CONTROLS
+  "Organization tag category for Temperature Controls."
   AMENITY_TEMPERATURE_CONTROLS
+  "Organization tag category for Air Purifier."
   AMENITY_AIR_PURIFIER
+  "Organization tag category for Humidity Control."
   AMENITY_HUMIDITY_CONTROL
+  "Organization tag category for Coffee Machine."
   AMENITY_COFFEE_MACHINE
+  "Organization tag category for Tea Station."
   AMENITY_TEA_STATION
+  "Organization tag category for Filtered Water."
   AMENITY_FILTERED_WATER
+  "Organization tag category for Sparkling Water."
   AMENITY_SPARKLING_WATER
+  "Organization tag category for Snack Bar."
   AMENITY_SNACK_BAR
+  "Organization tag category for Kitchenette."
   AMENITY_KITCHENETTE
+  "Organization tag category for Full Kitchen."
   AMENITY_FULL_KITCHEN
+  "Organization tag category for Refrigerator."
   AMENITY_REFRIGERATOR
+  "Organization tag category for Microwave."
   AMENITY_MICROWAVE
+  "Organization tag category for Dishwasher."
   AMENITY_DISHWASHER
+  "Organization tag category for Catering Support."
   AMENITY_CATERING_SUPPORT
+  "Organization tag category for Wheelchair Accessible Entrance."
   AMENITY_WHEELCHAIR_ACCESSIBLE_ENTRANCE
+  "Organization tag category for Elevator Access."
   AMENITY_ELEVATOR_ACCESS
+  "Organization tag category for Accessible Restroom."
   AMENITY_ACCESSIBLE_RESTROOM
+  "Organization tag category for Accessible Desk Height."
   AMENITY_ACCESSIBLE_DESK_HEIGHT
+  "Organization tag category for Braille Signage."
   AMENITY_BRAILLE_SIGNAGE
+  "Organization tag category for Hearing Loop."
   AMENITY_HEARING_LOOP
+  "Organization tag category for Step Free Path."
   AMENITY_STEP_FREE_PATH
+  "Organization tag category for Wide Doorways."
   AMENITY_WIDE_DOORWAYS
+  "Organization tag category for Gender Neutral Restroom."
   AMENITY_GENDER_NEUTRAL_RESTROOM
+  "Organization tag category for Prayer Room."
   AMENITY_PRAYER_ROOM
+  "Organization tag category for 24/7 Access."
   AMENITY_ACCESS247
+  "Organization tag category for Business Hours Access."
   AMENITY_BUSINESS_HOURS_ACCESS
+  "Organization tag category for Keycard Entry."
   AMENITY_KEYCARD_ENTRY
+  "Organization tag category for Biometric Entry."
   AMENITY_BIOMETRIC_ENTRY
+  "Organization tag category for Reception Desk."
   AMENITY_RECEPTION_DESK
+  "Organization tag category for Visitor Management."
   AMENITY_VISITOR_MANAGEMENT
+  "Organization tag category for CCTV."
   AMENITY_CCTV
+  "Organization tag category for On Site Security."
   AMENITY_ON_SITE_SECURITY
+  "Organization tag category for Lockable Room."
   AMENITY_LOCKABLE_ROOM
+  "Organization tag category for Locker Storage."
   AMENITY_LOCKER_STORAGE
+  "Organization tag category for Alarm System."
   AMENITY_ALARM_SYSTEM
+  "Organization tag category for Restrooms Nearby."
   AMENITY_RESTROOMS_NEARBY
+  "Organization tag category for Shower Facilities."
   AMENITY_SHOWER_FACILITIES
+  "Organization tag category for End of Trip Facilities."
   AMENITY_END_OF_TRIP_FACILITIES
+  "Organization tag category for Bike Storage."
   AMENITY_BIKE_STORAGE
+  "Organization tag category for Loading Dock Access."
   AMENITY_LOADING_DOCK_ACCESS
+  "Organization tag category for Freight Elevator."
   AMENITY_FREIGHT_ELEVATOR
+  "Organization tag category for Mail Handling."
   AMENITY_MAIL_HANDLING
+  "Organization tag category for Package Receiving."
   AMENITY_PACKAGE_RECEIVING
+  "Organization tag category for Storage Room."
   AMENITY_STORAGE_ROOM
+  "Organization tag category for Waste Recycling Station."
   AMENITY_WASTE_RECYCLING_STATION
+  "Organization tag category for On Site Parking."
   AMENITY_ON_SITE_PARKING
+  "Organization tag category for Reserved Parking."
   AMENITY_RESERVED_PARKING
+  "Organization tag category for EV Charging."
   AMENITY_EV_CHARGING
+  "Organization tag category for Street Parking Nearby."
   AMENITY_STREET_PARKING_NEARBY
+  "Organization tag category for Public Transit Nearby."
   AMENITY_PUBLIC_TRANSIT_NEARBY
+  "Organization tag category for Taxi Rideshare Zone."
   AMENITY_TAXI_RIDESHARE_ZONE
+  "Organization tag category for Bicycle Friendly Access."
   AMENITY_BICYCLE_FRIENDLY_ACCESS
+  "Organization tag category for Gym Access."
   AMENITY_GYM_ACCESS
+  "Organization tag category for Wellness Room."
   AMENITY_WELLNESS_ROOM
+  "Organization tag category for Nap Pod Room."
   AMENITY_NAP_POD_ROOM
+  "Organization tag category for Outdoor Terrace."
   AMENITY_OUTDOOR_TERRACE
+  "Organization tag category for Garden Patio."
   AMENITY_GARDEN_PATIO
+  "Organization tag category for Game Lounge Area."
   AMENITY_GAME_LOUNGE_AREA
+  "Organization tag category for Standing Meeting Zone."
   AMENITY_STANDING_MEETING_ZONE
+  "Organization tag category for Meditation Room."
   AMENITY_MEDITATION_ROOM
+  "Organization tag category for Childcare Nearby."
   AMENITY_CHILDCARE_NEARBY
+  "Organization tag category for Family Room."
   AMENITY_FAMILY_ROOM
+  "Organization tag category for Lactation Room."
   AMENITY_LACTATION_ROOM
+  "Organization tag category for Pet Friendly."
   AMENITY_PET_FRIENDLY
+  "Organization tag category for Service Animal Ready."
   AMENITY_SERVICE_ANIMAL_READY
+  "Organization tag category for IT Support On Site."
   AMENITY_IT_SUPPORT_ON_SITE
+  "Organization tag category for Front Desk Support."
   AMENITY_FRONT_DESK_SUPPORT
+  "Organization tag category for Community Manager."
   AMENITY_COMMUNITY_MANAGER
+  "Organization tag category for Cleaning Service."
   AMENITY_CLEANING_SERVICE
+  "Organization tag category for After Hours Support."
   AMENITY_AFTER_HOURS_SUPPORT
+  "Organization tag category for Facilities Helpdesk."
   AMENITY_FACILITIES_HELPDESK
+  "Organization tag category for On Demand Setup."
   AMENITY_ON_DEMAND_SETUP
+  "Organization tag category for Hourly Bookable."
   AMENITY_HOURLY_BOOKABLE
+  "Organization tag category for Daily Pass."
   AMENITY_DAILY_PASS
+  "Organization tag category for Monthly Membership."
   AMENITY_MONTHLY_MEMBERSHIP
+  "Organization tag category for Minimum Booking Duration."
   AMENITY_MINIMUM_BOOKING_DURATION
+  "Organization tag category for Max Capacity."
   AMENITY_MAX_CAPACITY
+  "Organization tag category for Cancellation Flexibility."
   AMENITY_CANCELLATION_FLEXIBILITY
+  "Organization tag category for Refundable Booking."
   AMENITY_REFUNDABLE_BOOKING
+  "Organization tag category for Deposit Required."
   AMENITY_DEPOSIT_REQUIRED
+  "Organization tag category for Lead Time Requirement."
   AMENITY_LEAD_TIME_REQUIREMENT
+  "Organization tag category for Check In Required."
   AMENITY_CHECK_IN_REQUIRED
+  "Organization tag category for Host Approval Required."
   AMENITY_HOST_APPROVAL_REQUIRED
+  "Organization tag category for Desk Phone."
   AMENITY_DESK_PHONE
+  "Organization tag category for Keyboard Mouse Included."
   AMENITY_KEYBOARD_MOUSE_INCLUDED
+  "Organization tag category for Monitor Arm."
   AMENITY_MONITOR_ARM
+  "Organization tag category for Boardroom Layout."
   AMENITY_BOARDROOM_LAYOUT
+  "Organization tag category for Classroom Layout."
   AMENITY_CLASSROOM_LAYOUT
+  "Organization tag category for Hybrid Ready."
   AMENITY_HYBRID_READY
+  "Organization tag category for Recording Enabled."
   AMENITY_RECORDING_ENABLED
+  "Organization tag category for Stage."
   AMENITY_STAGE
+  "Organization tag category for PA System."
   AMENITY_PA_SYSTEM
+  "Organization tag category for Lighting Rig."
   AMENITY_LIGHTING_RIG
+  "Organization tag category for Movable Seating."
   AMENITY_MOVABLE_SEATING
+  "Organization tag category for Event Staff Support."
   AMENITY_EVENT_STAFF_SUPPORT
+  "Organization tag category for Sound Booth."
   AMENITY_SOUND_BOOTH
+  "Organization tag category for Green Screen."
   AMENITY_GREEN_SCREEN
+  "Organization tag category for Specialized Tools Equipment."
   AMENITY_SPECIALIZED_TOOLS_EQUIPMENT
+  "Organization tag category for Safety Compliance Kit."
   AMENITY_SAFETY_COMPLIANCE_KIT
 }
 
+"Payment methods supported for Marketplace purchases."
 enum PaymentMethod {
+  "Pay by card."
   CARD
+  "Pay by bank transfer."
   BANK_TRANSFER
 }
 
+"Values that describe payment in the Booking API."
 enum PaymentStatus {
+  "Indicates that the item is not set."
   NOT_SET
+  "Pending."
   PENDING
+  "Indicates that the item is rejected."
   REJECTED
+  "Confirmed."
   CONFIRMED
+  "Indicates that the item is expired."
   EXPIRED
+  "Record never created."
   RECORD_NEVER_CREATED
+  "Indicates that the item is no payment required."
   NO_PAYMENT_REQUIRED
 }
 
+"Values that describe private booking in the Booking API."
 enum PrivateBookingPatchField {
+  "Update the participants field."
   PARTICIPANTS
+  "Update the schedule field."
   SCHEDULE
+  "Notes."
   NOTES
+  "Update the category field."
   CATEGORY
+  "Resources."
   RESOURCES
 }
 
+"Values that describe private recurring booking in the Booking API."
 enum PrivateRecurringBookingPatchField {
+  "Update the participants field."
   PARTICIPANTS
+  "Update the requested resources field."
   REQUESTED_RESOURCES
+  "Schedule."
   SCHEDULE
+  "Recurrence."
   RECURRENCE
+  "Update the skipped dates field."
   SKIPPED_DATES
+  "Update the category field."
   CATEGORY
 }
 
+"Billing modes available for product pricing."
 enum ProductPricingBillingMode {
+  "No billing mode is selected."
   NOT_SET
+  "Collect payment before service is provided."
   UPFRONT
+  "Collect payment after service is provided."
   IN_ARREARS
 }
 
+"Cancellation and refund policies available for product pricing."
 enum ProductPricingCancellationPolicyType {
+  "No cancellation policy is selected."
   NOT_SET
+  "Canceled purchases are not refundable."
   NO_CANCELLATION
+  "A full refund is available when cancellation occurs before the configured cutoff."
   FULL_REFUND_BEFORE_CUTOFF
+  "Refund percentage depends on the cancellation cutoff."
   TIERED_REFUND
 }
 
+"Ways a product purchase can be fulfilled."
 enum ProductPricingFulfillmentType {
+  "Fulfill the purchase by booking resources."
   RESERVATION
+  "Fulfill the purchase by granting an entitlement."
   ENTITLEMENT
 }
 
+"Values that describe recurring booking in the Booking API."
 enum RecurringBookingEndType {
+  "Ends the recurring booking never."
   NEVER
+  "Ends the recurring booking until date."
   UNTIL_DATE
+  "After occurrences."
   AFTER_OCCURRENCES
 }
 
+"Values that describe recurring booking in the Booking API."
 enum RecurringBookingOrderField {
+  "Sort results by from."
   FROM
+  "To."
   TO
+  "Category."
   CATEGORY
+  "Channel."
   CHANNEL
 }
 
+"Values that describe resource availability classification in the Booking API."
 enum ResourceAvailabilityClassification {
+  "Represents available for this resource availability classification."
   AVAILABLE
+  "Represents unavailable for this resource availability classification."
   UNAVAILABLE
+  "Partially booked."
   PARTIALLY_BOOKED
+  "Fully booked."
   FULLY_BOOKED
+  "Occupied."
   OCCUPIED
+  "Blocked."
   BLOCKED
 }
 
+"Values that describe resource availability order by field in the Booking API."
 enum ResourceAvailabilityOrderByField {
+  "Sort results by resource name."
   RESOURCE_NAME
+  "Sort results by resource type."
   RESOURCE_TYPE
+  "Location name."
   LOCATION_NAME
+  "Sort results by zone name."
   ZONE_NAME
 }
 
@@ -2179,40 +3991,71 @@ enum ScalarSerializationType {
   LIST
 }
 
+"Values that describe spaces access in the Booking API."
 enum SpacesAccessReasonCode {
+  "Indicates not set as the reason for the access or quota decision."
   NOT_SET
+  "Indicates allowed trial as the reason for the access or quota decision."
   ALLOWED_TRIAL
+  "Indicates allowed paid as the reason for the access or quota decision."
   ALLOWED_PAID
+  "Indicates allowed complimentary bridge as the reason for the access or quota decision."
   ALLOWED_COMPLIMENTARY_BRIDGE
+  "Indicates allowed protective action as the reason for the access or quota decision."
   ALLOWED_PROTECTIVE_ACTION
+  "Indicates allowed read or recovery as the reason for the access or quota decision."
   ALLOWED_READ_OR_RECOVERY
+  "Indicates trial expired as the reason for the access or quota decision."
   TRIAL_EXPIRED
+  "Indicates paid inactive as the reason for the access or quota decision."
   PAID_INACTIVE
+  "Indicates missing trial state as the reason for the access or quota decision."
   MISSING_TRIAL_STATE
+  "Indicates missing offering state as the reason for the access or quota decision."
   MISSING_OFFERING_STATE
+  "Indicates action not allowed as the reason for the access or quota decision."
   ACTION_NOT_ALLOWED
 }
 
+"Values that describe spaces quota in the Booking API."
 enum SpacesQuotaReasonCode {
+  "Indicates not set as the reason for the access or quota decision."
   NOT_SET
+  "Indicates within quota as the reason for the access or quota decision."
   WITHIN_QUOTA
+  "Indicates free tier limit exceeded as the reason for the access or quota decision."
   FREE_TIER_LIMIT_EXCEEDED
+  "Indicates paid tier limit exceeded as the reason for the access or quota decision."
   PAID_TIER_LIMIT_EXCEEDED
+  "Indicates custom capacity exceeded as the reason for the access or quota decision."
   CUSTOM_CAPACITY_EXCEEDED
+  "Indicates missing offering state as the reason for the access or quota decision."
   MISSING_OFFERING_STATE
+  "Indicates out of period excluded as the reason for the access or quota decision."
   OUT_OF_PERIOD_EXCLUDED
+  "Indicates trial expired as the reason for the access or quota decision."
   TRIAL_EXPIRED
 }
 
+"Values that describe spaces subscription in the Booking API."
 enum SpacesSubscriptionStatus {
+  "Indicates that the item is not set."
   NOT_SET
+  "Trial active."
   TRIAL_ACTIVE
+  "Indicates that the item is trial expiring."
   TRIAL_EXPIRING
+  "Trial expired."
   TRIAL_EXPIRED
+  "Indicates that the item is complimentary bridge."
   COMPLIMENTARY_BRIDGE
+  "Indicates that the item is paid active."
   PAID_ACTIVE
+  "Indicates that the item is paid inactive."
   PAID_INACTIVE
+  "Indicates that the item is legacy active."
   LEGACY_ACTIVE
+  "Missing state."
   MISSING_STATE
 }
 

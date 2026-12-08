@@ -1,8 +1,21 @@
-﻿namespace Booking.Shared.Models;
+﻿using HotChocolate;
 
+namespace Booking.Shared.Models;
+
+[GraphQLDescription("Values that describe marketplace refund in the Booking API.")]
 public enum MarketplaceRefundStatus
 {
-    Requested, UnderReview, Approved, Rejected, Processing, ProviderPending, Completed, Failed, Cancelled, ReconciliationRequired,
+    [GraphQLDescription("Requested.")]
+    Requested, [GraphQLDescription("Under review.")]
+    UnderReview, [GraphQLDescription("Approved.")]
+    Approved, [GraphQLDescription("Rejected.")]
+    Rejected, [GraphQLDescription("Processing.")]
+    Processing, [GraphQLDescription("Provider pending.")]
+    ProviderPending, [GraphQLDescription("Completed.")]
+    Completed, [GraphQLDescription("Failed.")]
+    Failed, [GraphQLDescription("Cancelled.")]
+    Cancelled, [GraphQLDescription("Reconciliation required.")]
+    ReconciliationRequired,
 }
 
 public static class MarketplaceRefundStatusConstants

@@ -9,9 +9,12 @@ using HotChocolate.Types;
 namespace Booking.Api.GraphQL.MarketplaceBookingSubscription;
 
 [SubscriptionType]
+[GraphQLDescription("Subscriptions that stream booking, entitlement, and resource availability updates.")]
 public class RootSubscription(IGraphQlMapper graphQlMapper)
 {
+    [GraphQLDescription("Streams updates to Marketplace booking subscriptions.")]
     public async IAsyncEnumerable<MarketplaceBookingSubscriptionDetails> OnMarketplaceBookingSubscriptionUpdated(
+        [GraphQLDescription("Identifier of the item to retrieve or modify.")]
         string id,
         [Service]
         ITopicEventReceiver topicEventReceiver,
@@ -32,9 +35,11 @@ public class RootSubscription(IGraphQlMapper graphQlMapper)
 
     [UseResolverScope]
     [Subscribe(With = nameof(OnMarketplaceBookingSubscriptionUpdated))]
+    [GraphQLDescription("Returns marketplace booking subscription matching the supplied criteria.")]
     public MarketplaceBookingSubscriptionDetails MarketplaceBookingSubscription([EventMessage] MarketplaceBookingSubscriptionDetails item) => item;
 
     private async Task<MarketplaceBookingSubscriptionDetails> GetMarketplaceBookingSubscriptionByIdAsync(
+        [GraphQLDescription("Identifier of the item to retrieve or modify.")]
         string id,
         IServiceProvider serviceProvider,
         CancellationToken cancellationToken)

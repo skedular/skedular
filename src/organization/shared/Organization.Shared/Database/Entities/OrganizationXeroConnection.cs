@@ -1,6 +1,7 @@
 ﻿using Api.Shared.Services;
 using Api.Shared.Services.Models;
 using Enterprise.Shared.Database;
+using HotChocolate;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -8,26 +9,61 @@ namespace Organization.Shared.Database.Entities;
 
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
 // ReSharper disable once ClassWithVirtualMembersNeverInherited.Global
+[GraphQLDescription("Paginated organization xero results with page information.")]
 public class OrganizationXeroConnection : EntityBase
 {
+    [GraphQLDescription("Tenant id for the organization xero connection.")]
     public string TenantId { get; set; }
+
+    [GraphQLDescription("Tenant name for the organization xero connection.")]
     public string TenantName { get; set; }
+
+    [GraphQLDescription("Billing mode for the organization xero connection.")]
     public string BillingMode { get; set; }
+
+    [GraphQLDescription("Scopes for the organization xero connection.")]
     public string? Scopes { get; set; }
+
+    [GraphQLDescription("Whether the organization xero connection is active.")]
     public bool IsActive { get; set; }
+
+    [GraphQLDescription("Send invoices via xero for the organization xero connection.")]
     public bool SendInvoicesViaXero { get; set; }
+
+    [GraphQLDescription("Whether payments for the organization xero connection are reconciled automatically.")]
     public bool AutoReconcilePayments { get; set; }
+
+    [GraphQLDescription("Default sales account code for the organization xero connection.")]
     public string? DefaultSalesAccountCode { get; set; }
+
+    [GraphQLDescription("Default receivables account code for the organization xero connection.")]
     public string? DefaultReceivablesAccountCode { get; set; }
+
+    [GraphQLDescription("Default tracking category1 for the organization xero connection.")]
     public string? DefaultTrackingCategory1 { get; set; }
+
+    [GraphQLDescription("Default tracking category2 for the organization xero connection.")]
     public string? DefaultTrackingCategory2 { get; set; }
+
+    [GraphQLDescription("Default branding theme id for the organization xero connection.")]
     public string? DefaultBrandingThemeId { get; set; }
+
+    [GraphQLDescription("Default reference prefix for the organization xero connection.")]
     public string? DefaultReferencePrefix { get; set; }
+
     public string? AccessTokenEncrypted { get; set; }
     public string? RefreshTokenEncrypted { get; set; }
+
+    [GraphQLDescription("Access token expires at for the organization xero connection.")]
     public DateTimeOffset? AccessTokenExpiresAt { get; set; }
+
+    [GraphQLDescription("Refresh token expires at for the organization xero connection.")]
     public DateTimeOffset? RefreshTokenExpiresAt { get; set; }
+
+    [GraphQLDescription("Last successful sync at for the organization xero connection.")]
     public DateTimeOffset? LastSuccessfulSyncAt { get; set; }
+
+    [GraphQLDescription("Last error for the organization xero connection.")]
     public string? LastError { get; set; }
 
     // ReSharper disable once EntityFramework.ModelValidation.UnlimitedStringLength

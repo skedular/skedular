@@ -1,17 +1,41 @@
-﻿namespace Api.Shared.Services.Models;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Models;
+
+[GraphQLDescription("Recurring membership terms available for product pricing.")]
 public enum MembershipTerm
 {
+    [GraphQLDescription("No membership term is selected.")]
     NotSet = 0,
+
+    [GraphQLDescription("Membership renews or applies for one day.")]
     Daily = 1,
+
+    [GraphQLDescription("Membership renews or applies for one week.")]
     Weekly = 2,
+
+    [GraphQLDescription("Membership renews or applies every two weeks.")]
     Fortnightly = 3,
+
+    [GraphQLDescription("Membership renews or applies for one month.")]
     Monthly = 4,
+
+    [GraphQLDescription("Membership renews or applies for two months.")]
     TwoMonths = 5,
+
+    [GraphQLDescription("Membership renews or applies for three months.")]
     Quarterly = 6,
+
+    [GraphQLDescription("Membership renews or applies for four months.")]
     FourMonths = 7,
+
+    [GraphQLDescription("Membership renews or applies for five months.")]
     FiveMonths = 8,
+
+    [GraphQLDescription("Membership renews or applies for six months.")]
     SixMonths = 9,
+
+    [GraphQLDescription("Membership renews or applies for one year.")]
     Yearly = 10,
 }
 

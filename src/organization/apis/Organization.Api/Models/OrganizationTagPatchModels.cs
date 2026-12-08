@@ -4,10 +4,16 @@ using HotChocolate;
 namespace Organization.Api.Models;
 
 [GraphQLName("OrganizationTagPatchField")]
+[GraphQLDescription("Detailed information about organization tag patch field.")]
 public enum OrganizationTagPatchField
 {
+    [GraphQLDescription("Name.")]
     Name,
+
+    [GraphQLDescription("Description.")]
     Description,
+
+    [GraphQLDescription("Color.")]
     Color,
 }
 

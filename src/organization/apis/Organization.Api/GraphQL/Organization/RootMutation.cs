@@ -6,10 +6,13 @@ using Organization.Api.Services;
 namespace Organization.Api.GraphQL.Organization;
 
 [MutationType]
+[GraphQLDescription("Organization GraphQL mutation operations.")]
 public class RootMutation(IGraphQlMapper graphQlMapper)
 {
     [UseResolverScope]
+    [GraphQLDescription("Creates organization and returns the updated result with any validation errors.")]
     public async Task<OrganizationPayload> AddOrganizationAsync(
+        [GraphQLDescription("Input values for the addOrganization operation.")]
         AddOrganizationInput input,
         [Service]
         IOrganizationService organizationService,
@@ -21,7 +24,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
         };
 
     [UseResolverScope]
+    [GraphQLDescription("Updates organization and returns the updated result with any validation errors.")]
     public async Task<OrganizationPayload> UpdateOrganizationAsync(
+        [GraphQLDescription("Input values for the updateOrganization operation.")]
         UpdateOrganizationInput input,
         [Service]
         IOrganizationService organizationService,
@@ -36,7 +41,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Deletes organization and returns the updated result with any validation errors.")]
     public async Task<OrganizationPayload> DeleteOrganizationAsync(
+        [GraphQLDescription("Input values for the deleteOrganization operation.")]
         DeleteOrganizationInput input,
         [Service]
         IOrganizationService organizationService,

@@ -8,10 +8,14 @@ using HotChocolate.Types;
 namespace Booking.Api.GraphQL.ResourceAvailability;
 
 [SubscriptionType]
+[GraphQLDescription("Subscriptions that stream booking, entitlement, and resource availability updates.")]
 public class RootSubscription
 {
+    [GraphQLDescription("Streams resource availability changes for the requested date and resources.")]
     public async IAsyncEnumerable<ResourceDayViewConnection> OnResourceAvailabilityChanged(
+        [GraphQLDescription("Key used to identify the resource availability subscription.")]
         string subscriptionKey,
+        [GraphQLDescription("Availability criteria used to produce subscription updates.")]
         ResourceAvailabilityFilterInput filter,
         [Service]
         ITopicEventReceiver topicEventReceiver,
@@ -43,6 +47,7 @@ public class RootSubscription
     }
 
     [Subscribe(With = nameof(OnResourceAvailabilityChanged))]
+    [GraphQLDescription("Returns resource availability matching the supplied criteria.")]
     public ResourceDayViewConnection ResourceAvailability([EventMessage] ResourceDayViewConnection item) => item;
 
     private static async Task<ResourceDayViewConnection> GetCurrentViewAsync(

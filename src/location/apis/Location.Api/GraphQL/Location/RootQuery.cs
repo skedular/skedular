@@ -14,8 +14,10 @@ using Location.Shared.Services.Cache;
 namespace Location.Api.GraphQL.Location;
 
 [QueryType]
+[GraphQLDescription("Queries for locations, floor plans, resources, analytics, and location choices.")]
 public class RootQuery(IGraphQlMapper graphQlMapper)
 {
+    [GraphQLDescription("Lists the location types available in the API.")]
     public IEnumerable<LocationTypeDetails> LocationTypes() =>
     [
         new()
@@ -30,6 +32,7 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
         },
     ];
 
+    [GraphQLDescription("Lists the categories available for restricted location information.")]
     public IEnumerable<LocationRestrictedInformationCategoryDetails> LocationRestrictedInformationCategories() =>
     [
         new()
@@ -149,14 +152,17 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
         },
     ];
 
-    public async Task<LocationDetails?> LocationAsync(string id, [Service] ILocationService locationService, CancellationToken cancellationToken) =>
+    [GraphQLDescription("Returns a location by its identifier when it is visible to the current caller.")]
+    public async Task<LocationDetails?> LocationAsync([GraphQLDescription("Unique identifier of the record requested by this operation.")] string id,
+        [Service] ILocationService locationService, CancellationToken cancellationToken) =>
         graphQlMapper.MapTo(await locationService.GetByIdAsync(id, false, cancellationToken));
 
     [UseResolverScope]
     [Lookup]
     [Internal]
+    [GraphQLDescription("Resolves a location entity by its global identifier for internal federated lookups.")]
     public async Task<LocationDetails?> LocationByIdAsync(
-        [ID]
+        [GraphQLDescription("Unique identifier of the record requested by this operation.")] [ID]
         string id,
         [Service]
         ILocationService locationService,
@@ -164,12 +170,19 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
         graphQlMapper.MapTo(await locationService.GetByIdAsync(id, true, cancellationToken));
 
     [UseResolverScope]
+    [GraphQLDescription("Returns a paginated list of locations matching the supplied filters and ordering.")]
     public async Task<Connection<LocationEdge>> LocationsAsync(
+        [GraphQLDescription("Pagination cursor after which to return results.")]
         string? after,
+        [GraphQLDescription("Maximum number of results to return after the cursor.")]
         int? first,
+        [GraphQLDescription("Pagination cursor before which to return results.")]
         string? before,
+        [GraphQLDescription("Maximum number of results to return before the cursor.")]
         int? last,
+        [GraphQLDescription("Filters to apply to the results.")]
         LocationWhereInput where,
+        [GraphQLDescription("Ordering rules for the results.")]
         IEnumerable<LocationOrderInput>? orderBy,
         [Service]
         ILocationService locationService,
@@ -209,12 +222,19 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Returns a paginated list of locations available for Marketplace discovery.")]
     public async Task<Connection<LocationEdge>> MarketplaceLocationsAsync(
+        [GraphQLDescription("Pagination cursor after which to return results.")]
         string? after,
+        [GraphQLDescription("Maximum number of results to return after the cursor.")]
         int? first,
+        [GraphQLDescription("Pagination cursor before which to return results.")]
         string? before,
+        [GraphQLDescription("Maximum number of results to return before the cursor.")]
         int? last,
+        [GraphQLDescription("Filters to apply to the results.")]
         MarketplaceLocationWhereInput where,
+        [GraphQLDescription("Ordering rules for the results.")]
         IEnumerable<LocationOrderInput>? orderBy,
         [Service]
         ILocationService locationService,
@@ -262,8 +282,11 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Returns locations associated with the current customer, optionally filtered by organization.")]
     public async Task<IEnumerable<LocationDetails>?> MyLocationsAsync(
+        [GraphQLDescription("Identifier used to scope or select the organization record.")]
         string? organizationId,
+        [GraphQLDescription("Custom domain of the organization used to scope the request.")]
         string? organizationCustomDomain,
         [Service]
         ICachedCustomerService cachedCustomerService,

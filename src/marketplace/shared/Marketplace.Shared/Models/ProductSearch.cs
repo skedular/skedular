@@ -1,4 +1,5 @@
 ﻿using Enterprise.Shared.Pagination;
+using HotChocolate;
 
 namespace Marketplace.Shared.Models;
 
@@ -11,7 +12,9 @@ public record ProductSearchCriteria(
 
 public record ProductOrder(OrderDirection Direction, ProductOrderField Field);
 
+[GraphQLDescription("Fields that can be used to sort products.")]
 public enum ProductOrderField
 {
+    [GraphQLDescription("Sort by product name.")]
     Name,
 }

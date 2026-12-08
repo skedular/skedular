@@ -7,10 +7,13 @@ using Location.Api.Services;
 namespace Location.Api.GraphQL.Location;
 
 [MutationType]
+[GraphQLDescription("Operations that manage locations, floor plans, resources, addresses, and contact settings.")]
 public class RootMutation(IGraphQlMapper graphQlMapper)
 {
     [UseResolverScope]
+    [GraphQLDescription("Creates a location with the supplied details.")]
     public async Task<LocationPayload> AddLocationAsync(
+        [GraphQLDescription("Input values for the addLocation operation.")]
         AddLocationInput input,
         [Service]
         ILocationService locationService,
@@ -22,7 +25,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
         };
 
     [UseResolverScope]
+    [GraphQLDescription("Updates the supplied location fields.")]
     public async Task<LocationPayload> UpdateLocationAsync(
+        [GraphQLDescription("Input values for the updateLocation operation.")]
         UpdateLocationInput input,
         [Service]
         ILocationService locationService,
@@ -38,7 +43,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
         };
 
     [UseResolverScope]
+    [GraphQLDescription("Deletes the specified location.")]
     public async Task<LocationPayload> DeleteLocationAsync(
+        [GraphQLDescription("Input values for the deleteLocation operation.")]
         DeleteLocationInput input,
         [Service]
         ILocationService locationService,
@@ -50,7 +57,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
         };
 
     [UseResolverScope]
+    [GraphQLDescription("Updates the opening hours for a location.")]
     public async Task<LocationPayload> UpdateLocationOpeningHoursAsync(
+        [GraphQLDescription("Input values for the updateLocationOpeningHours operation.")]
         UpdateLocationOpeningHoursInput input,
         [Service]
         ILocationOpeningHoursService locationOpeningHoursService,
@@ -65,7 +74,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
         };
 
     [UseResolverScope]
+    [GraphQLDescription("Adds restricted information to a location.")]
     public async Task<LocationPayload> AddLocationRestrictedInformationAsync(
+        [GraphQLDescription("Input values for the addLocationRestrictedInformation operation.")]
         AddLocationRestrictedInformationInput input,
         [Service]
         ILocationRestrictedInformationService locationRestrictedInformationService,
@@ -77,7 +88,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
         };
 
     [UseResolverScope]
+    [GraphQLDescription("Updates restricted information for a location.")]
     public async Task<LocationPayload> UpdateLocationRestrictedInformationAsync(
+        [GraphQLDescription("Input values for the updateLocationRestrictedInformation operation.")]
         UpdateLocationRestrictedInformationInput input,
         [Service]
         ILocationRestrictedInformationService locationRestrictedInformationService,
@@ -92,7 +105,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
         };
 
     [UseResolverScope]
+    [GraphQLDescription("Deletes restricted information from a location.")]
     public async Task<LocationPayload> DeleteLocationRestrictedInformationAsync(
+        [GraphQLDescription("Input values for the deleteLocationRestrictedInformation operation.")]
         DeleteLocationRestrictedInformationInput input,
         [Service]
         ILocationRestrictedInformationService locationRestrictedInformationService,

@@ -1,4 +1,5 @@
 ﻿using Enterprise.Shared.Pagination;
+using HotChocolate;
 
 namespace Organization.Shared.Models;
 
@@ -6,9 +7,15 @@ public record TagSearchCriteria(string? OrganizationId, string? OrganizationCust
 
 public record TagOrder(OrderDirection Direction, OrganizationTagOrderField Field);
 
+[GraphQLDescription("Detailed information about organization tag order field.")]
 public enum OrganizationTagOrderField
 {
+    [GraphQLDescription("Name.")]
     Name,
+
+    [GraphQLDescription("Description.")]
     Description,
+
+    [GraphQLDescription("Type.")]
     Type,
 }

@@ -1,9 +1,17 @@
-﻿namespace Organization.Shared.Models.PricingCatalog;
+﻿using HotChocolate;
 
+namespace Organization.Shared.Models.PricingCatalog;
+
+[GraphQLDescription("Detailed information about catalog version.")]
 public enum CatalogVersion
 {
+    [GraphQLDescription("Teams v1.")]
     TeamsV1 = 0,
+
+    [GraphQLDescription("Spaces v1.")]
     SpacesV1 = 1,
+
+    [GraphQLDescription("Host v1.")]
     HostV1 = 2,
 }
 

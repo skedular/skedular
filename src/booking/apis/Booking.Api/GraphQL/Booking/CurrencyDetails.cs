@@ -6,11 +6,15 @@ namespace Booking.Api.GraphQL.Booking;
 
 [GraphQLName("CurrencyDetails")]
 [Shareable]
+[GraphQLDescription("Detailed information about currency.")]
 public class CurrencyDetails
 {
+    [GraphQLDescription("Classification used to distinguish this currency.")]
     [GraphQLName("type")]
     public Currency Type { get; set; }
 
+
+    [GraphQLDescription("Display name shown for the currency.")]
     [GraphQLName("name")]
     public string Name { get; set; } = string.Empty;
 }

@@ -1,4 +1,5 @@
 ﻿using Enterprise.Shared.Pagination;
+using HotChocolate;
 
 namespace Team.Shared.Models;
 
@@ -11,8 +12,12 @@ public record TeamSearchCriteria(
 
 public record TeamOrder(OrderDirection Direction, TeamOrderField Field);
 
+[GraphQLDescription("Team fields that can be used to sort a team list.")]
 public enum TeamOrderField
 {
+    [GraphQLDescription("Sort by the team name.")]
     Name,
+
+    [GraphQLDescription("Sort by the team descriptive text.")]
     About,
 }

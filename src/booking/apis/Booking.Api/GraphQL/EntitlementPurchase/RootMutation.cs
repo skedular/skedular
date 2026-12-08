@@ -11,10 +11,13 @@ using HotChocolate.Types;
 namespace Booking.Api.GraphQL.EntitlementPurchase;
 
 [MutationType]
+[GraphQLDescription("Operations that manage bookings, refunds, entitlements, subscriptions, and payment state.")]
 public sealed class RootMutation
 {
     [UseResolverScope]
+    [GraphQLDescription("Creates entitlement automatic payment recovery.")]
     public async Task<EntitlementPurchasePayload> CreateEntitlementAutomaticPaymentRecoveryAsync(
+        [GraphQLDescription("Input values for this operation.")]
         CreateAutomaticPaymentRecoveryInput input,
         [Service]
         ICachedCustomerService cachedCustomerService,
@@ -94,7 +97,9 @@ public sealed class RootMutation
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Creates entitlement purchase.")]
     public async Task<EntitlementPurchasePayload> CreateEntitlementPurchaseAsync(
+        [GraphQLDescription("Input values for this operation.")]
         CreateEntitlementPurchaseInput input,
         [Service]
         ICachedCustomerService cachedCustomerService,
@@ -196,7 +201,9 @@ public sealed class RootMutation
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Confirms entitlement purchase.")]
     public async Task<EntitlementPurchasePayload> ConfirmEntitlementPurchaseAsync(
+        [GraphQLDescription("Input values for this operation.")]
         ConfirmEntitlementPurchaseInput input,
         [Service]
         ICachedCustomerService cachedCustomerService,
@@ -242,7 +249,9 @@ public sealed class RootMutation
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Rejects entitlement purchase.")]
     public async Task<EntitlementPurchasePayload> RejectEntitlementPurchaseAsync(
+        [GraphQLDescription("Input values for this operation.")]
         RejectEntitlementPurchaseInput input,
         [Service]
         ICachedCustomerService cachedCustomerService,
@@ -269,7 +278,9 @@ public sealed class RootMutation
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Marks the related payment as not required.")]
     public async Task<EntitlementPurchasePayload> MakeEntitlementPurchasePaymentNotRequiredAsync(
+        [GraphQLDescription("Input values for this operation.")]
         MakeEntitlementPurchasePaymentNotRequiredInput input,
         [Service]
         ICachedCustomerService cachedCustomerService,

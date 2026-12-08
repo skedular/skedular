@@ -15,8 +15,10 @@ using Organization.Shared.Services.Cache;
 namespace Organization.Api.GraphQL.Organization;
 
 [QueryType]
+[GraphQLDescription("Organization GraphQL query operations.")]
 public class RootQuery(IGraphQlMapper graphQlMapper)
 {
+    [GraphQLDescription("Lists the available organization types.")]
     public IEnumerable<OrganizationTypeDetails> OrganizationTypes() =>
     [
         new()
@@ -36,6 +38,7 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
         },
     ];
 
+    [GraphQLDescription("Lists the available organization billing cycles.")]
     public IEnumerable<OrganizationBillingCycleDetails> OrganizationBillingCycles() =>
     [
         new()
@@ -55,6 +58,7 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
         },
     ];
 
+    [GraphQLDescription("Lists the available Xero billing modes.")]
     public IEnumerable<OrganizationXeroBillingModeDetails> OrganizationXeroBillingModes() =>
     [
         new()
@@ -75,6 +79,7 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
     ];
 
     [UseResolverScope]
+    [GraphQLDescription("Returns active organization terms of use using the supplied identifiers and current caller access.")]
     public async Task<OrganizationTermsOfUse> ActiveOrganizationTermsOfUseAsync(
         [Service]
         IOrganizationTermsOfUseService organizationTermsOfUseService,
@@ -82,6 +87,7 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
         graphQlMapper.MapTo(await organizationTermsOfUseService.GetActiveTermsOfUseAsync(cancellationToken))!;
 
     [UseResolverScope]
+    [GraphQLDescription("Returns organization industry main categories references using the supplied identifiers and current caller access.")]
     public async Task<IEnumerable<OrganizationIndustryMainCategoryReferenceDetails>> OrganizationIndustryMainCategoriesReferencesAsync(
         [Service]
         IIndustryMainCategoryService industryMainCategoryService,
@@ -89,8 +95,11 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
         graphQlMapper.MapTo(await industryMainCategoryService.GetAllAsync(cancellationToken));
 
     [UseResolverScope]
+    [GraphQLDescription("Returns organization using the supplied identifiers and current caller access.")]
     public async Task<OrganizationDetails?> OrganizationAsync(
+        [GraphQLDescription("Unique identifier of the record requested by this operation.")]
         string? id,
+        [GraphQLDescription("Custom domain of the organization used to scope the request.")]
         string? customDomain,
         [Service]
         IOrganizationService organizationService,
@@ -98,8 +107,11 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
         graphQlMapper.MapTo(await organizationService.GetByIdOrCustomDomainAsync(id, customDomain, false, cancellationToken));
 
     [UseResolverScope]
+    [GraphQLDescription("Returns organization public using the supplied identifiers and current caller access.")]
     public async Task<OrganizationPublicDetails?> OrganizationPublicAsync(
+        [GraphQLDescription("Unique identifier of the record requested by this operation.")]
         string? id,
+        [GraphQLDescription("Custom domain of the organization used to scope the request.")]
         string? customDomain,
         [Service]
         IOrganizationService organizationService,
@@ -109,8 +121,9 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
     [UseResolverScope]
     [Lookup]
     [Internal]
+    [GraphQLDescription("Returns organization by id using the supplied identifiers and current caller access.")]
     public async Task<OrganizationDetails?> OrganizationByIdAsync(
-        [ID]
+        [GraphQLDescription("Unique identifier of the record requested by this operation.")] [ID]
         string id,
         [Service]
         IOrganizationService organizationService,
@@ -118,12 +131,19 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
         graphQlMapper.MapTo(await organizationService.GetByIdOrCustomDomainAsync(id, null, true, cancellationToken));
 
     [UseResolverScope]
+    [GraphQLDescription("Returns organizations using the supplied identifiers and current caller access.")]
     public async Task<Connection<OrganizationEdge>> OrganizationsAsync(
+        [GraphQLDescription("Pagination cursor after which to return results.")]
         string? after,
+        [GraphQLDescription("Maximum number of results to return after the cursor.")]
         int? first,
+        [GraphQLDescription("Pagination cursor before which to return results.")]
         string? before,
+        [GraphQLDescription("Maximum number of results to return before the cursor.")]
         int? last,
+        [GraphQLDescription("Filters to apply to the results.")]
         OrganizationWhereInput where,
+        [GraphQLDescription("Ordering rules for the results.")]
         IEnumerable<OrganizationOrderInput>? orderBy,
         [Service]
         IOrganizationService organizationService,
@@ -150,7 +170,9 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Returns records belonging to the current customer, subject to organization access.")]
     public async Task<IEnumerable<MyOrganizationDetails>> MyOrganizationsAsync(
+        [GraphQLDescription("Types used to select myOrganizations.")]
         IEnumerable<OrganizationType>? types,
         [Service]
         ICachedCustomerService cachedCustomerService,

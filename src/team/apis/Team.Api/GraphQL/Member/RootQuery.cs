@@ -1,11 +1,14 @@
 ﻿using Api.Shared.Services.Models;
+using HotChocolate;
 using HotChocolate.Types;
 
 namespace Team.Api.GraphQL.Member;
 
 [QueryType]
+[GraphQLDescription("Queries for team member roles and membership statuses.")]
 public class RootQuery
 {
+    [GraphQLDescription("Lists the roles that can be assigned to a team member.")]
     public IEnumerable<TeamMemberRoleDetails> TeamMemberRoles() =>
     [
         new()
@@ -25,6 +28,7 @@ public class RootQuery
         },
     ];
 
+    [GraphQLDescription("Lists the statuses that can be assigned to a team membership.")]
     public IEnumerable<TeamMemberStatusDetails> TeamMemberStatuses() =>
     [
         new()

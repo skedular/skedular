@@ -1,11 +1,16 @@
 ﻿using System.Text.Json.Serialization;
+using HotChocolate;
 
 namespace Api.Shared.Services.Models;
 
 [JsonConverter(typeof(JsonStringEnumConverter))]
+[GraphQLDescription("Payment methods supported for Marketplace purchases.")]
 public enum PaymentMethod
 {
+    [GraphQLDescription("Pay by card.")]
     Card = 0,
+
+    [GraphQLDescription("Pay by bank transfer.")]
     BankTransfer = 1,
 }
 

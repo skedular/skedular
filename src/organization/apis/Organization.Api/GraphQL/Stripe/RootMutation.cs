@@ -7,10 +7,13 @@ using Organization.Api.Services;
 namespace Organization.Api.GraphQL.Stripe;
 
 [MutationType]
+[GraphQLDescription("Organization GraphQL mutation operations.")]
 public class RootMutation(IGraphQlMapper graphQlMapper)
 {
     [UseResolverScope]
+    [GraphQLDescription("Creates organization stripe connect account and returns the updated result with any validation errors.")]
     public async Task<OrganizationStripeConnectAccountPayload> AddOrganizationStripeConnectAccountAsync(
+        [GraphQLDescription("Input values for the addOrganizationStripeConnectAccount operation.")]
         AddOrganizationStripeConnectAccountInput input,
         [Service]
         IOrganizationStripeConnectAccountService organizationStripeConnectAccountService,
@@ -29,7 +32,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
         };
 
     [UseResolverScope]
+    [GraphQLDescription("Updates organization stripe connect account and returns the updated result with any validation errors.")]
     public async Task<OrganizationStripeConnectAccountPayload> UpdateOrganizationStripeConnectAccountAsync(
+        [GraphQLDescription("Input values for the updateOrganizationStripeConnectAccount operation.")]
         UpdateOrganizationStripeConnectAccountInput input,
         [Service]
         IOrganizationStripeConnectAccountService organizationStripeConnectAccountService,
@@ -42,7 +47,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
         };
 
     [UseResolverScope]
+    [GraphQLDescription("Deletes organization stripe connect account and returns the updated result with any validation errors.")]
     public async Task<OrganizationStripeConnectAccountPayload> DeleteOrganizationStripeConnectAccountAsync(
+        [GraphQLDescription("Input values for the deleteOrganizationStripeConnectAccount operation.")]
         DeleteOrganizationStripeConnectAccountInput input,
         [Service]
         IOrganizationStripeConnectAccountService organizationStripeConnectAccountService,
@@ -55,7 +62,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
         };
 
     [UseResolverScope]
+    [GraphQLDescription("Deletes organization stripe connect accounts and returns the updated result with any validation errors.")]
     public async Task<OrganizationStripeConnectAccountsPayload> DeleteOrganizationStripeConnectAccountsAsync(
+        [GraphQLDescription("Input values for the deleteOrganizationStripeConnectAccounts operation.")]
         DeleteOrganizationStripeConnectAccountsInput input,
         [Service]
         IOrganizationStripeConnectAccountService organizationStripeConnectAccountService,
@@ -70,7 +79,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Sets organization stripe connect account as default and returns the updated result with any validation errors.")]
     public async Task<OrganizationStripeConnectAccountPayload> SetOrganizationStripeConnectAccountAsDefaultAsync(
+        [GraphQLDescription("Input values for the setOrganizationStripeConnectAccountAsDefault operation.")]
         SetOrganizationStripeConnectAccountAsDefaultInput input,
         [Service]
         IOrganizationStripeConnectAccountService organizationStripeConnectAccountService,

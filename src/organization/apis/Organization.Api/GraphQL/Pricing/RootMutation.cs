@@ -7,10 +7,13 @@ using OrganizationSpacesSubscriptionDto = Organization.Shared.Models.PricingCata
 namespace Organization.Api.GraphQL.Pricing;
 
 [MutationType]
+[GraphQLDescription("Organization GraphQL mutation operations.")]
 public class RootMutation
 {
     [UseResolverScope]
+    [GraphQLDescription("Updates organization teams subscription and returns the updated result with any validation errors.")]
     public async Task<UpdateOrganizationTeamsSubscriptionPayload> UpdateOrganizationTeamsSubscriptionAsync(
+        [GraphQLDescription("Input values for the updateOrganizationTeamsSubscription operation.")]
         UpdateOrganizationTeamsSubscriptionInput input,
         [Service]
         IOrganizationTeamsSubscriptionService organizationTeamsSubscriptionService,
@@ -28,7 +31,9 @@ public class RootMutation
         };
 
     [UseResolverScope]
+    [GraphQLDescription("Updates organization spaces subscription and returns the updated result with any validation errors.")]
     public async Task<UpdateOrganizationSpacesSubscriptionPayload> UpdateOrganizationSpacesSubscriptionAsync(
+        [GraphQLDescription("Input values for the updateOrganizationSpacesSubscription operation.")]
         UpdateOrganizationSpacesSubscriptionInput input,
         [Service]
         IOrganizationSpacesSubscriptionService organizationSpacesSubscriptionService,

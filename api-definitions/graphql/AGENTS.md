@@ -36,5 +36,12 @@ These are also generated outputs. Do not edit them by hand.
 
 - Never hand-edit `api-definitions/graphql/skedular/v1/schema.graphql` or any per-API `schema.graphqls` file.
 - After any backend GraphQL type, field, enum, or resolver change, run `scripts/generate-graphql.sh`.
-- After that, if the change affects fields consumed by the web app, regenerate the Relay artifacts too by running `web/apps/webapp/scripts/generate.sh` (or use `make generate`).
+- After that, if the change affects fields consumed by the web app, regenerate the Relay artifacts too by running
+  `web/apps/webapp/scripts/generate.sh` (or use `make generate`).
 - Always run the full pipeline with `make generate` when the scope is uncertain.
+- Add descriptions at the authoritative C# GraphQL source for every Skedular-owned type, field, operation, argument,
+  input field, enum value, scalar, and authored directive. Include purpose and relevant authorization, side effects,
+  constraints, or value meaning.
+- After regeneration, run `scripts/graphql/check_all.sh` to validate all domain, gateway, integration-test, and
+  system-test SDL. The checker validates description presence and explicit generated-element exclusions. Human review
+  must confirm descriptions are useful and accurate.

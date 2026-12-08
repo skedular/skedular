@@ -17,10 +17,13 @@ using HotChocolate.Types.Relay;
 namespace Booking.Api.GraphQL.Booking;
 
 [QueryType]
+[GraphQLDescription("Queries for bookings, refunds, entitlements, subscriptions, payments, and resource availability.")]
 public class RootQuery(IGraphQlMapper graphQlMapper)
 {
     [UseResolverScope]
+    [GraphQLDescription("Returns spaces public booking availability by organization custom domain matching the supplied criteria.")]
     public async Task<SpacesPublicBookingAvailabilityDetails> SpacesPublicBookingAvailabilityByOrganizationCustomDomainAsync(
+        [GraphQLDescription("Custom domain of the organization used to scope the request.")]
         string organizationCustomDomain,
         [Service]
         ICachedOrganizationService cachedOrganizationService,
@@ -58,6 +61,7 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Returns marketplace booking failures matching the supplied criteria.")]
     public async Task<IReadOnlyList<MarketplaceBookingFailureDetails>> MarketplaceBookingFailuresAsync(
         [Service]
         ICachedCustomerService cachedCustomerService,
@@ -70,6 +74,8 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
         return [.. failures.Select(graphQlMapper.MapTo)];
     }
 
+
+    [GraphQLDescription("Lists categories available for private bookings.")]
     public IEnumerable<BookingCategoryDetails> BookingCategories() =>
     [
         new()
@@ -124,6 +130,8 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
         },
     ];
 
+
+    [GraphQLDescription("Lists categories available for Marketplace bookings.")]
     public IEnumerable<BookingCategoryDetails> MarketplaceBookingCategories() =>
     [
         new()
@@ -144,11 +152,15 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
     ];
 
     [UseResolverScope]
-    public async Task<BookingDetails?> BookingAsync(string id, [Service] IBookingService bookingService, CancellationToken cancellationToken) =>
+    [GraphQLDescription("Returns the booking identified by the supplied booking ID.")]
+    public async Task<BookingDetails?> BookingAsync([GraphQLDescription("Unique identifier of the record requested by this operation.")] string id,
+        [Service] IBookingService bookingService, CancellationToken cancellationToken) =>
         graphQlMapper.MapTo(await bookingService.GetByIdAsync(id, cancellationToken));
 
     [UseResolverScope]
+    [GraphQLDescription("Returns booking spaces quota status matching the supplied criteria.")]
     public async Task<BookingSpacesQuotaStatusDetails> BookingSpacesQuotaStatusAsync(
+        [GraphQLDescription("Identifier of the organization used to scope the request.")]
         string organizationId,
         [Service]
         ISpacesBookingQuotaService spacesBookingQuotaService,
@@ -191,8 +203,9 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
     [UseResolverScope]
     [Lookup]
     [Internal]
+    [GraphQLDescription("Returns booking by id matching the supplied criteria.")]
     public async Task<BookingDetails?> BookingByIdAsync(
-        [ID]
+        [ID] [GraphQLDescription("Identifier of the item to retrieve or modify.")]
         string id,
         [Service]
         IBookingService bookingService,
@@ -201,15 +214,25 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
 
     [Lookup]
     [Internal]
-    public OrganizationDetails? OrganizationById([ID] string id) => new(id, string.Empty);
+    [GraphQLDescription("Returns organization by id matching the supplied criteria.")]
+    public OrganizationDetails? OrganizationById(
+        [GraphQLDescription("Identifier of the record to use for this organizationById operation.")] [ID]
+        string id) => new(id, string.Empty);
 
     [UseResolverScope]
+    [GraphQLDescription("Returns bookings matching the supplied criteria.")]
     public async Task<Connection<BookingEdge>> BookingsAsync(
+        [GraphQLDescription("Cursor after which to return results.")]
         string? after,
+        [GraphQLDescription("Maximum number of results to return after the cursor.")]
         int? first,
+        [GraphQLDescription("Cursor before which to return results.")]
         string? before,
+        [GraphQLDescription("Maximum number of results to return before the cursor.")]
         int? last,
+        [GraphQLDescription("Filters to apply to the results.")]
         BookingWhereInput where,
+        [GraphQLDescription("Ordering rules for the results.")]
         IEnumerable<BookingOrderInput>? orderBy,
         [Service]
         IBookingService bookingService,
@@ -268,7 +291,9 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Returns all bookings matching the supplied criteria.")]
     public async Task<IEnumerable<BookingDetails>> AllBookingsAsync(
+        [GraphQLDescription("Filters to apply to the results.")]
         BookingWhereInput where,
         [Service]
         IBookingService bookingService,

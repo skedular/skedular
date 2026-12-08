@@ -1,12 +1,21 @@
 ﻿using Api.Shared.Services.Models;
+using HotChocolate;
 
 namespace Booking.Shared.Models;
 
+[GraphQLDescription("Values that describe cancellation in the Booking API.")]
 public enum CancellationErrorCode
 {
+    [GraphQLDescription("Indicates an error caused by policy restriction.")]
     PolicyRestriction,
+
+    [GraphQLDescription("Override reason required.")]
     OverrideReasonRequired,
+
+    [GraphQLDescription("Indicates an error caused by insufficient management permission.")]
     InsufficientManagementPermission,
+
+    [GraphQLDescription("Indicates an error caused by invalid terminal state.")]
     InvalidTerminalState,
 }
 

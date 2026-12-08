@@ -1,9 +1,26 @@
-﻿namespace Booking.Shared.Models;
+﻿using HotChocolate;
 
+namespace Booking.Shared.Models;
+
+[GraphQLDescription("Values that describe marketplace refund in the Booking API.")]
 public enum MarketplaceRefundEventType
 {
-    Requested, UnderReview, Approved, Rejected, ProviderPending, Processing, SentToXero, AccountingProjected, AccountingProjectionRequired, Completed,
-    Failed, Cancelled, ReconciliationRequired,
+    [GraphQLDescription("Requested.")]
+    Requested, [GraphQLDescription("Under review.")]
+    UnderReview, [GraphQLDescription("Approved.")]
+    Approved, [GraphQLDescription("Rejected.")]
+    Rejected, [GraphQLDescription("Provider pending.")]
+    ProviderPending, [GraphQLDescription("Processing.")]
+    Processing, [GraphQLDescription("Sent to xero.")]
+    SentToXero, [GraphQLDescription("Accounting projected.")]
+    AccountingProjected, [GraphQLDescription("Accounting projection required.")]
+    AccountingProjectionRequired, [GraphQLDescription("Completed.")]
+    Completed,
+
+    [GraphQLDescription("Failed.")]
+    Failed, [GraphQLDescription("Cancelled.")]
+    Cancelled, [GraphQLDescription("Reconciliation required.")]
+    ReconciliationRequired,
 }
 
 public static class MarketplaceRefundEventTypeConstants

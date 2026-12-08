@@ -10,8 +10,10 @@ using IResourceService = Booking.Api.Services.IResourceService;
 namespace Booking.Api.GraphQL.ResourceAvailability;
 
 [QueryType]
+[GraphQLDescription("Queries for bookings, refunds, entitlements, subscriptions, payments, and resource availability.")]
 public class RootQuery(IGraphQlMapper graphQlMapper)
 {
+    [GraphQLDescription("Lists the classifications used for resource availability.")]
     public IEnumerable<ResourceAvailabilityClassificationDetails> ResourceAvailabilityStatuses() =>
     [
         new()
@@ -47,8 +49,11 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
     ];
 
     [UseResolverScope]
+    [GraphQLDescription("Returns resource day views matching the supplied criteria.")]
     public async Task<ResourceDayViewConnection> ResourceDayViewsAsync(
+        [GraphQLDescription("Filter used to select resourceDayViews.")]
         ResourceAvailabilityFilterInput filter,
+        [GraphQLDescription("Ordering rules for the results.")]
         IEnumerable<ResourceAvailabilityOrderByInput> orderBy,
         [Service]
         IResourceAvailabilityDayViewService service,
@@ -107,7 +112,9 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Returns available resources matching the supplied criteria.")]
     public async Task<IEnumerable<BookingResourceDetails>> AvailableResourcesAsync(
+        [GraphQLDescription("Filters to apply to the results.")]
         AvailableResourcesWhereInput where,
         [Service]
         IResourceService resourceService,
@@ -126,7 +133,9 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
                 cancellationToken));
 
     [UseResolverScope]
+    [GraphQLDescription("Returns available resources count matching the supplied criteria.")]
     public async Task<int> AvailableResourcesCountAsync(
+        [GraphQLDescription("Filters to apply to the results.")]
         AvailableResourcesCountWhereInput where,
         [Service]
         IResourceService resourceService,
@@ -144,7 +153,9 @@ public class RootQuery(IGraphQlMapper graphQlMapper)
             cancellationToken);
 
     [UseResolverScope]
+    [GraphQLDescription("Returns organization resources availability matching the supplied criteria.")]
     public async Task<OrganizationAvailableResources> OrganizationResourcesAvailabilityAsync(
+        [GraphQLDescription("Filters to apply to the results.")]
         OrganizationAvailableResourcesWhereInput where,
         [Service]
         IResourceService resourceService,

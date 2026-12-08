@@ -10,8 +10,10 @@ namespace Customer.Api.GraphQL.Billing;
 [MutationType]
 public class RootMutation(IGraphQlMapper graphQlMapper)
 {
+    [GraphQLDescription("Adds billing contact and address details for the signed-in customer.")]
     [UseResolverScope]
     public async Task<CustomerPayload> AddMyBillingDetailsAsync(
+        [GraphQLDescription("The billing contact and address details to add.")]
         AddMyBillingDetailsInput input,
         [Service]
         IBillingService billingService,
@@ -26,8 +28,10 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
         };
     }
 
+    [GraphQLDescription("Updates billing contact and address details for the signed-in customer. Only fields named in fieldsToUpdate are changed.")]
     [UseResolverScope]
     public async Task<CustomerPayload> UpdateMyBillingDetailsAsync(
+        [GraphQLDescription("The billing fields selected for update and their new values.")]
         UpdateMyBillingDetailsInput input,
         [Service]
         IBillingService billingService,

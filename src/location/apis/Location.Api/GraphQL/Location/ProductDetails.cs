@@ -6,4 +6,5 @@ namespace Location.Api.GraphQL.Location;
 
 [GraphQLName("ProductDetails")]
 [EntityKey("id")]
+[GraphQLDescription("Product information associated with a Marketplace location.")]
 public class ProductDetails(string id) : Node(id);

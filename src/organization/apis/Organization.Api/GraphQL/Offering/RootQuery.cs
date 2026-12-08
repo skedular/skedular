@@ -1,15 +1,20 @@
 ﻿using Api.Shared.Services.Models;
 using Api.Shared.Services.Offering;
+using HotChocolate;
 using HotChocolate.Types;
 using Organization.Api.Mappers;
 
 namespace Organization.Api.GraphQL.Offering;
 
 [QueryType]
+[GraphQLDescription("Organization GraphQL query operations.")]
 public class RootQuery(IGraphQlMapper graphQlMapper)
 {
     [UseResolverScope]
-    public OrganizationOfferingDetails OrganizationOffering(string code)
+    [GraphQLDescription("Returns the organization offering matching the supplied offering code.")]
+    public OrganizationOfferingDetails OrganizationOffering(
+        [GraphQLDescription("Code of the offering to retrieve.")]
+        string code)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(code);
 

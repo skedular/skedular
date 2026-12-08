@@ -9,10 +9,13 @@ using HotChocolate.Types;
 namespace Booking.Api.GraphQL.RecurringBooking;
 
 [MutationType]
+[GraphQLDescription("Operations that manage bookings, refunds, entitlements, subscriptions, and payment state.")]
 public class RootMutation(IGraphQlMapper graphQlMapper)
 {
     [UseResolverScope]
+    [GraphQLDescription("Creates private recurring booking.")]
     public async Task<RecurringBookingPayload> AddPrivateRecurringBookingAsync(
+        [GraphQLDescription("Input values for this operation.")]
         AddPrivateRecurringBookingInput input,
         [Service]
         IPrivateRecurringBookingService privateRecurringBookingService,
@@ -34,7 +37,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Updates private recurring booking.")]
     public async Task<RecurringBookingPayload> UpdatePrivateRecurringBookingAsync(
+        [GraphQLDescription("Input values for this operation.")]
         UpdatePrivateRecurringBookingInput input,
         [Service]
         IPrivateRecurringBookingService privateRecurringBookingService,
@@ -58,7 +63,9 @@ public class RootMutation(IGraphQlMapper graphQlMapper)
     }
 
     [UseResolverScope]
+    [GraphQLDescription("Deletes private recurring booking.")]
     public async Task<RecurringBookingPayload> DeletePrivateRecurringBookingAsync(
+        [GraphQLDescription("Input values for this operation.")]
         DeletePrivateRecurringBookingInput input,
         [Service]
         IPrivateRecurringBookingService privateRecurringBookingService,

@@ -1,17 +1,41 @@
-﻿namespace Api.Shared.Services.Offering;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Offering;
+
+[GraphQLDescription("Values that describe spaces access in the Booking API.")]
 public enum SpacesAccessReasonCode
 {
+    [GraphQLDescription("Indicates not set as the reason for the access or quota decision.")]
     NotSet = 0,
+
+    [GraphQLDescription("Indicates allowed trial as the reason for the access or quota decision.")]
     AllowedTrial = 1,
+
+    [GraphQLDescription("Indicates allowed paid as the reason for the access or quota decision.")]
     AllowedPaid = 2,
+
+    [GraphQLDescription("Indicates allowed complimentary bridge as the reason for the access or quota decision.")]
     AllowedComplimentaryBridge = 3,
+
+    [GraphQLDescription("Indicates allowed protective action as the reason for the access or quota decision.")]
     AllowedProtectiveAction = 4,
+
+    [GraphQLDescription("Indicates allowed read or recovery as the reason for the access or quota decision.")]
     AllowedReadOrRecovery = 5,
+
+    [GraphQLDescription("Indicates trial expired as the reason for the access or quota decision.")]
     TrialExpired = 6,
+
+    [GraphQLDescription("Indicates paid inactive as the reason for the access or quota decision.")]
     PaidInactive = 7,
+
+    [GraphQLDescription("Indicates missing trial state as the reason for the access or quota decision.")]
     MissingTrialState = 8,
+
+    [GraphQLDescription("Indicates missing offering state as the reason for the access or quota decision.")]
     MissingOfferingState = 9,
+
+    [GraphQLDescription("Indicates action not allowed as the reason for the access or quota decision.")]
     ActionNotAllowed = 10,
 }
 

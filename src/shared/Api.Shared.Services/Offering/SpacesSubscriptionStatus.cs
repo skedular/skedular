@@ -1,15 +1,35 @@
-﻿namespace Api.Shared.Services.Offering;
+﻿using HotChocolate;
 
+namespace Api.Shared.Services.Offering;
+
+[GraphQLDescription("Values that describe spaces subscription in the Booking API.")]
 public enum SpacesSubscriptionStatus
 {
+    [GraphQLDescription("Indicates that the item is not set.")]
     NotSet = 0,
+
+    [GraphQLDescription("Trial active.")]
     TrialActive = 1,
+
+    [GraphQLDescription("Indicates that the item is trial expiring.")]
     TrialExpiring = 2,
+
+    [GraphQLDescription("Trial expired.")]
     TrialExpired = 3,
+
+    [GraphQLDescription("Indicates that the item is complimentary bridge.")]
     ComplimentaryBridge = 4,
+
+    [GraphQLDescription("Indicates that the item is paid active.")]
     PaidActive = 5,
+
+    [GraphQLDescription("Indicates that the item is paid inactive.")]
     PaidInactive = 6,
+
+    [GraphQLDescription("Indicates that the item is legacy active.")]
     LegacyActive = 7,
+
+    [GraphQLDescription("Missing state.")]
     MissingState = 8,
 }
 

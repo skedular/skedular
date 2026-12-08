@@ -1,9 +1,17 @@
-﻿namespace Booking.Shared.Models;
+﻿using HotChocolate;
 
+namespace Booking.Shared.Models;
+
+[GraphQLDescription("Values that describe recurring booking in the Booking API.")]
 public enum RecurringBookingEndType
 {
+    [GraphQLDescription("Ends the recurring booking never.")]
     Never,
+
+    [GraphQLDescription("Ends the recurring booking until date.")]
     UntilDate,
+
+    [GraphQLDescription("After occurrences.")]
     AfterOccurrences,
 }
 

@@ -7,10 +7,13 @@ using Team.Api.Services;
 namespace Team.Api.GraphQL.Team;
 
 [MutationType]
+[GraphQLDescription("Operations that manage teams, team membership, and invitations.")]
 public class RootMutation(IGraphQlMapper graphQlMapper, ILogger<RootMutation> logger)
 {
+    [GraphQLDescription("Creates a team and returns the created team in the mutation payload.")]
     [UseResolverScope]
     public async Task<TeamPayload> AddTeamAsync(
+        [GraphQLDescription("Team details and member data used to create the team.")]
         AddTeamInput input,
         [Service]
         ITeamService teamService,
@@ -26,8 +29,10 @@ public class RootMutation(IGraphQlMapper graphQlMapper, ILogger<RootMutation> lo
         };
     }
 
+    [GraphQLDescription("Updates the supplied team fields and returns the updated team.")]
     [UseResolverScope]
     public async Task<TeamPayload> UpdateTeamAsync(
+        [GraphQLDescription("Team identifier, patch values, and fields to update.")]
         UpdateTeamInput input,
         [Service]
         ITeamService teamService,
@@ -41,8 +46,10 @@ public class RootMutation(IGraphQlMapper graphQlMapper, ILogger<RootMutation> lo
         };
     }
 
+    [GraphQLDescription("Deletes the specified team and returns its final team representation.")]
     [UseResolverScope]
     public async Task<TeamPayload> DeleteTeamAsync(
+        [GraphQLDescription("Identifier of the team to delete.")]
         DeleteTeamInput input,
         [Service]
         ITeamService teamService,
@@ -56,8 +63,10 @@ public class RootMutation(IGraphQlMapper graphQlMapper, ILogger<RootMutation> lo
         };
     }
 
+    [GraphQLDescription("Updates a team and its members together, returning the updated team.")]
     [UseResolverScope]
     public async Task<TeamPayload> UpdateTeamAndTeamMembersAsync(
+        [GraphQLDescription("Team changes and member changes to apply together.")]
         UpdateTeamAndTeamMembersInput input,
         [Service]
         ITeamService teamService,

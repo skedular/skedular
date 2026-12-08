@@ -1,11 +1,14 @@
 ﻿using Api.Shared.Services.Models;
+using HotChocolate;
 using HotChocolate.Types;
 
 namespace Booking.Api.GraphQL.Payment;
 
 [QueryType]
+[GraphQLDescription("Queries for bookings, refunds, entitlements, subscriptions, payments, and resource availability.")]
 public class RootQuery
 {
+    [GraphQLDescription("Lists payment methods supported for bookings.")]
     public IEnumerable<PaymentMethodTypeDetails> PaymentMethodTypes() =>
     [
         new()
@@ -20,6 +23,8 @@ public class RootQuery
         },
     ];
 
+
+    [GraphQLDescription("Lists the available booking payment statuses.")]
     public IEnumerable<PaymentStatusDetails> PaymentStatuses() =>
     [
         new()

@@ -8,9 +8,11 @@ using Location.Shared.GraphQL;
 namespace Location.Api.GraphQL.Location;
 
 [SubscriptionType]
+[GraphQLDescription("Subscriptions for location listing readiness events.")]
 public class RootSubscription
 {
     public async IAsyncEnumerable<HostListingProductReadyDetails> OnListingProductReady(
+        [GraphQLDescription("Identifier of the location whose listing readiness is monitored.")]
         string locationId,
         [Service]
         ITopicEventReceiver topicEventReceiver,
@@ -31,6 +33,7 @@ public class RootSubscription
 
     [UseResolverScope]
     [Subscribe(With = nameof(OnListingProductReady))]
+    [GraphQLDescription("Returns the host listing product readiness event payload.")]
     public HostListingProductReadyDetails ListingProductReady([EventMessage] HostListingProductReadyDetails item) => item;
 
     private static async Task<HostListingProductReadyDetails> GetListingProductReadyAsync(

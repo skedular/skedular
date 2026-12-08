@@ -1,4 +1,6 @@
-﻿namespace Booking.Shared.Models;
+﻿using HotChocolate;
+
+namespace Booking.Shared.Models;
 
 /// <summary>
 ///     Computed availability state for a single resource on a given date.
@@ -7,13 +9,25 @@
 ///     This enum is owned by <c>Booking.Shared</c> and is distinct from the 3-state
 ///     <c>ResourceAvailabilityClassification</c> in <c>Location.Shared</c> used for analytics snapshots.
 /// </summary>
+[GraphQLDescription("Values that describe resource availability classification in the Booking API.")]
 public enum ResourceAvailabilityClassification
 {
+    [GraphQLDescription("Represents available for this resource availability classification.")]
     Available,
+
+    [GraphQLDescription("Represents unavailable for this resource availability classification.")]
     Unavailable,
+
+    [GraphQLDescription("Partially booked.")]
     PartiallyBooked, // at least one booking but free time remains in opening hours
+
+    [GraphQLDescription("Fully booked.")]
     FullyBooked, // all opening-hour time covered by bookings
+
+    [GraphQLDescription("Occupied.")]
     Occupied, // checked-in (current date only, where check-in data available)
+
+    [GraphQLDescription("Blocked.")]
     Blocked, // location ClosedDates or resource IsActive == false (v1)
 }
 
