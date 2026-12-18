@@ -19,7 +19,7 @@ export class TeamService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/team/{teamId}/republish',
+            url: '/api/team/v1/{teamId}/republish',
             path: {
                 'teamId': teamId,
             },
@@ -34,7 +34,7 @@ export class TeamService {
     public republishAll(): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/team/republish-all',
+            url: '/api/team/v1/republish-all',
         });
     }
 }

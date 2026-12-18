@@ -37,7 +37,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Team.Workaround.V1
         /// </summary>
         /// <returns>the status of team republishing</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/team/{teamId}/republish")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/team/v1/{teamId}/republish")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("republish team")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> Republish(string teamId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -47,7 +47,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Team.Workaround.V1
         /// </summary>
         /// <returns>the status of team republishing</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/team/republish-all")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/team/v1/republish-all")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("republish all teams")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> RepublishAll(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));

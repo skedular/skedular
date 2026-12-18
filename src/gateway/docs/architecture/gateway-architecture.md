@@ -41,7 +41,8 @@ Two traffic paths flow through the gateway:
    single query to the gateway and Fusion fans out to the relevant subgraphs, stitches results, and returns a unified
    response.
 
-2. **REST** — YARP reverse proxy routes requests by URL path prefix to the matching domain API. The gateway adds no
+2. **REST** — YARP reverse proxy routes `/api/{domain}/v1/...` requests by URL path prefix to the matching domain API.
+   The gateway adds no
    transformation; it is transparent pass-through with auth context forwarded.
 
 ## System Context
@@ -54,8 +55,8 @@ flowchart LR
     External["External / MCP Clients"]
 
     subgraph Gateway["Gateway  (port 9000 / 9001)"]
-        GQL["HotChocolate Fusion\nGraphQL  /v1/graphql"]
-        YARP["YARP Reverse Proxy\n/v1/{domain}/{**catch-all}"]
+        GQL["HotChocolate Fusion\nGraphQL  /api/v1/graphql"]
+        YARP["YARP Reverse Proxy\n/api/{domain}/v1/{**catch-all}"]
         MCP["MCP Server\n/v1/mcp/sse"]
         Auth["JWT Auth Middleware\n(Enterprise.Shared)"]
     end
@@ -106,7 +107,7 @@ flowchart TB
     end
 
     Client --> JWTMw
-    GqlFusion -->|"POST /v1/graphql\n(per-subgraph fan-out)"| DomainSubgraphs
+    GqlFusion -->|"POST /api/v1/graphql\n(per-subgraph fan-out)"| DomainSubgraphs
     YARPProxy -->|"transparent pass-through"| DomainSubgraphs
 ```
 
@@ -161,11 +162,11 @@ sequenceDiagram
     participant C as Customer API
     participant O as Organization API
 
-    Client->>GW: POST /v1/graphql { query }
+    Client->>GW: POST /api/v1/graphql { query }
     Note over GW: Parse query plan from .fgp
-    GW->>B: POST /v1/graphql (partial query)
-    GW->>C: POST /v1/graphql (partial query)
-    GW->>O: POST /v1/graphql (partial query)
+    GW->>B: POST /api/v1/graphql (partial query)
+    GW->>C: POST /api/v1/graphql (partial query)
+    GW->>O: POST /api/v1/graphql (partial query)
     B-->>GW: partial result
     C-->>GW: partial result
     O-->>GW: partial result

@@ -16,7 +16,7 @@ export class WorkspaceService {
     public reSyncAllSlackWorkspaces(): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/slack/workspace/resync-all-workspaces',
+            url: '/api/slack/v1/workspace/resync-all-workspaces',
         });
     }
     /**
@@ -31,7 +31,7 @@ export class WorkspaceService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/slack/workspace/{workspaceId}/resync',
+            url: '/api/slack/v1/workspace/{workspaceId}/resync',
             path: {
                 'workspaceId': workspaceId,
             },

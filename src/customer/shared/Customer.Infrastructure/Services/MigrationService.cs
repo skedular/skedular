@@ -2,8 +2,8 @@
 using Customer.Shared.Repositories;
 using Enterprise.Shared.Database;
 using Enterprise.Shared.Messaging.Kafka;
-using CustomerReadiness_V1_Value_Event = Api.Shared.Clients.Events.Skedular.CustomerReadiness.V1.Event;
 using CustomerReadiness_V1_Key = Api.Shared.Clients.Events.Skedular.CustomerReadiness.V1.Key;
+using CustomerReadiness_V1_Value_Event = Api.Shared.Clients.Events.Skedular.CustomerReadiness.V1.Event;
 
 namespace Customer.Infrastructure.Services;
 

@@ -1,6 +1,6 @@
 {
   "subgraph": "Booking",
   "http": {
-    "baseAddress": "http://localhost:10300/booking/api/v1/graphql"
+    "baseAddress": "http://localhost:10300/api/v1/graphql"
   }
 }

@@ -23,7 +23,7 @@ export class V1Service {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/marketplace/raiseGraphqlChange/{topicName}/{id}',
+            url: '/api/marketplace/v1/raiseGraphqlChange/{topicName}/{id}',
             path: {
                 'topicName': topicName,
                 'id': id,

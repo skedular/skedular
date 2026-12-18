@@ -126,8 +126,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.BookingWorkaround.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/booking/{bookingId}/republish"
-                    urlBuilder_.Append("v1/booking/");
+                    // Operation Path: "api/booking/v1/{bookingId}/republish"
+                    urlBuilder_.Append("api/booking/v1/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(bookingId, System.Globalization.CultureInfo.InvariantCulture)));
                     urlBuilder_.Append("/republish");
 
@@ -201,8 +201,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.BookingWorkaround.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/booking/republish-all"
-                    urlBuilder_.Append("v1/booking/republish-all");
+                    // Operation Path: "api/booking/v1/republish-all"
+                    urlBuilder_.Append("api/booking/v1/republish-all");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -274,8 +274,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.BookingWorkaround.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/booking/generate-all-resources-slots"
-                    urlBuilder_.Append("v1/booking/generate-all-resources-slots");
+                    // Operation Path: "api/booking/v1/generate-all-resources-slots"
+                    urlBuilder_.Append("api/booking/v1/generate-all-resources-slots");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -350,8 +350,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.BookingWorkaround.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/booking/resources-slots/{locationId}/generate-all-resources-slots"
-                    urlBuilder_.Append("v1/booking/resources-slots/");
+                    // Operation Path: "api/booking/v1/resources-slots/{locationId}/generate-all-resources-slots"
+                    urlBuilder_.Append("api/booking/v1/resources-slots/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(locationId, System.Globalization.CultureInfo.InvariantCulture)));
                     urlBuilder_.Append("/generate-all-resources-slots");
 
@@ -428,8 +428,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.BookingWorkaround.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/booking/organizations/{organizationId}/generate-arrears-invoices"
-                    urlBuilder_.Append("v1/booking/organizations/");
+                    // Operation Path: "api/booking/v1/organizations/{organizationId}/generate-arrears-invoices"
+                    urlBuilder_.Append("api/booking/v1/organizations/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(organizationId, System.Globalization.CultureInfo.InvariantCulture)));
                     urlBuilder_.Append("/generate-arrears-invoices");
 

@@ -15,7 +15,7 @@ servers:
     description: local
 
 paths:
-  /v1/msteams/azure-tenant/resync-all-msteams:
+  /api/msteams/v1/azure-tenant/resync-all-msteams:
     put:
       tags:
         - v1
@@ -36,7 +36,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ProblemDetails"
 
-  /v1/msteams/azure-tenant/{tenantId}/resync:
+  /api/msteams/v1/azure-tenant/{tenantId}/resync:
     put:
       tags:
         - v1

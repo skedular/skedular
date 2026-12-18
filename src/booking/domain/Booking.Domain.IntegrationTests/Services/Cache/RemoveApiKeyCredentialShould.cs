@@ -1,4 +1,4 @@
-using Booking.Shared.Services.Cache;
+﻿using Booking.Shared.Services.Cache;
 using Enterprise.Shared.Cache;
 using Enterprise.Shared.Configurations;
 using Enterprise.Shared.Security.ApiKey;

@@ -31,7 +31,7 @@ describe('GraphQL proxy', () => {
 
     const response = await POST(request);
     const [url, options] = fetchMock.mock.calls[0];
-    expect(url.toString()).toBe('http://localhost:9000/v1/graphql');
+    expect(url.toString()).toBe('http://localhost:9000/api/v1/graphql');
     expect(options.headers.Accept).toBe('text/event-stream');
     expect(options.signal).toBe(request.signal);
     expect(response.headers.get('content-type')).toBe('text/event-stream');

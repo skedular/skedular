@@ -91,8 +91,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.MsTeams.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/msteams/version"
-                    urlBuilder_.Append("v1/msteams/version");
+                    // Operation Path: "api/msteams/v1/version"
+                    urlBuilder_.Append("api/msteams/v1/version");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 

@@ -107,8 +107,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Location.Analytics.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/location/analytics/regenerate-all-daily-analytics"
-                    urlBuilder_.Append("v1/location/analytics/regenerate-all-daily-analytics");
+                    // Operation Path: "api/location/v1/analytics/regenerate-all-daily-analytics"
+                    urlBuilder_.Append("api/location/v1/analytics/regenerate-all-daily-analytics");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -183,8 +183,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Location.Analytics.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/location/analytics/{locationId}/regenerate-daily-analytics"
-                    urlBuilder_.Append("v1/location/analytics/");
+                    // Operation Path: "api/location/v1/analytics/{locationId}/regenerate-daily-analytics"
+                    urlBuilder_.Append("api/location/v1/analytics/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(locationId, System.Globalization.CultureInfo.InvariantCulture)));
                     urlBuilder_.Append("/regenerate-daily-analytics");
 
@@ -267,8 +267,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Location.Analytics.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/location/analytics/{locationId}/regenerate-resource-availability-snapshots"
-                    urlBuilder_.Append("v1/location/analytics/");
+                    // Operation Path: "api/location/v1/analytics/{locationId}/regenerate-resource-availability-snapshots"
+                    urlBuilder_.Append("api/location/v1/analytics/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(locationId, System.Globalization.CultureInfo.InvariantCulture)));
                     urlBuilder_.Append("/regenerate-resource-availability-snapshots");
 

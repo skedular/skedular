@@ -102,8 +102,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Customer.Graphql.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/customer/raiseGraphqlChange/{topicName}/{id}"
-                    urlBuilder_.Append("v1/customer/raiseGraphqlChange/");
+                    // Operation Path: "api/customer/v1/raiseGraphqlChange/{topicName}/{id}"
+                    urlBuilder_.Append("api/customer/v1/raiseGraphqlChange/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(topicName, System.Globalization.CultureInfo.InvariantCulture)));
                     urlBuilder_.Append('/');
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(id, System.Globalization.CultureInfo.InvariantCulture)));

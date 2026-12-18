@@ -20,7 +20,7 @@ export class WorkaroundService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/organization/{customDomain}/republish',
+            url: '/api/organization/v1/{customDomain}/republish',
             path: {
                 'customDomain': customDomain,
             },
@@ -35,7 +35,7 @@ export class WorkaroundService {
     public republishAll(): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/organization/republish-all',
+            url: '/api/organization/v1/republish-all',
         });
     }
     /**
@@ -47,7 +47,7 @@ export class WorkaroundService {
     public regenerateAllOfferings(): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/organization/regenerate-all-offerings',
+            url: '/api/organization/v1/regenerate-all-offerings',
         });
     }
     /**
@@ -59,7 +59,7 @@ export class WorkaroundService {
     public rerunAllOfferingsWorkflows(): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/organization/rerun-all-offerings-workflows',
+            url: '/api/organization/v1/rerun-all-offerings-workflows',
         });
     }
     /**
@@ -76,7 +76,7 @@ export class WorkaroundService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/organization/enterprise-offering',
+            url: '/api/organization/v1/enterprise-offering',
             headers: {
                 'X-API-Key': xApiKey,
             },
@@ -93,7 +93,7 @@ export class WorkaroundService {
     public reSyncAllAzureTenants(): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/organization/azure-tenant/resync-all-azure-tenants',
+            url: '/api/organization/v1/azure-tenant/resync-all-azure-tenants',
         });
     }
     /**
@@ -108,7 +108,7 @@ export class WorkaroundService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/organization/azure-tenant/{tenantId}/resync',
+            url: '/api/organization/v1/azure-tenant/{tenantId}/resync',
             path: {
                 'tenantId': tenantId,
             },
@@ -123,7 +123,7 @@ export class WorkaroundService {
     public regenerateAllDailyAnalytics(): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/organization/analytics/regenerate-all-daily-analytics',
+            url: '/api/organization/v1/analytics/regenerate-all-daily-analytics',
         });
     }
     /**
@@ -138,7 +138,7 @@ export class WorkaroundService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/organization/analytics/{customDomain}/regenerate-daily-analytics',
+            url: '/api/organization/v1/analytics/{customDomain}/regenerate-daily-analytics',
             path: {
                 'customDomain': customDomain,
             },

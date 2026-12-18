@@ -15,7 +15,7 @@ servers:
     description: local
 
 paths:
-  /v1/customer/add-payment-method:
+  /api/customer/v1/add-payment-method:
     get:
       tags:
         - v1

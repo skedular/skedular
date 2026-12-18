@@ -1,4 +1,5 @@
-﻿using Api.Shared.Services.Models;
+﻿using System.Diagnostics;
+using Api.Shared.Services.Models;
 using Booking.Shared.Database;
 using Booking.Shared.Models;
 using Enterprise.Shared.Database;
@@ -8,6 +9,7 @@ using Enterprise.Shared.Time;
 using HotChocolate.Types.Pagination;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
+using Microsoft.Extensions.Logging;
 using StripeCheckoutSession = Booking.Shared.Database.Entities.StripeCheckoutSession;
 
 namespace Booking.Shared.Repositories;
@@ -305,7 +307,7 @@ public static class BookingExtensions
     }
 }
 
-public class BookingRepository(BookingDbContext dbContext, TimeProvider timeProvider)
+public class BookingRepository(BookingDbContext dbContext, TimeProvider timeProvider, ILogger<BookingRepository> logger)
     : RepositoryBase<BookingDbContext, Database.Entities.Booking>(dbContext, timeProvider), IBookingRepository
 {
     public async Task<Database.Entities.Booking?> GetByIdAsync(string id, CancellationToken cancellationToken) =>
@@ -446,25 +448,67 @@ public class BookingRepository(BookingDbContext dbContext, TimeProvider timeProv
         BookingAccessScope? accessScope,
         CancellationToken cancellationToken)
     {
-        var query = DbContext.Booking.AddSearchCriteria(searchCriteria, TimeProvider, accessScope);
-        if (searchCriteria.UpcomingAtLocation || searchCriteria.LocationTimeZoneUnresolved)
+        var diagnose = searchCriteria.UpcomingAtLocation || searchCriteria.LocationTimeZoneUnresolved;
+        var mode = searchCriteria.LocationTimeZoneUnresolved ? "unresolved" : searchCriteria.UpcomingAtLocation ? "upcoming" : "standard";
+        var elapsed = Stopwatch.StartNew();
+        if (diagnose)
         {
-            var now = TimeProvider.GetUtcNow();
-            // No real-world time zone is more than one day away from UTC.
-            query = query.Where(booking => booking.Until > now.AddDays(-1));
-            var filters = BookingLocationTimeZoneFilter.Build(now);
-            query = query.Where(searchCriteria.LocationTimeZoneUnresolved ? filters.Unresolved : filters.Upcoming);
+            logger.LogInformation(
+                "Booking pagination starting. Mode {Mode}, First {First}, Last {Last}, HasAfter {HasAfter}, HasBefore {HasBefore}, TraceId {TraceId}",
+                mode, paginationInputParam.First, paginationInputParam.Last, paginationInputParam.After is not null,
+                paginationInputParam.Before is not null, Activity.Current?.TraceId.ToString());
+        }
+
+        try
+        {
+            var query = DbContext.Booking.AddSearchCriteria(searchCriteria, TimeProvider, accessScope);
+            if (diagnose)
+            {
+                query = query.TagWith("Booking.GetPaginatedBookingsUntrackedAsync " + mode);
+                var now = TimeProvider.GetUtcNow();
+                // No real-world time zone is more than one day away from UTC.
+                query = query.Where(booking => booking.Until > now.AddDays(-1));
+                var filters = BookingLocationTimeZoneFilter.Build(now);
+                query = query.Where(searchCriteria.LocationTimeZoneUnresolved ? filters.Unresolved : filters.Upcoming);
+                logger.LogInformation(
+                    "Booking timezone filter built. Mode {Mode}, ElapsedMs {ElapsedMs}",
+                    mode, elapsed.ElapsedMilliseconds);
+            }
+
+            (PaginatedInfo, IReadOnlyList<Edge<Database.Entities.Booking>>, int) page;
             if (searchCriteria.UpcomingAtLocation && !searchCriteria.LocationTimeZoneUnresolved)
             {
                 var instantFields = GetLocationInstantPaginationFields();
-                var page = await query.AddSingleBookingMinimumDependentObjects(false)
+                page = await query.AddSingleBookingMinimumDependentObjects(false)
                     .ToPaginatedAsync(paginationInputParam, instantFields, booking => booking.Id, cancellationToken);
-                return page;
             }
-        }
+            else
+            {
+                page = await query.AddSingleBookingMinimumDependentObjects(false)
+                    .ToPaginatedAsync(paginationInputParam, GetPaginationFields(orderByFields), cancellationToken);
+            }
 
-        return await query.AddSingleBookingMinimumDependentObjects(false)
-            .ToPaginatedAsync(paginationInputParam, GetPaginationFields(orderByFields), cancellationToken);
+            if (diagnose)
+            {
+                logger.LogInformation(
+                    "Booking pagination completed. Mode {Mode}, ElapsedMs {ElapsedMs}, TotalCount {TotalCount}, ReturnedCount {ReturnedCount}",
+                    mode, elapsed.ElapsedMilliseconds, page.Item3, page.Item2.Count);
+            }
+
+            return page;
+        }
+        catch (Exception exception) when (diagnose && exception is OperationCanceledException)
+        {
+            logger.LogWarning(
+                "Booking pagination canceled. Mode {Mode}, ElapsedMs {ElapsedMs}, TokenCanceled {TokenCanceled}",
+                mode, elapsed.ElapsedMilliseconds, cancellationToken.IsCancellationRequested);
+            throw;
+        }
+        catch (Exception exception) when (diagnose)
+        {
+            logger.LogWarning(exception, "Booking pagination failed. Mode {Mode}, ElapsedMs {ElapsedMs}", mode, elapsed.ElapsedMilliseconds);
+            throw;
+        }
     }
 
     internal static List<KeysetPaginationField<Database.Entities.Booking>> GetLocationInstantPaginationFields() =>

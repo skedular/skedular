@@ -16,7 +16,7 @@ export class AzureTenantService {
     public reSyncAllAzureTenants(): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/organization/azure-tenant/resync-all-azure-tenants',
+            url: '/api/organization/v1/azure-tenant/resync-all-azure-tenants',
         });
     }
     /**
@@ -31,7 +31,7 @@ export class AzureTenantService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/organization/azure-tenant/{tenantId}/resync',
+            url: '/api/organization/v1/azure-tenant/{tenantId}/resync',
             path: {
                 'tenantId': tenantId,
             },

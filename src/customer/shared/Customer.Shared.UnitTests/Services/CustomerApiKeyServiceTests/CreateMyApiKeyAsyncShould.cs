@@ -1,4 +1,4 @@
-using Customer.Shared.Database.Entities;
+﻿using Customer.Shared.Database.Entities;
 using Customer.Shared.Mappers;
 using Customer.Shared.Publishers;
 using Customer.Shared.Repositories;

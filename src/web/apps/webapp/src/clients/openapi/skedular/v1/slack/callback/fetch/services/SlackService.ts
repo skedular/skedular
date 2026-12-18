@@ -21,7 +21,7 @@ export class SlackService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/slack/callback',
+            url: '/api/slack/v1/callback',
             query: {
                 'code': code,
                 'state': state,

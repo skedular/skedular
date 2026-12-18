@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using Enterprise.Shared.Context;
 using Enterprise.Shared.Security.Sso;
 using Microsoft.AspNetCore.Http;

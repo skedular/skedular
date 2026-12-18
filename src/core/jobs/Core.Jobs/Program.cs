@@ -1,6 +1,8 @@
 ﻿using Api.Shared.Services;
+using Api.Shared.Services.UrlAlignment;
 using Core.Shared;
 using Core.Shared.Database;
+using Core.Shared.Repositories;
 using Enterprise.Shared;
 using Enterprise.Shared.Cache;
 using Enterprise.Shared.Database.PostgreSql;
@@ -22,6 +24,9 @@ public class Program
         var configuration = builder.Configuration;
         var environment = builder.Environment;
         _ = services.AddKafka(configuration, "kafka");
+
+        services.AddSingleton<UrlAlignmentRepository>();
+        services.AddHostedService<UrlAlignmentBackgroundService<UrlAlignmentRepository>>();
 
         services
             .AddRedis(configuration, "redis")

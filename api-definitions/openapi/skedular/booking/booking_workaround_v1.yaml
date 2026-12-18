@@ -15,7 +15,7 @@ servers:
     description: local
 
 paths:
-  /v1/booking/{bookingId}/republish:
+  /api/booking/v1/{bookingId}/republish:
     put:
       tags:
         - v1
@@ -41,7 +41,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ProblemDetails"
 
-  /v1/booking/republish-all:
+  /api/booking/v1/republish-all:
     put:
       tags:
         - v1
@@ -61,7 +61,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ProblemDetails"
 
-  /v1/booking/generate-all-resources-slots:
+  /api/booking/v1/generate-all-resources-slots:
     put:
       tags:
         - v1
@@ -81,7 +81,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ProblemDetails"
 
-  /v1/booking/resources-slots/{locationId}/generate-all-resources-slots:
+  /api/booking/v1/resources-slots/{locationId}/generate-all-resources-slots:
     put:
       tags:
         - v1
@@ -107,7 +107,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ProblemDetails"
 
-  /v1/booking/organizations/{organizationId}/generate-arrears-invoices:
+  /api/booking/v1/organizations/{organizationId}/generate-arrears-invoices:
     put:
       tags:
         - v1

@@ -19,7 +19,7 @@ export class StripeService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'POST',
-            url: '/v1/organization/stripe/platform/account/webhook',
+            url: '/api/organization/v1/stripe/platform/account/webhook',
             headers: {
                 'Stripe-Signature': stripeSignature,
             },
@@ -37,7 +37,7 @@ export class StripeService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'POST',
-            url: '/v1/organization/stripe/connect/account/webhook',
+            url: '/api/organization/v1/stripe/connect/account/webhook',
             headers: {
                 'Stripe-Signature': stripeSignature,
             },
@@ -59,7 +59,7 @@ export class StripeService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/organization/stripe/connect/account/oauth/callback',
+            url: '/api/organization/v1/stripe/connect/account/oauth/callback',
             query: {
                 'code': code,
                 'scope': scope,

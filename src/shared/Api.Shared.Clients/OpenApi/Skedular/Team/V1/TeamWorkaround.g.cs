@@ -102,8 +102,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Team.Workaround.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/team/{teamId}/republish"
-                    urlBuilder_.Append("v1/team/");
+                    // Operation Path: "api/team/v1/{teamId}/republish"
+                    urlBuilder_.Append("api/team/v1/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(teamId, System.Globalization.CultureInfo.InvariantCulture)));
                     urlBuilder_.Append("/republish");
 
@@ -177,8 +177,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Team.Workaround.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/team/republish-all"
-                    urlBuilder_.Append("v1/team/republish-all");
+                    // Operation Path: "api/team/v1/republish-all"
+                    urlBuilder_.Append("api/team/v1/republish-all");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 

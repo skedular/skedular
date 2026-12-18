@@ -165,11 +165,11 @@ public class Startup
         services
             .AddSkedularGraphQLV1()
             .ConfigureHttpClient(
-                httpClient => httpClient.BaseAddress = bookingApiClient.BaseAddress.AppendPathSegment("/v1/graphql").ToUri(),
+                httpClient => httpClient.BaseAddress = bookingApiClient.BaseAddress.AppendPathSegment("/api/v1/graphql").ToUri(),
                 clientBuilder => clientBuilder.AddHttpMessageHandler<TestBearerTokenHandler>())
             .ConfigureWebSocketClient(webSocketClient =>
             {
-                var wsUri = new UriBuilder(bookingApiClient.BaseAddress.AppendPathSegment("/v1/graphql").ToUri())
+                var wsUri = new UriBuilder(bookingApiClient.BaseAddress.AppendPathSegment("/api/v1/graphql").ToUri())
                 {
                     Scheme = "ws",
                 }.Uri;

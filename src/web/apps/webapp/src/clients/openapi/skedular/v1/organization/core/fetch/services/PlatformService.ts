@@ -19,7 +19,7 @@ export class PlatformService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'POST',
-            url: '/v1/organization/stripe/platform/account/webhook',
+            url: '/api/organization/v1/stripe/platform/account/webhook',
             headers: {
                 'Stripe-Signature': stripeSignature,
             },

@@ -91,8 +91,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Location.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/location/version"
-                    urlBuilder_.Append("v1/location/version");
+                    // Operation Path: "api/location/v1/version"
+                    urlBuilder_.Append("api/location/v1/version");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 

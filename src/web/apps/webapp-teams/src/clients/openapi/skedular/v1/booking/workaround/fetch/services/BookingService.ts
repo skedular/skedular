@@ -19,7 +19,7 @@ export class BookingService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/booking/{bookingId}/republish',
+            url: '/api/booking/v1/{bookingId}/republish',
             path: {
                 'bookingId': bookingId,
             },
@@ -34,7 +34,7 @@ export class BookingService {
     public republishAll(): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/booking/republish-all',
+            url: '/api/booking/v1/republish-all',
         });
     }
     /**
@@ -46,7 +46,7 @@ export class BookingService {
     public generateAllLocationsResourcesSlots(): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/booking/generate-all-resources-slots',
+            url: '/api/booking/v1/generate-all-resources-slots',
         });
     }
     /**
@@ -61,7 +61,7 @@ export class BookingService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/booking/resources-slots/{locationId}/generate-all-resources-slots',
+            url: '/api/booking/v1/resources-slots/{locationId}/generate-all-resources-slots',
             path: {
                 'locationId': locationId,
             },
@@ -79,7 +79,7 @@ export class BookingService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/booking/organizations/{organizationId}/generate-arrears-invoices',
+            url: '/api/booking/v1/organizations/{organizationId}/generate-arrears-invoices',
             path: {
                 'organizationId': organizationId,
             },

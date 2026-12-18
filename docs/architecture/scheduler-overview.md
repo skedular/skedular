@@ -105,7 +105,7 @@ flowchart LR
 ## 2. Domain Interaction Map — Kafka Event Flow
 
 Each domain publishes events on its topic(s); other domains' processor services subscribe
-to the topics they care about.  Arrows point from **publisher → subscriber**.
+to the topics they care about. Arrows point from **publisher → subscriber**.
 
 ```mermaid
 flowchart TB
@@ -170,16 +170,16 @@ flowchart TB
 
 ### Topic subscription summary
 
-| Processor domain | Subscribed topics |
-|---|---|
-| booking | BookingInternal, Location, Organization, Customer, Marketplace, Team |
-| customer | Location, Organization |
-| location | Booking, Customer, Marketplace, Organization |
-| marketplace | Customer, Organization |
-| organization | Booking, Customer, OrganizationInternal |
-| team | Customer, Location, Organization |
-| msteams | Customer, Location, Organization, Team |
-| slack | Customer, Location, Organization, Team |
+| Processor domain | Subscribed topics                                                    |
+|------------------|----------------------------------------------------------------------|
+| booking          | BookingInternal, Location, Organization, Customer, Marketplace, Team |
+| customer         | Location, Organization                                               |
+| location         | Booking, Customer, Marketplace, Organization                         |
+| marketplace      | Customer, Organization                                               |
+| organization     | Booking, Customer, OrganizationInternal                              |
+| team             | Customer, Location, Organization                                     |
+| msteams          | Customer, Location, Organization, Team                               |
+| slack            | Customer, Location, Organization, Team                               |
 
 ---
 
@@ -273,15 +273,15 @@ flowchart TB
     end
 
     subgraph Subgraphs["Domain GraphQL subgraphs"]
-        S1["booking subgraph\n/v1/graphql"]
-        S2["core subgraph\n/v1/graphql"]
-        S3["customer subgraph\n/v1/graphql"]
-        S4["location subgraph\n/v1/graphql"]
-        S5["marketplace subgraph\n/v1/graphql"]
-        S6["organization subgraph\n/v1/graphql"]
-        S7["team subgraph\n/v1/graphql"]
-        S8["msteams subgraph\n/v1/graphql"]
-        S9["slack subgraph\n/v1/graphql"]
+        S1["booking subgraph\n/api/v1/graphql"]
+        S2["core subgraph\n/api/v1/graphql"]
+        S3["customer subgraph\n/api/v1/graphql"]
+        S4["location subgraph\n/api/v1/graphql"]
+        S5["marketplace subgraph\n/api/v1/graphql"]
+        S6["organization subgraph\n/api/v1/graphql"]
+        S7["team subgraph\n/api/v1/graphql"]
+        S8["msteams subgraph\n/api/v1/graphql"]
+        S9["slack subgraph\n/api/v1/graphql"]
     end
 
     Client["Web / mobile\nclient"] -->|"GraphQL over HTTP"| Schema
@@ -367,15 +367,15 @@ sequenceDiagram
 
 ## 6. Reading Guide
 
-| Document | Location | What it covers |
-|---|---|---|
-| Scheduler overview (this file) | `docs/architecture/scheduler-overview.md` | Cross-domain Kafka flows, Temporal workflows, request lifecycle |
-| Booking domain architecture | `booking/docs/architecture/booking-domain-architecture.md` | Payment, Xero invoicing, refunds, subscriptions |
-| Booking runtime flows | `booking/docs/architecture/booking-runtime-flows.md` | Temporal workflow state machines |
-| System context (C4 L1) | `docs/architecture/level-1-system-context/` | Actor ↔ platform context |
-| Container diagram (C4 L2) | `docs/architecture/level-2-container-diagram/` | Domain containers |
-| Domain component diagrams (C4 L3) | `docs/architecture/level-3-component-diagram-*/` | Per-domain component breakdowns |
-| Shared libraries architecture | `shared/docs/architecture/shared-libraries-architecture.md` | All shared libraries and their relationships |
-| Xero bank transfer integration | `docs/architecture/xero-bank-transfer-integration.md` | Xero bank transfer specifics |
-| Event catalog | `docs/event-catalog/` | Per-topic event schemas |
-| ADR index | `docs/adr-index.md` | Architecture decision records |
+| Document                          | Location                                                    | What it covers                                                  |
+|-----------------------------------|-------------------------------------------------------------|-----------------------------------------------------------------|
+| Scheduler overview (this file)    | `docs/architecture/scheduler-overview.md`                   | Cross-domain Kafka flows, Temporal workflows, request lifecycle |
+| Booking domain architecture       | `booking/docs/architecture/booking-domain-architecture.md`  | Payment, Xero invoicing, refunds, subscriptions                 |
+| Booking runtime flows             | `booking/docs/architecture/booking-runtime-flows.md`        | Temporal workflow state machines                                |
+| System context (C4 L1)            | `docs/architecture/level-1-system-context/`                 | Actor ↔ platform context                                        |
+| Container diagram (C4 L2)         | `docs/architecture/level-2-container-diagram/`              | Domain containers                                               |
+| Domain component diagrams (C4 L3) | `docs/architecture/level-3-component-diagram-*/`            | Per-domain component breakdowns                                 |
+| Shared libraries architecture     | `shared/docs/architecture/shared-libraries-architecture.md` | All shared libraries and their relationships                    |
+| Xero bank transfer integration    | `docs/architecture/xero-bank-transfer-integration.md`       | Xero bank transfer specifics                                    |
+| Event catalog                     | `docs/event-catalog/`                                       | Per-topic event schemas                                         |
+| ADR index                         | `docs/adr-index.md`                                         | Architecture decision records                                   |

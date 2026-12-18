@@ -1,0 +1,13 @@
+bindPort = 7000
+vhostHTTPPort = 7000
+
+auth.method = "token"
+auth.token = "kw59QB7Uz6c8AoSbri8yvWJQxwbJ99jt"
+
+log.level = "debug"
+
+webServer.port = 7500
+webServer.user = "admin"
+webServer.password = "Q7KpXCOYDShAy7cjfP5cyVGm0S8EMfJ0"
+
+transport.maxPoolCount = 100000

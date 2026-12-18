@@ -1,6 +1,6 @@
 {
   "subgraph": "Slack",
   "http": {
-    "baseAddress": "http://localhost:10700/v1/slack/graphql"
+    "baseAddress": "http://localhost:10700/api/v1/graphql"
   }
 }

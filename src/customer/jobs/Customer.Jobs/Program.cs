@@ -1,8 +1,10 @@
 ﻿using System.Reflection;
 using Api.Shared.Services;
+using Api.Shared.Services.UrlAlignment;
 using Customer.Shared;
 using Customer.Shared.Activities;
 using Customer.Shared.Database;
+using Customer.Shared.Repositories;
 using Customer.Shared.Workflows;
 using Enterprise.Shared;
 using Enterprise.Shared.Cache;
@@ -27,6 +29,9 @@ public class Program
         var configuration = builder.Configuration;
         var environment = builder.Environment;
         _ = services.AddKafka(configuration, "kafka");
+
+        services.AddSingleton<UrlAlignmentRepository>();
+        services.AddHostedService<UrlAlignmentBackgroundService<UrlAlignmentRepository>>();
 
         services
             .AddRedis(configuration, "redis")

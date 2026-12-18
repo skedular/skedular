@@ -63,7 +63,7 @@ public class RepositoryFactory : RepositoryFactoryBase<BookingDbContext>, IRepos
 
         MarketplaceBookingSubscriptionRepository = new MarketplaceBookingSubscriptionRepository(_dbContext, timeProvider);
         RecurringBookingRepository = new RecurringBookingRepository(_dbContext, timeProvider);
-        BookingRepository = new BookingRepository(_dbContext, timeProvider);
+        BookingRepository = new BookingRepository(_dbContext, timeProvider, loggerFactory.CreateLogger<BookingRepository>());
         MarketplaceBookingRepository = new MarketplaceBookingRepository(_dbContext, timeProvider);
         MarketplacePurchaseHistoryRepository = new MarketplacePurchaseHistoryRepository(_dbContext, timeProvider, randomHelper);
         CustomerRepository = new CustomerRepository(_dbContext, timeProvider);

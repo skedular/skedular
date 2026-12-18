@@ -23,7 +23,7 @@ export class CoreService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/core/raiseGraphqlChange/{topicName}/{id}',
+            url: '/api/core/v1/raiseGraphqlChange/{topicName}/{id}',
             path: {
                 'topicName': topicName,
                 'id': id,

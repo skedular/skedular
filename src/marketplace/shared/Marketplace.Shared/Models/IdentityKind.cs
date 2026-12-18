@@ -1,4 +1,4 @@
-namespace Marketplace.Shared.Models;
+﻿namespace Marketplace.Shared.Models;
 
 public enum IdentityKind
 {

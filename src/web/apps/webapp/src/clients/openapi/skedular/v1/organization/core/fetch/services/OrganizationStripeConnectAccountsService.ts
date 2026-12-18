@@ -19,7 +19,7 @@ export class OrganizationStripeConnectAccountsService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/organization/organization-stripe-connect-account/refresh-onboarding-url',
+            url: '/api/organization/v1/organization-stripe-connect-account/refresh-onboarding-url',
             query: {
                 'code': code,
             },

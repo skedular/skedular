@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Caching.Hybrid;
+﻿using Microsoft.Extensions.Caching.Hybrid;
 using Slack.Shared.Services.Cache;
 
 namespace Slack.Shared.UnitTests.Services.Cache.CachedCustomerServiceTests;

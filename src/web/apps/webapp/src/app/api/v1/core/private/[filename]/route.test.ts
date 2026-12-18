@@ -21,7 +21,7 @@ describe('private invoice proxy', () => {
     const request = new NextRequest('https://marketplace.example/api/v1/core/private/invoice-1.pdf');
     const response = await GET(request, { params: Promise.resolve({ filename: 'invoice-1.pdf' }) });
     expect(fetchMock).toHaveBeenCalledWith(
-      new URL('http://gateway.internal/v1/core/private/invoice-1.pdf'),
+      new URL('http://gateway.internal/api/core/v1/private/invoice-1.pdf'),
       expect.objectContaining({
         headers: expect.objectContaining({ Authorization: 'Bearer customer-token' }),
         cache: 'no-store',

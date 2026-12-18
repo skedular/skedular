@@ -38,7 +38,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Booking.XeroWebhook.V1
         /// <param name="x_xero_signature">Xero webhook signature</param>
         /// <returns>the status of processing the Xero webhook event</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPost, Microsoft.AspNetCore.Mvc.Route("v1/booking/xero/webhook")]
+        [Microsoft.AspNetCore.Mvc.HttpPost, Microsoft.AspNetCore.Mvc.Route("api/booking/v1/xero/webhook")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("Xero Webhook")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> ProcessXeroWebhookEvent([Microsoft.AspNetCore.Mvc.FromHeader(Name = "x-xero-signature")] string? x_xero_signature, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));

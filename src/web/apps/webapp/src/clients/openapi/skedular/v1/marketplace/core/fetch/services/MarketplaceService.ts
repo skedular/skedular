@@ -17,7 +17,7 @@ export class MarketplaceService {
     public getVersion(): CancelablePromise<Version | ProblemDetails> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/marketplace/version',
+            url: '/api/marketplace/v1/version',
         });
     }
 }

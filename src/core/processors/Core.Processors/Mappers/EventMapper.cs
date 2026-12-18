@@ -1,4 +1,4 @@
-using Api.Shared.Services.Models;
+﻿using Api.Shared.Services.Models;
 using Core.Shared.Models;
 using Customer = Core.Shared.Models.Customer;
 using CustomerType = Api.Shared.Clients.Events.Skedular.Customer.V1.CustomerType;
@@ -9,8 +9,8 @@ using Organization = Core.Shared.Models.Organization;
 using OrganizationMember = Core.Shared.Database.Entities.OrganizationMember;
 using OrganizationMemberRole = Api.Shared.Clients.Events.Skedular.Organization.V1.OrganizationMemberRole;
 using OrganizationMemberStatus = Api.Shared.Clients.Events.Skedular.Organization.V1.OrganizationMemberStatus;
-using OrganizationType = Api.Shared.Clients.Events.Skedular.Organization.V1.OrganizationType;
 using OrganizationSsoSetting = Core.Shared.Database.Entities.OrganizationSsoSetting;
+using OrganizationType = Api.Shared.Clients.Events.Skedular.Organization.V1.OrganizationType;
 
 namespace Core.Processors.Mappers;
 

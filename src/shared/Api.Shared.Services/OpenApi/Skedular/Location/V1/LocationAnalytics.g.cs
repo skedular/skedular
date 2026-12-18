@@ -37,7 +37,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Location.Analytics.V1
         /// </summary>
         /// <returns>the status of regenerating all locations daily analytics</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/location/analytics/regenerate-all-daily-analytics")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/location/v1/analytics/regenerate-all-daily-analytics")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("regenerate all locations daily analytics")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> RegenerateAllDailyAnalytics(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -47,7 +47,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Location.Analytics.V1
         /// </summary>
         /// <returns>the status of regenerating location daily analytics</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/location/analytics/{locationId}/regenerate-daily-analytics")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/location/v1/analytics/{locationId}/regenerate-daily-analytics")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("regenerate location daily analytics")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> RegenerateDailyAnalytics(string locationId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -57,7 +57,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Location.Analytics.V1
         /// </summary>
         /// <returns>the status of regenerating resource availability snapshots</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/location/analytics/{locationId}/regenerate-resource-availability-snapshots")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/location/v1/analytics/{locationId}/regenerate-resource-availability-snapshots")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("regenerate resource availability snapshots for a location over a date range")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> RegenerateResourceAvailabilitySnapshots(string locationId, [Microsoft.AspNetCore.Mvc.FromBody] RegenerateResourceAvailabilitySnapshotsInput body, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));

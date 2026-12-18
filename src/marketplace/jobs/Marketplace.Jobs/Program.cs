@@ -1,4 +1,5 @@
 ﻿using Api.Shared.Services;
+using Api.Shared.Services.UrlAlignment;
 using Enterprise.Shared;
 using Enterprise.Shared.Cache;
 using Enterprise.Shared.Database.PostgreSql;
@@ -7,6 +8,7 @@ using Enterprise.Shared.Outbox.Kafka;
 using Enterprise.Shared.Outbox.Temporal;
 using Marketplace.Shared;
 using Marketplace.Shared.Database;
+using Marketplace.Shared.Repositories;
 
 namespace Marketplace.Jobs;
 
@@ -21,6 +23,9 @@ public class Program
         var configuration = builder.Configuration;
         var environment = builder.Environment;
         _ = services.AddKafka(configuration, "kafka");
+
+        services.AddSingleton<UrlAlignmentRepository>();
+        services.AddHostedService<UrlAlignmentBackgroundService<UrlAlignmentRepository>>();
 
         services
             .AddRedis(configuration, "redis")

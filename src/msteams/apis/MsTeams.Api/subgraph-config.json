@@ -1,6 +1,6 @@
 {
   "subgraph": "MsTeams",
   "http": {
-    "baseAddress": "http://localhost:10900/v1/msteams/graphql"
+    "baseAddress": "http://localhost:10900/api/v1/graphql"
   }
 }

@@ -91,8 +91,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Customer.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/customer/version"
-                    urlBuilder_.Append("v1/customer/version");
+                    // Operation Path: "api/customer/v1/version"
+                    urlBuilder_.Append("api/customer/v1/version");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 

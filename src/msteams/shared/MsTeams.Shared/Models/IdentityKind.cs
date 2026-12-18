@@ -1,4 +1,4 @@
-namespace MsTeams.Shared.Models;
+﻿namespace MsTeams.Shared.Models;
 
 public enum IdentityKind
 {

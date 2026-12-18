@@ -1,4 +1,4 @@
-using Api.Shared.Services.Security.ApiKey;
+﻿using Api.Shared.Services.Security.ApiKey;
 using Enterprise.Shared.Security.ApiKey;
 
 namespace Api.Shared.Services.UnitTests.Security.ApiKey.CustomerApiKeyAuthenticationServiceTests;

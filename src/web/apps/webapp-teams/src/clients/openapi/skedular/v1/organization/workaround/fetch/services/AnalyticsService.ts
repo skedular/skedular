@@ -16,7 +16,7 @@ export class AnalyticsService {
     public regenerateAllDailyAnalytics(): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/organization/analytics/regenerate-all-daily-analytics',
+            url: '/api/organization/v1/analytics/regenerate-all-daily-analytics',
         });
     }
     /**
@@ -31,7 +31,7 @@ export class AnalyticsService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/organization/analytics/{customDomain}/regenerate-daily-analytics',
+            url: '/api/organization/v1/analytics/{customDomain}/regenerate-daily-analytics',
             path: {
                 'customDomain': customDomain,
             },

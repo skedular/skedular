@@ -1,4 +1,4 @@
-using Api.Shared.Services;
+﻿using Api.Shared.Services;
 using Api.Shared.Services.Security.ApiKey;
 using Enterprise.Shared;
 using Enterprise.Shared.Cache;
@@ -150,7 +150,7 @@ public class Program
 
         app.MapGrpcService<SlackGrpcService>();
         app.MapGrpcService<SlackGraphqlGrpcService>();
-        app.UseSlackNet(c => c.MapToPrefix("v1/slack"));
+        app.UseSlackNet(c => c.MapToPrefix("api/slack/v1"));
 
         return app;
     }

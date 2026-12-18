@@ -1,4 +1,4 @@
-using Api.Shared.Services.Models;
+﻿using Api.Shared.Services.Models;
 using Enterprise.Shared;
 using MsTeams.Shared.Models;
 using Customer = MsTeams.Shared.Models.Customer;

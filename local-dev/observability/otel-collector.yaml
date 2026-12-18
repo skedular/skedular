@@ -12,6 +12,7 @@ receivers:
             - http://localhost:15004
             - http://localhost:15006
             - http://localhost:15008
+            - https://mapp.skedular.app
             - https://skedular.app
             - https://getskedular.com
             - https://www.getskedular.com
@@ -27,10 +28,7 @@ receivers:
             - https://spacesstaging.skedular.app
             - https://teamsstaging.skedular.app
           allowed_headers:
-            - Content-Type
-            - traceparent
-            - tracestate
-            - baggage
+            - "*"
           max_age: 7200
 
 processors:

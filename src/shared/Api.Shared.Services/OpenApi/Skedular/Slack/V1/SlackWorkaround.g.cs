@@ -37,7 +37,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Slack.Workaround.V1
         /// </summary>
         /// <returns>the status of resyncing all slack workspaces</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/slack/workspace/resync-all-workspaces")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/slack/v1/workspace/resync-all-workspaces")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("resync all slack workspace")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> ReSyncAllSlackWorkspaces(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -47,7 +47,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Slack.Workaround.V1
         /// </summary>
         /// <returns>the status of resyncing slack workspace</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/slack/workspace/{workspaceId}/resync")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/slack/v1/workspace/{workspaceId}/resync")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("resync slack workspace")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> ReSyncSlackWorkspace(string workspaceId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));

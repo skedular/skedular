@@ -99,8 +99,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Customer.Stripe.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/customer/add-payment-method"
-                    urlBuilder_.Append("v1/customer/add-payment-method");
+                    // Operation Path: "api/customer/v1/add-payment-method"
+                    urlBuilder_.Append("api/customer/v1/add-payment-method");
                     urlBuilder_.Append('?');
                     urlBuilder_.Append(System.Uri.EscapeDataString("setup_intent")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(setup_intent, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
                     urlBuilder_.Append(System.Uri.EscapeDataString("setup_intent_client_secret")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(setup_intent_client_secret, System.Globalization.CultureInfo.InvariantCulture))).Append('&');

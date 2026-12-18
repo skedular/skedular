@@ -85,6 +85,6 @@ public class Startup
 
         services
             .AddSkedularGraphQLV1()
-            .ConfigureHttpClient(httpClient => httpClient.BaseAddress = msteamsApiClient.BaseAddress.AppendPathSegment("/v1/graphql").ToUri());
+            .ConfigureHttpClient(httpClient => httpClient.BaseAddress = msteamsApiClient.BaseAddress.AppendPathSegment("/api/v1/graphql").ToUri());
     }
 }

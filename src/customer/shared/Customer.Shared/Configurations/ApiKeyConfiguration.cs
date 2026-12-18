@@ -1,4 +1,4 @@
-using Enterprise.Shared.Encryption.Configurations;
+﻿using Enterprise.Shared.Encryption.Configurations;
 
 namespace Customer.Api.Configurations;
 

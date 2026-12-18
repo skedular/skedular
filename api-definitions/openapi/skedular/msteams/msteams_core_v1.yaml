@@ -15,7 +15,7 @@ servers:
     description: local
 
 paths:
-  /v1/msteams/version:
+  /api/msteams/v1/version:
     get:
       tags:
         - v1

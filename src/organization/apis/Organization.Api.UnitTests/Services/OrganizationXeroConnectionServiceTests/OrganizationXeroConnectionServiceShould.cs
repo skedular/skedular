@@ -101,6 +101,6 @@ public class OrganizationXeroConnectionServiceShould
         query["client_id"].ShouldBe("client-id-1");
         query["scope"].ShouldBe("offline_access accounting.transactions");
         query["state"].ShouldBe(encryptedState);
-        query["redirect_uri"].ShouldBe("http://localhost:10200/v1/organization/xero/oauth/callback");
+        query["redirect_uri"].ShouldBe("http://localhost:10200/api/organization/v1/xero/oauth/callback");
     }
 }

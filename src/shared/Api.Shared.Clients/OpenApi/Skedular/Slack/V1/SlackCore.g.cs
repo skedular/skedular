@@ -91,8 +91,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Slack.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/slack/version"
-                    urlBuilder_.Append("v1/slack/version");
+                    // Operation Path: "api/slack/v1/version"
+                    urlBuilder_.Append("api/slack/v1/version");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 

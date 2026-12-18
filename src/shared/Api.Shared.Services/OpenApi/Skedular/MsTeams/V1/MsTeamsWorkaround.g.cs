@@ -37,7 +37,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.MsTeams.Workaround.V1
         /// </summary>
         /// <returns>the status of resyncing all MsTeams</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/msteams/azure-tenant/resync-all-msteams")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/msteams/v1/azure-tenant/resync-all-msteams")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("resync all MsTeams")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> ReSyncAllMsTeams(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -47,7 +47,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.MsTeams.Workaround.V1
         /// </summary>
         /// <returns>the status of resyncing MsTeams</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/msteams/azure-tenant/{tenantId}/resync")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/msteams/v1/azure-tenant/{tenantId}/resync")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("resync MsTeams")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> ReSyncMsTeams(string tenantId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));

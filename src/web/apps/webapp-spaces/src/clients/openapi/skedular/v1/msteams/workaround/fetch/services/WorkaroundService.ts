@@ -16,7 +16,7 @@ export class WorkaroundService {
     public reSyncAllMsTeams(): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/msteams/azure-tenant/resync-all-msteams',
+            url: '/api/msteams/v1/azure-tenant/resync-all-msteams',
         });
     }
     /**
@@ -31,7 +31,7 @@ export class WorkaroundService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/msteams/azure-tenant/{tenantId}/resync',
+            url: '/api/msteams/v1/azure-tenant/{tenantId}/resync',
             path: {
                 'tenantId': tenantId,
             },

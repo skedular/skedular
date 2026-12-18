@@ -15,7 +15,7 @@ servers:
     description: local
 
 paths:
-  /v1/marketplace/{organizationId}/products/republish-all:
+  /api/marketplace/v1/{organizationId}/products/republish-all:
     put:
       tags:
         - v1
@@ -42,7 +42,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ProblemDetails"
 
-  /v1/marketplace/products/republish-all:
+  /api/marketplace/v1/products/republish-all:
     put:
       tags:
         - v1

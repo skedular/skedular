@@ -18,7 +18,7 @@ export class OrganizationService {
     public getVersion(): CancelablePromise<Version | ProblemDetails> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/organization/version',
+            url: '/api/organization/v1/version',
         });
     }
     /**
@@ -37,7 +37,7 @@ export class OrganizationService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/organization/{organizationId}/changeOrganizationOfferingById/{offeringCode}',
+            url: '/api/organization/v1/{organizationId}/changeOrganizationOfferingById/{offeringCode}',
             path: {
                 'organizationId': organizationId,
                 'offeringCode': offeringCode,
@@ -63,7 +63,7 @@ export class OrganizationService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/organization/{customDomain}/changeOrganizationOfferingByCustomDomain/{offeringCode}',
+            url: '/api/organization/v1/{customDomain}/changeOrganizationOfferingByCustomDomain/{offeringCode}',
             path: {
                 'customDomain': customDomain,
                 'offeringCode': offeringCode,
@@ -87,7 +87,7 @@ export class OrganizationService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/organization/ownership/verifyById/{organizationId}',
+            url: '/api/organization/v1/ownership/verifyById/{organizationId}',
             path: {
                 'organizationId': organizationId,
             },
@@ -110,7 +110,7 @@ export class OrganizationService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/organization/ownership/verifyByCustomDomain/{customDomain}',
+            url: '/api/organization/v1/ownership/verifyByCustomDomain/{customDomain}',
             path: {
                 'customDomain': customDomain,
             },
@@ -127,7 +127,7 @@ export class OrganizationService {
     public azureTenantAdminConsentUrl(): CancelablePromise<void> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/organization/azure-tenant-admin-consent-url',
+            url: '/api/organization/v1/azure-tenant-admin-consent-url',
             errors: {
                 302: `redirect status response code`,
             },
@@ -152,7 +152,7 @@ export class OrganizationService {
     ): CancelablePromise<any> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/organization/onboard-azure-tenant',
+            url: '/api/organization/v1/onboard-azure-tenant',
             query: {
                 'tenant': tenant,
                 'admin_consent': adminConsent,
@@ -171,7 +171,7 @@ export class OrganizationService {
     public ssoSamlAcs(): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'POST',
-            url: '/v1/organization/sso/saml/acs',
+            url: '/api/organization/v1/sso/saml/acs',
         });
     }
     /**
@@ -192,7 +192,7 @@ export class OrganizationService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/organization/add-payment-method',
+            url: '/api/organization/v1/add-payment-method',
             query: {
                 'setup_intent': setupIntent,
                 'setup_intent_client_secret': setupIntentClientSecret,
@@ -213,7 +213,7 @@ export class OrganizationService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/organization/organization-stripe-connect-account/refresh-onboarding-url',
+            url: '/api/organization/v1/organization-stripe-connect-account/refresh-onboarding-url',
             query: {
                 'code': code,
             },
@@ -234,7 +234,7 @@ export class OrganizationService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'POST',
-            url: '/v1/organization/stripe/platform/account/webhook',
+            url: '/api/organization/v1/stripe/platform/account/webhook',
             headers: {
                 'Stripe-Signature': stripeSignature,
             },
@@ -252,7 +252,7 @@ export class OrganizationService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'POST',
-            url: '/v1/organization/stripe/connect/account/webhook',
+            url: '/api/organization/v1/stripe/connect/account/webhook',
             headers: {
                 'Stripe-Signature': stripeSignature,
             },
@@ -274,7 +274,7 @@ export class OrganizationService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/organization/stripe/connect/account/oauth/callback',
+            url: '/api/organization/v1/stripe/connect/account/oauth/callback',
             query: {
                 'code': code,
                 'scope': scope,
@@ -295,7 +295,7 @@ export class OrganizationService {
     ): CancelablePromise<void> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/organization/xero/oauth/start',
+            url: '/api/organization/v1/xero/oauth/start',
             query: {
                 'organizationId': organizationId,
                 'organizationCustomDomain': organizationCustomDomain,
@@ -318,7 +318,7 @@ export class OrganizationService {
     ): CancelablePromise<void> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/organization/xero/oauth/callback',
+            url: '/api/organization/v1/xero/oauth/callback',
             query: {
                 'code': code,
                 'state': state,

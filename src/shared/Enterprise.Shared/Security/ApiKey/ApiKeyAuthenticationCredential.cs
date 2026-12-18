@@ -1,4 +1,4 @@
-namespace Enterprise.Shared.Security.ApiKey;
+﻿namespace Enterprise.Shared.Security.ApiKey;
 
 public sealed record ApiKeyAuthenticationCredential(
     string CustomerId,

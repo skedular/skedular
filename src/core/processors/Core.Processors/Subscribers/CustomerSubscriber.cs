@@ -1,4 +1,4 @@
-using Api.Shared.Clients.Events.Skedular.Customer.V1;
+﻿using Api.Shared.Clients.Events.Skedular.Customer.V1;
 using Core.Processors.Mappers;
 using Core.Shared.Publishers;
 using Core.Shared.Repositories;

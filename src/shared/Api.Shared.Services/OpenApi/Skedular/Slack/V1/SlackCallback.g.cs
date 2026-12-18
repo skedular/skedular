@@ -37,7 +37,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Slack.Callback.V1
         /// </summary>
         /// <returns>the response</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("v1/slack/callback")]
+        [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("api/slack/v1/callback")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("slack installation callback")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> Callback([Microsoft.AspNetCore.Mvc.FromQuery] string code, [Microsoft.AspNetCore.Mvc.FromQuery] string? state, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));

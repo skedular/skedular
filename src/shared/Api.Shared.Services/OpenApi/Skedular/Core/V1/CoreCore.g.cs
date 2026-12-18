@@ -37,7 +37,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Core.Core.V1
         /// </summary>
         /// <returns>the version of the API</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("v1/core/version")]
+        [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("api/core/v1/version")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("return API version")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.ActionResult<Version>> GetVersion(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -49,7 +49,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Core.Core.V1
         /// <returns>the response of uploading file</returns>
         [Microsoft.AspNetCore.Mvc.Consumes("multipart/form-data")]
 
-        [Microsoft.AspNetCore.Mvc.HttpPost, Microsoft.AspNetCore.Mvc.Route("v1/core/uploadPublicAccessFile")]
+        [Microsoft.AspNetCore.Mvc.HttpPost, Microsoft.AspNetCore.Mvc.Route("api/core/v1/uploadPublicAccessFile")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("Upload file with public access")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.ActionResult<FileUploadResponse>> UploadPublicAccessFile([Microsoft.AspNetCore.Mvc.FromForm] Microsoft.AspNetCore.Http.IFormFile file, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -63,7 +63,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Core.Core.V1
         /// <param name="filename">Name of the file to return</param>
         /// <returns>File successfully returned</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("v1/core/cdn/{filename}")]
+        [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("api/core/v1/cdn/{filename}")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("Serve static file from local CDN   Returns a file stored in the local CDN by filename")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> GetPublicCdnFile(string filename, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -75,7 +75,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Core.Core.V1
         /// <returns>the response of uploading file</returns>
         [Microsoft.AspNetCore.Mvc.Consumes("multipart/form-data")]
 
-        [Microsoft.AspNetCore.Mvc.HttpPost, Microsoft.AspNetCore.Mvc.Route("v1/core/uploadPrivateAccessFile")]
+        [Microsoft.AspNetCore.Mvc.HttpPost, Microsoft.AspNetCore.Mvc.Route("api/core/v1/uploadPrivateAccessFile")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("Upload file with private access")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.ActionResult<FileUploadResponse>> UploadPrivateAccessFile([Microsoft.AspNetCore.Mvc.FromForm] Microsoft.AspNetCore.Http.IFormFile file, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -89,7 +89,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Core.Core.V1
         /// <param name="filename">Name of the file to return</param>
         /// <returns>File successfully returned</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("v1/core/private/{filename}")]
+        [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("api/core/v1/private/{filename}")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("Serve static file from local private storage   Returns a file stored in the local private storage by filename")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> GetPrivateFile(string filename, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));

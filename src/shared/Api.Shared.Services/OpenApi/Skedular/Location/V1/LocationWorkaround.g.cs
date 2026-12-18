@@ -37,7 +37,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Location.Workaround.V1
         /// </summary>
         /// <returns>the status of location republishing</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/location/{locationId}/republish")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/location/v1/{locationId}/republish")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("republish location")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> Republish(string locationId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -47,7 +47,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Location.Workaround.V1
         /// </summary>
         /// <returns>the status of location republishing</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/location/republish-all")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/location/v1/republish-all")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("republish all locations")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> RepublishAll(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));

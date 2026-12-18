@@ -1,4 +1,4 @@
-using Customer.Api.Configurations;
+﻿using Customer.Api.Configurations;
 using Enterprise.Shared.Encryption;
 using Enterprise.Shared.Encryption.Configurations;
 using Microsoft.Extensions.Options;

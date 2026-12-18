@@ -1,9 +1,11 @@
 ﻿using System.Reflection;
 using Api.Shared.Services;
+using Api.Shared.Services.UrlAlignment;
 using Booking.Jobs.Services;
 using Booking.Shared;
 using Booking.Shared.Activities;
 using Booking.Shared.Database;
+using Booking.Shared.Repositories;
 using Booking.Shared.Workflows;
 using Enterprise.Shared;
 using Enterprise.Shared.Accounting;
@@ -29,6 +31,9 @@ public class Program
         var configuration = builder.Configuration;
         var environment = builder.Environment;
         _ = services.AddKafka(configuration, "kafka");
+
+        services.AddSingleton<UrlAlignmentRepository>();
+        services.AddHostedService<UrlAlignmentBackgroundService<UrlAlignmentRepository>>();
 
         services
             .AddRedis(configuration, "redis")

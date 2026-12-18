@@ -3,8 +3,8 @@
 export const customerInvoiceUrl = (value: string): string => {
   try {
     const url = new URL(value);
-    if (['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) && /^\/v1\/core\/private\/[a-z0-9_-]+\.pdf$/i.test(url.pathname)) {
-      return `/api${url.pathname}`;
+    if (['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) && /^\/api\/core\/v1\/private\/[a-z0-9_-]+\.pdf$/i.test(url.pathname)) {
+      return `/api/v1/core/private/${url.pathname.split('/').pop()}`;
     }
   } catch {
     // Relative and malformed URLs are passed through to preserve existing behavior.

@@ -1,4 +1,4 @@
-using Booking.Shared.Services.Cache;
+﻿using Booking.Shared.Services.Cache;
 using Microsoft.Extensions.Caching.Hybrid;
 
 namespace Booking.Shared.UnitTests.Services.Cache.CachedCustomerServiceTests;

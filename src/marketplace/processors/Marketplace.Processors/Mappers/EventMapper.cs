@@ -1,4 +1,4 @@
-using Api.Shared.Services.Models;
+﻿using Api.Shared.Services.Models;
 using Api.Shared.Services.Offering;
 using Enterprise.Shared;
 using Marketplace.Shared.Models;
@@ -12,9 +12,9 @@ using Organization = Marketplace.Shared.Models.Organization;
 using OrganizationMember = Marketplace.Shared.Database.Entities.OrganizationMember;
 using OrganizationMemberRole = Api.Shared.Clients.Events.Skedular.Organization.V1.OrganizationMemberRole;
 using OrganizationMemberStatus = Api.Shared.Clients.Events.Skedular.Organization.V1.OrganizationMemberStatus;
+using OrganizationSsoSetting = Marketplace.Shared.Database.Entities.OrganizationSsoSetting;
 using OrganizationTag = Marketplace.Shared.Models.OrganizationTag;
 using OrganizationType = Api.Shared.Clients.Events.Skedular.Organization.V1.OrganizationType;
-using OrganizationSsoSetting = Marketplace.Shared.Database.Entities.OrganizationSsoSetting;
 
 namespace Marketplace.Processors.Mappers;
 

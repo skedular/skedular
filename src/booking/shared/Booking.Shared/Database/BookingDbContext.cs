@@ -67,6 +67,8 @@ public class BookingDbContext(DbContextOptions<BookingDbContext> options, Custom
         var mappings = this.GetService<IRelationalTypeMappingSource>();
         var instantMapping = mappings.FindMapping(typeof(DateTimeOffset), "timestamp with time zone");
         var localMapping = mappings.FindMapping(typeof(DateTime), "timestamp without time zone");
+        builder.HasDbFunction(typeof(BookingTimeZoneFunctions).GetMethod(nameof(BookingTimeZoneFunctions.Matches))!)
+            .HasName("booking_location_time_zone_matches");
         builder.HasDbFunction(typeof(BookingTimeZoneFunctions).GetMethod(nameof(BookingTimeZoneFunctions.ToInstant))!)
             .HasTranslation(args => new SqlFunctionExpression("timezone", args, true, [true, true], typeof(DateTimeOffset), instantMapping));
         builder.HasDbFunction(typeof(BookingTimeZoneFunctions).GetMethod(nameof(BookingTimeZoneFunctions.ToLocal))!)

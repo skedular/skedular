@@ -99,8 +99,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.MsTeams.Workaround.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/msteams/azure-tenant/resync-all-msteams"
-                    urlBuilder_.Append("v1/msteams/azure-tenant/resync-all-msteams");
+                    // Operation Path: "api/msteams/v1/azure-tenant/resync-all-msteams"
+                    urlBuilder_.Append("api/msteams/v1/azure-tenant/resync-all-msteams");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -175,8 +175,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.MsTeams.Workaround.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/msteams/azure-tenant/{tenantId}/resync"
-                    urlBuilder_.Append("v1/msteams/azure-tenant/");
+                    // Operation Path: "api/msteams/v1/azure-tenant/{tenantId}/resync"
+                    urlBuilder_.Append("api/msteams/v1/azure-tenant/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(tenantId, System.Globalization.CultureInfo.InvariantCulture)));
                     urlBuilder_.Append("/resync");
 

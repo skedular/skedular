@@ -13,7 +13,7 @@ export const GET = async (request: NextRequest, context: { params: Promise<{ fil
   const authorization = getForwardedAuthorizationHeader(request.headers.get('Authorization'), session.accessToken);
   if (authorization) headers.Authorization = authorization;
 
-  const response = await fetch(new URL(`/v1/core/private/${encodeURIComponent(filename)}`, process.env.GATEWAY_ENDPOINT), {
+  const response = await fetch(new URL(`/api/core/v1/private/${encodeURIComponent(filename)}`, process.env.GATEWAY_ENDPOINT), {
     headers,
     cache: 'no-store',
     signal: request.signal,

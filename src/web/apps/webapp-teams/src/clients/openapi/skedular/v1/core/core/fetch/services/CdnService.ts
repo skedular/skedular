@@ -25,7 +25,7 @@ export class CdnService {
     ): CancelablePromise<FileUploadResponse | ProblemDetails> {
         return this.httpRequest.request({
             method: 'POST',
-            url: '/v1/core/uploadPublicAccessFile',
+            url: '/api/core/v1/uploadPublicAccessFile',
             formData: formData,
             mediaType: 'multipart/form-data',
         });
@@ -42,7 +42,7 @@ export class CdnService {
     ): CancelablePromise<Blob> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/core/cdn/{filename}',
+            url: '/api/core/v1/cdn/{filename}',
             path: {
                 'filename': filename,
             },

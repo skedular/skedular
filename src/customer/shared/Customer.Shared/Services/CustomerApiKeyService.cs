@@ -1,4 +1,4 @@
-using Api.Shared.Services;
+﻿using Api.Shared.Services;
 using Customer.Shared.Mappers;
 using Customer.Shared.Models;
 using Customer.Shared.Publishers;
@@ -8,8 +8,8 @@ using Enterprise.Shared.Context;
 using Enterprise.Shared.Database;
 using Enterprise.Shared.Random;
 using Enterprise.Shared.Security.ApiKey;
-using Identity = Customer.Shared.Database.Entities.Identity;
 using ApiKeyCredential = Customer.Shared.Database.Entities.ApiKeyCredential;
+using Identity = Customer.Shared.Database.Entities.Identity;
 
 namespace Customer.Shared.Services;
 

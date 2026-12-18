@@ -17,7 +17,7 @@ export class OfferingService {
     public regenerateAllOfferings(): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/organization/regenerate-all-offerings',
+            url: '/api/organization/v1/regenerate-all-offerings',
         });
     }
     /**
@@ -29,7 +29,7 @@ export class OfferingService {
     public rerunAllOfferingsWorkflows(): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/organization/rerun-all-offerings-workflows',
+            url: '/api/organization/v1/rerun-all-offerings-workflows',
         });
     }
     /**
@@ -46,7 +46,7 @@ export class OfferingService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/organization/enterprise-offering',
+            url: '/api/organization/v1/enterprise-offering',
             headers: {
                 'X-API-Key': xApiKey,
             },

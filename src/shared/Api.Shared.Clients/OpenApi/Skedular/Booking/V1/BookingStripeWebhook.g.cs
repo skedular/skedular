@@ -105,8 +105,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Booking.StripeWebhook.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/booking/stripe/platform/account/webhook"
-                    urlBuilder_.Append("v1/booking/stripe/platform/account/webhook");
+                    // Operation Path: "api/booking/v1/stripe/platform/account/webhook"
+                    urlBuilder_.Append("api/booking/v1/stripe/platform/account/webhook");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -182,8 +182,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Booking.StripeWebhook.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/booking/stripe/connect/account/webhook"
-                    urlBuilder_.Append("v1/booking/stripe/connect/account/webhook");
+                    // Operation Path: "api/booking/v1/stripe/connect/account/webhook"
+                    urlBuilder_.Append("api/booking/v1/stripe/connect/account/webhook");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 

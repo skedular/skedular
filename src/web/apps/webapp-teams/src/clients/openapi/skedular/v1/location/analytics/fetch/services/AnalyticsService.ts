@@ -17,7 +17,7 @@ export class AnalyticsService {
     public regenerateAllDailyAnalytics(): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/location/analytics/regenerate-all-daily-analytics',
+            url: '/api/location/v1/analytics/regenerate-all-daily-analytics',
         });
     }
     /**
@@ -32,7 +32,7 @@ export class AnalyticsService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/location/analytics/{locationId}/regenerate-daily-analytics',
+            url: '/api/location/v1/analytics/{locationId}/regenerate-daily-analytics',
             path: {
                 'locationId': locationId,
             },
@@ -52,7 +52,7 @@ export class AnalyticsService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/location/analytics/{locationId}/regenerate-resource-availability-snapshots',
+            url: '/api/location/v1/analytics/{locationId}/regenerate-resource-availability-snapshots',
             path: {
                 'locationId': locationId,
             },

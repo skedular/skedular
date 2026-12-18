@@ -3,7 +3,7 @@
   "isRoot": true,
   "tools": {
     "dotnet-ef": {
-      "version": "11.0.0",
+      "version": "11.0.1",
       "commands": [
         "dotnet-ef"
       ],
@@ -17,14 +17,14 @@
       "rollForward": false
     },
     "chillicream.nitro.commandline": {
-      "version": "16.8.0",
+      "version": "16.8.3",
       "commands": [
         "nitro"
       ],
       "rollForward": false
     },
     "strawberryshake.tools": {
-      "version": "16.8.0",
+      "version": "16.8.3",
       "commands": [
         "dotnet-graphql"
       ],

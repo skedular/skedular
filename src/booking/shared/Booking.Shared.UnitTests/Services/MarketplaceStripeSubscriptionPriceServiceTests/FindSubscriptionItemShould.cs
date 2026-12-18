@@ -1,4 +1,4 @@
-using Booking.Shared.Services;
+﻿using Booking.Shared.Services;
 using Stripe;
 
 namespace Booking.Shared.UnitTests.Services.MarketplaceStripeSubscriptionPriceServiceTests;

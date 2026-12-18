@@ -36,7 +36,7 @@ public sealed class RootQuery(IGraphQlMapper graphQlMapper)
         ICachedCustomerService cachedCustomerService,
         CancellationToken cancellationToken) =>
         await entitlementReadService.GetAuthorizedAsync(id, await cachedCustomerService.GetIdAsync(cancellationToken), cancellationToken) is
-            { } entitlement
+        { } entitlement
             ? graphQlMapper.MapTo(entitlement)
             : null;
 

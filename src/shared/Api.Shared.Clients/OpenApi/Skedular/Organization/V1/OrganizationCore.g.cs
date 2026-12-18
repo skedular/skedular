@@ -209,8 +209,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Organization.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/organization/version"
-                    urlBuilder_.Append("v1/organization/version");
+                    // Operation Path: "api/organization/v1/version"
+                    urlBuilder_.Append("api/organization/v1/version");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -298,8 +298,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Organization.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/organization/{organizationId}/changeOrganizationOfferingById/{offeringCode}"
-                    urlBuilder_.Append("v1/organization/");
+                    // Operation Path: "api/organization/v1/{organizationId}/changeOrganizationOfferingById/{offeringCode}"
+                    urlBuilder_.Append("api/organization/v1/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(organizationId, System.Globalization.CultureInfo.InvariantCulture)));
                     urlBuilder_.Append("/changeOrganizationOfferingById/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(offeringCode, System.Globalization.CultureInfo.InvariantCulture)));
@@ -385,8 +385,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Organization.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/organization/{customDomain}/changeOrganizationOfferingByCustomDomain/{offeringCode}"
-                    urlBuilder_.Append("v1/organization/");
+                    // Operation Path: "api/organization/v1/{customDomain}/changeOrganizationOfferingByCustomDomain/{offeringCode}"
+                    urlBuilder_.Append("api/organization/v1/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(customDomain, System.Globalization.CultureInfo.InvariantCulture)));
                     urlBuilder_.Append("/changeOrganizationOfferingByCustomDomain/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(offeringCode, System.Globalization.CultureInfo.InvariantCulture)));
@@ -469,8 +469,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Organization.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/organization/ownership/verifyById/{organizationId}"
-                    urlBuilder_.Append("v1/organization/ownership/verifyById/");
+                    // Operation Path: "api/organization/v1/ownership/verifyById/{organizationId}"
+                    urlBuilder_.Append("api/organization/v1/ownership/verifyById/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(organizationId, System.Globalization.CultureInfo.InvariantCulture)));
 
                     PrepareRequest(client_, request_, urlBuilder_);
@@ -551,8 +551,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Organization.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/organization/ownership/verifyByCustomDomain/{customDomain}"
-                    urlBuilder_.Append("v1/organization/ownership/verifyByCustomDomain/");
+                    // Operation Path: "api/organization/v1/ownership/verifyByCustomDomain/{customDomain}"
+                    urlBuilder_.Append("api/organization/v1/ownership/verifyByCustomDomain/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(customDomain, System.Globalization.CultureInfo.InvariantCulture)));
 
                     PrepareRequest(client_, request_, urlBuilder_);
@@ -623,8 +623,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Organization.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/organization/azure-tenant-admin-consent-url"
-                    urlBuilder_.Append("v1/organization/azure-tenant-admin-consent-url");
+                    // Operation Path: "api/organization/v1/azure-tenant-admin-consent-url"
+                    urlBuilder_.Append("api/organization/v1/azure-tenant-admin-consent-url");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -708,8 +708,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Organization.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/organization/onboard-azure-tenant"
-                    urlBuilder_.Append("v1/organization/onboard-azure-tenant");
+                    // Operation Path: "api/organization/v1/onboard-azure-tenant"
+                    urlBuilder_.Append("api/organization/v1/onboard-azure-tenant");
                     urlBuilder_.Append('?');
                     urlBuilder_.Append(System.Uri.EscapeDataString("tenant")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(tenant, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
                     urlBuilder_.Append(System.Uri.EscapeDataString("admin_consent")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(admin_consent, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
@@ -790,8 +790,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Organization.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/organization/sso/saml/acs"
-                    urlBuilder_.Append("v1/organization/sso/saml/acs");
+                    // Operation Path: "api/organization/v1/sso/saml/acs"
+                    urlBuilder_.Append("api/organization/v1/sso/saml/acs");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -871,8 +871,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Organization.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/organization/add-payment-method"
-                    urlBuilder_.Append("v1/organization/add-payment-method");
+                    // Operation Path: "api/organization/v1/add-payment-method"
+                    urlBuilder_.Append("api/organization/v1/add-payment-method");
                     urlBuilder_.Append('?');
                     urlBuilder_.Append(System.Uri.EscapeDataString("setup_intent")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(setup_intent, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
                     urlBuilder_.Append(System.Uri.EscapeDataString("setup_intent_client_secret")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(setup_intent_client_secret, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
@@ -955,8 +955,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Organization.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/organization/organization-stripe-connect-account/refresh-onboarding-url"
-                    urlBuilder_.Append("v1/organization/organization-stripe-connect-account/refresh-onboarding-url");
+                    // Operation Path: "api/organization/v1/organization-stripe-connect-account/refresh-onboarding-url"
+                    urlBuilder_.Append("api/organization/v1/organization-stripe-connect-account/refresh-onboarding-url");
                     urlBuilder_.Append('?');
                     urlBuilder_.Append(System.Uri.EscapeDataString("code")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(code, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
                     urlBuilder_.Length--;
@@ -1041,8 +1041,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Organization.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/organization/stripe/platform/account/webhook"
-                    urlBuilder_.Append("v1/organization/stripe/platform/account/webhook");
+                    // Operation Path: "api/organization/v1/stripe/platform/account/webhook"
+                    urlBuilder_.Append("api/organization/v1/stripe/platform/account/webhook");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -1118,8 +1118,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Organization.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/organization/stripe/connect/account/webhook"
-                    urlBuilder_.Append("v1/organization/stripe/connect/account/webhook");
+                    // Operation Path: "api/organization/v1/stripe/connect/account/webhook"
+                    urlBuilder_.Append("api/organization/v1/stripe/connect/account/webhook");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -1202,8 +1202,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Organization.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/organization/stripe/connect/account/oauth/callback"
-                    urlBuilder_.Append("v1/organization/stripe/connect/account/oauth/callback");
+                    // Operation Path: "api/organization/v1/stripe/connect/account/oauth/callback"
+                    urlBuilder_.Append("api/organization/v1/stripe/connect/account/oauth/callback");
                     urlBuilder_.Append('?');
                     urlBuilder_.Append(System.Uri.EscapeDataString("code")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(code, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
                     urlBuilder_.Append(System.Uri.EscapeDataString("scope")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(scope, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
@@ -1278,8 +1278,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Organization.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/organization/xero/oauth/start"
-                    urlBuilder_.Append("v1/organization/xero/oauth/start");
+                    // Operation Path: "api/organization/v1/xero/oauth/start"
+                    urlBuilder_.Append("api/organization/v1/xero/oauth/start");
                     urlBuilder_.Append('?');
                     if (organizationId != null)
                     {
@@ -1369,8 +1369,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Organization.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/organization/xero/oauth/callback"
-                    urlBuilder_.Append("v1/organization/xero/oauth/callback");
+                    // Operation Path: "api/organization/v1/xero/oauth/callback"
+                    urlBuilder_.Append("api/organization/v1/xero/oauth/callback");
                     urlBuilder_.Append('?');
                     urlBuilder_.Append(System.Uri.EscapeDataString("code")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(code, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
                     urlBuilder_.Append(System.Uri.EscapeDataString("state")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(state, System.Globalization.CultureInfo.InvariantCulture))).Append('&');

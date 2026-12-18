@@ -24,7 +24,7 @@ export class OfferingService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/organization/{organizationId}/changeOrganizationOfferingById/{offeringCode}',
+            url: '/api/organization/v1/{organizationId}/changeOrganizationOfferingById/{offeringCode}',
             path: {
                 'organizationId': organizationId,
                 'offeringCode': offeringCode,
@@ -50,7 +50,7 @@ export class OfferingService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/organization/{customDomain}/changeOrganizationOfferingByCustomDomain/{offeringCode}',
+            url: '/api/organization/v1/{customDomain}/changeOrganizationOfferingByCustomDomain/{offeringCode}',
             path: {
                 'customDomain': customDomain,
                 'offeringCode': offeringCode,

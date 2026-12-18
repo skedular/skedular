@@ -23,7 +23,7 @@ export class SlackService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/slack/raiseGraphqlChange/{topicName}/{id}',
+            url: '/api/slack/v1/raiseGraphqlChange/{topicName}/{id}',
             path: {
                 'topicName': topicName,
                 'id': id,

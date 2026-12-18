@@ -15,7 +15,7 @@ servers:
     description: local
 
 paths:
-  /v1/slack/version:
+  /api/slack/v1/version:
     get:
       tags:
         - v1

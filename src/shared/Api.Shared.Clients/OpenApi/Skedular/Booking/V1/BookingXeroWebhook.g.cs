@@ -96,8 +96,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Booking.XeroWebhook.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/booking/xero/webhook"
-                    urlBuilder_.Append("v1/booking/xero/webhook");
+                    // Operation Path: "api/booking/v1/xero/webhook"
+                    urlBuilder_.Append("api/booking/v1/xero/webhook");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 

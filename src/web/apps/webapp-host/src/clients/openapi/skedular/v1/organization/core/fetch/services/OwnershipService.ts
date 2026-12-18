@@ -21,7 +21,7 @@ export class OwnershipService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/organization/ownership/verifyById/{organizationId}',
+            url: '/api/organization/v1/ownership/verifyById/{organizationId}',
             path: {
                 'organizationId': organizationId,
             },
@@ -44,7 +44,7 @@ export class OwnershipService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/organization/ownership/verifyByCustomDomain/{customDomain}',
+            url: '/api/organization/v1/ownership/verifyByCustomDomain/{customDomain}',
             path: {
                 'customDomain': customDomain,
             },

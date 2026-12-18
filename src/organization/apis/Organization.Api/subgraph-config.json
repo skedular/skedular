@@ -1,6 +1,6 @@
 {
   "subgraph": "Organization",
   "http": {
-    "baseAddress": "http://localhost:10200/v1/organization/graphql"
+    "baseAddress": "http://localhost:10200/api/v1/graphql"
   }
 }

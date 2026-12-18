@@ -3,18 +3,18 @@ using Api.Shared.Services.Models;
 using Enterprise.Shared;
 using Google.Protobuf.WellKnownTypes;
 using CustomerBillingDetails = Api.Shared.Clients.Events.Skedular.Customer.V1.CustomerBillingDetails;
+using CustomerEvent = Api.Shared.Clients.Events.Skedular.Customer.V1.Customer;
 using CustomerType = Api.Shared.Services.Models.CustomerType;
-using Identity = Api.Shared.Clients.Events.Skedular.Customer.V1.Identity;
-using EventIdentityKind = Api.Shared.Clients.Events.Skedular.Customer.V1.IdentityKind;
 using EventApiKeyCredential = Api.Shared.Clients.Events.Skedular.Customer.V1.ApiKeyCredential;
 using EventCustomerType = Api.Shared.Clients.Events.Skedular.Customer.V1.CustomerType;
+using EventIdentityKind = Api.Shared.Clients.Events.Skedular.Customer.V1.IdentityKind;
 using EventPersonalInformationVisibility = Api.Shared.Clients.Events.Skedular.Customer.V1.PersonalInformationVisibility;
+using Identity = Api.Shared.Clients.Events.Skedular.Customer.V1.Identity;
 using IdentityKind = Customer.Shared.Models.IdentityKind;
 using Location = Api.Shared.Clients.Events.Skedular.Customer.V1.Location;
 using OrganizationTag = Api.Shared.Clients.Events.Skedular.Customer.V1.OrganizationTag;
 using PersonalInformationVisibility = Api.Shared.Services.Models.PersonalInformationVisibility;
 using Resource = Api.Shared.Clients.Events.Skedular.Customer.V1.Resource;
-using CustomerEvent = Api.Shared.Clients.Events.Skedular.Customer.V1.Customer;
 
 namespace Customer.Shared.Mappers;
 

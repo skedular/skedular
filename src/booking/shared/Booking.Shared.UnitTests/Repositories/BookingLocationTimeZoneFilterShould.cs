@@ -1,4 +1,4 @@
-using Booking.Shared.Database;
+﻿using Booking.Shared.Database;
 using Booking.Shared.Database.Entities;
 using Booking.Shared.Repositories;
 using Enterprise.Shared.Database;
@@ -205,9 +205,13 @@ public class BookingLocationTimeZoneFilterShould
             .ApplyOrdering(BookingRepository.GetLocationInstantPaginationFields())
             .Take(3).ToQueryString();
         var unresolvedSql = context.Booking.Where(filters.Unresolved).ToQueryString();
-        upcomingSql.ShouldContain("EXISTS");
+        upcomingSql.ShouldContain("DISTINCT");
         upcomingSql.ShouldContain("LIMIT");
         upcomingSql.ShouldContain("timezone");
         unresolvedSql.ShouldContain("NOT");
+        upcomingSql.ShouldContain("booking_location_time_zone_matches");
+        unresolvedSql.ShouldContain("booking_location_time_zone_matches");
+        upcomingSql.Length.ShouldBeLessThan(20000);
+        unresolvedSql.Length.ShouldBeLessThan(20000);
     }
 }

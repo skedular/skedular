@@ -17,7 +17,7 @@ export class GatewayService {
     public getVersion(): CancelablePromise<Version | ProblemDetails> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/gateway/version',
+            url: '/api/gateway/v1/version',
         });
     }
 }

@@ -23,7 +23,7 @@ export class TeamService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/team/raiseGraphqlChange/{topicName}/{id}',
+            url: '/api/team/v1/raiseGraphqlChange/{topicName}/{id}',
             path: {
                 'topicName': topicName,
                 'id': id,

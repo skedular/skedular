@@ -25,7 +25,7 @@ export class PaymentMethodService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/organization/add-payment-method',
+            url: '/api/organization/v1/add-payment-method',
             query: {
                 'setup_intent': setupIntent,
                 'setup_intent_client_secret': setupIntentClientSecret,

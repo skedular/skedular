@@ -37,7 +37,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Core.V1
         /// </summary>
         /// <returns>the version of the API</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("v1/organization/version")]
+        [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("api/organization/v1/version")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("return API version")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.ActionResult<Version>> GetVersion(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -48,7 +48,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Core.V1
         /// <param name="x_API_Key">API Key</param>
         /// <returns>the status of changing organization offering</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/organization/{organizationId}/changeOrganizationOfferingById/{offeringCode}")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/organization/v1/{organizationId}/changeOrganizationOfferingById/{offeringCode}")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("change organization offering by Id")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> ChangeOrganizationOfferingById(string organizationId, OfferingCode offeringCode, [Microsoft.AspNetCore.Mvc.FromHeader(Name = "X-API-Key")] string x_API_Key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -59,7 +59,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Core.V1
         /// <param name="x_API_Key">API Key</param>
         /// <returns>the status of changing organization offering</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/organization/{customDomain}/changeOrganizationOfferingByCustomDomain/{offeringCode}")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/organization/v1/{customDomain}/changeOrganizationOfferingByCustomDomain/{offeringCode}")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("change organization offering by custom domain")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> ChangeOrganizationOfferingByCustomDomain(string customDomain, OfferingCode offeringCode, [Microsoft.AspNetCore.Mvc.FromHeader(Name = "X-API-Key")] string x_API_Key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -70,7 +70,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Core.V1
         /// <param name="x_API_Key">API Key</param>
         /// <returns>the status of verifying organization ownership</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/organization/ownership/verifyById/{organizationId}")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/organization/v1/ownership/verifyById/{organizationId}")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("verify organization ownership by id")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> VerifyOrganizationOwnershipById(string organizationId, [Microsoft.AspNetCore.Mvc.FromHeader(Name = "X-API-Key")] string x_API_Key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -81,7 +81,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Core.V1
         /// <param name="x_API_Key">API Key</param>
         /// <returns>the status of verifying organization ownership</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/organization/ownership/verifyByCustomDomain/{customDomain}")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/organization/v1/ownership/verifyByCustomDomain/{customDomain}")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("verify organization ownership by custom domain")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> VerifyOrganizationOwnershipByCustomDomain(string customDomain, [Microsoft.AspNetCore.Mvc.FromHeader(Name = "X-API-Key")] string x_API_Key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -90,7 +90,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Core.V1
         /// generate an admin consent Url for the given tenant
         /// </summary>
 
-        [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("v1/organization/azure-tenant-admin-consent-url")]
+        [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("api/organization/v1/azure-tenant-admin-consent-url")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("generate an admin consent Url for the given tenant")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> AzureTenantAdminConsentUrl(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -100,7 +100,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Core.V1
         /// </summary>
         /// <returns>onboarding response</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("v1/organization/onboard-azure-tenant")]
+        [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("api/organization/v1/onboard-azure-tenant")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("OnBoard a tenant")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> OnboardAzureTenant([Microsoft.AspNetCore.Mvc.FromQuery] string tenant, [Microsoft.AspNetCore.Mvc.FromQuery] bool admin_consent, [Microsoft.AspNetCore.Mvc.FromQuery] string state, [Microsoft.AspNetCore.Mvc.FromQuery] string? error, [Microsoft.AspNetCore.Mvc.FromQuery] string? error_description, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -110,7 +110,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Core.V1
         /// </summary>
         /// <returns>Sso Saml Acs</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPost, Microsoft.AspNetCore.Mvc.Route("v1/organization/sso/saml/acs")]
+        [Microsoft.AspNetCore.Mvc.HttpPost, Microsoft.AspNetCore.Mvc.Route("api/organization/v1/sso/saml/acs")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("sso acs")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> SsoSamlAcs(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -120,7 +120,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Core.V1
         /// </summary>
         /// <returns>the readiness status</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("v1/organization/add-payment-method")]
+        [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("api/organization/v1/add-payment-method")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("add payment method")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> AddPaymentMethod([Microsoft.AspNetCore.Mvc.FromQuery] string setup_intent, [Microsoft.AspNetCore.Mvc.FromQuery] string setup_intent_client_secret, [Microsoft.AspNetCore.Mvc.FromQuery] string redirect_status, [Microsoft.AspNetCore.Mvc.FromQuery] string? redirect_to, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -130,7 +130,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Core.V1
         /// </summary>
         /// <returns>should never be returned</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("v1/organization/organization-stripe-connect-account/refresh-onboarding-url")]
+        [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("api/organization/v1/organization-stripe-connect-account/refresh-onboarding-url")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("return OrganizationStripeConnectAccount onboarding refresh URL")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> RefreshOrganizationStripeConnectAccountOnboarding([Microsoft.AspNetCore.Mvc.FromQuery] string code, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -141,7 +141,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Core.V1
         /// <param name="stripe_Signature">Stripe webhook signature</param>
         /// <returns>the status of processing the Stripe Platform Account event</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPost, Microsoft.AspNetCore.Mvc.Route("v1/organization/stripe/platform/account/webhook")]
+        [Microsoft.AspNetCore.Mvc.HttpPost, Microsoft.AspNetCore.Mvc.Route("api/organization/v1/stripe/platform/account/webhook")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("Stripe Platform Account Webhook")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> ProcessStripePlatformAccountEvent([Microsoft.AspNetCore.Mvc.FromHeader(Name = "Stripe-Signature")] string? stripe_Signature, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -152,7 +152,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Core.V1
         /// <param name="stripe_Signature">Stripe webhook signature</param>
         /// <returns>the status of processing the Stripe Connect Account event</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPost, Microsoft.AspNetCore.Mvc.Route("v1/organization/stripe/connect/account/webhook")]
+        [Microsoft.AspNetCore.Mvc.HttpPost, Microsoft.AspNetCore.Mvc.Route("api/organization/v1/stripe/connect/account/webhook")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("Stripe Connect Account Webhook")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> ProcessStripeConnectAccountEvent([Microsoft.AspNetCore.Mvc.FromHeader(Name = "Stripe-Signature")] string? stripe_Signature, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -165,7 +165,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Core.V1
         /// <param name="state">The value of the state parameter you provided on the initial GET request.</param>
         /// <returns>the status of processing the Stripe Connect Account event</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("v1/organization/stripe/connect/account/oauth/callback")]
+        [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("api/organization/v1/stripe/connect/account/oauth/callback")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("Stripe Connect Account OAuth Callback")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> StripeConnectAccountOAuthCallback([Microsoft.AspNetCore.Mvc.FromQuery] string code, [Microsoft.AspNetCore.Mvc.FromQuery] string scope, [Microsoft.AspNetCore.Mvc.FromQuery] string state, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -174,7 +174,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Core.V1
         /// Xero OAuth start
         /// </summary>
 
-        [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("v1/organization/xero/oauth/start")]
+        [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("api/organization/v1/xero/oauth/start")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("Xero OAuth start")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> StartXeroOAuth([Microsoft.AspNetCore.Mvc.FromQuery] string? organizationId, [Microsoft.AspNetCore.Mvc.FromQuery] string? organizationCustomDomain, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -183,7 +183,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Core.V1
         /// Xero OAuth callback
         /// </summary>
 
-        [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("v1/organization/xero/oauth/callback")]
+        [Microsoft.AspNetCore.Mvc.HttpGet, Microsoft.AspNetCore.Mvc.Route("api/organization/v1/xero/oauth/callback")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("Xero OAuth callback")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> XeroOAuthCallback([Microsoft.AspNetCore.Mvc.FromQuery] string code, [Microsoft.AspNetCore.Mvc.FromQuery] string state, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));

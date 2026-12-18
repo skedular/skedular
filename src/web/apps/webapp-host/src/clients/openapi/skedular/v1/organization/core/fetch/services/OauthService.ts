@@ -23,7 +23,7 @@ export class OauthService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/organization/stripe/connect/account/oauth/callback',
+            url: '/api/organization/v1/stripe/connect/account/oauth/callback',
             query: {
                 'code': code,
                 'scope': scope,
@@ -44,7 +44,7 @@ export class OauthService {
     ): CancelablePromise<void> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/organization/xero/oauth/start',
+            url: '/api/organization/v1/xero/oauth/start',
             query: {
                 'organizationId': organizationId,
                 'organizationCustomDomain': organizationCustomDomain,
@@ -67,7 +67,7 @@ export class OauthService {
     ): CancelablePromise<void> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/organization/xero/oauth/callback',
+            url: '/api/organization/v1/xero/oauth/callback',
             query: {
                 'code': code,
                 'state': state,

@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Caching.Hybrid;
+﻿using Microsoft.Extensions.Caching.Hybrid;
 using Team.Shared.Services.Cache;
 
 namespace Team.Shared.UnitTests.Services.Cache.CachedCustomerServiceTests;

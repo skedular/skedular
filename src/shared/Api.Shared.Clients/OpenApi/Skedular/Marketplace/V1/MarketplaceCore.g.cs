@@ -91,8 +91,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Marketplace.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/marketplace/version"
-                    urlBuilder_.Append("v1/marketplace/version");
+                    // Operation Path: "api/marketplace/v1/version"
+                    urlBuilder_.Append("api/marketplace/v1/version");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 

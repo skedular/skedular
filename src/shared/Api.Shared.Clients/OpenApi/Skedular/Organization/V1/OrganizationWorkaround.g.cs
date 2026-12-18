@@ -159,8 +159,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Organization.Workaround.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/organization/{customDomain}/republish"
-                    urlBuilder_.Append("v1/organization/");
+                    // Operation Path: "api/organization/v1/{customDomain}/republish"
+                    urlBuilder_.Append("api/organization/v1/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(customDomain, System.Globalization.CultureInfo.InvariantCulture)));
                     urlBuilder_.Append("/republish");
 
@@ -234,8 +234,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Organization.Workaround.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/organization/republish-all"
-                    urlBuilder_.Append("v1/organization/republish-all");
+                    // Operation Path: "api/organization/v1/republish-all"
+                    urlBuilder_.Append("api/organization/v1/republish-all");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -307,8 +307,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Organization.Workaround.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/organization/regenerate-all-offerings"
-                    urlBuilder_.Append("v1/organization/regenerate-all-offerings");
+                    // Operation Path: "api/organization/v1/regenerate-all-offerings"
+                    urlBuilder_.Append("api/organization/v1/regenerate-all-offerings");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -380,8 +380,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Organization.Workaround.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/organization/rerun-all-offerings-workflows"
-                    urlBuilder_.Append("v1/organization/rerun-all-offerings-workflows");
+                    // Operation Path: "api/organization/v1/rerun-all-offerings-workflows"
+                    urlBuilder_.Append("api/organization/v1/rerun-all-offerings-workflows");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -464,8 +464,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Organization.Workaround.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/organization/enterprise-offering"
-                    urlBuilder_.Append("v1/organization/enterprise-offering");
+                    // Operation Path: "api/organization/v1/enterprise-offering"
+                    urlBuilder_.Append("api/organization/v1/enterprise-offering");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -537,8 +537,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Organization.Workaround.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/organization/azure-tenant/resync-all-azure-tenants"
-                    urlBuilder_.Append("v1/organization/azure-tenant/resync-all-azure-tenants");
+                    // Operation Path: "api/organization/v1/azure-tenant/resync-all-azure-tenants"
+                    urlBuilder_.Append("api/organization/v1/azure-tenant/resync-all-azure-tenants");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -613,8 +613,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Organization.Workaround.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/organization/azure-tenant/{tenantId}/resync"
-                    urlBuilder_.Append("v1/organization/azure-tenant/");
+                    // Operation Path: "api/organization/v1/azure-tenant/{tenantId}/resync"
+                    urlBuilder_.Append("api/organization/v1/azure-tenant/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(tenantId, System.Globalization.CultureInfo.InvariantCulture)));
                     urlBuilder_.Append("/resync");
 
@@ -688,8 +688,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Organization.Workaround.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/organization/analytics/regenerate-all-daily-analytics"
-                    urlBuilder_.Append("v1/organization/analytics/regenerate-all-daily-analytics");
+                    // Operation Path: "api/organization/v1/analytics/regenerate-all-daily-analytics"
+                    urlBuilder_.Append("api/organization/v1/analytics/regenerate-all-daily-analytics");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -764,8 +764,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Organization.Workaround.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/organization/analytics/{customDomain}/regenerate-daily-analytics"
-                    urlBuilder_.Append("v1/organization/analytics/");
+                    // Operation Path: "api/organization/v1/analytics/{customDomain}/regenerate-daily-analytics"
+                    urlBuilder_.Append("api/organization/v1/analytics/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(customDomain, System.Globalization.CultureInfo.InvariantCulture)));
                     urlBuilder_.Append("/regenerate-daily-analytics");
 

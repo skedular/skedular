@@ -17,7 +17,7 @@ export class TeamService {
     public getVersion(): CancelablePromise<Version | ProblemDetails> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/team/version',
+            url: '/api/team/v1/version',
         });
     }
 }

@@ -991,11 +991,11 @@ public class BookingInternalSubscriberStripePayoutShould
         A.CallTo(() => checkoutRepository.GetByPayoutIdAsync("po_1", cancellationToken)).Returns([checkout]);
 
         await sut.HandleStateChangedAsync(new Payout
-            {
-                Id = "po_1",
-                Status = "failed",
-                FailureMessage = "bank rejected",
-            }, eventType,
+        {
+            Id = "po_1",
+            Status = "failed",
+            FailureMessage = "bank rejected",
+        }, eventType,
             cancellationToken);
 
         checkout.PayoutDisbursedAt.ShouldBeNull();

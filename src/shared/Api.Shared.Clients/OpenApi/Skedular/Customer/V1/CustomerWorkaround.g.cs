@@ -102,8 +102,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Customer.Workaround.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/customer/{customerId}/republish"
-                    urlBuilder_.Append("v1/customer/");
+                    // Operation Path: "api/customer/v1/{customerId}/republish"
+                    urlBuilder_.Append("api/customer/v1/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(customerId, System.Globalization.CultureInfo.InvariantCulture)));
                     urlBuilder_.Append("/republish");
 
@@ -177,8 +177,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Customer.Workaround.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/customer/republish-all"
-                    urlBuilder_.Append("v1/customer/republish-all");
+                    // Operation Path: "api/customer/v1/republish-all"
+                    urlBuilder_.Append("api/customer/v1/republish-all");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 

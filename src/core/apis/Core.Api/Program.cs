@@ -1,4 +1,4 @@
-using Api.Shared.Services;
+﻿using Api.Shared.Services;
 using Api.Shared.Services.Security.ApiKey;
 using Core.Api.Grpc;
 using Core.Shared;

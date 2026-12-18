@@ -1,4 +1,4 @@
-using Enterprise.Shared.Security.ApiKey;
+﻿using Enterprise.Shared.Security.ApiKey;
 
 namespace Api.Shared.Services.Security.ApiKey;
 

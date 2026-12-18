@@ -19,7 +19,7 @@ export class ConnectService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'POST',
-            url: '/v1/booking/stripe/connect/account/webhook',
+            url: '/api/booking/v1/stripe/connect/account/webhook',
             headers: {
                 'Stripe-Signature': stripeSignature,
             },

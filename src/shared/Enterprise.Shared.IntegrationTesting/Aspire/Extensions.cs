@@ -59,7 +59,7 @@ public static class Extensions
             await HttpClient.WaitUntilAsync(
                 async token =>
                 {
-                    using var request = new HttpRequestMessage(HttpMethod.Post, "/v1/graphql");
+                    using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/graphql");
                     request.Content = new StringContent("{\"query\":\"query{__typename}\"}", Encoding.UTF8, "application/json");
 
                     using var response = await httpClient.SendAsync(request, token);

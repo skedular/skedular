@@ -1,4 +1,4 @@
-using Api.Shared.Services;
+﻿using Api.Shared.Services;
 using Api.Shared.Services.Security.ApiKey;
 using Core.Shared.Database.Entities;
 using Core.Shared.Repositories;

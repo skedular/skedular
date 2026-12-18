@@ -19,13 +19,13 @@ partial class BookingDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205223952_AddCustomerApiKeyCredentials";
+    public override string LastMigrationId => "20261220041512_AddBookingLocationTimeZoneMatches";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Proxies:ChangeTracking", false)
             .HasAnnotation("Proxies:CheckEquality", false)
             .HasAnnotation("Proxies:LazyLoading", true)
@@ -385,8 +385,7 @@ partial class BookingDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("IdentityId")
                     .IsRequired()
-                    .HasMaxLength(100)
-                    .HasColumnType("character varying(100)");
+                    .HasColumnType("character varying(200)");
 
                 b.Property<DateTimeOffset?>("ModifiedAt")
                     .HasColumnType("timestamp with time zone");

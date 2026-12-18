@@ -19,7 +19,7 @@ export class V1Service {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/customer/{customerId}/republish',
+            url: '/api/customer/v1/{customerId}/republish',
             path: {
                 'customerId': customerId,
             },
@@ -34,7 +34,7 @@ export class V1Service {
     public republishAll(): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/customer/republish-all',
+            url: '/api/customer/v1/republish-all',
         });
     }
 }

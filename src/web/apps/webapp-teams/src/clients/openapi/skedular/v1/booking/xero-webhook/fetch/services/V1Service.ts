@@ -17,7 +17,7 @@ export class V1Service {
     ): CancelablePromise<any> {
         return this.httpRequest.request({
             method: 'POST',
-            url: '/v1/booking/xero/webhook',
+            url: '/api/booking/v1/xero/webhook',
             headers: {
                 'x-xero-signature': xXeroSignature,
             },

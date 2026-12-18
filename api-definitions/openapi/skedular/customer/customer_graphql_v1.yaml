@@ -15,7 +15,7 @@ servers:
     description: local
 
 paths:
-  /v1/customer/raiseGraphqlChange/{topicName}/{id}:
+  /api/customer/v1/raiseGraphqlChange/{topicName}/{id}:
     get:
       tags:
         - v1

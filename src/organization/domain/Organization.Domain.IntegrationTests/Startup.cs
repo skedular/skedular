@@ -101,7 +101,7 @@ public class Startup
         services
             .AddSkedularGraphQLV1()
             .ConfigureHttpClient(
-                httpClient => httpClient.BaseAddress = organizationApiClient.BaseAddress.AppendPathSegment("/v1/graphql").ToUri(),
+                httpClient => httpClient.BaseAddress = organizationApiClient.BaseAddress.AppendPathSegment("/api/v1/graphql").ToUri(),
                 clientBuilder => clientBuilder.AddHttpMessageHandler<TestBearerTokenHandler>());
 
         OrganizationIntegrationTestServices.Provider = services.BuildServiceProvider();

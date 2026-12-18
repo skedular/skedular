@@ -15,7 +15,7 @@ servers:
     description: local
 
 paths:
-  /v1/slack/callback:
+  /api/slack/v1/callback:
     get:
       tags:
         - v1

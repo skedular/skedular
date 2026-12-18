@@ -53,8 +53,8 @@ import {
   GridContainer,
   PageHeaderPanel,
   PushToRight,
-  SettingsSectionCard,
   SectionIconTypography,
+  SettingsSectionCard,
   SmallIconTypography,
   StackColumn,
   StackRow,
@@ -1168,7 +1168,15 @@ const OrganizationMarketplaceSetup = ({
     });
   };
 
-  const productTagItems = useMemo(() => productTags.map((productTag) => ({ id: productTag.id, name: productTag.name, description: productTag.description })), [productTags]);
+  const productTagItems = useMemo(
+    () =>
+      productTags.map((productTag) => ({
+        id: productTag.id,
+        name: productTag.name,
+        description: productTag.description,
+      })),
+    [productTags],
+  );
 
   const organizationStripeConnectAccountItems = useMemo(
     () =>
@@ -1272,7 +1280,10 @@ const OrganizationMarketplaceSetup = ({
       const normalizedBillingCycle = billingCycle as OrganizationBillingCycle;
       const normalizedInvoiceDueInDays = Number(invoiceDueInDays);
       try {
-        await organizationBillingSettingsSchema.validate({ billingCycle: normalizedBillingCycle, invoiceDueInDays: normalizedInvoiceDueInDays });
+        await organizationBillingSettingsSchema.validate({
+          billingCycle: normalizedBillingCycle,
+          invoiceDueInDays: normalizedInvoiceDueInDays,
+        });
       } catch {
         return;
       }
@@ -1382,14 +1393,26 @@ const OrganizationMarketplaceSetup = ({
               return (
                 <FormStackColumn onSubmit={handleSubmit} sx={embedded ? { width: '100%' } : formColumnSx}>
                   {!embedded && (
-                    <StackColumn sx={{ paddingLeft: defaultPadding, paddingRight: defaultPadding, paddingTop: defaultPadding }}>
+                    <StackColumn
+                      sx={{
+                        paddingLeft: defaultPadding,
+                        paddingRight: defaultPadding,
+                        paddingTop: defaultPadding,
+                      }}
+                    >
                       <SectionIconTypography label="Organization Billing Settings" />
                       <BodyIconTypography label="Edit your organization billing cycle and default invoice payment terms." />
                       <Divider />
                     </StackColumn>
                   )}
 
-                  <StackColumn sx={{ paddingLeft: embedded ? 0 : defaultPadding, paddingRight: embedded ? 0 : defaultPadding, paddingTop: embedded ? 0 : defaultPadding }}>
+                  <StackColumn
+                    sx={{
+                      paddingLeft: embedded ? 0 : defaultPadding,
+                      paddingRight: embedded ? 0 : defaultPadding,
+                      paddingTop: embedded ? 0 : defaultPadding,
+                    }}
+                  >
                     <FormFieldLabel label="Billing Cycle">
                       <SingleChoiceOrganizationBillingCycle rootDataRelay={rootData} name="billingCycle" required={requiredOrganizationBillingSettingsDetailsFields.billingCycle} />
                     </FormFieldLabel>
@@ -1465,7 +1488,13 @@ const OrganizationMarketplaceSetup = ({
 
               return (
                 <FormStackColumn onSubmit={handleSubmit}>
-                  <StackColumn sx={{ paddingLeft: defaultPadding, paddingRight: defaultPadding, paddingTop: defaultPadding }}>
+                  <StackColumn
+                    sx={{
+                      paddingLeft: defaultPadding,
+                      paddingRight: defaultPadding,
+                      paddingTop: defaultPadding,
+                    }}
+                  >
                     <GridContainer sx={{ justifyContent: 'space-between' }}>
                       <Grid>
                         <SectionIconTypography label="Xero" />
@@ -1499,7 +1528,13 @@ const OrganizationMarketplaceSetup = ({
                   </StackColumn>
 
                   {xeroTenantOptions.length > 0 && !isTenantLocked && (
-                    <StackColumn sx={{ paddingLeft: defaultPadding, paddingRight: defaultPadding, paddingTop: defaultPadding }}>
+                    <StackColumn
+                      sx={{
+                        paddingLeft: defaultPadding,
+                        paddingRight: defaultPadding,
+                        paddingTop: defaultPadding,
+                      }}
+                    >
                       <SectionIconTypography label="Available Xero Tenants" />
                       <BodyIconTypography label="Choose the tenant returned by Xero to finish attaching the organization." />
                       <StackRow sx={{ flexWrap: 'wrap', gap: 1 }}>
@@ -1518,7 +1553,15 @@ const OrganizationMarketplaceSetup = ({
                     </StackColumn>
                   )}
 
-                  <StackColumn sx={{ paddingLeft: defaultPadding, paddingRight: defaultPadding, paddingTop: defaultPadding, paddingBottom: defaultPadding, ...formColumnSx }}>
+                  <StackColumn
+                    sx={{
+                      paddingLeft: defaultPadding,
+                      paddingRight: defaultPadding,
+                      paddingTop: defaultPadding,
+                      paddingBottom: defaultPadding,
+                      ...formColumnSx,
+                    }}
+                  >
                     <FormFieldLabel label="Billing Mode">
                       <SingleChoiceOrganizationXeroBillingMode rootDataRelay={rootData} name="billingMode" required />
                     </FormFieldLabel>
@@ -1547,7 +1590,15 @@ const OrganizationMarketplaceSetup = ({
                     </FormFieldLabel>
                   </StackColumn>
 
-                  <StackColumn sx={{ paddingLeft: defaultPadding, paddingRight: defaultPadding, paddingTop: defaultPadding, paddingBottom: defaultPadding, ...formColumnSx }}>
+                  <StackColumn
+                    sx={{
+                      paddingLeft: defaultPadding,
+                      paddingRight: defaultPadding,
+                      paddingTop: defaultPadding,
+                      paddingBottom: defaultPadding,
+                      ...formColumnSx,
+                    }}
+                  >
                     <StackRow sx={{ alignItems: 'center', gap: 2 }}>
                       <BodyIconTypography label={existingXeroConnection?.isActive ? 'Connection active' : 'Connection inactive'} />
                       <BodyIconTypography startElement={<BillingIcon />} label={existingXeroConnection?.hasAccessToken ? 'Access token present' : 'No access token stored yet'} />
@@ -1565,7 +1616,17 @@ const OrganizationMarketplaceSetup = ({
         );
       case 'stripe-connect-accounts-setup':
         return (
-          <StackColumn spacing={2} sx={{ p: defaultPadding, bgcolor: 'background.paper', borderRadius: 4, border: 1, borderColor: 'divider', overflow: 'hidden' }}>
+          <StackColumn
+            spacing={2}
+            sx={{
+              p: defaultPadding,
+              bgcolor: 'background.paper',
+              borderRadius: 4,
+              border: 1,
+              borderColor: 'divider',
+              overflow: 'hidden',
+            }}
+          >
             <StackRow sx={{ alignItems: 'flex-start', gap: 2, flexWrap: 'nowrap', width: '100%' }}>
               <StackColumn spacing={0.5} sx={{ minWidth: 0 }}>
                 <SectionIconTypography label="Stripe Connect Accounts" />
@@ -1719,7 +1780,13 @@ const OrganizationMarketplaceSetup = ({
               return (
                 <FormStackColumn onSubmit={handleSubmit} sx={embedded ? { width: '100%' } : formColumnSx}>
                   {!embedded && (
-                    <StackColumn sx={{ paddingLeft: defaultPadding, paddingRight: defaultPadding, paddingTop: defaultPadding }}>
+                    <StackColumn
+                      sx={{
+                        paddingLeft: defaultPadding,
+                        paddingRight: defaultPadding,
+                        paddingTop: defaultPadding,
+                      }}
+                    >
                       <SectionIconTypography label="Organization Marketplace Listing Setup" />
                       <BodyIconTypography label="Edit your organization marketplace listing details" />
                       <Divider />
@@ -1753,7 +1820,15 @@ const OrganizationMarketplaceSetup = ({
 
   return (
     <>
-      <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center', px: embedded ? 0 : { xs: 0, sm: 1, md: 2 }, pb: embedded ? 0 : defaultPadding }}>
+      <Box
+        sx={{
+          width: '100%',
+          display: 'flex',
+          justifyContent: 'center',
+          px: embedded ? 0 : { xs: 0, sm: 1, md: 2 },
+          pb: embedded ? 0 : defaultPadding,
+        }}
+      >
         <StackColumn
           sx={{
             width: '100%',

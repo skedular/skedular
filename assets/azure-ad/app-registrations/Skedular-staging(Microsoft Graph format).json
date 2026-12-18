@@ -8,7 +8,9 @@
   "displayName": "Skedular-staging",
   "description": "Skedular-staging",
   "groupMembershipClaims": null,
-  "identifierUris": ["api://staging.skedular.app/40aa5b3e-327c-4af6-8c00-ea380b1cae0a"],
+  "identifierUris": [
+    "api://staging.skedular.app/40aa5b3e-327c-4af6-8c00-ea380b1cae0a"
+  ],
   "isDeviceOnlyAuthSupported": false,
   "isFallbackPublicClient": false,
   "nativeAuthenticationApisEnabled": null,
@@ -16,7 +18,10 @@
   "publisherDomain": "getskedular.com",
   "serviceManagementReference": null,
   "signInAudience": "AzureADMultipleOrgs",
-  "tags": ["WindowsAzureActiveDirectoryGalleryApplicationNonPrimaryV1", "WindowsAzureActiveDirectoryIntegratedApp"],
+  "tags": [
+    "WindowsAzureActiveDirectoryGalleryApplicationNonPrimaryV1",
+    "WindowsAzureActiveDirectoryIntegratedApp"
+  ],
   "tokenEncryptionKeyId": null,
   "samlMetadataUrl": null,
   "defaultRedirectUri": null,
@@ -43,35 +48,51 @@
     "preAuthorizedApplications": [
       {
         "appId": "00000002-0000-0ff1-ce00-000000000000",
-        "delegatedPermissionIds": ["9b34edf6-bd94-247b-5b94-cceb26308ff9"]
+        "delegatedPermissionIds": [
+          "9b34edf6-bd94-247b-5b94-cceb26308ff9"
+        ]
       },
       {
         "appId": "4345a7b9-9a63-4910-a426-35363201d503",
-        "delegatedPermissionIds": ["9b34edf6-bd94-247b-5b94-cceb26308ff9"]
+        "delegatedPermissionIds": [
+          "9b34edf6-bd94-247b-5b94-cceb26308ff9"
+        ]
       },
       {
         "appId": "0ec893e0-5785-4de6-99da-4ed124e5296c",
-        "delegatedPermissionIds": ["9b34edf6-bd94-247b-5b94-cceb26308ff9"]
+        "delegatedPermissionIds": [
+          "9b34edf6-bd94-247b-5b94-cceb26308ff9"
+        ]
       },
       {
         "appId": "4765445b-32c6-49b0-83e6-1d93765276ca",
-        "delegatedPermissionIds": ["9b34edf6-bd94-247b-5b94-cceb26308ff9"]
+        "delegatedPermissionIds": [
+          "9b34edf6-bd94-247b-5b94-cceb26308ff9"
+        ]
       },
       {
         "appId": "1fec8e78-bce4-4aaf-ab1b-5451cc387264",
-        "delegatedPermissionIds": ["9b34edf6-bd94-247b-5b94-cceb26308ff9"]
+        "delegatedPermissionIds": [
+          "9b34edf6-bd94-247b-5b94-cceb26308ff9"
+        ]
       },
       {
         "appId": "5e3ce6c0-2b1f-4285-8d4b-75ee78787346",
-        "delegatedPermissionIds": ["9b34edf6-bd94-247b-5b94-cceb26308ff9"]
+        "delegatedPermissionIds": [
+          "9b34edf6-bd94-247b-5b94-cceb26308ff9"
+        ]
       },
       {
         "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
-        "delegatedPermissionIds": ["9b34edf6-bd94-247b-5b94-cceb26308ff9"]
+        "delegatedPermissionIds": [
+          "9b34edf6-bd94-247b-5b94-cceb26308ff9"
+        ]
       },
       {
         "appId": "bc59ab01-8403-45c6-8796-ac3ef710b3e3",
-        "delegatedPermissionIds": ["9b34edf6-bd94-247b-5b94-cceb26308ff9"]
+        "delegatedPermissionIds": [
+          "9b34edf6-bd94-247b-5b94-cceb26308ff9"
+        ]
       }
     ]
   },
@@ -146,7 +167,9 @@
   "web": {
     "homePageUrl": "https://getskedular.com",
     "logoutUrl": null,
-    "redirectUris": ["https://staging.skedular.app/api/auth/callback/azure-ad"],
+    "redirectUris": [
+      "https://staging.skedular.app/api/auth/callback/azure-ad"
+    ],
     "implicitGrantSettings": {
       "enableAccessTokenIssuance": false,
       "enableIdTokenIssuance": false
@@ -160,7 +183,7 @@
   },
   "spa": {
     "redirectUris": [
-      "https://apistaging.skedular.app/v1/organization/onboard-azure-tenant",
+      "https://apistaging.skedular.app/api/organization/v1/onboard-azure-tenant",
       "https://staging.skedular.app/auth-end.html?clientId=40aa5b3e-327c-4af6-8c00-ea380b1cae0a"
     ]
   }

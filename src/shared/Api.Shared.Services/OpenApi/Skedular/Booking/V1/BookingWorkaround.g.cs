@@ -37,7 +37,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.BookingWorkaround.V1
         /// </summary>
         /// <returns>the status of booking republishing</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/booking/{bookingId}/republish")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/booking/v1/{bookingId}/republish")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("republish booking")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> Republish(string bookingId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -47,7 +47,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.BookingWorkaround.V1
         /// </summary>
         /// <returns>the status of republishing all bookings</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/booking/republish-all")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/booking/v1/republish-all")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("republish all bookings")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> RepublishAll(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -57,7 +57,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.BookingWorkaround.V1
         /// </summary>
         /// <returns>the status of republishing all location resources slots</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/booking/generate-all-resources-slots")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/booking/v1/generate-all-resources-slots")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("generate all locations resources slots")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> GenerateAllLocationsResourcesSlots(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -67,7 +67,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.BookingWorkaround.V1
         /// </summary>
         /// <returns>the status of republishing locations resources slots</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/booking/resources-slots/{locationId}/generate-all-resources-slots")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/booking/v1/resources-slots/{locationId}/generate-all-resources-slots")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("generate location's resources slots")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> GenerateLocationResourcesSlots(string locationId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -77,7 +77,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.BookingWorkaround.V1
         /// </summary>
         /// <returns>the status of generating organization arrears invoices</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/booking/organizations/{organizationId}/generate-arrears-invoices")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/booking/v1/organizations/{organizationId}/generate-arrears-invoices")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("generate organization arrears invoices")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> GenerateOrganizationArrearsInvoices(string organizationId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));

@@ -93,8 +93,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Slack.Callback.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/slack/callback"
-                    urlBuilder_.Append("v1/slack/callback");
+                    // Operation Path: "api/slack/v1/callback"
+                    urlBuilder_.Append("api/slack/v1/callback");
                     urlBuilder_.Append('?');
                     urlBuilder_.Append(System.Uri.EscapeDataString("code")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(code, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
                     if (state != null)

@@ -23,7 +23,7 @@ export class BookingService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/booking/raiseGraphqlChange/{topicName}/{id}',
+            url: '/api/booking/v1/raiseGraphqlChange/{topicName}/{id}',
             path: {
                 'topicName': topicName,
                 'id': id,

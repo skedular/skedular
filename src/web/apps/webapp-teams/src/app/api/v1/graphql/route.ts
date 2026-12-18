@@ -4,7 +4,7 @@ import { v7 as uuid } from 'uuid';
 import { getTraceContextHeaders, logTraceContextIngress } from '@skedular/shared';
 import { applyAuthkitResponseHeaders, getForwardedAuthorizationHeader } from '../authkit-response-headers';
 
-const federatedGraphQLEndpoint = new URL('v1/graphql', process.env.GATEWAY_ENDPOINT).href;
+const federatedGraphQLEndpoint = new URL('/api/v1/graphql', process.env.GATEWAY_ENDPOINT).href;
 
 const handler = async (request: NextRequest) => {
   logTraceContextIngress('webapp-teams', request);

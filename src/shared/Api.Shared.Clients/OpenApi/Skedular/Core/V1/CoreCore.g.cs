@@ -133,8 +133,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Core.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/core/version"
-                    urlBuilder_.Append("v1/core/version");
+                    // Operation Path: "api/core/v1/version"
+                    urlBuilder_.Append("api/core/v1/version");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -227,8 +227,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Core.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/core/uploadPublicAccessFile"
-                    urlBuilder_.Append("v1/core/uploadPublicAccessFile");
+                    // Operation Path: "api/core/v1/uploadPublicAccessFile"
+                    urlBuilder_.Append("api/core/v1/uploadPublicAccessFile");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -312,8 +312,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Core.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/core/cdn/{filename}"
-                    urlBuilder_.Append("v1/core/cdn/");
+                    // Operation Path: "api/core/v1/cdn/{filename}"
+                    urlBuilder_.Append("api/core/v1/cdn/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(filename, System.Globalization.CultureInfo.InvariantCulture)));
 
                     PrepareRequest(client_, request_, urlBuilder_);
@@ -411,8 +411,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Core.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/core/uploadPrivateAccessFile"
-                    urlBuilder_.Append("v1/core/uploadPrivateAccessFile");
+                    // Operation Path: "api/core/v1/uploadPrivateAccessFile"
+                    urlBuilder_.Append("api/core/v1/uploadPrivateAccessFile");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -496,8 +496,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Core.Core.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/core/private/{filename}"
-                    urlBuilder_.Append("v1/core/private/");
+                    // Operation Path: "api/core/v1/private/{filename}"
+                    urlBuilder_.Append("api/core/v1/private/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(filename, System.Globalization.CultureInfo.InvariantCulture)));
 
                     PrepareRequest(client_, request_, urlBuilder_);

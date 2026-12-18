@@ -1,4 +1,4 @@
-using Marketplace.Shared.Services.Cache;
+﻿using Marketplace.Shared.Services.Cache;
 using Microsoft.Extensions.Caching.Hybrid;
 
 namespace Marketplace.Shared.UnitTests.Services.Cache.CachedCustomerServiceTests;

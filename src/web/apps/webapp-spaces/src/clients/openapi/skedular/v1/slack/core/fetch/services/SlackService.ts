@@ -17,7 +17,7 @@ export class SlackService {
     public getVersion(): CancelablePromise<Version | ProblemDetails> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/slack/version',
+            url: '/api/slack/v1/version',
         });
     }
 }

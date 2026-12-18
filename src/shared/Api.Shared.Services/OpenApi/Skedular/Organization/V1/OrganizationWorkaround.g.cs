@@ -37,7 +37,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Workaround.V1
         /// </summary>
         /// <returns>the status of organization republishing</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/organization/{customDomain}/republish")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/organization/v1/{customDomain}/republish")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("republish organization")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> Republish(string customDomain, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -47,7 +47,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Workaround.V1
         /// </summary>
         /// <returns>the status of organization republishing</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/organization/republish-all")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/organization/v1/republish-all")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("republish all organizations")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> RepublishAll(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -57,7 +57,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Workaround.V1
         /// </summary>
         /// <returns>the status of regenrating all offerings</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/organization/regenerate-all-offerings")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/organization/v1/regenerate-all-offerings")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("regenerate all offerings")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> RegenerateAllOfferings(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -67,7 +67,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Workaround.V1
         /// </summary>
         /// <returns>the status of running all offerings workflows</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/organization/rerun-all-offerings-workflows")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/organization/v1/rerun-all-offerings-workflows")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("rerun all offerings workflows")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> RerunAllOfferingsWorkflows(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -78,7 +78,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Workaround.V1
         /// <param name="x_API_Key">API Key</param>
         /// <returns>the status of setting the negotiated organization offering</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/organization/enterprise-offering")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/organization/v1/enterprise-offering")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("set negotiated organization offering")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> SetEnterpriseOffering([Microsoft.AspNetCore.Mvc.FromHeader(Name = "X-API-Key")] string x_API_Key, [Microsoft.AspNetCore.Mvc.FromBody] SetEnterpriseOfferingRequest body, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -88,7 +88,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Workaround.V1
         /// </summary>
         /// <returns>the status of resyncing all azure tenants</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/organization/azure-tenant/resync-all-azure-tenants")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/organization/v1/azure-tenant/resync-all-azure-tenants")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("resync all azure tenants")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> ReSyncAllAzureTenants(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -98,7 +98,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Workaround.V1
         /// </summary>
         /// <returns>the status of resyncing azure tenant</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/organization/azure-tenant/{tenantId}/resync")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/organization/v1/azure-tenant/{tenantId}/resync")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("resync azure tenant")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> ReSyncAzureTenant(string tenantId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -108,7 +108,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Workaround.V1
         /// </summary>
         /// <returns>the status of regenerating all organizations daily analytics</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/organization/analytics/regenerate-all-daily-analytics")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/organization/v1/analytics/regenerate-all-daily-analytics")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("regenerate all organizations daily analytics")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> RegenerateAllDailyAnalytics(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
@@ -118,7 +118,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Workaround.V1
         /// </summary>
         /// <returns>the status of regenerating organization daily analytics</returns>
 
-        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("v1/organization/analytics/{customDomain}/regenerate-daily-analytics")]
+        [Microsoft.AspNetCore.Mvc.HttpPut, Microsoft.AspNetCore.Mvc.Route("api/organization/v1/analytics/{customDomain}/regenerate-daily-analytics")]
         [ModelContextProtocol.Server.McpServerTool]
         [System.ComponentModel.Description("regenerate organization daily analytics")]
         public abstract System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> RegenerateDailyAnalytics(string customDomain, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));

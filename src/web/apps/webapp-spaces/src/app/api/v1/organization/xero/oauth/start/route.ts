@@ -7,7 +7,7 @@ const handler = async (request: NextRequest) => {
   const { headers: authkitHeaders, session } = await authkit(request);
   const authorization = request.headers.get('Authorization');
   const searchParams = request.nextUrl.searchParams;
-  const targetUrl = new URL('/v1/organization/xero/oauth/start', process.env.GATEWAY_ENDPOINT);
+  const targetUrl = new URL('/api/organization/v1/xero/oauth/start', process.env.GATEWAY_ENDPOINT);
 
   const organizationId = searchParams.get('organizationId');
   const organizationCustomDomain = searchParams.get('organizationCustomDomain');

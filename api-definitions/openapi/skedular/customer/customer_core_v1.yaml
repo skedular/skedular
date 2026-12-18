@@ -15,7 +15,7 @@ servers:
     description: local
 
 paths:
-  /v1/customer/version:
+  /api/customer/v1/version:
     get:
       tags:
         - v1

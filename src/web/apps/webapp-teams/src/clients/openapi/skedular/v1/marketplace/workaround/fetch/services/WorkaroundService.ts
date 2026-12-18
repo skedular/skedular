@@ -19,7 +19,7 @@ export class WorkaroundService {
     ): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/marketplace/{organizationId}/products/republish-all',
+            url: '/api/marketplace/v1/{organizationId}/products/republish-all',
             path: {
                 'organizationId': organizationId,
             },
@@ -34,7 +34,7 @@ export class WorkaroundService {
     public republishAllProducts(): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'PUT',
-            url: '/v1/marketplace/products/republish-all',
+            url: '/api/marketplace/v1/products/republish-all',
         });
     }
 }

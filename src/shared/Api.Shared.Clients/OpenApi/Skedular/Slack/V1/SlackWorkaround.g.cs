@@ -99,8 +99,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Slack.Workaround.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/slack/workspace/resync-all-workspaces"
-                    urlBuilder_.Append("v1/slack/workspace/resync-all-workspaces");
+                    // Operation Path: "api/slack/v1/workspace/resync-all-workspaces"
+                    urlBuilder_.Append("api/slack/v1/workspace/resync-all-workspaces");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -175,8 +175,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Slack.Workaround.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/slack/workspace/{workspaceId}/resync"
-                    urlBuilder_.Append("v1/slack/workspace/");
+                    // Operation Path: "api/slack/v1/workspace/{workspaceId}/resync"
+                    urlBuilder_.Append("api/slack/v1/workspace/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(workspaceId, System.Globalization.CultureInfo.InvariantCulture)));
                     urlBuilder_.Append("/resync");
 

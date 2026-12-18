@@ -102,8 +102,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Marketplace.Workaround.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/marketplace/{organizationId}/products/republish-all"
-                    urlBuilder_.Append("v1/marketplace/");
+                    // Operation Path: "api/marketplace/v1/{organizationId}/products/republish-all"
+                    urlBuilder_.Append("api/marketplace/v1/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(organizationId, System.Globalization.CultureInfo.InvariantCulture)));
                     urlBuilder_.Append("/products/republish-all");
 
@@ -177,8 +177,8 @@ namespace Api.Shared.Clients.OpenApi.Skedular.Marketplace.Workaround.V1
 
                     var urlBuilder_ = new System.Text.StringBuilder();
                 
-                    // Operation Path: "v1/marketplace/products/republish-all"
-                    urlBuilder_.Append("v1/marketplace/products/republish-all");
+                    // Operation Path: "api/marketplace/v1/products/republish-all"
+                    urlBuilder_.Append("api/marketplace/v1/products/republish-all");
 
                     PrepareRequest(client_, request_, urlBuilder_);
 

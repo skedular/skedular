@@ -1,4 +1,4 @@
-using Api.Shared.Services.Models;
+﻿using Api.Shared.Services.Models;
 using Enterprise.Shared;
 using Slack.Shared.Models;
 using Customer = Slack.Shared.Models.Customer;
@@ -12,9 +12,9 @@ using Organization = Slack.Shared.Models.Organization;
 using OrganizationMember = Slack.Shared.Database.Entities.OrganizationMember;
 using OrganizationMemberRole = Api.Shared.Clients.Events.Skedular.Organization.V1.OrganizationMemberRole;
 using OrganizationMemberStatus = Api.Shared.Clients.Events.Skedular.Organization.V1.OrganizationMemberStatus;
+using OrganizationSsoSetting = Slack.Shared.Database.Entities.OrganizationSsoSetting;
 using OrganizationType = Api.Shared.Clients.Events.Skedular.Organization.V1.OrganizationType;
 using Team = Slack.Shared.Models.Team;
-using OrganizationSsoSetting = Slack.Shared.Database.Entities.OrganizationSsoSetting;
 
 namespace Slack.Processors.Mappers;
 

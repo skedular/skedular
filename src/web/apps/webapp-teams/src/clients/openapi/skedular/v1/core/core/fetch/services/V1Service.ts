@@ -18,7 +18,7 @@ export class V1Service {
     public getVersion(): CancelablePromise<Version | ProblemDetails> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/core/version',
+            url: '/api/core/v1/version',
         });
     }
     /**
@@ -38,7 +38,7 @@ export class V1Service {
     ): CancelablePromise<FileUploadResponse | ProblemDetails> {
         return this.httpRequest.request({
             method: 'POST',
-            url: '/v1/core/uploadPublicAccessFile',
+            url: '/api/core/v1/uploadPublicAccessFile',
             formData: formData,
             mediaType: 'multipart/form-data',
         });
@@ -55,7 +55,7 @@ export class V1Service {
     ): CancelablePromise<Blob> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/core/cdn/{filename}',
+            url: '/api/core/v1/cdn/{filename}',
             path: {
                 'filename': filename,
             },
@@ -81,7 +81,7 @@ export class V1Service {
     ): CancelablePromise<FileUploadResponse | ProblemDetails> {
         return this.httpRequest.request({
             method: 'POST',
-            url: '/v1/core/uploadPrivateAccessFile',
+            url: '/api/core/v1/uploadPrivateAccessFile',
             formData: formData,
             mediaType: 'multipart/form-data',
         });
@@ -98,7 +98,7 @@ export class V1Service {
     ): CancelablePromise<Blob> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/core/private/{filename}',
+            url: '/api/core/v1/private/{filename}',
             path: {
                 'filename': filename,
             },

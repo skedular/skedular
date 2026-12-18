@@ -17,7 +17,7 @@ export class CoreService {
     public getVersion(): CancelablePromise<Version | ProblemDetails> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/v1/booking/version',
+            url: '/api/booking/v1/version',
         });
     }
 }

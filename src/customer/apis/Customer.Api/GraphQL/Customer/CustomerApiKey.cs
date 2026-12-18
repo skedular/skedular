@@ -1,4 +1,4 @@
-using Customer.Shared.Services;
+﻿using Customer.Shared.Services;
 using HotChocolate;
 
 namespace Customer.Api.GraphQL.Customer;

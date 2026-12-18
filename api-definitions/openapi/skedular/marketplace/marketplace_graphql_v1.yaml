@@ -15,7 +15,7 @@ servers:
     description: local
 
 paths:
-  /v1/marketplace/raiseGraphqlChange/{topicName}/{id}:
+  /api/marketplace/v1/raiseGraphqlChange/{topicName}/{id}:
     get:
       tags:
         - v1

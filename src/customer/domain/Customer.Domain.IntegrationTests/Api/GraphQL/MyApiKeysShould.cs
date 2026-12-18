@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using Api.Shared.Services.Models;
 using Confluent.Kafka;
@@ -9,10 +9,10 @@ using Customer.Shared.Repositories;
 using Enterprise.Shared.Messaging.Kafka.Configurations;
 using Enterprise.Shared.Security.ApiKey;
 using Microsoft.EntityFrameworkCore;
-using IdentityKindConstants = Customer.Shared.Models.IdentityKindConstants;
 using CustomerEntity = Customer.Shared.Database.Entities.Customer;
 using CustomerEvent = Api.Shared.Clients.Events.Skedular.Customer.V1.Customer;
 using EventIdentityKind = Api.Shared.Clients.Events.Skedular.Customer.V1.IdentityKind;
+using IdentityKindConstants = Customer.Shared.Models.IdentityKindConstants;
 
 namespace Customer.Domain.IntegrationTests.Api.GraphQL;
 

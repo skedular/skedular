@@ -16,7 +16,7 @@ export class SamlService {
     public ssoSamlAcs(): CancelablePromise<any | ProblemDetails> {
         return this.httpRequest.request({
             method: 'POST',
-            url: '/v1/organization/sso/saml/acs',
+            url: '/api/organization/v1/sso/saml/acs',
         });
     }
 }

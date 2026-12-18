@@ -1,6 +1,6 @@
 {
   "subgraph": "Marketplace",
   "http": {
-    "baseAddress": "http://localhost:11000/v1/marketplace/graphql"
+    "baseAddress": "http://localhost:11000/api/v1/graphql"
   }
 }

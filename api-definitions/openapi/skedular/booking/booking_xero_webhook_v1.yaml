@@ -15,7 +15,7 @@ servers:
     description: local
 
 paths:
-  /v1/booking/xero/webhook:
+  /api/booking/v1/xero/webhook:
     post:
       tags:
         - v1
