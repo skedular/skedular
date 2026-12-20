@@ -73,11 +73,11 @@ public class MarketplaceBookingFailureConfiguration : IEntityTypeConfiguration<M
             .HasMaxLength(Constants.MaxAccountingStatusLength)
             .HasDefaultValue(MarketplaceBookingFailureAccountingCleanupStatusConstants.NotRequired);
         builder.Property(item => item.CleanupLeaseOwner).HasMaxLength(Constants.MaxCorrelationIdLength);
-        builder.Property(item => item.RequestedResourceIds).HasColumnType("jsonb");
+        builder.PrimitiveCollection(item => item.RequestedResourceIds).HasColumnType("jsonb");
         builder.Property(item => item.ResolutionDecision).HasMaxLength(Constants.MaxAccountingStatusLength);
         builder.Property(item => item.AllocatedRefundAmount).HasPrecision(18, 2);
-        builder.Property(item => item.CreatedOccurrenceIds).HasColumnType("jsonb");
-        builder.Property(item => item.UnavailableOccurrenceIds).HasColumnType("jsonb");
+        builder.PrimitiveCollection(item => item.CreatedOccurrenceIds).HasColumnType("jsonb");
+        builder.PrimitiveCollection(item => item.UnavailableOccurrenceIds).HasColumnType("jsonb");
 
         builder.HasOne(item => item.ResolutionActorCustomer).WithMany().HasForeignKey(item => item.ResolutionActorCustomerId);
         builder.HasOne(item => item.Booking).WithMany().HasForeignKey(item => item.BookingId);

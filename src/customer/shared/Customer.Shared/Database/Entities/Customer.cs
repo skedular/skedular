@@ -52,7 +52,7 @@ public class CustomerConfiguration : IEntityTypeConfiguration<Customer>
         builder.ConfigureEntityBaseWithDeleted();
 
         builder.Property(item => item.IsOnboardingDone).HasDefaultValue(true);
-        builder.Property(item => item.ProvisionedDomains).HasColumnType("jsonb");
+        builder.PrimitiveCollection(item => item.ProvisionedDomains).HasColumnType("jsonb");
         builder.Property(item => item.Designation).HasMaxLength(Constants.MaxPersonDesignationLength);
         builder.Property(item => item.Title).HasMaxLength(Constants.MaxPersonTitleLength);
         builder.Property(item => item.Name).HasMaxLength(Constants.MaxPersonNameLength);

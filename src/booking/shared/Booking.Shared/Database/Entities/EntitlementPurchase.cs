@@ -86,7 +86,7 @@ public sealed class EntitlementPurchaseConfiguration : IEntityTypeConfiguration<
         builder.Property(item => item.StripeSubscriptionId).HasMaxLength(256);
         builder.Property(item => item.StripePriceId).HasMaxLength(Constants.MaxStripePriceIdLength);
         builder.Property(item => item.StripeSubscriptionStatus).HasMaxLength(64);
-        builder.Property(item => item.InvoiceEmailList).HasColumnType("jsonb");
+        builder.PrimitiveCollection(item => item.InvoiceEmailList).HasColumnType("jsonb");
 
         builder.HasOne(item => item.Customer).WithMany().HasForeignKey(item => item.CustomerId);
         builder.HasOne(item => item.Organization).WithMany().HasForeignKey(item => item.OrganizationId);

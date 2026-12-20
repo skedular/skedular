@@ -34,7 +34,7 @@ public class ProductVersionConfiguration : IEntityTypeConfiguration<ProductVersi
 
         builder.Property(item => item.Type).HasMaxLength(Constants.MaxProductTypeLength).HasDefaultValue(ProductTypeConstants.Resource);
         builder.Property(item => item.Currency).HasMaxLength(Constants.MaxCurrencyLength);
-        builder.Property(item => item.PricingOptions).HasColumnType("jsonb");
+        builder.Property(item => item.PricingOptions).HasJsonCollection();
         builder.Property(item => item.ListingMetadata).HasColumnType("jsonb");
 
         builder.HasOne(item => item.Product).WithMany(item => item.ProductVersions).HasForeignKey(item => item.ProductId);

@@ -37,7 +37,7 @@ public class TeamConfiguration : IEntityTypeConfiguration<Team>
         builder.Property(item => item.Name).HasMaxLength(Constants.MaxTeamNameLength);
         builder.Property(item => item.About).HasMaxLength(Constants.MaxDescriptionLength);
         builder.Property(item => item.Timezone).HasMaxLength(Constants.MaxTimezoneLength);
-        builder.Property(item => item.FeatureImages).HasColumnType("jsonb");
+        builder.Property(item => item.FeatureImages).HasJsonCollection();
 
         builder.HasOne(item => item.Organization).WithMany(item => item.Teams).HasForeignKey(item => item.OrganizationId);
         builder.HasOne(item => item.PrimaryLocation).WithMany(item => item.PrimaryLocationForTeams).HasForeignKey(item => item.PrimaryLocationId);

@@ -61,8 +61,8 @@ public class OrganizationConfiguration : IEntityTypeConfiguration<Organization>
         builder.Property(item => item.Type).HasMaxLength(Constants.MaxOrganizationTypeLength).HasDefaultValue(OrganizationTypeConstants.Private);
         builder.Property(item => item.ContactEmail).HasMaxLength(Constants.MaxEmailLength);
         builder.Property(item => item.ContactPhone).HasMaxLength(Constants.MaxPhoneNumberLength);
-        builder.Property(item => item.RefundNotificationEmails).HasColumnType("jsonb");
-        builder.Property(item => item.FeatureImages).HasColumnType("jsonb");
+        builder.PrimitiveCollection(item => item.RefundNotificationEmails).HasColumnType("jsonb");
+        builder.Property(item => item.FeatureImages).HasJsonCollection();
         builder.Property(item => item.MarketplaceListingMetadata).HasColumnType("jsonb");
         builder.Property(item => item.CustomerFacingTermsAndConditionsUrl).HasMaxLength(Constants.MaxUrlLength);
         builder.Property(item => item.BillingCycle)

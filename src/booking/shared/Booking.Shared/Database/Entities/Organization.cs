@@ -55,7 +55,7 @@ public class OrganizationConfiguration : IEntityTypeConfiguration<Organization>
             .HasDefaultValue(OrganizationBillingCycleConstants.Monthly);
         builder.Property(item => item.ContactEmail).HasMaxLength(Constants.MaxEmailLength);
         builder.Property(item => item.ContactPhone).HasMaxLength(Constants.MaxPhoneNumberLength);
-        builder.Property(item => item.RefundNotificationEmails).HasColumnType("jsonb");
+        builder.PrimitiveCollection(item => item.RefundNotificationEmails).HasColumnType("jsonb");
 
         builder.HasIndex(item => item.CustomDomain).IsUnique();
         builder.HasIndex(item => item.Type);

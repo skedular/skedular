@@ -84,7 +84,7 @@ public class MarketplaceBookingConfiguration : IEntityTypeConfiguration<Marketpl
         builder.Property(item => item.StripePaymentIntentId).HasMaxLength(Constants.MaxRefundStripePaymentIntentIdLength);
         builder.Property(item => item.BillingMode).HasMaxLength(Constants.MaxProductPricingBillingModeLength);
         builder.Property(item => item.ProductPricing).HasColumnType("jsonb");
-        builder.Property(item => item.InvoiceEmailList).HasColumnType("jsonb");
+        builder.PrimitiveCollection(item => item.InvoiceEmailList).HasColumnType("jsonb");
 
         builder
             .HasOne(item => item.Booking)

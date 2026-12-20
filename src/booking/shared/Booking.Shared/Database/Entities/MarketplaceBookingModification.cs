@@ -40,8 +40,8 @@ public class MarketplaceBookingModificationConfiguration : IEntityTypeConfigurat
 
         builder.Property(item => item.ActorKind).HasMaxLength(Constants.MaxAccountingStatusLength);
         builder.Property(item => item.Reason).HasMaxLength(Constants.MaxDescriptionLength);
-        builder.Property(item => item.OriginalResourceIds).HasColumnType("jsonb");
-        builder.Property(item => item.ResultResourceIds).HasColumnType("jsonb");
+        builder.PrimitiveCollection(item => item.OriginalResourceIds).HasColumnType("jsonb");
+        builder.PrimitiveCollection(item => item.ResultResourceIds).HasColumnType("jsonb");
 
         builder.HasOne(item => item.Booking).WithMany().HasForeignKey(item => item.BookingId);
         builder.HasOne(item => item.ActorCustomer).WithMany().HasForeignKey(item => item.ActorCustomerId);

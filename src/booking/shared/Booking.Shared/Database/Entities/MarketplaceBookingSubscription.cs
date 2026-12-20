@@ -54,7 +54,7 @@ public class MarketplaceBookingSubscriptionConfiguration : IEntityTypeConfigurat
         builder.Property(item => item.StripeSubscriptionId).HasMaxLength(256);
         builder.Property(item => item.StripePriceId).HasMaxLength(Constants.MaxStripePriceIdLength);
         builder.Property(item => item.StripeSubscriptionStatus).HasMaxLength(64);
-        builder.Property(item => item.WeeklySelectedDays).HasColumnType("jsonb");
+        builder.PrimitiveCollection(item => item.WeeklySelectedDays).HasColumnType("jsonb");
         builder.Property(item => item.CancellationOverrideReason).HasMaxLength(Constants.MaxDescriptionLength);
 
         builder.HasMany(item => item.InvolvedCustomers).WithMany(item => item.InvolvedMarketplaceBookingSubscription);

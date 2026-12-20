@@ -49,7 +49,7 @@ public class BookingConfiguration : IEntityTypeConfiguration<Booking>
         builder.Property(item => item.Notes).HasMaxLength(Constants.MaxBookingNotesLength);
         builder.Property(item => item.Category).HasMaxLength(Constants.MaxBookingCategoryLength);
         builder.Property(item => item.Channel).HasMaxLength(Constants.MaxBookingChannelLength);
-        builder.Property(item => item.Schedules).HasColumnType("jsonb");
+        builder.Property(item => item.Schedules).HasJsonCollection();
         builder.Property(item => item.CancellationOverrideReason).HasMaxLength(Constants.MaxDescriptionLength);
 
         builder.HasMany(item => item.ResourceBookingSlots).WithMany(item => item.Bookings);

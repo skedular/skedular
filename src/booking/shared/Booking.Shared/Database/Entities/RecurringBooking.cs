@@ -50,9 +50,9 @@ public class RecurringBookingConfiguration : IEntityTypeConfiguration<RecurringB
         builder.Property(item => item.Interval);
         builder.Property(item => item.ByMonthDay);
         builder.Property(item => item.BySetPosition);
-        builder.Property(item => item.ByWeekDays).HasColumnType("jsonb");
+        builder.PrimitiveCollection(item => item.ByWeekDays).HasColumnType("jsonb");
         builder.Property(item => item.EndType).HasMaxLength(Constants.MaxRecurringBookingEndTypeLength);
-        builder.Property(item => item.SkippedDates).HasColumnType("jsonb");
+        builder.PrimitiveCollection(item => item.SkippedDates).HasColumnType("jsonb");
 
         builder.HasMany(item => item.InvolvedCustomers).WithMany(item => item.InvolvedRecurringBooking);
         builder.HasMany(item => item.InvolvedOrganizations).WithMany(item => item.InvolvedRecurringBooking);
