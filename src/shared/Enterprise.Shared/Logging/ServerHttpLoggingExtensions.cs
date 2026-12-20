@@ -102,7 +102,9 @@ public static class ServerHttpLoggingExtensions
     {
         if (app.Services.GetService<ServerHttpLoggingOptions>()?.Enabled == true)
         {
-            app.UseHttpLogging();
+            app.UseWhen(
+                context => context.Request.ContentType?.StartsWith("application/grpc", StringComparison.OrdinalIgnoreCase) != true,
+                branch => branch.UseHttpLogging());
         }
 
         return app;
