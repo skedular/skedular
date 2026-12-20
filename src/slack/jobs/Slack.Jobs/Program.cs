@@ -1,6 +1,5 @@
 ﻿using System.Reflection;
 using Api.Shared.Services;
-using Api.Shared.Services.UrlAlignment;
 using Enterprise.Shared;
 using Enterprise.Shared.Cache;
 using Enterprise.Shared.Database.PostgreSql;
@@ -11,7 +10,6 @@ using Enterprise.Shared.Temporal;
 using Slack.Shared;
 using Slack.Shared.Activities;
 using Slack.Shared.Database;
-using Slack.Shared.Repositories;
 using Slack.Shared.Workflows;
 using Temporalio.Extensions.Hosting;
 
@@ -28,9 +26,6 @@ public class Program
         var configuration = builder.Configuration;
         var environment = builder.Environment;
         _ = services.AddKafka(configuration, "kafka");
-
-        services.AddSingleton<UrlAlignmentRepository>();
-        services.AddHostedService<UrlAlignmentBackgroundService<UrlAlignmentRepository>>();
 
         services
             .AddRedis(configuration, "redis")

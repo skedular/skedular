@@ -1,6 +1,5 @@
 ﻿using System.Reflection;
 using Api.Shared.Services;
-using Api.Shared.Services.UrlAlignment;
 using Enterprise.Shared;
 using Enterprise.Shared.Cache;
 using Enterprise.Shared.Database.PostgreSql;
@@ -11,7 +10,6 @@ using Enterprise.Shared.Temporal;
 using Team.Shared;
 using Team.Shared.Activities;
 using Team.Shared.Database;
-using Team.Shared.Repositories;
 using Team.Shared.Workflows;
 using Temporalio.Extensions.Hosting;
 
@@ -28,9 +26,6 @@ public class Program
         var configuration = builder.Configuration;
         var environment = builder.Environment;
         _ = services.AddKafka(configuration, "kafka");
-
-        services.AddSingleton<UrlAlignmentRepository>();
-        services.AddHostedService<UrlAlignmentBackgroundService<UrlAlignmentRepository>>();
 
         services
             .AddRedis(configuration, "redis")
