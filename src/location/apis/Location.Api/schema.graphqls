@@ -18,13 +18,15 @@ type Query {
     orderBy: [LocationOrderInput!]
   ): [LocationAnalytics!]! @cost(weight: "10")
   "Returns a floor plan by its identifier."
-  floorPlan("Identifier used to scope or select the  record." id: String!): FloorPlanDetails
-    @cost(weight: "10")
+  floorPlan(
+    "Unique identifier of the record requested by this operation."
+    id: String!
+  ): FloorPlanDetails @cost(weight: "10")
   "Resolves a floor plan entity by its global identifier for internal federated lookups."
-  floorPlanById("Identifier used to scope or select the  record." id: ID!): FloorPlanDetails
-    @lookup
-    @internal
-    @cost(weight: "10")
+  floorPlanById(
+    "Unique identifier of the record requested by this operation."
+    id: ID!
+  ): FloorPlanDetails @lookup @internal @cost(weight: "10")
   "Returns a paginated list of floor plans matching the supplied filters and ordering."
   floorPlans(
     "Pagination cursor after which to return results."
@@ -45,13 +47,15 @@ type Query {
   "Lists the categories available for restricted location information."
   locationRestrictedInformationCategories: [LocationRestrictedInformationCategoryDetails!]!
   "Returns a location by its identifier when it is visible to the current caller."
-  location("Identifier used to scope or select the  record." id: String!): LocationDetails
-    @cost(weight: "10")
+  location(
+    "Unique identifier of the record requested by this operation."
+    id: String!
+  ): LocationDetails @cost(weight: "10")
   "Resolves a location entity by its global identifier for internal federated lookups."
-  locationById("Identifier used to scope or select the  record." id: ID!): LocationDetails
-    @lookup
-    @internal
-    @cost(weight: "10")
+  locationById(
+    "Unique identifier of the record requested by this operation."
+    id: ID!
+  ): LocationDetails @lookup @internal @cost(weight: "10")
   "Returns a paginated list of locations matching the supplied filters and ordering."
   locations(
     "Pagination cursor after which to return results."
@@ -86,17 +90,19 @@ type Query {
   myLocations(
     "Identifier used to scope or select the organization record."
     organizationId: String
-    "Value used to select matching results."
+    "Custom domain of the organization used to scope the request."
     organizationCustomDomain: String
   ): [LocationDetails!] @cost(weight: "10")
   "Returns the resource matching the supplied resource ID."
-  resource("Identifier used to scope or select the  record." id: String!): ResourceDetails
-    @cost(weight: "10")
+  resource(
+    "Unique identifier of the record requested by this operation."
+    id: String!
+  ): ResourceDetails @cost(weight: "10")
   "Resolves a resource entity by its global identifier for internal federated lookups."
-  resourceById("Identifier used to scope or select the  record." id: ID!): ResourceDetails
-    @lookup
-    @internal
-    @cost(weight: "10")
+  resourceById(
+    "Unique identifier of the record requested by this operation."
+    id: ID!
+  ): ResourceDetails @lookup @internal @cost(weight: "10")
   "Returns the deployed Location API version."
   locationVersion: Version!
 }

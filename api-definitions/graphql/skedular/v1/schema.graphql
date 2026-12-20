@@ -76,7 +76,7 @@ type Query
     @fusion__field(schema: ORGANIZATION_API)
   "Returns the booking identified by the supplied booking ID."
   booking(
-    "Identifier used to scope or select the  record."
+    "Unique identifier of the record requested by this operation."
     id: String! @fusion__inputField(schema: BOOKING_API)
   ): BookingDetails
     @cost(weight: "10")
@@ -172,7 +172,7 @@ type Query
   customerVersion: Version! @fusion__field(schema: CUSTOMER_API)
   "Returns the custom tag identified by the supplied ID."
   customTag(
-    "Identifier used to scope or select the  record."
+    "Unique identifier of the record requested by this operation."
     id: String! @fusion__inputField(schema: ORGANIZATION_API)
   ): OrganizationTagDetails
     @cost(weight: "10")
@@ -230,7 +230,7 @@ type Query
     @fusion__field(schema: BOOKING_API)
   "Returns a floor plan by its identifier."
   floorPlan(
-    "Identifier used to scope or select the  record."
+    "Unique identifier of the record requested by this operation."
     id: String! @fusion__inputField(schema: LOCATION_API)
   ): FloorPlanDetails
     @cost(weight: "10")
@@ -261,7 +261,7 @@ type Query
     @fusion__field(schema: ORGANIZATION_API)
   "Returns a location by its identifier when it is visible to the current caller."
   location(
-    "Identifier used to scope or select the  record."
+    "Unique identifier of the record requested by this operation."
     id: String! @fusion__inputField(schema: LOCATION_API)
   ): LocationDetails
     @cost(weight: "10")
@@ -378,7 +378,7 @@ type Query
     first: Int @fusion__inputField(schema: BOOKING_API)
     "Maximum number of results to return before the cursor."
     last: Int @fusion__inputField(schema: BOOKING_API)
-    "Value used to select matching results."
+    "Custom domain of the organization used to scope the request."
     organizationCustomDomain: String! @fusion__inputField(schema: BOOKING_API)
     "Provider for the query."
     provider: String @fusion__inputField(schema: BOOKING_API)
@@ -426,7 +426,7 @@ type Query
     @fusion__field(schema: BOOKING_API)
   "Returns marketplace refund."
   marketplaceRefund(
-    "Identifier used to scope or select the  record."
+    "Unique identifier of the record requested by this operation."
     id: String! @fusion__inputField(schema: BOOKING_API)
   ): MarketplaceRefundDetails
     @cost(weight: "10")
@@ -456,7 +456,7 @@ type Query
     @fusion__field(schema: BOOKING_API)
   "Returns marketplace refunds."
   marketplaceRefunds(
-    "Value used to select matching results."
+    "Custom domain of the organization used to scope the request."
     organizationCustomDomain: String! @fusion__inputField(schema: BOOKING_API)
     "Statuses for the query."
     statuses: [String!] @fusion__inputField(schema: BOOKING_API)
@@ -545,7 +545,7 @@ type Query
     @fusion__field(schema: TEAM_API)
   "Returns locations associated with the current customer, optionally filtered by organization."
   myLocations(
-    "Value used to select matching results."
+    "Custom domain of the organization used to scope the request."
     organizationCustomDomain: String @fusion__inputField(schema: LOCATION_API)
     "Identifier used to scope or select the organization record."
     organizationId: String @fusion__inputField(schema: LOCATION_API)
@@ -573,9 +573,9 @@ type Query
     @fusion__field(schema: TEAM_API)
   "Returns organization using the supplied identifiers and current caller access."
   organization(
-    "Value used to select matching results."
+    "Custom domain of the organization used to scope the request."
     customDomain: String @fusion__inputField(schema: ORGANIZATION_API)
-    "Identifier used to scope or select the  record."
+    "Unique identifier of the record requested by this operation."
     id: String @fusion__inputField(schema: ORGANIZATION_API)
   ): OrganizationDetails
     @cost(weight: "10")
@@ -583,7 +583,7 @@ type Query
     @fusion__field(schema: ORGANIZATION_API)
   "Returns organization bank account using the supplied identifiers and current caller access."
   organizationBankAccount(
-    "Identifier used to scope or select the  record."
+    "Unique identifier of the record requested by this operation."
     id: String! @fusion__inputField(schema: ORGANIZATION_API)
   ): OrganizationBankAccountDetails
     @cost(weight: "10")
@@ -660,9 +660,9 @@ type Query
     @fusion__field(schema: ORGANIZATION_API)
   "Returns organization public using the supplied identifiers and current caller access."
   organizationPublic(
-    "Value used to select matching results."
+    "Custom domain of the organization used to scope the request."
     customDomain: String @fusion__inputField(schema: ORGANIZATION_API)
-    "Identifier used to scope or select the  record."
+    "Unique identifier of the record requested by this operation."
     id: String @fusion__inputField(schema: ORGANIZATION_API)
   ): OrganizationPublicDetails
     @cost(weight: "10")
@@ -704,7 +704,7 @@ type Query
     @fusion__field(schema: ORGANIZATION_API)
   "Returns organization stripe connect account using the supplied identifiers and current caller access."
   organizationStripeConnectAccount(
-    "Identifier used to scope or select the  record."
+    "Unique identifier of the record requested by this operation."
     id: String! @fusion__inputField(schema: ORGANIZATION_API)
   ): OrganizationStripeConnectAccountDetails
     @cost(weight: "10")
@@ -825,7 +825,7 @@ type Query
     @fusion__field(schema: MARKETPLACE_API)
   "Returns the product tag identified by the supplied ID."
   productTag(
-    "Identifier used to scope or select the  record."
+    "Unique identifier of the record requested by this operation."
     id: String! @fusion__inputField(schema: ORGANIZATION_API)
   ): OrganizationTagDetails
     @cost(weight: "10")
@@ -843,7 +843,7 @@ type Query
     @fusion__field(schema: MARKETPLACE_API)
   "Returns the recurring booking identified by the supplied booking ID."
   recurringBooking(
-    "Identifier used to scope or select the  record."
+    "Unique identifier of the record requested by this operation."
     id: String! @fusion__inputField(schema: BOOKING_API)
   ): RecurringBookingDetails
     @cost(weight: "10")
@@ -869,7 +869,7 @@ type Query
     @fusion__field(schema: BOOKING_API)
   "Returns the resource matching the supplied resource ID."
   resource(
-    "Identifier used to scope or select the  record."
+    "Unique identifier of the record requested by this operation."
     id: String! @fusion__inputField(schema: LOCATION_API)
   ): ResourceDetails
     @cost(weight: "10")
@@ -953,7 +953,7 @@ type Query
   teamVersion: Version! @fusion__field(schema: TEAM_API)
   "Returns the zone identified by the supplied ID."
   zone(
-    "Identifier used to scope or select the  record."
+    "Unique identifier of the record requested by this operation."
     id: String! @fusion__inputField(schema: ORGANIZATION_API)
   ): OrganizationTagDetails
     @cost(weight: "10")
@@ -6030,7 +6030,7 @@ type ProductPayload @fusion__type(schema: MARKETPLACE_API) {
   product: ProductDetails! @fusion__field(schema: MARKETPLACE_API)
 }
 
-"Price, fulfillment, duration, cancellation, and payment settings for a product pricing option."
+"Price, fulfilment, duration, cancellation, and payment settings for a product pricing option."
 type ProductPricing
   @fusion__type(schema: BOOKING_API)
   @fusion__type(schema: MARKETPLACE_API) {
@@ -6082,7 +6082,7 @@ type ProductPricing
   listingMetadata: ListingMetadata!
     @fusion__field(schema: BOOKING_API)
     @fusion__field(schema: MARKETPLACE_API)
-  "Maximum time resources may remain held while bank transfer payment is completed."
+  "Maximum time in minutes resources may remain held while bank transfer payment is completed."
   maxAllowedResourcesLockTimePaidViaBankTransfer: Int!
     @fusion__field(schema: BOOKING_API)
     @fusion__field(schema: MARKETPLACE_API)
@@ -6090,7 +6090,7 @@ type ProductPricing
   maxAllowedResourcesLockTimePaidViaBankTransferDisplayUnit: DurationDisplayUnit
     @fusion__field(schema: BOOKING_API)
     @fusion__field(schema: MARKETPLACE_API)
-  "Maximum time resources may remain held while card payment is completed."
+  "Maximum time in minutes resources may remain held while card payment is completed."
   maxAllowedResourcesLockTimePaidViaCard: Int!
     @fusion__field(schema: BOOKING_API)
     @fusion__field(schema: MARKETPLACE_API)
@@ -6148,7 +6148,7 @@ type ProductPricingBillingModeDetails @fusion__type(schema: MARKETPLACE_API) {
 type ProductPricingCancellationRefundRule
   @fusion__type(schema: BOOKING_API)
   @fusion__type(schema: MARKETPLACE_API) {
-  "Unit used to interpret the cancellation cutoff."
+  "Display unit for the cancellation cutoff; MinutesBefore remains measured in minutes and this unit affects presentation only."
   displayUnit: DurationDisplayUnit
     @fusion__field(schema: BOOKING_API)
     @fusion__field(schema: MARKETPLACE_API)
@@ -6156,7 +6156,7 @@ type ProductPricingCancellationRefundRule
   minutesBefore: Int!
     @fusion__field(schema: BOOKING_API)
     @fusion__field(schema: MARKETPLACE_API)
-  "Percentage of the price refunded when canceled before this cutoff."
+  "Percentage of the price refunded when cancelled before this cutoff."
   refundPercentage: Int!
     @fusion__field(schema: BOOKING_API)
     @fusion__field(schema: MARKETPLACE_API)
@@ -10222,7 +10222,7 @@ enum InvitationStatus
   REJECTED
     @fusion__enumValue(schema: ORGANIZATION_API)
     @fusion__enumValue(schema: TEAM_API)
-  "The invitation was canceled before acceptance."
+  "The invitation was cancelled before acceptance."
   CANCELLED
     @fusion__enumValue(schema: ORGANIZATION_API)
     @fusion__enumValue(schema: TEAM_API)
@@ -12348,7 +12348,7 @@ enum ProductPricingCancellationPolicyType
   NOT_SET
     @fusion__enumValue(schema: BOOKING_API)
     @fusion__enumValue(schema: MARKETPLACE_API)
-  "Canceled purchases are not refundable."
+  "Cancelled purchases are not refundable."
   NO_CANCELLATION
     @fusion__enumValue(schema: BOOKING_API)
     @fusion__enumValue(schema: MARKETPLACE_API)
@@ -12366,11 +12366,11 @@ enum ProductPricingCancellationPolicyType
 enum ProductPricingFulfillmentType
   @fusion__type(schema: BOOKING_API)
   @fusion__type(schema: MARKETPLACE_API) {
-  "Fulfill the purchase by booking resources."
+  "Fulfil the purchase by booking resources."
   RESERVATION
     @fusion__enumValue(schema: BOOKING_API)
     @fusion__enumValue(schema: MARKETPLACE_API)
-  "Fulfill the purchase by granting an entitlement."
+  "Fulfil the purchase by granting an entitlement."
   ENTITLEMENT
     @fusion__enumValue(schema: BOOKING_API)
     @fusion__enumValue(schema: MARKETPLACE_API)

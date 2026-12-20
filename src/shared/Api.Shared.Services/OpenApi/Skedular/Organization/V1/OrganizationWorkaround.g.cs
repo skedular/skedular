@@ -200,6 +200,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Workaround.V1
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<OfferingCode>))]
     public enum OfferingCode
     {
 
@@ -233,6 +234,7 @@ namespace Api.Shared.Services.OpenApi.Skedular.Organization.Workaround.V1
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<Currency>))]
     public enum Currency
     {
 

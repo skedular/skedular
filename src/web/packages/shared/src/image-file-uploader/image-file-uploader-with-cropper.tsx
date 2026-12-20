@@ -11,7 +11,7 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import { BodyIconTypography, StackColumn, TwoButtonsDialogActions } from '@skedular/ui';
 import { NotificationContent } from '../notification';
 import React, { memo, useRef, useState } from 'react';
-import ReactCrop, { centerCrop, Crop, makeAspectCrop, PixelCrop } from 'react-image-crop';
+import { centerCrop, type Crop, makeAspectCrop, type PixelCrop, ReactCrop } from 'react-image-crop';
 import 'react-image-crop/dist/ReactCrop.css';
 import { toast } from 'react-toastify';
 

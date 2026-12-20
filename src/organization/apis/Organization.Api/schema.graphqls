@@ -13,12 +13,12 @@ type Query {
   azureTenantOrganization: OrganizationDetails @cost(weight: "10")
   "Returns organization bank account using the supplied identifiers and current caller access."
   organizationBankAccount(
-    "Identifier used to scope or select the  record."
+    "Unique identifier of the record requested by this operation."
     id: String!
   ): OrganizationBankAccountDetails @cost(weight: "10")
   "Returns organization bank account by id using the supplied identifiers and current caller access."
   organizationBankAccountById(
-    "Identifier used to scope or select the  record."
+    "Unique identifier of the record requested by this operation."
     id: ID!
   ): OrganizationBankAccountDetails @lookup @internal @cost(weight: "10")
   "Returns organization bank accounts using the supplied identifiers and current caller access."
@@ -74,23 +74,23 @@ type Query {
     @cost(weight: "10")
   "Returns organization using the supplied identifiers and current caller access."
   organization(
-    "Identifier used to scope or select the  record."
+    "Unique identifier of the record requested by this operation."
     id: String
-    "Value used to select matching results."
+    "Custom domain of the organization used to scope the request."
     customDomain: String
   ): OrganizationDetails @cost(weight: "10")
   "Returns organization public using the supplied identifiers and current caller access."
   organizationPublic(
-    "Identifier used to scope or select the  record."
+    "Unique identifier of the record requested by this operation."
     id: String
-    "Value used to select matching results."
+    "Custom domain of the organization used to scope the request."
     customDomain: String
   ): OrganizationPublicDetails @cost(weight: "10")
   "Returns organization by id using the supplied identifiers and current caller access."
-  organizationById("Identifier used to scope or select the  record." id: ID!): OrganizationDetails
-    @lookup
-    @internal
-    @cost(weight: "10")
+  organizationById(
+    "Unique identifier of the record requested by this operation."
+    id: ID!
+  ): OrganizationDetails @lookup @internal @cost(weight: "10")
   "Returns organizations using the supplied identifiers and current caller access."
   organizations(
     "Pagination cursor after which to return results."
@@ -154,12 +154,12 @@ type Query {
   emailsToIgnoreObservability: [String!]!
   "Returns organization stripe connect account using the supplied identifiers and current caller access."
   organizationStripeConnectAccount(
-    "Identifier used to scope or select the  record."
+    "Unique identifier of the record requested by this operation."
     id: String!
   ): OrganizationStripeConnectAccountDetails @cost(weight: "10")
   "Returns organization stripe connect account by id using the supplied identifiers and current caller access."
   organizationStripeConnectAccountById(
-    "Identifier used to scope or select the  record."
+    "Unique identifier of the record requested by this operation."
     id: ID!
   ): OrganizationStripeConnectAccountDetails
     @lookup
@@ -191,29 +191,35 @@ type Query {
   "Returns the configured entire-location resource type."
   entireLocationResourceType: OrganizationTagType!
   "Returns the custom tag identified by the supplied ID."
-  customTag("Identifier used to scope or select the  record." id: String!): OrganizationTagDetails
-    @cost(weight: "10")
+  customTag(
+    "Unique identifier of the record requested by this operation."
+    id: String!
+  ): OrganizationTagDetails @cost(weight: "10")
   "Returns custom tag by id using the supplied identifiers and current caller access."
-  customTagById("Identifier used to scope or select the  record." id: ID!): OrganizationTagDetails
-    @lookup
-    @internal
-    @cost(weight: "10")
+  customTagById(
+    "Unique identifier of the record requested by this operation."
+    id: ID!
+  ): OrganizationTagDetails @lookup @internal @cost(weight: "10")
   "Returns the zone identified by the supplied ID."
-  zone("Identifier used to scope or select the  record." id: String!): OrganizationTagDetails
-    @cost(weight: "10")
+  zone(
+    "Unique identifier of the record requested by this operation."
+    id: String!
+  ): OrganizationTagDetails @cost(weight: "10")
   "Returns zone by id using the supplied identifiers and current caller access."
-  zoneById("Identifier used to scope or select the  record." id: ID!): OrganizationTagDetails
-    @lookup
-    @internal
-    @cost(weight: "10")
+  zoneById(
+    "Unique identifier of the record requested by this operation."
+    id: ID!
+  ): OrganizationTagDetails @lookup @internal @cost(weight: "10")
   "Returns the product tag identified by the supplied ID."
-  productTag("Identifier used to scope or select the  record." id: String!): OrganizationTagDetails
-    @cost(weight: "10")
+  productTag(
+    "Unique identifier of the record requested by this operation."
+    id: String!
+  ): OrganizationTagDetails @cost(weight: "10")
   "Returns product tag by id using the supplied identifiers and current caller access."
-  productTagById("Identifier used to scope or select the  record." id: ID!): OrganizationTagDetails
-    @lookup
-    @internal
-    @cost(weight: "10")
+  productTagById(
+    "Unique identifier of the record requested by this operation."
+    id: ID!
+  ): OrganizationTagDetails @lookup @internal @cost(weight: "10")
 }
 
 "Organization GraphQL mutation operations."
@@ -2570,7 +2576,7 @@ enum InvitationStatus {
   ACCEPTED
   "The invitee rejected the invitation."
   REJECTED
-  "The invitation was canceled before acceptance."
+  "The invitation was cancelled before acceptance."
   CANCELLED
   "The invitation expired before acceptance."
   EXPIRED

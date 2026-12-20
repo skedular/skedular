@@ -673,15 +673,15 @@ input UpdateTeamMembersInput {
 
 "Lifecycle states for an invitation to join a team."
 enum InvitationStatus {
-  "The invitation has been sent and awaits the invitee's response."
+  "The invitation has been sent and awaits the invitee response."
   PENDING
   "The invitee accepted the invitation."
   ACCEPTED
   "The invitee rejected the invitation."
   REJECTED
-  "The invitation was canceled before acceptance."
+  "The invitation was cancelled before acceptance."
   CANCELLED
-  "The invitation expired before it was accepted."
+  "The invitation expired before acceptance."
   EXPIRED
 }
 

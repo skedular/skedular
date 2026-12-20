@@ -18,12 +18,12 @@ type Query {
   ): MarketplaceRefundPreviewDetails! @cost(weight: "10")
   "Returns marketplace refund."
   marketplaceRefund(
-    "Identifier used to scope or select the  record."
+    "Unique identifier of the record requested by this operation."
     id: String!
   ): MarketplaceRefundDetails @cost(weight: "10")
   "Returns marketplace refunds."
   marketplaceRefunds(
-    "Value used to select matching results."
+    "Custom domain of the organization used to scope the request."
     organizationCustomDomain: String!
     "Statuses for the query."
     statuses: [String!]
@@ -43,7 +43,7 @@ type Query {
   ): ConnectionOfMarketplaceRefundEdge! @cost(weight: "10")
   "Returns marketplace external refund reconciliations."
   marketplaceExternalRefundReconciliations(
-    "Value used to select matching results."
+    "Custom domain of the organization used to scope the request."
     organizationCustomDomain: String!
     "Pagination cursor after which to return results."
     after: String
@@ -94,8 +94,10 @@ type Query {
   "Lists categories available for Marketplace bookings."
   marketplaceBookingCategories: [BookingCategoryDetails!]!
   "Returns the booking identified by the supplied booking ID."
-  booking("Identifier used to scope or select the  record." id: String!): BookingDetails
-    @cost(weight: "10")
+  booking(
+    "Unique identifier of the record requested by this operation."
+    id: String!
+  ): BookingDetails @cost(weight: "10")
   "Returns booking spaces quota status matching the supplied criteria."
   bookingSpacesQuotaStatus(
     "Identifier of the organization used to scope the request."
@@ -225,7 +227,7 @@ type Query {
   ): TeamBookingPermissions! @cost(weight: "10")
   "Returns the recurring booking identified by the supplied booking ID."
   recurringBooking(
-    "Identifier used to scope or select the  record."
+    "Unique identifier of the record requested by this operation."
     id: String!
   ): RecurringBookingDetails @cost(weight: "10")
   "Returns recurring booking by id matching the supplied criteria."
@@ -1916,7 +1918,7 @@ type PaymentStatusDetails {
   name: String!
 }
 
-"Price, fulfillment, duration, cancellation, and payment settings for a product pricing option."
+"Price, fulfilment, duration, cancellation, and payment settings for a product pricing option."
 type ProductPricing @shareable {
   "Identifier of this pricing option."
   id: String!
@@ -1940,9 +1942,9 @@ type ProductPricing @shareable {
   minDurationMinutes: Int
   "Maximum bookable duration in minutes, when constrained."
   maxDurationMinutes: Int
-  "Maximum time resources may remain held while card payment is completed."
+  "Maximum time in minutes resources may remain held while card payment is completed."
   maxAllowedResourcesLockTimePaidViaCard: Int!
-  "Maximum time resources may remain held while bank transfer payment is completed."
+  "Maximum time in minutes resources may remain held while bank transfer payment is completed."
   maxAllowedResourcesLockTimePaidViaBankTransfer: Int!
   "Number of matching resources required for a booking."
   numberOfResourcesToBook: Int!
@@ -1974,9 +1976,9 @@ type ProductPricing @shareable {
 type ProductPricingCancellationRefundRule @shareable {
   "Number of minutes before the booking start time for this cancellation cutoff."
   minutesBefore: Int!
-  "Percentage of the price refunded when canceled before this cutoff."
+  "Percentage of the price refunded when cancelled before this cutoff."
   refundPercentage: Int!
-  "Unit used to interpret the cancellation cutoff."
+  "Display unit for the cancellation cutoff; MinutesBefore remains measured in minutes and this unit affects presentation only."
   displayUnit: DurationDisplayUnit
 }
 
@@ -3916,7 +3918,7 @@ enum ProductPricingBillingMode {
 enum ProductPricingCancellationPolicyType {
   "No cancellation policy is selected."
   NOT_SET
-  "Canceled purchases are not refundable."
+  "Cancelled purchases are not refundable."
   NO_CANCELLATION
   "A full refund is available when cancellation occurs before the configured cutoff."
   FULL_REFUND_BEFORE_CUTOFF
@@ -3926,9 +3928,9 @@ enum ProductPricingCancellationPolicyType {
 
 "Ways a product purchase can be fulfilled."
 enum ProductPricingFulfillmentType {
-  "Fulfill the purchase by booking resources."
+  "Fulfil the purchase by booking resources."
   RESERVATION
-  "Fulfill the purchase by granting an entitlement."
+  "Fulfil the purchase by granting an entitlement."
   ENTITLEMENT
 }
 

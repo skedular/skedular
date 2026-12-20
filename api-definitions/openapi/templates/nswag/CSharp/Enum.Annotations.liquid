@@ -1,0 +1,3 @@
+{%- if UseSystemTextJson -%}
+[System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<{{ Name }}>))]
+{%- endif -%}
