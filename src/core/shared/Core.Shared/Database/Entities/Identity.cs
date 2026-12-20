@@ -24,7 +24,7 @@ public class IdentityConfiguration : IEntityTypeConfiguration<Identity>
 {
     public void Configure(EntityTypeBuilder<Identity> builder)
     {
-        builder.ConfigureReplicatedEntityBase(Constants.MaxVerifiableTokenLength);
+        builder.ConfigureReplicatedEntityBase();
 
         builder.Property(item => item.Email).HasMaxLength(Constants.MaxEmailLength);
         builder.Property(item => item.Kind).HasMaxLength(Constants.MaxIdentityKindLength).HasDefaultValue(IdentityKindConstants.Provider);

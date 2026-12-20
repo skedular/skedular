@@ -22,7 +22,7 @@ public class IdentityConfiguration : IEntityTypeConfiguration<Identity>
 {
     public void Configure(EntityTypeBuilder<Identity> builder)
     {
-        builder.ConfigureReplicatedEntityBase(Api.Shared.Services.Constants.MaxVerifiableTokenLength);
+        builder.ConfigureReplicatedEntityBase();
 
         builder.Property(item => item.Email).HasMaxLength(Api.Shared.Services.Constants.MaxEmailLength);
 

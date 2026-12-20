@@ -16,13 +16,13 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205224018_AddCustomerApiKeyCredentials";
+    public override string LastMigrationId => "20261220093244_LimitIdentityIdLength";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Proxies:ChangeTracking", false)
             .HasAnnotation("Proxies:CheckEquality", false)
             .HasAnnotation("Proxies:LazyLoading", true)
@@ -54,7 +54,6 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("IdentityId")
                     .IsRequired()
-                    .HasMaxLength(100)
                     .HasColumnType("character varying(100)");
 
                 b.Property<DateTimeOffset?>("ModifiedAt")
@@ -204,8 +203,8 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Core.Shared.Database.Entities.Identity", b =>
             {
                 b.Property<string>("Id")
-                    .HasMaxLength(200)
-                    .HasColumnType("character varying(200)");
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
 
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
